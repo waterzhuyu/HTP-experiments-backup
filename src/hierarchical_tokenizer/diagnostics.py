@@ -1,5 +1,6 @@
 """Frozen-token diagnostics; no additional training or test-set reads."""
 import argparse
+import os
 from functools import partial
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ import numpy as np
 import shapely
 import torch
 from torch.utils.data import DataLoader
-from .common import dump_json,revision
+from .common import dump_json,revision,sha256
 from .data import collate,ablate_content
 from .geometry import road_line
 from .model import BlockRQVAE
@@ -47,6 +48,11 @@ def diagnose(args):
     base_encode=model.encode; base_forward=model.forward
     results={"diagnostic_git_revision":rev,"training_git_revision":config["git_revision"],
         "checkpoint":str(run/"best.pt"),"seed":42,"split":"same fixed validation; exploratory",
+        "checkpoint_sha256":sha256(run/"best.pt"),"cache_sha256":sha256(config["cache"]),
+        "prior_sha256":sha256(config["prior_path"]) if config.get("prior_path") else None,
+        "cuda_visible_devices":os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "prior_condition_held_fixed":config.get("prior_condition",False),
+        "duration_only_prior_condition_uses_observed_timestamps":config.get("prior_condition",False),
         "training_added":0,"feature_mode":feature_mode,
         "content_intervention":"GPS=.5" if feature_mode=="gps" else "fraction=.5, dx=dy=speed=0; dt and velocity-valid retained"}
     agreement=[]
