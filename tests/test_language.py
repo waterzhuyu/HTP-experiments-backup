@@ -129,3 +129,31 @@ def test_generation_metrics_upstream_binning_and_physical_units():
     for key in ['G_Den','G_Pat','R_Den','R_Pat']:assert m['htp8'][key]==pytest.approx(1.)
     assert m['physical']['pr_wasserstein_m']==pytest.approx(0.)
     assert m['physical']['max_stop_js_fixed']==pytest.approx(0.)
+
+
+def test_prefix_targets_and_inputs_are_separated():
+    from hierarchical_tokenizer.prefix_probe import make_prefixes
+    from test_contracts import record
+    r=record();prefix,y=make_prefixes([r])
+    assert len(prefix[0]['gps'])==9
+    assert prefix[0]['cpath'].tolist()==[0,1,2]
+    assert y['destination'].tolist()==[0] and y['next_road'].tolist()==[0]
+    r['gps'][9:]+=20;r['time'][9:]+=90000;r['opath'][-1]=1
+    new,z=make_prefixes([r])
+    for key in ['gps','time','opath','cpath','fraction','dxy_m','speed']:
+        np.testing.assert_array_equal(prefix[0][key],new[0][key])
+    assert z['destination'].tolist()==[1]
+
+
+def test_prefix_probe_keeps_unseen_labels_and_train_only_scalers():
+    from hierarchical_tokenizer.prefix_probe import classify
+    features=np.array([[0.,1.],[1.,0.],[0.,2.],[2.,0.],[0.,3.],[3.,0.]])
+    tx={k:features for k in ['R','P','R_P','R_T','R_T_P']}
+    vx={k:np.array([[0.,100.],[100.,0.],[50.,50.]]) for k in tx}
+    ty=dict(destination=np.array([0,1,0,1,0,1]),next_road=np.array([0,1,0,1,0,1]),last=np.zeros(6,dtype=int),gps=np.zeros((6,2)))
+    vy=dict(destination=np.array([0,1,2]),next_road=np.array([0,1,-1]),last=np.zeros(3,dtype=int),gps=np.zeros((3,2)))
+    scores,models=classify(tx,ty,vx,vy,np.zeros((3,2)))
+    assert scores['destination']['validation_samples']==3
+    assert scores['destination']['validation_seen_target_fraction']==pytest.approx(2/3)
+    assert scores['next_road']['validation_samples']==2
+    np.testing.assert_allclose(models['destination']['R'][0].mean_,features.mean(0))

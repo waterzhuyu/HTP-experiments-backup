@@ -8,7 +8,11 @@ def report(path):
     path=Path(path);run=json.loads((path/'run.json').read_text())
     metrics=json.loads((path/'metrics.json').read_text()) if (path/'metrics.json').exists() else {}
     name=run.get('experiment_id','corpus_'+path.name)
-    if 'tokenizer_training_revision' in run:
+    if 'raw_crop' in run:
+        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.prefix_probe --run {run['tokenizer_run']} --output {path} --device {run['device']}"
+        kind='先裁原始GPS再编码的冻结前缀线性probe；map matching仍来自完整trip'
+        changes=Path('docs/prefix_probe_method.md').read_text()
+    elif 'tokenizer_training_revision' in run:
         cmd=f"CUDA_VISIBLE_DEVICES={run['cuda_visible_devices']} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.language_data --run {run['tokenizer_run']} --output {path}"
         kind='冻结语料提取；全部token语法可解析不代表模型生成有效'
         changes='''| 方法组成 | baseline tokenizer训练 | 本次冻结提取 | 是否变化 |
