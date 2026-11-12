@@ -489,3 +489,10 @@ same 256 validation；米制GPS/along-road/offset RMSE、tuple数、逐层used/P
 |评估对齐与指标|oracle点数；冻结GPS常量干预|主重构对齐相同；干预改为局部特征常量，保留时间列|必要干预变化|
 
 逐run的Git、完整命令、cache SHA、配置、日志、checkpoint、结果保存于artifacts/pilot及reports/results，并同步Notion卡片。prefix map matching、duration非真实路段时间、同城道路重叠和CRS未外查等第一轮局限继续适用。
+
+
+# 数据读取口径澄清
+
+prepare.py对原始混合train/test的Parquet执行逐batch列扫描，再按预选的official-train row indices过滤。低层batch包含test行，但它们从未进入缓存、训练、初始化、验证指标或模型选择。
+
+早期manifest中的 `official_test_gps_read=false` 和文档“未读test GPS”过于宽泛：正确说法是“未使用official test记录参与实验”。不改历史manifest或cache，不改变哈希和实验split。新代码将字段改为 `official_test_records_used=false` 与 `parquet_batch_scan_contains_official_test_rows=true`。此文档是对早期审计记录的口径更正；不涉及重跑或改变任何结果。

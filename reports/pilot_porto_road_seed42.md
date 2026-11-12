@@ -172,3 +172,10 @@ Output: artifacts/pilot/porto_road_seed42
 ## 后续覆盖
 
 完整方案仍需：token-only 时长解码与 LLM SFT、E5规则细切、残差韵律、量化器对照、蒸馏/弱标签、风格与细节头、路段语义ID与POI、联合任务和必要对照。先根据本轮结果定位失败，再决定下一个单种子实验；不自动启动多种子或HTP复现。
+
+
+# 数据读取口径澄清
+
+prepare.py对原始混合train/test的Parquet执行逐batch列扫描，再按预选的official-train row indices过滤。低层batch包含test行，但它们从未进入缓存、训练、初始化、验证指标或模型选择。
+
+早期manifest中的 `official_test_gps_read=false` 和文档“未读test GPS”过于宽泛：正确说法是“未使用official test记录参与实验”。不改历史manifest或cache，不改变哈希和实验split。新代码将字段改为 `official_test_records_used=false` 与 `parquet_batch_scan_contains_official_test_rows=true`。此文档是对早期审计记录的口径更正；不涉及重跑或改变任何结果。

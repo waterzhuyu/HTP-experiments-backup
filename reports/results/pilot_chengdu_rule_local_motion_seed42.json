@@ -1,0 +1,88 @@
+{
+  "run": {
+    "experiment_id": "pilot_chengdu_rule_local_motion_seed42",
+    "kind": "pilot_rule_segmentation",
+    "city": "chengdu",
+    "mode": "rule",
+    "quantizer_init": "train_kmeans",
+    "block_position": false,
+    "seed": 42,
+    "cache": "artifacts/data/chengdu/cache.pkl",
+    "output": "artifacts/pilot/chengdu_rule_local_motion_seed42",
+    "train_size": 1024,
+    "val_size": 256,
+    "epochs": 5,
+    "batch_size": 8,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "gradient_clip": 1,
+    "cpu_threads": 4,
+    "device": "cuda",
+    "feature_mode": "local_motion",
+    "git_revision": "08a5832da781d8e47a8a8574cb5167ffc2444caa",
+    "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+    "cuda_visible_devices": "6",
+    "torch_version": "2.12.1+cu130",
+    "deterministic_algorithms": false,
+    "status": "completed",
+    "elapsed_seconds": 131.528857242316
+  },
+  "metrics": {
+    "gps_rmse_m": 68.38089812134933,
+    "along_road_rmse_m": 68.31338971845979,
+    "offset_rmse_m": 9.673052787780762,
+    "loss": 0.08815978514030576,
+    "points": 14125,
+    "blocks": 7128,
+    "fraction_out_of_range": 0.005309734513274336,
+    "codebooks": [
+      {
+        "layer": 1,
+        "size": 32,
+        "used": 29,
+        "utilization": 0.90625,
+        "perplexity": 10.9233091236215,
+        "max_share": 0.21927609427609426
+      },
+      {
+        "layer": 2,
+        "size": 64,
+        "used": 47,
+        "utilization": 0.734375,
+        "perplexity": 25.49166465746951,
+        "max_share": 0.09834455667789001
+      },
+      {
+        "layer": 3,
+        "size": 128,
+        "used": 87,
+        "utilization": 0.6796875,
+        "perplexity": 46.133025852683254,
+        "max_share": 0.06818181818181818
+      },
+      {
+        "layer": 4,
+        "size": 256,
+        "used": 153,
+        "utilization": 0.59765625,
+        "perplexity": 65.96546149395107,
+        "max_share": 0.07575757575757576
+      }
+    ],
+    "unique_tuples": 5016,
+    "mean_tokens_per_trip": 213.39453125,
+    "mean_blocks_per_trip": 27.84375,
+    "duration_mae_seconds": 2.598455443786062,
+    "duration_only_point_count_mae": 0.47320426487093153,
+    "reconstruction_alignment": "oracle original point counts and time anchors; duration-conditioned; no LLM generation",
+    "best_epoch": 3,
+    "git_revision": "08a5832da781d8e47a8a8574cb5167ffc2444caa",
+    "seed": 42,
+    "training_samples": 1024,
+    "validation_samples": 256,
+    "elapsed_seconds": 131.52820126898587,
+    "peak_gpu_memory_mib": 962.90625
+  },
+  "diagnostics": null,
+  "healthy": true
+}

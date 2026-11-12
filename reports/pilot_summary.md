@@ -10,12 +10,14 @@
 |chengdu|road|gps|train_kmeans|True|94.649|153.51|419|31 / 47 / 65 / 123|True|
 |chengdu|road|local_motion|train_kmeans|False|97.381|153.51|1855|24 / 31 / 57 / 86|True|
 |chengdu|road|gps|uniform|True|99.018|153.51|1|1 / 1 / 1 / 1|False|
+|chengdu|rule|local_motion|train_kmeans|False|68.381|213.39|5016|29 / 47 / 87 / 153|True|
 |porto|road8|gps|train_kmeans|True|61.610|228.61|438|32 / 54 / 65 / 106|True|
 |porto|road8|gps|uniform|True|60.340|228.61|1|1 / 1 / 1 / 1|False|
 |porto|road|gps|train_kmeans|False|57.165|227.25|583|11 / 28 / 55 / 95|False|
 |porto|road|gps|train_kmeans|True|63.085|227.25|405|32 / 50 / 72 / 94|True|
 |porto|road|local_motion|train_kmeans|False|47.320|227.25|3536|29 / 47 / 76 / 136|True|
 |porto|road|gps|uniform|True|58.091|227.25|1|1 / 1 / 1 / 1|False|
+|porto|rule|local_motion|train_kmeans|False|32.474|276.93|2993|23 / 46 / 84 / 147|True|
 
 ## 冻结诊断
 
