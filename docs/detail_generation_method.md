@@ -42,3 +42,7 @@ ACF：真实/生成分别按**连续相同opath观测段**划分，lag1..5只在
 ## 首次加载失败后的修正
 
 首批6次在head checkpoint载入前失败：保存的resolved config含`torch.__version__`的TorchVersion字符串子类，weights_only加载器拒绝。未生成任何GPS、未修改任何权重；保留原目录/日志并补全失败元数据。修正仅在严格加载上下文中允许已知TorchVersion元数据类型，不启用任意pickle加载；新增使用真实torch版本类型的save/reload回归测试。新配置后缀`_v2`仅改变experiment_id和output，训练源/生成文本/采样RNG/门槛均不变；旧6次失败继续入板。
+
+## v2数值检查失败后的设备对齐
+
+v2六组在1cm预设重放校验处停止，均保留。首条定位：Chengdu CPU相对原GPU最大3.289cm，Porto1.134cm；同checkpoint CUDA重放两城首条均逐坐标完全一致，point_counts相同。**不放宽1cm门槛**。v3显式device=cuda恢复原decoder设备；小头仍在CPU float32计算（hidden复制CPU）并用CPU generator42042，保持与训练实现一致。6组顺序共用空闲GPU7，不与LLM计时生成同卡并行。输出后缀_v3；除decoder设备/版本标记外，checkpoint/源文本/采样RNG/质量gate不变。每条都验证同一1cm容差并报告source_baseline_max_drift_m；这次参考是GPU重放而非上文原计划的CPU参考。GPU小时时长按本次整run保守记账，不假称重新生成LLM文本。

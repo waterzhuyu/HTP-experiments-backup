@@ -1,6 +1,7 @@
 """Replay frozen LLM token outputs through local detail heads without oracle lengths."""
 import argparse
 import json
+import os
 from pathlib import Path
 import pickle
 import time
@@ -29,7 +30,7 @@ def decode_detail(text,model,road_wkt,city,head,generator):
     live=[b for b in parse_blocks(text,model.quantizer.n_embed,model.code_prefixes) if b[1] is not None]
     gps=[];lines={};head.eval()
     for k,((road,_,_),n) in enumerate(zip(live,baseline['point_counts'],strict=True)):
-        x=hidden[0][k,:n];reset=torch.zeros(n,dtype=torch.bool,device=x.device);reset[0]=True
+        x=hidden[0][k,:n].to(next(head.parameters()).device);reset=torch.zeros(n,dtype=torch.bool,device=x.device);reset[0]=True
         # Token-generated points have the city cadence; blocks reset the AR process.
         draw=head.sample(x,torch.ones(n,device=x.device),reset,generator).cpu().numpy()*30
         fraction=increments[0][k,:n].cumsum(0).cpu().numpy()
@@ -88,7 +89,7 @@ def _run(cfg):
         raise ValueError('Head training source differs')
     if sha256(hr/'head.pt')!=hm['checkpoint_sha256'] or sha256(corpus/'corpus.pkl')!=sr['corpus_sha256']:raise ValueError('Source changed')
     if meta['mode']!='road':raise ValueError('Road decoder required')
-    model,cache,_=load_tokenizer_run(meta['tokenizer_run'],torch.device('cpu'))
+    model,cache,_=load_tokenizer_run(meta['tokenizer_run'],torch.device(cfg.get('device','cpu')))
     if sha256(Path(meta['tokenizer_run'])/'best.pt')!=meta['checkpoint_sha256']:raise ValueError('Tokenizer changed')
     frame=pd.read_csv(cfg['road_info'])
     if frame.geometry.tolist()!=cache['road_wkt'] or sha256(cfg['road_info'])!=hcfg['road_info_sha256']:raise ValueError('Static road map changed')
@@ -99,8 +100,9 @@ def _run(cfg):
     if len(generated)!=64 or any(not x['valid'] for x in generated):raise ValueError('Exactly64 valid frozen G samples required')
     resolved=dict(cfg,status='running',git_revision=rev,source_run=sr,head_training_run=hcfg,
         generated_sha256=sha256(source/'generated.pkl'),head_sha256=sha256(hr/'head.pt'),
-        seed=42,device='cpu',precision='float32',torch_version=torch.__version__,optimizer_steps=0,
-        cpu_gpu_baseline_tolerance_m=.01,reference_scope='Full native validation records are accessed only after text-only GPS decoding')
+        seed=42,device=cfg.get('device','cpu'),head_device='cpu',cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
+        precision='float32',torch_version=str(torch.__version__),optimizer_steps=0,
+        source_baseline_tolerance_m=.01,reference_scope='Full native validation records are accessed only after text-only GPS decoding')
     dump_json(out/'run.json',resolved)
     try:
         predictions=[];baselines=[];drift=[];generator=torch.Generator().manual_seed(cfg['sample_seed'])
@@ -108,21 +110,21 @@ def _run(cfg):
             p,b=decode_detail(row['generated_text'],model,cache['road_wkt'],cfg['city'],head,generator)
             old=row['decoded']
             for key in ['point_counts','opath','relative_time','emitted_route']:
-                if not np.array_equal(b[key],old[key]):raise ValueError('CPU baseline token support differs')
+                if not np.array_equal(b[key],old[key]):raise ValueError('Replay baseline token support differs')
             d=np.linalg.norm(project(b['gps'],cfg['city'])-project(old['gps'],cfg['city']),axis=1)
             drift.append(float(d.max()))
-            if drift[-1]>.01:raise ValueError('CPU/GPU baseline coordinate drift exceeds1cm')
+            if drift[-1]>.01:raise ValueError('Replay/source baseline coordinate drift exceeds1cm')
             predictions.append(p);baselines.append(b)
         # Ground truth is read for scoring only; it is not a decoder argument.
         records={int(r['index']):r for r in cache['data']['validation']};real=[records[x['index']] for x in generated]
         values=dict(proposed=metrics(real,predictions,cache['road_wkt'],cfg['city'],road_types),
             frozen_cartesian_baseline=metrics(real,baselines,cache['road_wkt'],cfg['city'],road_types),
-            successful=len(predictions),requested=64,cpu_gpu_baseline_max_drift_m=max(drift),
+            successful=len(predictions),requested=64,source_baseline_max_drift_m=max(drift),
             mean_generated_tokens=sm['generation']['mean_generated_tokens'],source_mean_generation_seconds=sm['generation']['mean_generation_seconds'],
             original_llm_runtime_not_remeasured=True,sample_seed=cfg['sample_seed'],elapsed_seconds=time.monotonic()-started)
         with open(out/'generated.pkl','wb') as f:pickle.dump(predictions,f)
         dump_json(out/'metrics.json',values);dump_json(out/'run.json',dict(resolved,status='completed',elapsed_seconds=values['elapsed_seconds']))
-        print(json.dumps({k:values[k] for k in ['successful','cpu_gpu_baseline_max_drift_m','elapsed_seconds']}),flush=True)
+        print(json.dumps({k:values[k] for k in ['successful','source_baseline_max_drift_m','elapsed_seconds']}),flush=True)
     except BaseException as exc:
         dump_json(out/'run.json',dict(resolved,status='failed',error=repr(exc),elapsed_seconds=time.monotonic()-started));raise
 

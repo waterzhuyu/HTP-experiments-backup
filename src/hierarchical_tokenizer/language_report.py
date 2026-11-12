@@ -17,7 +17,8 @@ def report(path):
         metrics['saved_projector_max_update_verified']=observed
     name=run.get('experiment_id','corpus_'+path.name)
     if run.get('kind')=='detail_generated_pilot':
-        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_generation --config configs/{name}.json"
+        visible=run.get('cuda_visible_devices') if run.get('device')=='cuda' else "''"
+        cmd=f"CUDA_VISIBLE_DEVICES={visible} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_generation --config configs/{name}.json"
         kind='冻结LLM实际生成token的细节头重解码；不输入真实点数/时间或encoder'
         changes=Path('docs/detail_generation_method.md').read_text()+'\n\n'+Path('docs/detail_training_method.md').read_text()
     elif run.get('kind')=='detail_head_pilot':

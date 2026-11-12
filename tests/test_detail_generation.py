@@ -10,9 +10,11 @@ from hierarchical_tokenizer.segments import serialize_blocks,duration_bin
 from hierarchical_tokenizer.token_decoder import decode_trajectory
 
 
-def test_detail_generation_no_reference_encoder_and_road_frame():
+@pytest.mark.parametrize('device',['cpu','cuda'])
+def test_detail_generation_no_reference_encoder_and_road_frame(device):
+    if device=='cuda' and not torch.cuda.is_available():pytest.skip('CUDA unavailable')
     torch.set_num_threads(2);torch.manual_seed(42)
-    model=BlockRQVAE(torch.randn(3,128),dropout=0,block_position=False,feature_mode='local_motion').eval()
+    model=BlockRQVAE(torch.randn(3,128),dropout=0,block_position=False,feature_mode='local_motion').to(device).eval()
     def forbidden(*args,**kwargs):raise AssertionError('Reference encoder called')
     model.encode=forbidden;model.latent=forbidden
     text=serialize_blocks([0,1,2],[[0]*4,None,[1]*4],[duration_bin(75),None,duration_bin(45)])
