@@ -1,0 +1,304 @@
+{
+  "run": {
+    "experiment_id": "pilot_chengdu_road8_kmeans_seed42",
+    "kind": "pilot_initialization_ablation",
+    "city": "chengdu",
+    "mode": "road8",
+    "quantizer_init": "train_kmeans",
+    "seed": 42,
+    "cache": "artifacts/data/chengdu/cache.pkl",
+    "output": "artifacts/pilot/chengdu_road8_kmeans_seed42",
+    "train_size": 1024,
+    "val_size": 256,
+    "epochs": 5,
+    "batch_size": 8,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "gradient_clip": 1,
+    "cpu_threads": 4,
+    "device": "cuda",
+    "git_revision": "f62216ec0bca818c3492410563587864195c9923",
+    "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+    "cuda_visible_devices": "6",
+    "torch_version": "2.12.1+cu130",
+    "deterministic_algorithms": false,
+    "status": "completed",
+    "elapsed_seconds": 107.01131100766361
+  },
+  "metrics": {
+    "gps_rmse_m": 104.94035325717732,
+    "along_road_rmse_m": 104.88667405561198,
+    "offset_rmse_m": 13.276981353759766,
+    "loss": 0.12870680214837193,
+    "points": 14125,
+    "blocks": 5157,
+    "fraction_out_of_range": 0.0,
+    "codebooks": [
+      {
+        "layer": 1,
+        "size": 32,
+        "used": 32,
+        "utilization": 1.0,
+        "perplexity": 28.49770762952589,
+        "max_share": 0.07562536358347877
+      },
+      {
+        "layer": 2,
+        "size": 64,
+        "used": 37,
+        "utilization": 0.578125,
+        "perplexity": 8.691834842441871,
+        "max_share": 0.5299592786503782
+      },
+      {
+        "layer": 3,
+        "size": 128,
+        "used": 64,
+        "utilization": 0.5,
+        "perplexity": 11.673822297788824,
+        "max_share": 0.39674229203025013
+      },
+      {
+        "layer": 4,
+        "size": 256,
+        "used": 119,
+        "utilization": 0.46484375,
+        "perplexity": 39.944445586255966,
+        "max_share": 0.10238510762070971
+      }
+    ],
+    "unique_tuples": 487,
+    "mean_tokens_per_trip": 159.5,
+    "mean_blocks_per_trip": 20.14453125,
+    "duration_mae_seconds": 3.709163284856814,
+    "duration_only_point_count_mae": 0.6625945317044794,
+    "reconstruction_alignment": "oracle original point counts and time anchors; duration-conditioned; no LLM generation",
+    "best_epoch": 4,
+    "git_revision": "f62216ec0bca818c3492410563587864195c9923",
+    "seed": 42,
+    "training_samples": 1024,
+    "validation_samples": 256,
+    "elapsed_seconds": 107.01074033789337,
+    "peak_gpu_memory_mib": 431.30712890625
+  },
+  "diagnostics": {
+    "diagnostic_git_revision": "8d288f2e64bbc3d63e25df4bd45cdfe18997cb41",
+    "training_git_revision": "f62216ec0bca818c3492410563587864195c9923",
+    "checkpoint": "artifacts/pilot/chengdu_road8_kmeans_seed42/best.pt",
+    "seed": 42,
+    "split": "same fixed validation; exploratory",
+    "training_added": 0,
+    "constant_gps_code_agreement_per_layer": [
+      1.0,
+      0.9988365328679465,
+      0.9740159007174714,
+      0.9197207678883071
+    ],
+    "constant_gps_full_tuple_agreement": 0.9181694783789025,
+    "original": {
+      "gps_rmse_m": 104.94035325717732,
+      "along_road_rmse_m": 104.88667405561198,
+      "offset_rmse_m": 13.276981353759766,
+      "loss": 0.12870680214837193,
+      "points": 14125,
+      "blocks": 5157,
+      "fraction_out_of_range": 0.0,
+      "codebooks": [
+        {
+          "layer": 1,
+          "size": 32,
+          "used": 32,
+          "utilization": 1.0,
+          "perplexity": 28.49770762952589,
+          "max_share": 0.07562536358347877
+        },
+        {
+          "layer": 2,
+          "size": 64,
+          "used": 37,
+          "utilization": 0.578125,
+          "perplexity": 8.691834842441871,
+          "max_share": 0.5299592786503782
+        },
+        {
+          "layer": 3,
+          "size": 128,
+          "used": 64,
+          "utilization": 0.5,
+          "perplexity": 11.673822297788824,
+          "max_share": 0.39674229203025013
+        },
+        {
+          "layer": 4,
+          "size": 256,
+          "used": 119,
+          "utilization": 0.46484375,
+          "perplexity": 39.944445586255966,
+          "max_share": 0.10238510762070971
+        }
+      ],
+      "unique_tuples": 487,
+      "mean_tokens_per_trip": 159.5,
+      "mean_blocks_per_trip": 20.14453125,
+      "duration_mae_seconds": 3.709163284856814,
+      "duration_only_point_count_mae": 0.6625945317044794,
+      "reconstruction_alignment": "oracle original point counts and time anchors; duration-conditioned; no LLM generation"
+    },
+    "shuffled_patterns": {
+      "gps_rmse_m": 111.46049810430253,
+      "along_road_rmse_m": 111.57714430765851,
+      "offset_rmse_m": 13.271341323852539,
+      "loss": 0.13092000712640584,
+      "points": 14125,
+      "blocks": 5157,
+      "fraction_out_of_range": 0.0,
+      "codebooks": [
+        {
+          "layer": 1,
+          "size": 32,
+          "used": 32,
+          "utilization": 1.0,
+          "perplexity": 28.49770762952589,
+          "max_share": 0.07562536358347877
+        },
+        {
+          "layer": 2,
+          "size": 64,
+          "used": 37,
+          "utilization": 0.578125,
+          "perplexity": 8.691834842441871,
+          "max_share": 0.5299592786503782
+        },
+        {
+          "layer": 3,
+          "size": 128,
+          "used": 64,
+          "utilization": 0.5,
+          "perplexity": 11.673822297788824,
+          "max_share": 0.39674229203025013
+        },
+        {
+          "layer": 4,
+          "size": 256,
+          "used": 119,
+          "utilization": 0.46484375,
+          "perplexity": 39.944445586255966,
+          "max_share": 0.10238510762070971
+        }
+      ],
+      "unique_tuples": 487,
+      "mean_tokens_per_trip": 159.5,
+      "mean_blocks_per_trip": 20.14453125,
+      "duration_mae_seconds": 3.709163284856814,
+      "duration_only_point_count_mae": 0.6625945317044794,
+      "reconstruction_alignment": "oracle original point counts and time anchors; duration-conditioned; no LLM generation"
+    },
+    "constant_gps": {
+      "gps_rmse_m": 104.93733724989073,
+      "along_road_rmse_m": 104.88370153416747,
+      "offset_rmse_m": 13.276993751525879,
+      "loss": 0.12870273063890636,
+      "points": 14125,
+      "blocks": 5157,
+      "fraction_out_of_range": 0.0,
+      "codebooks": [
+        {
+          "layer": 1,
+          "size": 32,
+          "used": 32,
+          "utilization": 1.0,
+          "perplexity": 28.49770762952589,
+          "max_share": 0.07562536358347877
+        },
+        {
+          "layer": 2,
+          "size": 64,
+          "used": 37,
+          "utilization": 0.578125,
+          "perplexity": 8.681467965859849,
+          "max_share": 0.5303471010277293
+        },
+        {
+          "layer": 3,
+          "size": 128,
+          "used": 63,
+          "utilization": 0.4921875,
+          "perplexity": 11.756957055043767,
+          "max_share": 0.3948031801434943
+        },
+        {
+          "layer": 4,
+          "size": 256,
+          "used": 120,
+          "utilization": 0.46875,
+          "perplexity": 39.16270544907865,
+          "max_share": 0.1113050222997867
+        }
+      ],
+      "unique_tuples": 473,
+      "mean_tokens_per_trip": 159.5,
+      "mean_blocks_per_trip": 20.14453125,
+      "duration_mae_seconds": 3.709163284856814,
+      "duration_only_point_count_mae": 0.6625945317044794,
+      "reconstruction_alignment": "oracle original point counts and time anchors; duration-conditioned; no LLM generation"
+    },
+    "duration_only": {
+      "gps_rmse_m": 118.71404959754375,
+      "along_road_rmse_m": 118.93794706725113,
+      "offset_rmse_m": 13.28195571899414,
+      "loss": 0.12519979337230325,
+      "points": 14125,
+      "blocks": 5157,
+      "fraction_out_of_range": 0.009345132743362832,
+      "codebooks": [
+        {
+          "layer": 1,
+          "size": 32,
+          "used": 32,
+          "utilization": 1.0,
+          "perplexity": 28.49770762952589,
+          "max_share": 0.07562536358347877
+        },
+        {
+          "layer": 2,
+          "size": 64,
+          "used": 37,
+          "utilization": 0.578125,
+          "perplexity": 8.691834842441871,
+          "max_share": 0.5299592786503782
+        },
+        {
+          "layer": 3,
+          "size": 128,
+          "used": 64,
+          "utilization": 0.5,
+          "perplexity": 11.673822297788824,
+          "max_share": 0.39674229203025013
+        },
+        {
+          "layer": 4,
+          "size": 256,
+          "used": 119,
+          "utilization": 0.46484375,
+          "perplexity": 39.944445586255966,
+          "max_share": 0.10238510762070971
+        }
+      ],
+      "unique_tuples": 487,
+      "mean_tokens_per_trip": 159.5,
+      "mean_blocks_per_trip": 20.14453125,
+      "duration_mae_seconds": 3.709163284856814,
+      "duration_only_point_count_mae": 0.6625945317044794,
+      "reconstruction_alignment": "duration-code counts (clamped to 200); city cadence; linear fraction/offset interpolation onto reference timestamps solely for scoring; endpoint hold beyond generated support"
+    },
+    "duration_only_count_clip_fraction": 0.0,
+    "gps_rmse_relative_changes": {
+      "shuffled_patterns": 0.062131912507920495,
+      "constant_gps": -2.874020520204912e-05,
+      "duration_only": 0.1312526203014701
+    },
+    "elapsed_seconds": 18.613185822963715,
+    "peak_gpu_memory_mib": 241.40380859375
+  },
+  "healthy": true
+}
