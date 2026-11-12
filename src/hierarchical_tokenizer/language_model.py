@@ -35,6 +35,6 @@ def attach_lora(model,new_ids):
 
 def chat_prompt_ids(tokenizer,text):
     ids=tokenizer.apply_chat_template([{'role':'user','content':text}],tokenize=True,
-        add_generation_prompt=True,enable_thinking=False)
+        add_generation_prompt=True,enable_thinking=False,return_dict=False)
     if not isinstance(ids,list) or not all(isinstance(i,int) for i in ids):raise TypeError('Chat template did not return IDs')
     return ids

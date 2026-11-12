@@ -1,0 +1,87 @@
+{
+  "run": {
+    "git_revision": "41cd2a988db61b8b51d67082aa09fab9404d7394",
+    "status": "completed",
+    "seed": 42,
+    "city": "porto",
+    "tokenizer_run": "artifacts/pilot/porto_road8_motion_aux_seed42",
+    "tokenizer_training_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+    "checkpoint_sha256": "4c279aad047b897b6c65c873c87c09d4f79dbfba3a258c22ff8cfca5412c7cb4",
+    "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+    "tokenizer_config": {
+      "experiment_id": "pilot_porto_road8_motion_aux_seed42",
+      "kind": "pilot_h2_segmentation_control",
+      "city": "porto",
+      "mode": "road8",
+      "quantizer_init": "train_kmeans",
+      "block_position": false,
+      "seed": 42,
+      "cache": "artifacts/data/porto/cache.pkl",
+      "output": "artifacts/pilot/porto_road8_motion_aux_seed42",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1,
+      "cpu_threads": 4,
+      "device": "cuda",
+      "feature_mode": "local_motion",
+      "motion_aux_weight": 1.0,
+      "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+      "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+      "prior_sha256": null,
+      "cuda_visible_devices": "6",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "status": "completed",
+      "elapsed_seconds": 115.18090795911849
+    },
+    "cuda_visible_devices": "7",
+    "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+    "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+    "prompt_allowlist": [
+      "city",
+      "departure time",
+      "day type",
+      "trip type",
+      "complete route"
+    ],
+    "num_roads": 10537,
+    "sizes": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "prefixes": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "mode": "road8",
+    "model_updates": 0,
+    "elapsed_seconds": 11.273319847881794
+  },
+  "metrics": {
+    "summary": {
+      "train": {
+        "samples": 1024,
+        "mean_answer_tokens": 240.5732421875,
+        "max_answer_tokens": 614
+      },
+      "validation": {
+        "samples": 256,
+        "mean_answer_tokens": 228.61328125,
+        "max_answer_tokens": 591
+      }
+    },
+    "corpus_sha256": "ec258705e84e60991a0f818097d1b1f121baec325c24b262c23214db27900b23",
+    "elapsed_seconds": 11.272961722686887
+  },
+  "command": "CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.language_data --run artifacts/pilot/porto_road8_motion_aux_seed42 --output artifacts/language_data/porto_road8_seed42",
+  "output": "artifacts/language_data/porto_road8_seed42",
+  "kind": "冻结语料提取；全部token语法可解析不代表模型生成有效"
+}

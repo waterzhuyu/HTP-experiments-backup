@@ -1,0 +1,17 @@
+{
+  "experiment_id": "sft_chengdu_road_seed42",
+  "kind": "h2_given_route_g_only_pilot",
+  "city": "chengdu",
+  "seed": 42,
+  "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+  "corpus": "artifacts/language_data/chengdu_road_seed42",
+  "output": "artifacts/language/sft_chengdu_road_seed42",
+  "train_size": 1024,
+  "val_size": 64,
+  "generation_samples": 64,
+  "epochs": 1,
+  "accumulation_steps": 8,
+  "learning_rate": 0.0002,
+  "max_context": 4096,
+  "max_new_tokens": 2048
+}

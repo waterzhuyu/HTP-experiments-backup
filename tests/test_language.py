@@ -38,6 +38,19 @@ def test_answer_and_padding_mask():
     assert batch['attention_mask'].tolist()==[[1]*6,[1,1,1,0,0,0]]
 
 
+def test_chat_prompt_returns_ids_with_transformers5_dict_default():
+    from tokenizers import Tokenizer
+    from tokenizers.models import WordLevel
+    from tokenizers.pre_tokenizers import Whitespace
+    from transformers import PreTrainedTokenizerFast
+    from hierarchical_tokenizer.language_model import chat_prompt_ids
+    backend=Tokenizer(WordLevel({'[UNK]':0,'user':1,'hello':2,'assistant':3},unk_token='[UNK]'))
+    backend.pre_tokenizer=Whitespace()
+    tokenizer=PreTrainedTokenizerFast(tokenizer_object=backend,unk_token='[UNK]')
+    tokenizer.chat_template="{% for m in messages %}{{ m['role'] }} {{ m['content'] }} {% endfor %}{% if add_generation_prompt %}assistant{% endif %}"
+    assert chat_prompt_ids(tokenizer,'hello')==[1,2,3]
+
+
 def test_condition_excludes_observed_lengths_and_end_time():
     from hierarchical_tokenizer.language_data import generation_condition,generation_prompt
     from test_contracts import record
