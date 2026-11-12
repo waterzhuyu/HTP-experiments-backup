@@ -1,0 +1,99 @@
+{
+  "status": "completed",
+  "experiment_id": "prior_full_porto_20261113",
+  "git_revision": "6185c76abdc8321baf915181d4287c131aec0120",
+  "city": "porto",
+  "command": "uv run python -m hierarchical_tokenizer.priors_full --cache artifacts/data/porto/cache.pkl --data-root /workspace/guozuyu/htp_data/traj_data/porto --output artifacts/priors_full/porto",
+  "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+  "source_hashes": {
+    "traj.parquet": "975b521e929bc248bc5534718a6a043f56d918c546ed6fe5109eb9161bcb45e8",
+    "train_index.npy": "3c833f86cef5ab822d7b67fd8b127e8fa63d46a7ee16876632add0bdd7dabe47",
+    "test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+    "rn/edge_info.csv": "021ac689cf64afcd8a695af70a8b21a75139db375e9d59ec4ff458537cf0eaf5"
+  },
+  "prior_sha256": "99c97daa213a9e313b65fc4bc735ed987bbcbcda596fe11f159a10b10ef0a301",
+  "fit_rows_sha256": "2cf8fe04217c28846afe02f350ff975b201a02706ef52644b50e5ff740fce40a",
+  "fit_traj_ids_sha256": "2cf8fe04217c28846afe02f350ff975b201a02706ef52644b50e5ff740fce40a",
+  "timezone": "Europe/Lisbon",
+  "road_type_column": "highway_type",
+  "types": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+  ],
+  "strength": 20.0,
+  "floor_mps": 1.0,
+  "ceiling_mps": 60.0,
+  "split_seed": 20261113,
+  "held_out_user_count": 22,
+  "official_train_rows": 537993,
+  "eligible_rows": 513770,
+  "retained_rows": 513770,
+  "pilot_train_rows_included": 1024,
+  "pilot_validation_rows_used": 0,
+  "held_out_users_used": 0,
+  "official_test_records_used": false,
+  "parquet_batch_scan_contains_official_test_rows": true,
+  "rejected_rows": {},
+  "total_intervals": 21524487,
+  "rejected_intervals": 0,
+  "global_mean_mps": 7.597601073944087,
+  "global_free_flow_p85_mps": 14.907987384161776,
+  "training_interval_coverage": {
+    "accepted_intervals": 21524487,
+    "road_bin_below20_fraction": 0.0969284424757719,
+    "road_component_weight_mean": 0.8196858561371015
+  },
+  "pilot_train_coverage": {
+    "intervals": 43900,
+    "road_bin_unseen_fraction": 0.0,
+    "road_bin_below20_fraction": 0.0965375854214123,
+    "class_bin_unseen_fraction": 0.0,
+    "road_unseen_fraction": 0.0,
+    "road_bin_count_quantiles": [
+      1.0,
+      190.0,
+      1084.0,
+      3502.0,
+      7799.0
+    ],
+    "typical_mps_quantiles": [
+      1.0,
+      1.6509083795547486,
+      6.1538848876953125,
+      23.665571212768555,
+      25.999553680419922
+    ],
+    "road_component_weight_mean": 0.8190922666929112,
+    "time_bins_seen": 96
+  },
+  "validation_coverage": {
+    "intervals": 10809,
+    "road_bin_unseen_fraction": 0.005458414284392636,
+    "road_bin_below20_fraction": 0.0852067721343325,
+    "class_bin_unseen_fraction": 0.0,
+    "road_unseen_fraction": 0.0,
+    "road_bin_count_quantiles": [
+      0.0,
+      220.0,
+      1146.0,
+      2697.0,
+      7799.0
+    ],
+    "typical_mps_quantiles": [
+      1.0,
+      1.7599869966506958,
+      5.843200206756592,
+      23.368505477905273,
+      25.999553680419922
+    ],
+    "road_component_weight_mean": 0.8323219616410678,
+    "time_bins_seen": 85
+  },
+  "elapsed_seconds": 220.8578310124576
+}
