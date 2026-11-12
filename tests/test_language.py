@@ -1,0 +1,97 @@
+import inspect
+import numpy as np
+import pytest
+import torch
+
+from hierarchical_tokenizer.language_codec import RouteGrammar,special_tokens,supervised_sequence,pad_supervised
+from hierarchical_tokenizer.segments import serialize_blocks
+
+
+def grammar(route,mode='road'):
+    return RouteGrammar(route,{t:i for i,t in enumerate(special_tokens(3))},mode=mode)
+
+
+def test_grammar_repeats_empty_and_rejections():
+    text=serialize_blocks([0,1,2,0],[[1,2,3,4],None,[0,0,0,0],[1,1,1,1]],[2,None,3,4])
+    g=grammar([0,1,2,0]);ids=g.validate(text)
+    for i,token in enumerate(ids):assert token in g.allowed(ids[:i])
+    assert g.allowed(ids)==[]
+    with pytest.raises(ValueError):g.validate(text.replace('<road_1>','<road_2>'))
+    with pytest.raises(ValueError):g.validate(text.replace('<end>',''))
+    with pytest.raises(ValueError):g.validate(text+'<end>')
+    with pytest.raises(ValueError):grammar([0,1]).validate(serialize_blocks([0,1],[None,None],[None,None]))
+    with pytest.raises(ValueError):grammar([0,0])
+
+
+def test_road8_extra_blocks_bounded_without_gold_counts():
+    text=serialize_blocks([0,0,1],[[0]*4,[1]*4,None],[2,2,None])
+    grammar([0,1],'road8').validate(text)
+    with pytest.raises(ValueError):grammar([0,1]).validate(text)
+    with pytest.raises(ValueError):grammar([0],'road8').validate(serialize_blocks([0]*26,[[0]*4]*26,[2]*26))
+    grammar([0],'road8').validate(serialize_blocks([0]*25,[[0]*4]*25,[2]*25))
+
+
+def test_answer_and_padding_mask():
+    a=supervised_sequence([3,4,5],[6,7],2);b=supervised_sequence([3],[7],2)
+    batch=pad_supervised([a,b],0)
+    assert batch['labels'].tolist()==[[-100,-100,-100,6,7,2],[-100,7,2,-100,-100,-100]]
+    assert batch['attention_mask'].tolist()==[[1]*6,[1,1,1,0,0,0]]
+
+
+def test_condition_excludes_observed_lengths_and_end_time():
+    from hierarchical_tokenizer.language_data import generation_condition,generation_prompt
+    from test_contracts import record
+    r=record();a=generation_condition(r,'porto');r['time'][-1]+=999999;r['gps']=r['gps'][:2]
+    assert a==generation_condition(r,'porto')
+    assert set(a)=={'city','start_time','day_type','trip_type','route'}
+    assert 'Trip type: 0' in generation_prompt(a)
+
+
+def test_token_only_decode_never_encodes_or_accepts_reference():
+    from hierarchical_tokenizer.token_decoder import decode_trajectory
+    from hierarchical_tokenizer.model import BlockRQVAE
+    from hierarchical_tokenizer.segments import duration_bin
+    torch.set_num_threads(2);torch.manual_seed(42)
+    model=BlockRQVAE(torch.randn(3,128),dropout=0,block_position=False,feature_mode='local_motion')
+    def forbidden(*args,**kwargs):raise AssertionError('Encoder must not run during GPS generation')
+    model.encode=forbidden;model.latent=forbidden
+    text=serialize_blocks([0,1,2],[[0]*4,None,[1]*4],[duration_bin(75),None,duration_bin(45)])
+    out=decode_trajectory(text,model,['LINESTRING (-8.621 41.16, -8.618 41.16)']*3,'porto')
+    assert len(out['gps'])==sum(out['point_counts']) and np.isfinite(out['gps']).all()
+    assert (np.diff(out['relative_time'])>0).all()
+    assert set(out['opath'])=={0,2} and out['emitted_route'].tolist()==[0,1,2]
+    assert set(inspect.signature(decode_trajectory).parameters)=={'text','model','road_wkt','city','mode'}
+
+
+def test_new_rows_tied_gradient_frozen_base_and_save_reload(tmp_path):
+    from transformers import Qwen3Config,Qwen3ForCausalLM
+    from peft import PeftModel
+    from hierarchical_tokenizer.language_model import resize_and_initialize,attach_lora
+    torch.set_num_threads(2);torch.manual_seed(42)
+    cfg=Qwen3Config(vocab_size=32,hidden_size=32,intermediate_size=64,num_hidden_layers=1,
+        num_attention_heads=4,num_key_value_heads=2,head_dim=8,tie_word_embeddings=True,
+        attention_dropout=0.,pad_token_id=0,eos_token_id=2)
+    base=Qwen3ForCausalLM(cfg);original={k:v.clone() for k,v in base.state_dict().items()}
+    old_rows=base.get_input_embeddings().weight[:24].detach().clone()
+    # IDs 24..31 overlap original padded rows; all must be newly initialized/trainable.
+    ids=list(range(24,40));resize_and_initialize(base,40,ids)
+    torch.testing.assert_close(old_rows,base.get_input_embeddings().weight[:24])
+    model=attach_lora(base,ids)
+    x=torch.tensor([[4,25,26,27,28]])
+    opt=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=.01)
+    model.train();out=model(input_ids=x,labels=torch.tensor([[-100,-100,26,27,28]]));out.loss.backward()
+    rows=[p for n,p in model.named_parameters() if 'trainable_tokens_delta' in n]
+    assert len(rows)==1 and rows[0].grad.abs().sum()>0
+    # Output gradient must reach a new token absent from input IDs too.
+    assert rows[0].grad[-1].abs().sum()>0
+    assert base.get_input_embeddings().original_module.weight.grad is None
+    opt.step();model.eval()
+    with torch.no_grad():expected=model(input_ids=x).logits
+    model.save_pretrained(tmp_path/'adapter',save_embedding_layers=False)
+    fresh_cfg=Qwen3Config(**{**cfg.to_dict(),'vocab_size':32})
+    fresh=Qwen3ForCausalLM(fresh_cfg);fresh.load_state_dict(original)
+    resize_and_initialize(fresh,40,ids,seed=999)
+    loaded=PeftModel.from_pretrained(fresh,tmp_path/'adapter').eval()
+    with torch.no_grad():actual=loaded(input_ids=x).logits
+    torch.testing.assert_close(expected,actual,rtol=1e-5,atol=1e-6)
+    torch.testing.assert_close(old_rows,loaded.get_input_embeddings().original_module.weight[:24])
