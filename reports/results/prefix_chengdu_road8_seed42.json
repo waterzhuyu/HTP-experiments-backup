@@ -1,0 +1,164 @@
+{
+  "run": {
+    "experiment_id": "prefix_chengdu_road8_seed42",
+    "status": "completed",
+    "git_revision": "02b0cd9707d9cb8d6915a18eff01b33e2cdbb629",
+    "seed": 42,
+    "device": "cpu",
+    "cuda_visible_devices": "",
+    "tokenizer_run": "artifacts/pilot/chengdu_road8_motion_aux_seed42",
+    "tokenizer_config": {
+      "experiment_id": "pilot_chengdu_road8_motion_aux_seed42",
+      "kind": "pilot_h2_segmentation_control",
+      "city": "chengdu",
+      "mode": "road8",
+      "quantizer_init": "train_kmeans",
+      "block_position": false,
+      "seed": 42,
+      "cache": "artifacts/data/chengdu/cache.pkl",
+      "output": "artifacts/pilot/chengdu_road8_motion_aux_seed42",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1,
+      "cpu_threads": 4,
+      "device": "cuda",
+      "feature_mode": "local_motion",
+      "motion_aux_weight": 1.0,
+      "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+      "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+      "prior_sha256": null,
+      "cuda_visible_devices": "5",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "status": "completed",
+      "elapsed_seconds": 113.55997972935438
+    },
+    "checkpoint_sha256": "a6dd805f80ca95ac382cff82f106888610e3aa615a596298aacfe9c4369519d0",
+    "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+    "split": "same 1024 TRAIN / 256 user-heldout validation; exploratory; official test excluded",
+    "raw_crop": "retain first floor(0.8*N) GPS observations, aligned arrays and cpath only through last observed occurrence; recompute blocks/features/duration from raw prefix",
+    "task": "destination=last observed road of full trip; next_road=next cpath occurrence after last observed prefix occurrence; absent next road excluded only from next-road task",
+    "tokenizer_frozen": true,
+    "GPS_decode": false,
+    "LLM_training": false,
+    "leakage_limit": "Upstream map matching used whole trips; this controls encoder/prefix input leakage, not the map-matching pipeline",
+    "classifier": "TRAIN-only StandardScaler+balanced LogisticRegression C1/lbfgs/max_iter2000/tol1e-4/seed42",
+    "pre_registered_gate": "exploratory H1/H2 content probe, no original HTP gate claimed",
+    "elapsed_seconds": 28.00726191326976
+  },
+  "metrics": {
+    "tasks": {
+      "destination": {
+        "scores": {
+          "last_observed_road": {
+            "acc1": 0.0546875,
+            "acc5": 0.0546875,
+            "samples": 256,
+            "destination_error_m": 747.050279242669
+          },
+          "train_frequency": {
+            "acc1": 0.0,
+            "acc5": 0.0078125,
+            "samples": 256,
+            "destination_error_m": 4713.547740702641
+          },
+          "R": {
+            "acc1": 0.03125,
+            "acc5": 0.0546875,
+            "samples": 256,
+            "destination_error_m": 2170.4166872454675
+          },
+          "P": {
+            "acc1": 0.0,
+            "acc5": 0.0078125,
+            "samples": 256,
+            "destination_error_m": 6429.672703932239
+          },
+          "R_P": {
+            "acc1": 0.0234375,
+            "acc5": 0.05859375,
+            "samples": 256,
+            "destination_error_m": 2546.265937252838
+          },
+          "R_T": {
+            "acc1": 0.03125,
+            "acc5": 0.05859375,
+            "samples": 256,
+            "destination_error_m": 2211.976183032702
+          },
+          "R_T_P": {
+            "acc1": 0.0234375,
+            "acc5": 0.05859375,
+            "samples": 256,
+            "destination_error_m": 2548.614489260735
+          }
+        },
+        "train_samples": 1024,
+        "validation_samples": 256,
+        "train_target_classes": 860,
+        "validation_seen_target_fraction": 0.21484375,
+        "last_road_already_target_fraction": 0.0546875,
+        "R_P_minus_R_acc1_pp": -0.78125,
+        "R_T_P_minus_R_T_acc1_pp": -0.78125
+      },
+      "next_road": {
+        "scores": {
+          "last_observed_road": {
+            "acc1": 0.0,
+            "acc5": 0.0,
+            "samples": 242
+          },
+          "train_frequency": {
+            "acc1": 0.008264462809917356,
+            "acc5": 0.01652892561983471,
+            "samples": 242
+          },
+          "R": {
+            "acc1": 0.024793388429752067,
+            "acc5": 0.05785123966942149,
+            "samples": 242
+          },
+          "P": {
+            "acc1": 0.0,
+            "acc5": 0.0,
+            "samples": 242
+          },
+          "R_P": {
+            "acc1": 0.024793388429752067,
+            "acc5": 0.06611570247933884,
+            "samples": 242
+          },
+          "R_T": {
+            "acc1": 0.028925619834710745,
+            "acc5": 0.05371900826446281,
+            "samples": 242
+          },
+          "R_T_P": {
+            "acc1": 0.024793388429752067,
+            "acc5": 0.07024793388429752,
+            "samples": 242
+          }
+        },
+        "train_samples": 982,
+        "validation_samples": 242,
+        "train_target_classes": 875,
+        "validation_seen_target_fraction": 0.19008264462809918,
+        "last_road_already_target_fraction": 0.0,
+        "R_P_minus_R_acc1_pp": 0.0,
+        "R_T_P_minus_R_T_acc1_pp": -0.4132231404958678
+      }
+    },
+    "elapsed_seconds": 28.00726191326976,
+    "mean_prefix_points": 43.73046875,
+    "pooling": "mean cpath Node2Vec (incl EMPTY) / nonempty block full-RQ q64; T=log1p(prefix point count, cpath count, seconds, mean/std dt)",
+    "destination_location": "mean of static predicted road polyline vertices in lon/lat; haversine to true final observed GPS",
+    "top5": "at most 5 TRAIN-supported road classes; last-road baseline supplies only one, so acc5=acc1"
+  },
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.prefix_probe --run artifacts/pilot/chengdu_road8_motion_aux_seed42 --output artifacts/prefix_probes/prefix_chengdu_road8_seed42 --device cpu",
+  "output": "artifacts/prefix_probes/prefix_chengdu_road8_seed42",
+  "kind": "先裁原始GPS再编码的冻结前缀线性probe；map matching仍来自完整trip"
+}
