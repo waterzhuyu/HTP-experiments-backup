@@ -35,6 +35,17 @@ def ablate_content(batch, feature_mode="gps"):
     return altered
 
 
+def block_motion_target(record, indices):
+    """Assign each observed backward interval to the block of its endpoint."""
+    idx=np.asarray(indices);valid=idx[idx>0]
+    if not len(valid):return np.zeros(2,dtype=np.float32),0.
+    dt=record["time"][valid]-record["time"][valid-1]
+    if np.any(dt<=0):raise ValueError("Motion target requires positive seconds")
+    speed=record["speed"][valid];seconds=float(dt.sum())
+    target=np.array([np.sum(speed*dt)/seconds/15.,np.sum(dt*(speed<=.5))/seconds],dtype=np.float32)
+    return target,seconds
+
+
 def make_blocks(record, mode, city):
     blocks = []
     default_dt = 15.0 if city == "porto" else 10.0
@@ -49,11 +60,13 @@ def make_blocks(record, mode, city):
         next_t = record["time"][idx[-1]+1] if idx[-1]+1 < len(record["time"]) else times[-1]+default_dt
         seconds = float(next_t-times[0])
         frac = record["fraction"][idx]
+        motion_target,motion_seconds=block_motion_target(record,idx)
         blocks.append(dict(road=road, indices=idx, empty=False,
             gps=record["gps"][idx], target_percent=np.r_[frac[0],np.diff(frac)].astype(np.float32),
             dxy=(record["dxy_m"][idx]/30).astype(np.float32),
             duration=duration_bin(seconds), seconds=seconds,
-            times=times, reference_gps=record["gps"][idx]))
+            times=times, reference_gps=record["gps"][idx],
+            motion_target=motion_target,motion_seconds=motion_seconds))
     return blocks
 
 
@@ -87,6 +100,8 @@ def collate(records, mode, city, road_geo, feature_mode="gps"):
     geo=torch.nn.utils.rnn.pad_sequence(geos,batch_first=True)
     geo=(geo-torch.tensor(lo,dtype=torch.float32))/torch.tensor(hi-lo,dtype=torch.float32)
     return dict(x=x,lengths=lengths,percent=percent,dxy=dxy,roads=roads,
+        motion_target=torch.tensor(np.stack([b["motion_target"] for b in live])),
+        motion_seconds=torch.tensor([b["motion_seconds"] for b in live],dtype=torch.float32),
         road_geo=geo,road_geo_lengths=geo_lengths,
         owner=torch.tensor(owner),slot=torch.tensor(slot),
         segment_lengths=torch.tensor([len(b) for b in all_blocks]),

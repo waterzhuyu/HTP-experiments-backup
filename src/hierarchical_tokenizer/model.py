@@ -31,7 +31,7 @@ def sinusoidal(n, dim, device):
 
 
 class BlockRQVAE(nn.Module):
-    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps"):
+    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps",motion_aux_weight=0.):
         super().__init__()
         self.block_position=block_position
         self.encoder=unet.Encoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout)
@@ -52,6 +52,12 @@ class BlockRQVAE(nn.Module):
         if feature_mode=="local_motion":
             with torch.random.fork_rng(devices=[]):self.encoder.conv_in=nn.Linear(6,64)
         elif feature_mode!="gps":raise ValueError(feature_mode)
+        if not math.isfinite(motion_aux_weight) or motion_aux_weight<0:raise ValueError("Invalid auxiliary weight")
+        self.motion_aux_weight=float(motion_aux_weight)
+        if motion_aux_weight>0:
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(torch.initial_seed()+10000)
+                self.motion_head=nn.Sequential(nn.Linear(64,64),nn.SiLU(),nn.Linear(64,2))
 
     def contextualize(self,z,batch):
         b=len(batch["segment_lengths"]); s=batch["segment_count"]
@@ -94,6 +100,12 @@ class BlockRQVAE(nn.Module):
         percent,dxy,mask=self.decode(quant,batch,lens,parities)
         ploss=F.mse_loss(percent[mask],batch["percent"][mask])
         dloss=F.mse_loss(dxy[mask],batch["dxy"][mask])
-        return dict(loss=ploss+dloss+qloss,percent_loss=ploss,dxy_loss=dloss,
-            quant_loss=qloss,percent=percent,dxy=dxy,mask=mask,codes=codes,info=info)
+        mloss=quant.sum()*0;motion=None
+        if self.motion_aux_weight>0:
+            motion=self.motion_head(quant)
+            valid=batch["motion_seconds"]>0
+            if valid.any():mloss=F.mse_loss(motion[valid],batch["motion_target"][valid])
+        return dict(loss=ploss+dloss+qloss+self.motion_aux_weight*mloss,
+            percent_loss=ploss,dxy_loss=dloss,quant_loss=qloss,motion_aux_loss=mloss,
+            motion_prediction=motion,percent=percent,dxy=dxy,mask=mask,codes=codes,info=info)
 

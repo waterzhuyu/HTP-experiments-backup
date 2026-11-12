@@ -41,9 +41,20 @@ def evaluate(model,loader,device,lines,city,save_tokens=False):
     square,along_square,offset_square,total,nblocks=0.,0.,0.,0,0
     code_list=[]; token_counts=[]; tokens=[]; losses=[]
     duration_abs=[]; count_abs=[]; fraction_invalid=0
+    motion_abs=[];motion_trip_abs=[]
     for cpu in loader:
         batch=device_batch(cpu,device)
         out=model(batch)
+        if out.get("motion_prediction") is not None:
+            motion=out["motion_prediction"].cpu().numpy();target=cpu["motion_target"].numpy()
+            weight=cpu["motion_seconds"].numpy();valid=weight>0
+            if valid.any():motion_abs.append(np.abs(motion[valid]-target[valid])*np.array([15.,1.]))
+            for owner in range(len(cpu["records"])):
+                select=(cpu["owner"].numpy()==owner)&valid
+                if not select.any():continue
+                pred=np.average(motion[select],axis=0,weights=weight[select])
+                true=np.average(target[select],axis=0,weights=weight[select])
+                motion_trip_abs.append(np.abs(pred-true)*np.array([15.,1.]))
         pred=out["percent"].cpu().numpy(); offsets=out["dxy"].cpu().numpy()*30
         codes=out["codes"].cpu().numpy(); code_list.append(codes)
         losses.append(float(out["loss"]))
@@ -92,6 +103,11 @@ def evaluate(model,loader,device,lines,city,save_tokens=False):
         duration_mae_seconds=float(np.mean(duration_abs)),
         duration_only_point_count_mae=float(np.mean(count_abs)),
         reconstruction_alignment="oracle original point counts and time anchors; duration-conditioned; no LLM generation")
+    if motion_abs:
+        metrics["motion_auxiliary"]={
+            "block_mae_speed_mps_stop_fraction":np.concatenate(motion_abs).mean(0).tolist(),
+            "trip_mae_speed_mps_stop_fraction":np.stack(motion_trip_abs).mean(0).tolist(),
+            "aggregation":"true backward interval seconds; auxiliary targets not supplied to encoder or decoder"}
     return metrics,tokens
 
 
@@ -123,7 +139,8 @@ def run(config):
     device=torch.device(config["device"])
     model=BlockRQVAE(cache["road_emb"],context_layers=2,dropout=0.1,
                     block_position=config.get("block_position",True),
-                    feature_mode=config.get("feature_mode","gps")).to(device)
+                    feature_mode=config.get("feature_mode","gps"),
+                    motion_aux_weight=config.get("motion_aux_weight",0.)).to(device)
     if config.get("quantizer_init", "uniform") == "train_kmeans":
         model.eval()
         pool=[]; count=0
@@ -143,7 +160,7 @@ def run(config):
     try:
         for epoch in range(config["epochs"]):
             epstart=time.monotonic(); model.train(); model.quantizer.reset_codebook_hit()
-            sums=np.zeros(4); steps=0
+            sums=np.zeros(5); steps=0
             for cpu in trainloader:
                 batch=device_batch(cpu,device); optimizer.zero_grad(set_to_none=True)
                 out=model(batch)
@@ -152,10 +169,10 @@ def run(config):
                 grad=torch.nn.utils.clip_grad_norm_(model.parameters(),config["gradient_clip"])
                 if not torch.isfinite(grad):raise RuntimeError("Non-finite gradient")
                 optimizer.step()
-                sums += [float(out[k].detach()) for k in ("loss","percent_loss","dxy_loss","quant_loss")]
+                sums += [float(out[k].detach()) for k in ("loss","percent_loss","dxy_loss","quant_loss","motion_aux_loss")]
                 steps+=1
             metrics,_=evaluate(model,valloader,device,lines,city)
-            row=dict(epoch=epoch+1,train=dict(zip(["loss","percent","dxy","quant"],(sums/steps).tolist())),
+            row=dict(epoch=epoch+1,train=dict(zip(["loss","percent","dxy","quant","motion_aux"],(sums/steps).tolist())),
                      validation=metrics,seconds=time.monotonic()-epstart,lr=optimizer.param_groups[0]["lr"])
             history.append(row)
             with open(output/"history.jsonl","a") as f:f.write(json.dumps(row)+"\n")

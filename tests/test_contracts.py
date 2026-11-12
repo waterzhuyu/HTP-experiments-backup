@@ -183,3 +183,42 @@ def test_probe_targets_are_time_weighted_and_scaler_uses_train_only():
     np.testing.assert_allclose(estimators["R"]["mean_speed_mps"].steps[0][1].mean_,[1.5,1.5])
     assert set(scores)=={"R","constant"}
 
+
+def test_motion_auxiliary_targets_partition_elapsed_time():
+    from hierarchical_tokenizer.data import block_motion_target
+    from hierarchical_tokenizer.probe import motion_targets
+    r=record();r["time"]=np.r_[0,np.cumsum(np.arange(1,12))]
+    target=motion_targets([r]);total=r["time"][-1]-r["time"][0]
+    for mode in ["road","road8","rule"]:
+        pieces=[block_motion_target(r,idx) for _,idx in boundaries(r,mode)]
+        seconds=sum(w for _,w in pieces)
+        assert seconds==total
+        pooled=sum(v*w for v,w in pieces)/seconds
+        np.testing.assert_allclose(pooled,[target["mean_speed_mps"][0]/15,target["stop_time_fraction"][0]],rtol=1e-6)
+    first,weight=block_motion_target(r,np.array([0]));assert weight==0 and not first.any()
+
+
+def test_motion_auxiliary_gradient_and_common_initialization():
+    road=torch.randn(3,128)
+    torch.manual_seed(42);base=BlockRQVAE(road,feature_mode="local_motion",dropout=0);state=torch.random.get_rng_state()
+    torch.manual_seed(42);aux=BlockRQVAE(road,feature_mode="local_motion",dropout=0,motion_aux_weight=1.)
+    assert torch.equal(state,torch.random.get_rng_state())
+    for key,value in base.state_dict().items():torch.testing.assert_close(value,aux.state_dict()[key],rtol=0,atol=0)
+    r=record();geos=[np.array([[-8.621,41.16],[-8.618,41.16]])]*3
+    b=collate([r],"road","porto",geos,feature_mode="local_motion")
+    out=aux(b);out["motion_aux_loss"].backward()
+    assert aux.motion_head[0].weight.grad.abs().sum()>0
+    assert aux.encoder.conv_in.weight.grad.abs().sum()>0
+    assert out["motion_prediction"].shape==(3,2)
+    torch.testing.assert_close(out["loss"],out["percent_loss"]+out["dxy_loss"]+out["quant_loss"]+out["motion_aux_loss"])
+
+
+def test_weighted_road_probe_uses_same_observed_interval_support():
+    from hierarchical_tokenizer.probe import road_time_features
+    r=record();r["time"]=np.r_[0,np.cumsum(np.arange(1,12))]
+    emb=np.eye(3,dtype=np.float32)
+    rr,t=road_time_features([r],emb,"backward_seconds")
+    expected=np.average(emb[r["opath"][1:]],axis=0,weights=np.diff(r["time"]))
+    np.testing.assert_allclose(rr[0],expected)
+    assert rr[0,1]==0 # Empty road cannot receive observed interval weight.
+

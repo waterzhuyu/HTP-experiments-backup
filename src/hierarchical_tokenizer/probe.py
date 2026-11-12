@@ -35,17 +35,19 @@ def motion_targets(records):
     return dict(trip_type=np.asarray(labels),mean_speed_mps=np.asarray(means),stop_time_fraction=np.asarray(stops))
 
 
-def road_time_features(records, embedding):
+def road_time_features(records, embedding, pooling="mean"):
     roads=[];times=[]
     for r in records:
-        roads.append(embedding[np.asarray(r["cpath"],dtype=np.int64)].mean(0))
         dt=np.diff(r["time"])
+        if pooling=="mean":roads.append(embedding[np.asarray(r["cpath"],dtype=np.int64)].mean(0))
+        elif pooling=="backward_seconds":roads.append(np.average(embedding[np.asarray(r["opath"][1:],dtype=np.int64)],axis=0,weights=dt))
+        else:raise ValueError(pooling)
         times.append(np.log1p([len(r["gps"]),len(r["cpath"]),r["time"][-1]-r["time"][0],dt.mean(),dt.std()]))
     return np.stack(roads),np.asarray(times,dtype=np.float32)
 
 
 @torch.no_grad()
-def extract(model,records,cache,config,device):
+def extract(model,records,cache,config,device,pooling="mean"):
     geos=[np.asarray(shapely.from_wkt(w).coords) for w in cache["road_wkt"]]
     loader=DataLoader(records,batch_size=8,shuffle=False,collate_fn=partial(collate,
         mode=config["mode"],city=cache["city"],road_geo=geos,feature_mode=config.get("feature_mode","gps")))
@@ -58,9 +60,15 @@ def extract(model,records,cache,config,device):
             values[f"P_L{layer+1}"]=model.quantizer.codebooks[layer].codebook(c[:,layer])
         for name,value in values.items():
             for owner in range(len(cpu["records"])):
-                pool[name].append(value[b["owner"]==owner].mean(0).cpu().numpy())
+                select=b["owner"]==owner
+                if pooling=="mean":pooled=value[select].mean(0)
+                elif pooling=="backward_seconds":
+                    weight=b["motion_seconds"][select]
+                    pooled=(value[select]*weight[:,None]).sum(0)/weight.sum()
+                else:raise ValueError(pooling)
+                pool[name].append(pooled.cpu().numpy())
     features={name:np.stack(value) for name,value in pool.items()}
-    r,t=road_time_features(records,cache["road_emb"].cpu().numpy())
+    r,t=road_time_features(records,cache["road_emb"].cpu().numpy(),pooling)
     features.update(R=r,R_T=np.column_stack([r,t]),R_P=np.column_stack([r,features["P"]]),
         R_T_P=np.column_stack([r,t,features["P"]]),R_T_Z=np.column_stack([r,t,features["Z"]]))
     return features,motion_targets(records)
@@ -98,18 +106,20 @@ def probe(args):
     metadata=dict(experiment_id=out.name,status="running",git_revision=rev,training_revision=cfg["git_revision"],
         training_config=cfg,checkpoint=str(run/"best.pt"),checkpoint_sha256=sha256(run/"best.pt"),
         cache_sha256=sha256(cfg["cache"]),seed=42,cuda_visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"),
-        sample_unit="whole native trip; mean pooled nonempty road-block latents",split="same 1024 train / 256 validation; exploratory, not independent confirmation",
+        sample_unit="whole native trip; pooled nonempty road-block latents",pooling=args.pooling,
+        road_pooling="mean cpath including empty" if args.pooling=="mean" else "observed opath weighted by backward seconds; same support as P/Z",
+        split="same 1024 train / 256 validation; exploratory, not independent confirmation",
         tokenizer_frozen=True,tokenizer_training_added=0,official_test_records_used=False,
         classifiers="StandardScaler(train only)+LogisticRegression(C=1,class_weight=balanced,lbfgs,max_iter=2000,tol=1e-4,seed=42)",
         regressors="StandardScaler(train only)+Ridge(alpha=10,solver=svd); no clipping of predictions",
         targets="trip label; duration-weighted observed speed m/s; observed interval stop-time fraction v<=0.5m/s")
     dump_json(out/"run.json",metadata)
     try:
-        model=BlockRQVAE(cache["road_emb"],block_position=cfg.get("block_position",True),feature_mode=cfg.get("feature_mode","gps")).to(device).eval()
+        model=BlockRQVAE(cache["road_emb"],block_position=cfg.get("block_position",True),feature_mode=cfg.get("feature_mode","gps"),motion_aux_weight=cfg.get("motion_aux_weight",0.)).to(device).eval()
         ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False);model.load_state_dict(ckpt["model"])
         torch.cuda.reset_peak_memory_stats()
-        tx,ty=extract(model,cache["data"]["train"][:cfg["train_size"]],cache,cfg,device)
-        vx,vy=extract(model,cache["data"]["validation"][:cfg["val_size"]],cache,cfg,device)
+        tx,ty=extract(model,cache["data"]["train"][:cfg["train_size"]],cache,cfg,device,args.pooling)
+        vx,vy=extract(model,cache["data"]["validation"][:cfg["val_size"]],cache,cfg,device,args.pooling)
         metrics,estimators=fit_probes(tx,ty,vx,vy)
         np.savez_compressed(out/"features.npz",**{f"{split}_{k}":v for split,d in [("train",tx),("validation",vx)] for k,v in d.items()})
         with open(out/"probes.pkl","wb") as f:pickle.dump(estimators,f)
@@ -130,4 +140,5 @@ def probe(args):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("--run",required=True);parser.add_argument("--output",required=True)
+    parser.add_argument("--pooling",choices=["mean","backward_seconds"],default="mean")
     probe(parser.parse_args())
