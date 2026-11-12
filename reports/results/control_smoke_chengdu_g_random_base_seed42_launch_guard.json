@@ -1,0 +1,12 @@
+{
+  "experiment_id": "control_smoke_chengdu_g_random_base_seed42_launch_guard",
+  "status": "failed",
+  "git_revision": "3b946b22cce50e6a10639e0c50a5205a7e4ca14e",
+  "seed": 42,
+  "optimizer_steps": 0,
+  "gpu_hours": 0,
+  "reason": "Working tree contained newly generated H4 reports. Clean-tree guard rejected launch before output creation/model initialization. No code/config changes or training occurred.",
+  "command": "CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false uv run python -m hierarchical_tokenizer.language_train --config configs/control_smoke_chengdu_g_random_base_seed42.json",
+  "output": "artifacts/logs/control_smoke_chengdu_g_random_base_seed42_launch_guard.log",
+  "next_action": "Commit H4 reports and this failed launch record; retry original configuration with fresh log."
+}
