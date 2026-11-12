@@ -1,0 +1,119 @@
+{
+  "run": {
+    "experiment_id": "codec_chengdu_road_seed42",
+    "status": "completed",
+    "git_revision": "115e95758570caff423e0c2042d32d6bf3eb6981",
+    "seed": 42,
+    "device": "cpu",
+    "corpus": "artifacts/language_data/chengdu_road_seed42",
+    "corpus_metadata": {
+      "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+      "status": "completed",
+      "seed": 42,
+      "city": "chengdu",
+      "tokenizer_run": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+      "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+      "checkpoint_sha256": "ae03eef0ea987afa0119c771f5f66b7edf15e6b027a7be75dcf08f6fa4b50b16",
+      "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+      "tokenizer_config": {
+        "experiment_id": "pilot_chengdu_road_motion_aux_seed42",
+        "kind": "pilot_motion_auxiliary",
+        "city": "chengdu",
+        "mode": "road",
+        "quantizer_init": "train_kmeans",
+        "block_position": false,
+        "seed": 42,
+        "cache": "artifacts/data/chengdu/cache.pkl",
+        "output": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+        "train_size": 1024,
+        "val_size": 256,
+        "epochs": 5,
+        "batch_size": 8,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.01,
+        "gradient_clip": 1,
+        "cpu_threads": 4,
+        "device": "cuda",
+        "feature_mode": "local_motion",
+        "motion_aux_weight": 1.0,
+        "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+        "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+        "cuda_visible_devices": "6",
+        "torch_version": "2.12.1+cu130",
+        "deterministic_algorithms": false,
+        "status": "completed",
+        "elapsed_seconds": 121.00341316498816
+      },
+      "cuda_visible_devices": "7",
+      "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+      "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+      "prompt_allowlist": [
+        "city",
+        "departure time",
+        "day type",
+        "trip type",
+        "complete route"
+      ],
+      "num_roads": 39503,
+      "sizes": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "prefixes": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "mode": "road",
+      "model_updates": 0,
+      "elapsed_seconds": 12.079361354932189
+    },
+    "corpus_sha256": "9d6b89f2c407dfbe41287c85cf842433275bf8742067d0ec8f4d9353664f1a4b",
+    "samples": 64,
+    "oracle_token_diagnostic": true,
+    "model_updates": 0,
+    "reference_point_counts_or_timestamps_in_decoder": false,
+    "source": "full-validation-GPS encoded oracle answer tokens; not LLM-generated tokens",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.codec_evaluate --corpus artifacts/language_data/chengdu_road_seed42 --output artifacts/codec_eval/codec_chengdu_road_seed42 --samples 64 --device cpu",
+    "elapsed_seconds": 3.6631955318152905
+  },
+  "metrics": {
+    "distribution_metrics": {
+      "htp8": {
+        "T_Dist": 0.0004467118099986393,
+        "S_Dist": 0.01375403755075931,
+        "Radius": 0.0018419235246888634,
+        "G_Den": 0.8385342949115252,
+        "G_Pat": 0.40963855421686746,
+        "R_Den": 1.0,
+        "R_Pat": 1.0,
+        "PR_Dist": 0.07420656700878696
+      },
+      "physical": {
+        "speeds_js_fixed": 0.03871091651117527,
+        "max_stop_js_fixed": 0.09854561651757862,
+        "counts_js_fixed": 0.03710081733090702,
+        "pr_wasserstein_m": 4.2114415202121895,
+        "pr_real_mean_m": 7.4318611318431165,
+        "pr_generated_mean_m": 3.220419611630926,
+        "mean_generated_points": 71.234375,
+        "mean_real_points": 58.828125,
+        "generated_speed_over_60mps_fraction": 0.0002224694104560623,
+        "generated_out_of_bounds_fraction": 0.0
+      },
+      "samples": 64,
+      "metric_alignment": "Unaligned population distributions of generated GPS; HTP8 rounds generated GPS to six decimals, no reference point counts or timestamps used for decoding",
+      "road_metric_caveat": "Generated opath at generated points, so EMPTY choices affect density; emitted complete route is given and grammar-enforced"
+    },
+    "mean_answer_tokens": 164.40625,
+    "point_count_clipped_blocks": 0,
+    "fraction_out_of_range_mean": 0.025120791450541392,
+    "elapsed_seconds": 3.6631955318152905
+  },
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.codec_evaluate --corpus artifacts/language_data/chengdu_road_seed42 --output artifacts/codec_eval/codec_chengdu_road_seed42 --samples 64 --device cpu",
+  "output": "artifacts/codec_eval/codec_chengdu_road_seed42",
+  "kind": "oracle-token独立解码诊断；不是LLM生成，不是数学性能上界"
+}
