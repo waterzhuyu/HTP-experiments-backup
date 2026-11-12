@@ -8,7 +8,7 @@ G错误E 0.249546→0.264544（+6.01%，上限+3%）；类型macro-F1 0.428571�
 
 ```json
 {
-  "analysis_git_revision": "346575441b77cde5b1278132880db04d38be260d",
+  "analysis_git_revision": "877241872c320d8fc4b59e5ea71b994210473702",
   "joint": "h4_type_chengdu_joint_seed42",
   "g_only": "sft_chengdu_road_seed42",
   "u_only": "h4_type_chengdu_u_seed42",
