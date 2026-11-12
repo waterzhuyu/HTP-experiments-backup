@@ -280,3 +280,12 @@ def test_prior_cache_hash_guard(tmp_path):
     cache.write_text('changed')
     with pytest.raises(ValueError,match='hash mismatch'):load_priors(config)
 
+
+def test_full_prior_selection_holds_out_all_trips_of_selected_users():
+    from hierarchical_tokenizer.priors_full import allowed_rows
+    users=np.repeat(np.arange(100),3);train_index=np.arange(290)
+    selected,held=allowed_rows(train_index,users)
+    assert not set(users[selected])&set(held)
+    assert np.array_equal(selected,train_index[~np.isin(users[train_index],held)])
+    assert len(held)==5
+
