@@ -96,3 +96,15 @@ def test_full_model_gradient_and_code_decode():
         p,d,mask=m.decode(explicit,b,lens,parities)
     assert mask.sum().item()==12 and p.shape[1]==5 and d.shape[-1]==2
 
+
+def test_data_initialization_reduces_quantization_error():
+    from hierarchical_tokenizer.initialization import initialize_rq
+    torch.manual_seed(42)
+    m=BlockRQVAE(torch.randn(3,128),dropout=0).eval()
+    z=torch.randn(512,64)*0.4+3.0
+    info=initialize_rq(m.quantizer,z,42)
+    assert info["after_mse"] < info["before_mse"] * 0.1
+    with torch.no_grad():
+        _,c,_,_=m.quantizer(z)
+    assert len(torch.unique(c[:,0]))>1
+

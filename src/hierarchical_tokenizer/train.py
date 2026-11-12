@@ -16,6 +16,7 @@ from .common import dump_json, revision, sha256
 from .data import collate
 from .geometry import project, reconstruct, road_line
 from .model import BlockRQVAE
+from .initialization import initialize_rq
 from .segments import serialize_blocks, duration_seconds
 
 
@@ -120,6 +121,18 @@ def run(config):
     valloader=DataLoader(val,shuffle=False,**loader_kwargs)
     device=torch.device(config["device"])
     model=BlockRQVAE(cache["road_emb"],context_layers=2,dropout=0.1).to(device)
+    if config.get("quantizer_init", "uniform") == "train_kmeans":
+        model.eval()
+        pool=[]; count=0
+        # No validation data and no perturbation of the training RNG/shuffle.
+        initloader=DataLoader(train,shuffle=False,generator=torch.Generator().manual_seed(20261113),**loader_kwargs)
+        with torch.no_grad(), torch.random.fork_rng(devices=[device.index or 0] if device.type=="cuda" else []):
+            for cpu in initloader:
+                z,_,_=model.latent(device_batch(cpu,device))
+                pool.append(z); count+=len(z)
+                if count>=4096:break
+            initinfo=initialize_rq(model.quantizer,torch.cat(pool)[:4096],seed)
+        dump_json(output/"initialization.json",initinfo)
     optimizer=torch.optim.AdamW(model.parameters(),lr=config["learning_rate"],weight_decay=config["weight_decay"])
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,config["epochs"],eta_min=1e-5)
     if device.type=="cuda":torch.cuda.reset_peak_memory_stats()

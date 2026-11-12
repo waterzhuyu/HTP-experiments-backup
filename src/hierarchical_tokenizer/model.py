@@ -58,10 +58,14 @@ class BlockRQVAE(nn.Module):
         out=self.context(seq,mask=causal,src_key_padding_mask=padding)
         return out[batch["owner"],batch["slot"]]
 
-    def encode(self,batch):
+    def latent(self,batch):
         enc,lens,parities,mask=self.encoder(batch["x"],batch["lengths"])
         pooled=(enc*mask[:,:,None]).sum(1)/lens[:,None]
         latent=self.contextualize(self.pre(pooled),batch)
+        return latent,lens,parities
+
+    def encode(self,batch):
+        latent,lens,parities=self.latent(batch)
         quant,codes,qloss,info=self.quantizer(latent)
         return quant,codes,qloss,info,lens,parities
 
