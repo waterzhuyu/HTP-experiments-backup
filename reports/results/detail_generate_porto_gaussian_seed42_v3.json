@@ -1,0 +1,631 @@
+{
+  "run": {
+    "experiment_id": "detail_generate_porto_gaussian_seed42_v3",
+    "kind": "detail_generated_pilot",
+    "city": "porto",
+    "head": "gaussian",
+    "seed": 42,
+    "sample_seed": 42042,
+    "source": "artifacts/language/sft_porto_road_seed42",
+    "head_run": "artifacts/detail/detail_porto_gaussian_seed42",
+    "output": "artifacts/detail_generation/detail_generate_porto_gaussian_seed42_v3",
+    "road_info": "/workspace/guozuyu/htp_data/traj_data/porto/rn/edge_info.csv",
+    "device": "cuda",
+    "status": "completed",
+    "git_revision": "5b0ea676a4526c0dd2c38b669e97442418afb376",
+    "source_run": {
+      "experiment_id": "sft_porto_road_seed42",
+      "kind": "h2_given_route_g_only_pilot",
+      "city": "porto",
+      "seed": 42,
+      "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+      "corpus": "artifacts/language_data/porto_road_seed42",
+      "output": "artifacts/language/sft_porto_road_seed42",
+      "train_size": 1024,
+      "val_size": 64,
+      "generation_samples": 64,
+      "epochs": 1,
+      "accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "max_context": 4096,
+      "max_new_tokens": 2048,
+      "git_revision": "0088e0507002e0153dbc9146ee06898e9ead3f87",
+      "status": "completed",
+      "corpus_metadata": {
+        "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+        "status": "completed",
+        "seed": 42,
+        "city": "porto",
+        "tokenizer_run": "artifacts/pilot/porto_road_motion_aux_seed42",
+        "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+        "checkpoint_sha256": "32a2cc963018f778dfb188d5cba73a043b81765203c54344ede309683cb957b3",
+        "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+        "tokenizer_config": {
+          "experiment_id": "pilot_porto_road_motion_aux_seed42",
+          "kind": "pilot_motion_auxiliary",
+          "city": "porto",
+          "mode": "road",
+          "quantizer_init": "train_kmeans",
+          "block_position": false,
+          "seed": 42,
+          "cache": "artifacts/data/porto/cache.pkl",
+          "output": "artifacts/pilot/porto_road_motion_aux_seed42",
+          "train_size": 1024,
+          "val_size": 256,
+          "epochs": 5,
+          "batch_size": 8,
+          "learning_rate": 0.0001,
+          "weight_decay": 0.01,
+          "gradient_clip": 1,
+          "cpu_threads": 4,
+          "device": "cuda",
+          "feature_mode": "local_motion",
+          "motion_aux_weight": 1.0,
+          "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+          "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+          "cuda_visible_devices": "7",
+          "torch_version": "2.12.1+cu130",
+          "deterministic_algorithms": false,
+          "status": "completed",
+          "elapsed_seconds": 124.60749195329845
+        },
+        "cuda_visible_devices": "7",
+        "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+        "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+        "prompt_allowlist": [
+          "city",
+          "departure time",
+          "day type",
+          "trip type",
+          "complete route"
+        ],
+        "num_roads": 10537,
+        "sizes": [
+          32,
+          64,
+          128,
+          256
+        ],
+        "prefixes": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "mode": "road",
+        "model_updates": 0,
+        "elapsed_seconds": 11.812229875475168
+      },
+      "corpus_sha256": "30036a35572d106572cc21196ff1fe55dc43a7dcc303c178b62040e841cfcafe",
+      "cuda_visible_devices": "6",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "base_file_manifest_sha256": "a3ae656ec42b2fd03262c7e3bd0b4ca0c12cc0443bfe2499c55e33152a814a48",
+      "prompt_mask": "All prompt and pad tokens -100; answer and native EOS supervised",
+      "generation_seed": 42,
+      "base_weights_frozen": true,
+      "precision": "BF16 base/forward; FP32 trainable adapter/token rows and optimizer states",
+      "vocabulary": {
+        "original_model_vocab": 151936,
+        "expanded_vocab": 162706,
+        "new_token_count": 11037,
+        "embedding_init_seed": 1042
+      },
+      "trainable_parameters": 40036352,
+      "total_parameters": 1782668288,
+      "max_train_sequence": 797,
+      "max_val_sequence": 629,
+      "elapsed_seconds": 1209.2035290095955
+    },
+    "head_training_run": {
+      "experiment_id": "detail_porto_gaussian_seed42",
+      "kind": "detail_head_pilot",
+      "city": "porto",
+      "head": "gaussian",
+      "seed": 42,
+      "sample_seed": 42042,
+      "features": "artifacts/detail_features/detail_features_porto_seed42",
+      "output": "artifacts/detail/detail_porto_gaussian_seed42",
+      "road_info": "/workspace/guozuyu/htp_data/traj_data/porto/rn/edge_info.csv",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.001,
+      "weight_decay": 0.01,
+      "adam_betas": [
+        0.9,
+        0.999
+      ],
+      "adam_eps": 1e-08,
+      "gradient_clip": 1.0,
+      "cpu_threads": 4,
+      "git_revision": "5cf8f2b110901476fa6352c19cd2ae2c1e7d2f7a",
+      "status": "completed",
+      "features_sha256": "6066883bf29e912603a1a275207989ccc21429d099ba58d80bf0b1aa4eb73968",
+      "feature_run": {
+        "experiment_id": "detail_features_porto_seed42",
+        "kind": "detail_frozen_features",
+        "status": "completed",
+        "git_revision": "6c499aed2af9321c735bf88027f4e69305ab1af0",
+        "seed": 42,
+        "city": "porto",
+        "corpus": "artifacts/language_data/porto_road_seed42",
+        "corpus_sha256": "30036a35572d106572cc21196ff1fe55dc43a7dcc303c178b62040e841cfcafe",
+        "corpus_metadata": {
+          "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+          "status": "completed",
+          "seed": 42,
+          "city": "porto",
+          "tokenizer_run": "artifacts/pilot/porto_road_motion_aux_seed42",
+          "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+          "checkpoint_sha256": "32a2cc963018f778dfb188d5cba73a043b81765203c54344ede309683cb957b3",
+          "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+          "tokenizer_config": {
+            "experiment_id": "pilot_porto_road_motion_aux_seed42",
+            "kind": "pilot_motion_auxiliary",
+            "city": "porto",
+            "mode": "road",
+            "quantizer_init": "train_kmeans",
+            "block_position": false,
+            "seed": 42,
+            "cache": "artifacts/data/porto/cache.pkl",
+            "output": "artifacts/pilot/porto_road_motion_aux_seed42",
+            "train_size": 1024,
+            "val_size": 256,
+            "epochs": 5,
+            "batch_size": 8,
+            "learning_rate": 0.0001,
+            "weight_decay": 0.01,
+            "gradient_clip": 1,
+            "cpu_threads": 4,
+            "device": "cuda",
+            "feature_mode": "local_motion",
+            "motion_aux_weight": 1.0,
+            "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+            "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+            "cuda_visible_devices": "7",
+            "torch_version": "2.12.1+cu130",
+            "deterministic_algorithms": false,
+            "status": "completed",
+            "elapsed_seconds": 124.60749195329845
+          },
+          "cuda_visible_devices": "7",
+          "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+          "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+          "prompt_allowlist": [
+            "city",
+            "departure time",
+            "day type",
+            "trip type",
+            "complete route"
+          ],
+          "num_roads": 10537,
+          "sizes": [
+            32,
+            64,
+            128,
+            256
+          ],
+          "prefixes": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "mode": "road",
+          "model_updates": 0,
+          "elapsed_seconds": 11.812229875475168
+        },
+        "device": "cpu",
+        "optimizer_steps": 0,
+        "alignment": "Existing full-trip codes, oracle native point counts/parities/time anchors; no new encoding and no LLM generation",
+        "elapsed_seconds": 25.53191472776234
+      },
+      "road_info_sha256": "021ac689cf64afcd8a695af70a8b21a75139db375e9d59ec4ff458537cf0eaf5",
+      "road_class_column": "highway_type",
+      "device": "cpu",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "precision": "float32",
+      "scheduler": "none",
+      "checkpoint_selection": "final epoch; no validation selection",
+      "head_configuration": {
+        "input_dim": 64,
+        "hidden_dim": 256,
+        "output_dim": 2,
+        "mean_init": "zero",
+        "sigma_initial_m": 5.0,
+        "sigma_min_m": 0.3,
+        "sigma_max_m": 100.0,
+        "rho_initial": 0.1,
+        "rho_max": 0.99
+      },
+      "trainable_parameters": 17668,
+      "elapsed_seconds": 13.982053682208061
+    },
+    "generated_sha256": "81c20ce03c5fb42642ddc6a16699f33e540ccd0a002df56c67751f61f88a2f7a",
+    "head_sha256": "7c0fcbccf6cb400be2a7f33b3bf457688727ee60f43daf7508ba0ba2c0ce9426",
+    "head_device": "cpu",
+    "cuda_visible_devices": "7",
+    "precision": "float32",
+    "torch_version": "2.12.1+cu130",
+    "optimizer_steps": 0,
+    "source_baseline_tolerance_m": 0.01,
+    "reference_scope": "Full native validation records are accessed only after text-only GPS decoding",
+    "elapsed_seconds": 7.1811117976903915
+  },
+  "metrics": {
+    "proposed": {
+      "distribution": {
+        "htp8": {
+          "T_Dist": 0.011793728171957861,
+          "S_Dist": 0.04704032497178917,
+          "Radius": 0.01167934369912008,
+          "G_Den": 0.781958601498774,
+          "G_Pat": 0.2988505747126437,
+          "R_Den": 0.75756354184132,
+          "R_Pat": 0.42914979757085026,
+          "PR_Dist": 0.007138083362239138
+        },
+        "physical": {
+          "speeds_js_fixed": 0.10828959325616785,
+          "max_stop_js_fixed": 0.09044257506153006,
+          "counts_js_fixed": 0.03769831525197037,
+          "pr_wasserstein_m": 1.94618710717462,
+          "pr_real_mean_m": 5.450653932306899,
+          "pr_generated_mean_m": 6.2586330549203115,
+          "mean_generated_points": 43.859375,
+          "mean_real_points": 41.203125,
+          "generated_speed_over_60mps_fraction": 0.006562158220925993,
+          "generated_out_of_bounds_fraction": 0.0
+        },
+        "samples": 64,
+        "metric_alignment": "Unaligned population distributions of generated GPS; HTP8 rounds generated GPS to six decimals, no reference point counts or timestamps used for decoding",
+        "road_metric_caveat": "Generated opath at generated points, so EMPTY choices affect density; emitted complete route is given and grammar-enforced"
+      },
+      "signed_lateral_wasserstein_m": 2.1555149548117334,
+      "lateral_real": {
+        "points": 2637,
+        "mean_m": -1.1314659586045903,
+        "variance_m2": 104.61610025281503,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 1096,
+            "correlation": 0.8265012252938803
+          },
+          "2": {
+            "pairs": 576,
+            "correlation": 0.6504053023481605
+          },
+          "3": {
+            "pairs": 314,
+            "correlation": 0.5286705530903557
+          },
+          "4": {
+            "pairs": 168,
+            "correlation": 0.47664574556249156
+          },
+          "5": {
+            "pairs": 101,
+            "correlation": 0.23298992964253135
+          }
+        },
+        "road_class": {
+          "0": {
+            "points": 9,
+            "sparse": true,
+            "mean_m": 3.8866408212482275,
+            "variance_m2": 108.79060335106004
+          },
+          "1": {
+            "points": 211,
+            "sparse": false,
+            "mean_m": -0.8577324505916198,
+            "variance_m2": 21.877673934017555
+          },
+          "2": {
+            "points": 520,
+            "sparse": false,
+            "mean_m": -1.4827485012532382,
+            "variance_m2": 144.89054677935366
+          },
+          "3": {
+            "points": 314,
+            "sparse": false,
+            "mean_m": -1.5211977247677075,
+            "variance_m2": 145.7326620799074
+          },
+          "4": {
+            "points": 1252,
+            "sparse": false,
+            "mean_m": -0.9489007009028565,
+            "variance_m2": 102.31948204002617
+          },
+          "5": {
+            "points": 316,
+            "sparse": false,
+            "mean_m": -1.4436693011909705,
+            "variance_m2": 59.70113171964458
+          },
+          "6": {
+            "points": 15,
+            "sparse": true,
+            "mean_m": 3.6823019852506738,
+            "variance_m2": 95.34951086387447
+          }
+        }
+      },
+      "lateral_generated": {
+        "points": 2807,
+        "mean_m": 0.1272885689022152,
+        "variance_m2": 76.59998804690471,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 1683,
+            "correlation": 0.026827734672910605
+          },
+          "2": {
+            "pairs": 967,
+            "correlation": -0.06517315019527893
+          },
+          "3": {
+            "pairs": 598,
+            "correlation": 0.013022108213534294
+          },
+          "4": {
+            "pairs": 387,
+            "correlation": 0.12255628446989475
+          },
+          "5": {
+            "pairs": 176,
+            "correlation": 0.0823067823741268
+          }
+        },
+        "road_class": {
+          "0": {
+            "points": 12,
+            "sparse": true,
+            "mean_m": 8.212953505188871,
+            "variance_m2": 219.16536339109538
+          },
+          "1": {
+            "points": 232,
+            "sparse": false,
+            "mean_m": 0.15357935388748603,
+            "variance_m2": 63.06734685338101
+          },
+          "2": {
+            "points": 472,
+            "sparse": false,
+            "mean_m": -0.17395413167978727,
+            "variance_m2": 55.54462972346181
+          },
+          "3": {
+            "points": 382,
+            "sparse": false,
+            "mean_m": -0.4457658608858808,
+            "variance_m2": 143.02087165055661
+          },
+          "4": {
+            "points": 1359,
+            "sparse": false,
+            "mean_m": 0.1681918518779141,
+            "variance_m2": 67.99438156059908
+          },
+          "5": {
+            "points": 323,
+            "sparse": false,
+            "mean_m": 0.5998969032216857,
+            "variance_m2": 69.87542191578088
+          },
+          "6": {
+            "points": 27,
+            "sparse": true,
+            "mean_m": 1.9689867893678188,
+            "variance_m2": 30.015584173742713
+          }
+        }
+      },
+      "acf_absolute_error": {
+        "1": 0.7996734906209697,
+        "2": 0.7155784525434394,
+        "3": 0.5156484448768214,
+        "4": 0.3540894610925968,
+        "5": 0.15068314726840454
+      },
+      "alignment": "Unaligned distributions; ACF within contiguous same-road observation runs, separately in each population; no pointwise GPS RMSE"
+    },
+    "frozen_cartesian_baseline": {
+      "distribution": {
+        "htp8": {
+          "T_Dist": 0.001464967027614335,
+          "S_Dist": 0.04811808639775036,
+          "Radius": 0.01167934369912008,
+          "G_Den": 0.799972764316759,
+          "G_Pat": 0.3904382470119522,
+          "R_Den": 0.75756354184132,
+          "R_Pat": 0.42914979757085026,
+          "PR_Dist": 0.03766904048777121
+        },
+        "physical": {
+          "speeds_js_fixed": 0.08308570348997205,
+          "max_stop_js_fixed": 0.14620728903909463,
+          "counts_js_fixed": 0.03769831525197037,
+          "pr_wasserstein_m": 3.6781611806221863,
+          "pr_real_mean_m": 5.450653932306899,
+          "pr_generated_mean_m": 1.7724976205200482,
+          "mean_generated_points": 43.859375,
+          "mean_real_points": 41.203125,
+          "generated_speed_over_60mps_fraction": 0.006562158220925993,
+          "generated_out_of_bounds_fraction": 0.0
+        },
+        "samples": 64,
+        "metric_alignment": "Unaligned population distributions of generated GPS; HTP8 rounds generated GPS to six decimals, no reference point counts or timestamps used for decoding",
+        "road_metric_caveat": "Generated opath at generated points, so EMPTY choices affect density; emitted complete route is given and grammar-enforced"
+      },
+      "signed_lateral_wasserstein_m": 3.551533736859191,
+      "lateral_real": {
+        "points": 2637,
+        "mean_m": -1.1314659586045903,
+        "variance_m2": 104.61610025281503,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 1096,
+            "correlation": 0.8265012252938803
+          },
+          "2": {
+            "pairs": 576,
+            "correlation": 0.6504053023481605
+          },
+          "3": {
+            "pairs": 314,
+            "correlation": 0.5286705530903557
+          },
+          "4": {
+            "pairs": 168,
+            "correlation": 0.47664574556249156
+          },
+          "5": {
+            "pairs": 101,
+            "correlation": 0.23298992964253135
+          }
+        },
+        "road_class": {
+          "0": {
+            "points": 9,
+            "sparse": true,
+            "mean_m": 3.8866408212482275,
+            "variance_m2": 108.79060335106004
+          },
+          "1": {
+            "points": 211,
+            "sparse": false,
+            "mean_m": -0.8577324505916198,
+            "variance_m2": 21.877673934017555
+          },
+          "2": {
+            "points": 520,
+            "sparse": false,
+            "mean_m": -1.4827485012532382,
+            "variance_m2": 144.89054677935366
+          },
+          "3": {
+            "points": 314,
+            "sparse": false,
+            "mean_m": -1.5211977247677075,
+            "variance_m2": 145.7326620799074
+          },
+          "4": {
+            "points": 1252,
+            "sparse": false,
+            "mean_m": -0.9489007009028565,
+            "variance_m2": 102.31948204002617
+          },
+          "5": {
+            "points": 316,
+            "sparse": false,
+            "mean_m": -1.4436693011909705,
+            "variance_m2": 59.70113171964458
+          },
+          "6": {
+            "points": 15,
+            "sparse": true,
+            "mean_m": 3.6823019852506738,
+            "variance_m2": 95.34951086387447
+          }
+        }
+      },
+      "lateral_generated": {
+        "points": 2807,
+        "mean_m": -0.11871389541400391,
+        "variance_m2": 6.796935517963537,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 1683,
+            "correlation": 0.9514048414149014
+          },
+          "2": {
+            "pairs": 967,
+            "correlation": 0.8632764682248576
+          },
+          "3": {
+            "pairs": 598,
+            "correlation": 0.7446781942395962
+          },
+          "4": {
+            "pairs": 387,
+            "correlation": 0.6741908923746182
+          },
+          "5": {
+            "pairs": 176,
+            "correlation": 0.8840597620323571
+          }
+        },
+        "road_class": {
+          "0": {
+            "points": 12,
+            "sparse": true,
+            "mean_m": -2.251999643514464,
+            "variance_m2": 14.595040463845267
+          },
+          "1": {
+            "points": 232,
+            "sparse": false,
+            "mean_m": -0.1891647231700097,
+            "variance_m2": 5.196704496912332
+          },
+          "2": {
+            "points": 472,
+            "sparse": false,
+            "mean_m": -0.1884066839370277,
+            "variance_m2": 7.024159966223376
+          },
+          "3": {
+            "points": 382,
+            "sparse": false,
+            "mean_m": -0.025894909624890244,
+            "variance_m2": 6.246021779368012
+          },
+          "4": {
+            "points": 1359,
+            "sparse": false,
+            "mean_m": -0.08160073878966226,
+            "variance_m2": 7.0454043031240134
+          },
+          "5": {
+            "points": 323,
+            "sparse": false,
+            "mean_m": -0.19565311439970604,
+            "variance_m2": 7.243561367971469
+          },
+          "6": {
+            "points": 27,
+            "sparse": true,
+            "mean_m": 0.3922769382128884,
+            "variance_m2": 0.38087219834480995
+          }
+        }
+      },
+      "acf_absolute_error": {
+        "1": 0.12490361612102119,
+        "2": 0.21287116587669708,
+        "3": 0.21600764114924054,
+        "4": 0.1975451468121266,
+        "5": 0.6510698323898259
+      },
+      "alignment": "Unaligned distributions; ACF within contiguous same-road observation runs, separately in each population; no pointwise GPS RMSE"
+    },
+    "successful": 64,
+    "requested": 64,
+    "source_baseline_max_drift_m": 0.0,
+    "mean_generated_tokens": 197.828125,
+    "source_mean_generation_seconds": 12.89478569442872,
+    "original_llm_runtime_not_remeasured": true,
+    "sample_seed": 42042,
+    "elapsed_seconds": 7.1811117976903915
+  },
+  "command": "CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_generation --config configs/detail_generate_porto_gaussian_seed42_v3.json",
+  "output": "artifacts/detail_generation/detail_generate_porto_gaussian_seed42_v3",
+  "kind": "冻结LLM实际生成token的细节头重解码；不输入真实点数/时间或encoder"
+}

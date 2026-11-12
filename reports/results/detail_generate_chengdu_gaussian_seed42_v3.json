@@ -1,0 +1,775 @@
+{
+  "run": {
+    "experiment_id": "detail_generate_chengdu_gaussian_seed42_v3",
+    "kind": "detail_generated_pilot",
+    "city": "chengdu",
+    "head": "gaussian",
+    "seed": 42,
+    "sample_seed": 42042,
+    "source": "artifacts/language/sft_chengdu_road_seed42",
+    "head_run": "artifacts/detail/detail_chengdu_gaussian_seed42",
+    "output": "artifacts/detail_generation/detail_generate_chengdu_gaussian_seed42_v3",
+    "road_info": "/workspace/guozuyu/htp_data/traj_data/chengdu/rn/edge_info.csv",
+    "device": "cuda",
+    "status": "completed",
+    "git_revision": "5b0ea676a4526c0dd2c38b669e97442418afb376",
+    "source_run": {
+      "experiment_id": "sft_chengdu_road_seed42",
+      "kind": "h2_given_route_g_only_pilot",
+      "city": "chengdu",
+      "seed": 42,
+      "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+      "corpus": "artifacts/language_data/chengdu_road_seed42",
+      "output": "artifacts/language/sft_chengdu_road_seed42",
+      "train_size": 1024,
+      "val_size": 64,
+      "generation_samples": 64,
+      "epochs": 1,
+      "accumulation_steps": 8,
+      "learning_rate": 0.0002,
+      "max_context": 4096,
+      "max_new_tokens": 2048,
+      "git_revision": "0088e0507002e0153dbc9146ee06898e9ead3f87",
+      "status": "completed",
+      "corpus_metadata": {
+        "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+        "status": "completed",
+        "seed": 42,
+        "city": "chengdu",
+        "tokenizer_run": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+        "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+        "checkpoint_sha256": "ae03eef0ea987afa0119c771f5f66b7edf15e6b027a7be75dcf08f6fa4b50b16",
+        "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+        "tokenizer_config": {
+          "experiment_id": "pilot_chengdu_road_motion_aux_seed42",
+          "kind": "pilot_motion_auxiliary",
+          "city": "chengdu",
+          "mode": "road",
+          "quantizer_init": "train_kmeans",
+          "block_position": false,
+          "seed": 42,
+          "cache": "artifacts/data/chengdu/cache.pkl",
+          "output": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+          "train_size": 1024,
+          "val_size": 256,
+          "epochs": 5,
+          "batch_size": 8,
+          "learning_rate": 0.0001,
+          "weight_decay": 0.01,
+          "gradient_clip": 1,
+          "cpu_threads": 4,
+          "device": "cuda",
+          "feature_mode": "local_motion",
+          "motion_aux_weight": 1.0,
+          "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+          "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+          "cuda_visible_devices": "6",
+          "torch_version": "2.12.1+cu130",
+          "deterministic_algorithms": false,
+          "status": "completed",
+          "elapsed_seconds": 121.00341316498816
+        },
+        "cuda_visible_devices": "7",
+        "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+        "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+        "prompt_allowlist": [
+          "city",
+          "departure time",
+          "day type",
+          "trip type",
+          "complete route"
+        ],
+        "num_roads": 39503,
+        "sizes": [
+          32,
+          64,
+          128,
+          256
+        ],
+        "prefixes": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "mode": "road",
+        "model_updates": 0,
+        "elapsed_seconds": 12.079361354932189
+      },
+      "corpus_sha256": "9d6b89f2c407dfbe41287c85cf842433275bf8742067d0ec8f4d9353664f1a4b",
+      "cuda_visible_devices": "5",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "base_file_manifest_sha256": "a3ae656ec42b2fd03262c7e3bd0b4ca0c12cc0443bfe2499c55e33152a814a48",
+      "prompt_mask": "All prompt and pad tokens -100; answer and native EOS supervised",
+      "generation_seed": 42,
+      "base_weights_frozen": true,
+      "precision": "BF16 base/forward; FP32 trainable adapter/token rows and optimizer states",
+      "vocabulary": {
+        "original_model_vocab": 151936,
+        "expanded_vocab": 191672,
+        "new_token_count": 40003,
+        "embedding_init_seed": 1042
+      },
+      "trainable_parameters": 99358720,
+      "total_parameters": 1901313024,
+      "max_train_sequence": 802,
+      "max_val_sequence": 718,
+      "elapsed_seconds": 1177.8428849726915
+    },
+    "head_training_run": {
+      "experiment_id": "detail_chengdu_gaussian_seed42",
+      "kind": "detail_head_pilot",
+      "city": "chengdu",
+      "head": "gaussian",
+      "seed": 42,
+      "sample_seed": 42042,
+      "features": "artifacts/detail_features/detail_features_chengdu_seed42",
+      "output": "artifacts/detail/detail_chengdu_gaussian_seed42",
+      "road_info": "/workspace/guozuyu/htp_data/traj_data/chengdu/rn/edge_info.csv",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.001,
+      "weight_decay": 0.01,
+      "adam_betas": [
+        0.9,
+        0.999
+      ],
+      "adam_eps": 1e-08,
+      "gradient_clip": 1.0,
+      "cpu_threads": 4,
+      "git_revision": "5cf8f2b110901476fa6352c19cd2ae2c1e7d2f7a",
+      "status": "completed",
+      "features_sha256": "134954db5c898fe703d413c9bb8039d3289ea6369c11fd7b53d5005a56b92602",
+      "feature_run": {
+        "experiment_id": "detail_features_chengdu_seed42",
+        "kind": "detail_frozen_features",
+        "status": "completed",
+        "git_revision": "6c499aed2af9321c735bf88027f4e69305ab1af0",
+        "seed": 42,
+        "city": "chengdu",
+        "corpus": "artifacts/language_data/chengdu_road_seed42",
+        "corpus_sha256": "9d6b89f2c407dfbe41287c85cf842433275bf8742067d0ec8f4d9353664f1a4b",
+        "corpus_metadata": {
+          "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+          "status": "completed",
+          "seed": 42,
+          "city": "chengdu",
+          "tokenizer_run": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+          "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+          "checkpoint_sha256": "ae03eef0ea987afa0119c771f5f66b7edf15e6b027a7be75dcf08f6fa4b50b16",
+          "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+          "tokenizer_config": {
+            "experiment_id": "pilot_chengdu_road_motion_aux_seed42",
+            "kind": "pilot_motion_auxiliary",
+            "city": "chengdu",
+            "mode": "road",
+            "quantizer_init": "train_kmeans",
+            "block_position": false,
+            "seed": 42,
+            "cache": "artifacts/data/chengdu/cache.pkl",
+            "output": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+            "train_size": 1024,
+            "val_size": 256,
+            "epochs": 5,
+            "batch_size": 8,
+            "learning_rate": 0.0001,
+            "weight_decay": 0.01,
+            "gradient_clip": 1,
+            "cpu_threads": 4,
+            "device": "cuda",
+            "feature_mode": "local_motion",
+            "motion_aux_weight": 1.0,
+            "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+            "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+            "cuda_visible_devices": "6",
+            "torch_version": "2.12.1+cu130",
+            "deterministic_algorithms": false,
+            "status": "completed",
+            "elapsed_seconds": 121.00341316498816
+          },
+          "cuda_visible_devices": "7",
+          "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+          "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+          "prompt_allowlist": [
+            "city",
+            "departure time",
+            "day type",
+            "trip type",
+            "complete route"
+          ],
+          "num_roads": 39503,
+          "sizes": [
+            32,
+            64,
+            128,
+            256
+          ],
+          "prefixes": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "mode": "road",
+          "model_updates": 0,
+          "elapsed_seconds": 12.079361354932189
+        },
+        "device": "cpu",
+        "optimizer_steps": 0,
+        "alignment": "Existing full-trip codes, oracle native point counts/parities/time anchors; no new encoding and no LLM generation",
+        "elapsed_seconds": 23.35546207986772
+      },
+      "road_info_sha256": "8563096dc9d7a98599c48e95693f59f8e6b4553f7a5e213ffaef0d8dd551f39d",
+      "road_class_column": "road_type",
+      "device": "cpu",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "precision": "float32",
+      "scheduler": "none",
+      "checkpoint_selection": "final epoch; no validation selection",
+      "head_configuration": {
+        "input_dim": 64,
+        "hidden_dim": 256,
+        "output_dim": 2,
+        "mean_init": "zero",
+        "sigma_initial_m": 5.0,
+        "sigma_min_m": 0.3,
+        "sigma_max_m": 100.0,
+        "rho_initial": 0.1,
+        "rho_max": 0.99
+      },
+      "trainable_parameters": 17668,
+      "elapsed_seconds": 14.421949051320553
+    },
+    "generated_sha256": "6460ad060f89d2c84a225460706e4551a08863a3078102d0faa999b3dd6cd52c",
+    "head_sha256": "61f27637c4f80036c97b743f94eb656af0797d3a5b70cf38c07187539b6bc054",
+    "head_device": "cpu",
+    "cuda_visible_devices": "7",
+    "precision": "float32",
+    "torch_version": "2.12.1+cu130",
+    "optimizer_steps": 0,
+    "source_baseline_tolerance_m": 0.01,
+    "reference_scope": "Full native validation records are accessed only after text-only GPS decoding",
+    "elapsed_seconds": 7.813041368499398
+  },
+  "metrics": {
+    "proposed": {
+      "distribution": {
+        "htp8": {
+          "T_Dist": 0.0024641694508597068,
+          "S_Dist": 0.020945099266680246,
+          "Radius": 0.001551595568216236,
+          "G_Den": 0.6862103602064364,
+          "G_Pat": 0.22222222222222224,
+          "R_Den": 0.7856165335340124,
+          "R_Pat": 0.42914979757085026,
+          "PR_Dist": 0.00630381372648771
+        },
+        "physical": {
+          "speeds_js_fixed": 0.13911135962147125,
+          "max_stop_js_fixed": 0.44945016482897826,
+          "counts_js_fixed": 0.05815264670637262,
+          "pr_wasserstein_m": 1.0340306367638843,
+          "pr_real_mean_m": 7.4318611318431165,
+          "pr_generated_mean_m": 7.94540721798939,
+          "mean_generated_points": 51.75,
+          "mean_real_points": 58.828125,
+          "generated_speed_over_60mps_fraction": 0.03078817733990148,
+          "generated_out_of_bounds_fraction": 0.0
+        },
+        "samples": 64,
+        "metric_alignment": "Unaligned population distributions of generated GPS; HTP8 rounds generated GPS to six decimals, no reference point counts or timestamps used for decoding",
+        "road_metric_caveat": "Generated opath at generated points, so EMPTY choices affect density; emitted complete route is given and grammar-enforced"
+      },
+      "signed_lateral_wasserstein_m": 1.2603525436905174,
+      "lateral_real": {
+        "points": 3765,
+        "mean_m": 0.882475789276592,
+        "variance_m2": 119.44941331820888,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 2443,
+            "correlation": 0.8674187806051589
+          },
+          "2": {
+            "pairs": 1618,
+            "correlation": 0.7676332806845145
+          },
+          "3": {
+            "pairs": 1100,
+            "correlation": 0.7190364631977778
+          },
+          "4": {
+            "pairs": 749,
+            "correlation": 0.6705228743552613
+          },
+          "5": {
+            "pairs": 520,
+            "correlation": 0.6245398550358813
+          }
+        },
+        "road_class": {
+          "['primary', 'trunk']": {
+            "points": 8,
+            "sparse": true,
+            "mean_m": 3.57472228763426,
+            "variance_m2": 4.937056402862136
+          },
+          "['residential', 'unclassified']": {
+            "points": 9,
+            "sparse": true,
+            "mean_m": 2.5473109406451235,
+            "variance_m2": 54.0932342887424
+          },
+          "living_street": {
+            "points": 7,
+            "sparse": true,
+            "mean_m": 43.39831414758821,
+            "variance_m2": 409.7652467738805
+          },
+          "primary": {
+            "points": 1532,
+            "sparse": false,
+            "mean_m": 1.9810416192715912,
+            "variance_m2": 109.84683343101892
+          },
+          "primary_link": {
+            "points": 17,
+            "sparse": true,
+            "mean_m": 0.9300360926225189,
+            "variance_m2": 88.94292989618236
+          },
+          "residential": {
+            "points": 139,
+            "sparse": false,
+            "mean_m": -1.0136117780677312,
+            "variance_m2": 85.6180932012112
+          },
+          "secondary": {
+            "points": 755,
+            "sparse": false,
+            "mean_m": 1.2023895309909325,
+            "variance_m2": 158.66352730581065
+          },
+          "secondary_link": {
+            "points": 24,
+            "sparse": true,
+            "mean_m": 4.829481214070228,
+            "variance_m2": 67.20865250489514
+          },
+          "tertiary": {
+            "points": 703,
+            "sparse": false,
+            "mean_m": -1.1706143026282578,
+            "variance_m2": 124.54140984754983
+          },
+          "tertiary_link": {
+            "points": 33,
+            "sparse": false,
+            "mean_m": 2.3756104824558166,
+            "variance_m2": 65.7837864551928
+          },
+          "trunk": {
+            "points": 401,
+            "sparse": false,
+            "mean_m": -0.12191369063636481,
+            "variance_m2": 61.42792836722377
+          },
+          "trunk_link": {
+            "points": 69,
+            "sparse": false,
+            "mean_m": -0.7806125932309322,
+            "variance_m2": 70.8311143982049
+          },
+          "unclassified": {
+            "points": 68,
+            "sparse": false,
+            "mean_m": -1.751177112529028,
+            "variance_m2": 63.92452717564189
+          }
+        }
+      },
+      "lateral_generated": {
+        "points": 3312,
+        "mean_m": 0.9802866327924358,
+        "variance_m2": 118.20005448229139,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 2119,
+            "correlation": 0.002672047010209145
+          },
+          "2": {
+            "pairs": 1214,
+            "correlation": 0.014654397836097429
+          },
+          "3": {
+            "pairs": 652,
+            "correlation": 0.05220571009138147
+          },
+          "4": {
+            "pairs": 445,
+            "correlation": 0.20826322387750215
+          },
+          "5": {
+            "pairs": 238,
+            "correlation": 0.025426193143411293
+          }
+        },
+        "road_class": {
+          "['primary', 'primary_link']": {
+            "points": 2,
+            "sparse": true,
+            "mean_m": -6.493980169757121,
+            "variance_m2": 1.9942084329629717
+          },
+          "['residential', 'unclassified']": {
+            "points": 3,
+            "sparse": true,
+            "mean_m": 6.053684898925634,
+            "variance_m2": 424.8125381469133
+          },
+          "living_street": {
+            "points": 3,
+            "sparse": true,
+            "mean_m": -3.8399477800056423,
+            "variance_m2": 37.95990337430306
+          },
+          "primary": {
+            "points": 1221,
+            "sparse": false,
+            "mean_m": 0.4059523683802992,
+            "variance_m2": 111.99642298776688
+          },
+          "primary_link": {
+            "points": 31,
+            "sparse": false,
+            "mean_m": 2.265179559402458,
+            "variance_m2": 65.69773035791435
+          },
+          "residential": {
+            "points": 159,
+            "sparse": false,
+            "mean_m": 0.9955204624307726,
+            "variance_m2": 119.31771013766044
+          },
+          "secondary": {
+            "points": 748,
+            "sparse": false,
+            "mean_m": 1.4326790206030873,
+            "variance_m2": 114.21346005263754
+          },
+          "secondary_link": {
+            "points": 27,
+            "sparse": true,
+            "mean_m": -3.022870334239966,
+            "variance_m2": 91.17884003477738
+          },
+          "tertiary": {
+            "points": 665,
+            "sparse": false,
+            "mean_m": 1.5700442592897008,
+            "variance_m2": 154.7705411100944
+          },
+          "tertiary_link": {
+            "points": 17,
+            "sparse": true,
+            "mean_m": 0.11797409191700649,
+            "variance_m2": 51.28472385693771
+          },
+          "trunk": {
+            "points": 287,
+            "sparse": false,
+            "mean_m": 1.237444951392549,
+            "variance_m2": 90.14985361474949
+          },
+          "trunk_link": {
+            "points": 56,
+            "sparse": false,
+            "mean_m": 1.1555390631823192,
+            "variance_m2": 117.303303026444
+          },
+          "unclassified": {
+            "points": 93,
+            "sparse": false,
+            "mean_m": 0.7839959802822074,
+            "variance_m2": 71.33487322316911
+          }
+        }
+      },
+      "acf_absolute_error": {
+        "1": 0.8647467335949497,
+        "2": 0.7529788828484171,
+        "3": 0.6668307531063964,
+        "4": 0.4622596504777591,
+        "5": 0.59911366189247
+      },
+      "alignment": "Unaligned distributions; ACF within contiguous same-road observation runs, separately in each population; no pointwise GPS RMSE"
+    },
+    "frozen_cartesian_baseline": {
+      "distribution": {
+        "htp8": {
+          "T_Dist": 0.00272277768808522,
+          "S_Dist": 0.0206001270978216,
+          "Radius": 0.001551595568216236,
+          "G_Den": 0.7074974647198354,
+          "G_Pat": 0.2058823529411765,
+          "R_Den": 0.7856165335340124,
+          "R_Pat": 0.42914979757085026,
+          "PR_Dist": 0.09964183751154887
+        },
+        "physical": {
+          "speeds_js_fixed": 0.10230138879321059,
+          "max_stop_js_fixed": 0.05823554159352897,
+          "counts_js_fixed": 0.05815264670637262,
+          "pr_wasserstein_m": 4.935429443853553,
+          "pr_real_mean_m": 7.4318611318431165,
+          "pr_generated_mean_m": 2.4964316879895647,
+          "mean_generated_points": 51.75,
+          "mean_real_points": 58.828125,
+          "generated_speed_over_60mps_fraction": 0.031096059113300493,
+          "generated_out_of_bounds_fraction": 0.0
+        },
+        "samples": 64,
+        "metric_alignment": "Unaligned population distributions of generated GPS; HTP8 rounds generated GPS to six decimals, no reference point counts or timestamps used for decoding",
+        "road_metric_caveat": "Generated opath at generated points, so EMPTY choices affect density; emitted complete route is given and grammar-enforced"
+      },
+      "signed_lateral_wasserstein_m": 4.978136508340967,
+      "lateral_real": {
+        "points": 3765,
+        "mean_m": 0.882475789276592,
+        "variance_m2": 119.44941331820888,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 2443,
+            "correlation": 0.8674187806051589
+          },
+          "2": {
+            "pairs": 1618,
+            "correlation": 0.7676332806845145
+          },
+          "3": {
+            "pairs": 1100,
+            "correlation": 0.7190364631977778
+          },
+          "4": {
+            "pairs": 749,
+            "correlation": 0.6705228743552613
+          },
+          "5": {
+            "pairs": 520,
+            "correlation": 0.6245398550358813
+          }
+        },
+        "road_class": {
+          "['primary', 'trunk']": {
+            "points": 8,
+            "sparse": true,
+            "mean_m": 3.57472228763426,
+            "variance_m2": 4.937056402862136
+          },
+          "['residential', 'unclassified']": {
+            "points": 9,
+            "sparse": true,
+            "mean_m": 2.5473109406451235,
+            "variance_m2": 54.0932342887424
+          },
+          "living_street": {
+            "points": 7,
+            "sparse": true,
+            "mean_m": 43.39831414758821,
+            "variance_m2": 409.7652467738805
+          },
+          "primary": {
+            "points": 1532,
+            "sparse": false,
+            "mean_m": 1.9810416192715912,
+            "variance_m2": 109.84683343101892
+          },
+          "primary_link": {
+            "points": 17,
+            "sparse": true,
+            "mean_m": 0.9300360926225189,
+            "variance_m2": 88.94292989618236
+          },
+          "residential": {
+            "points": 139,
+            "sparse": false,
+            "mean_m": -1.0136117780677312,
+            "variance_m2": 85.6180932012112
+          },
+          "secondary": {
+            "points": 755,
+            "sparse": false,
+            "mean_m": 1.2023895309909325,
+            "variance_m2": 158.66352730581065
+          },
+          "secondary_link": {
+            "points": 24,
+            "sparse": true,
+            "mean_m": 4.829481214070228,
+            "variance_m2": 67.20865250489514
+          },
+          "tertiary": {
+            "points": 703,
+            "sparse": false,
+            "mean_m": -1.1706143026282578,
+            "variance_m2": 124.54140984754983
+          },
+          "tertiary_link": {
+            "points": 33,
+            "sparse": false,
+            "mean_m": 2.3756104824558166,
+            "variance_m2": 65.7837864551928
+          },
+          "trunk": {
+            "points": 401,
+            "sparse": false,
+            "mean_m": -0.12191369063636481,
+            "variance_m2": 61.42792836722377
+          },
+          "trunk_link": {
+            "points": 69,
+            "sparse": false,
+            "mean_m": -0.7806125932309322,
+            "variance_m2": 70.8311143982049
+          },
+          "unclassified": {
+            "points": 68,
+            "sparse": false,
+            "mean_m": -1.751177112529028,
+            "variance_m2": 63.92452717564189
+          }
+        }
+      },
+      "lateral_generated": {
+        "points": 3312,
+        "mean_m": -0.2534185918395066,
+        "variance_m2": 13.248550008366704,
+        "within_road_run_acf": {
+          "1": {
+            "pairs": 2119,
+            "correlation": 0.9798639846619036
+          },
+          "2": {
+            "pairs": 1214,
+            "correlation": 0.9659670840917484
+          },
+          "3": {
+            "pairs": 652,
+            "correlation": 0.9604086997317994
+          },
+          "4": {
+            "pairs": 445,
+            "correlation": 0.9454933883593293
+          },
+          "5": {
+            "pairs": 238,
+            "correlation": 0.9196173055184778
+          }
+        },
+        "road_class": {
+          "['primary', 'primary_link']": {
+            "points": 2,
+            "sparse": true,
+            "mean_m": 0.1776388831807632,
+            "variance_m2": 0.0944970819500186
+          },
+          "['residential', 'unclassified']": {
+            "points": 3,
+            "sparse": true,
+            "mean_m": 0.8492134852187337,
+            "variance_m2": 0.12905485560086513
+          },
+          "living_street": {
+            "points": 3,
+            "sparse": true,
+            "mean_m": -0.6379606309567187,
+            "variance_m2": 4.383567873704673
+          },
+          "primary": {
+            "points": 1221,
+            "sparse": false,
+            "mean_m": -0.5517687838515931,
+            "variance_m2": 11.239088830032749
+          },
+          "primary_link": {
+            "points": 31,
+            "sparse": false,
+            "mean_m": 0.44453614176825845,
+            "variance_m2": 4.091129029021373
+          },
+          "residential": {
+            "points": 159,
+            "sparse": false,
+            "mean_m": 0.2237165262312336,
+            "variance_m2": 12.048501126563862
+          },
+          "secondary": {
+            "points": 748,
+            "sparse": false,
+            "mean_m": -0.03482334400409261,
+            "variance_m2": 18.470905425719586
+          },
+          "secondary_link": {
+            "points": 27,
+            "sparse": true,
+            "mean_m": -0.6636256876594894,
+            "variance_m2": 5.168005328494793
+          },
+          "tertiary": {
+            "points": 665,
+            "sparse": false,
+            "mean_m": -0.3233781754083971,
+            "variance_m2": 12.75372933971877
+          },
+          "tertiary_link": {
+            "points": 17,
+            "sparse": true,
+            "mean_m": 0.7522010855218517,
+            "variance_m2": 6.425728007680389
+          },
+          "trunk": {
+            "points": 287,
+            "sparse": false,
+            "mean_m": -0.1291644062282065,
+            "variance_m2": 11.331873139504259
+          },
+          "trunk_link": {
+            "points": 56,
+            "sparse": false,
+            "mean_m": 0.659156774586557,
+            "variance_m2": 21.803950192760738
+          },
+          "unclassified": {
+            "points": 93,
+            "sparse": false,
+            "mean_m": 0.32719304086933015,
+            "variance_m2": 8.310753616159767
+          }
+        }
+      },
+      "acf_absolute_error": {
+        "1": 0.11244520405674474,
+        "2": 0.19833380340723383,
+        "3": 0.24137223653402162,
+        "4": 0.274970514004068,
+        "5": 0.2950774504825965
+      },
+      "alignment": "Unaligned distributions; ACF within contiguous same-road observation runs, separately in each population; no pointwise GPS RMSE"
+    },
+    "successful": 64,
+    "requested": 64,
+    "source_baseline_max_drift_m": 0.0,
+    "mean_generated_tokens": 156.34375,
+    "source_mean_generation_seconds": 12.061523435811978,
+    "original_llm_runtime_not_remeasured": true,
+    "sample_seed": 42042,
+    "elapsed_seconds": 7.813041368499398
+  },
+  "command": "CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_generation --config configs/detail_generate_chengdu_gaussian_seed42_v3.json",
+  "output": "artifacts/detail_generation/detail_generate_chengdu_gaussian_seed42_v3",
+  "kind": "冻结LLM实际生成token的细节头重解码；不输入真实点数/时间或encoder"
+}
