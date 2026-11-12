@@ -16,7 +16,11 @@ def report(path):
         if observed<=0:raise ValueError('Saved continuous projector remained at initialization')
         metrics['saved_projector_max_update_verified']=observed
     name=run.get('experiment_id','corpus_'+path.name)
-    if run.get('kind')=='continuous_features':
+    if run.get('kind')=='detail_frozen_features':
+        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_data --corpus {run['corpus']} --output {path}"
+        kind='E-detail冻结decoder特征准备；oracle原始点数/时间；0优化步，非LLM生成'
+        changes=Path('docs/detail_feature_method.md').read_text()+'\n\n'+Path('docs/detail_head_implementation.md').read_text()
+    elif run.get('kind')=='continuous_features':
         device_env=run.get('cuda_visible_devices') or "''"
         cmd=f"CUDA_VISIBLE_DEVICES={device_env} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.continuous_data --corpus {run['corpus']} --output {path} --device {run['device']}"
         kind='冻结连续特征提取；0优化步、未执行GPS解码'

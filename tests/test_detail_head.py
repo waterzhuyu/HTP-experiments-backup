@@ -47,3 +47,29 @@ def test_detail_initialization_is_shared_and_rng_isolated():
     assert torch.equal(state,torch.random.get_rng_state())
     for head in heads[1:]:
         for key,value in heads[0].state_dict().items():torch.testing.assert_close(value,head.state_dict()[key])
+
+
+def test_frozen_detail_features_preserve_codes_lengths_and_never_encode():
+    import copy
+    import re
+    from test_contracts import record
+    from hierarchical_tokenizer.model import BlockRQVAE
+    from hierarchical_tokenizer.language_data import encode_records
+    from hierarchical_tokenizer.detail_data import extract_detail
+    torch.set_num_threads(2);torch.manual_seed(42)
+    model=BlockRQVAE(torch.randn(3,128),dropout=0,block_position=False,feature_mode='local_motion').eval()
+    records=[record()];records[0]['dxy_m'][:]=[1.,2.]
+    cache=dict(city='porto',road_wkt=['LINESTRING (-8.621 41.16, -8.618 41.16)']*3)
+    cfg=dict(mode='road',feature_mode='local_motion')
+    rows=encode_records(model,records,cache,cfg,torch.device('cpu'))
+    def forbidden(*args,**kwargs):raise AssertionError('Existing codes must be reused without encoder')
+    model.encode=forbidden;model.latent=forbidden
+    output=extract_detail(model,records,rows,cache,cfg)
+    blocks=output[0]['blocks'];assert [b['road'] for b in blocks]==[0,2,0]
+    assert [len(b['hidden']) for b in blocks]==[5,4,3]
+    for b in blocks:
+        assert b['hidden'].shape[1]==64
+        np.testing.assert_allclose(b['target_local'],np.tile([1/30,2/30],(len(b['hidden']),1)),atol=1e-7)
+        assert np.isfinite(b['baseline_offset_m']).all()
+    bad=copy.deepcopy(rows);bad[0]['answer']=re.sub(r'<dur_(\d+)>',lambda m:f'<dur_{(int(m[1])+1)%16}>',bad[0]['answer'],count=1)
+    with pytest.raises(ValueError,match='alignment'):extract_detail(model,records,bad,cache,cfg)
