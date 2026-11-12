@@ -1,0 +1,101 @@
+{
+  "run": {
+    "experiment_id": "detail_features_porto_seed42",
+    "kind": "detail_frozen_features",
+    "status": "completed",
+    "git_revision": "6c499aed2af9321c735bf88027f4e69305ab1af0",
+    "seed": 42,
+    "city": "porto",
+    "corpus": "artifacts/language_data/porto_road_seed42",
+    "corpus_sha256": "30036a35572d106572cc21196ff1fe55dc43a7dcc303c178b62040e841cfcafe",
+    "corpus_metadata": {
+      "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+      "status": "completed",
+      "seed": 42,
+      "city": "porto",
+      "tokenizer_run": "artifacts/pilot/porto_road_motion_aux_seed42",
+      "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+      "checkpoint_sha256": "32a2cc963018f778dfb188d5cba73a043b81765203c54344ede309683cb957b3",
+      "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+      "tokenizer_config": {
+        "experiment_id": "pilot_porto_road_motion_aux_seed42",
+        "kind": "pilot_motion_auxiliary",
+        "city": "porto",
+        "mode": "road",
+        "quantizer_init": "train_kmeans",
+        "block_position": false,
+        "seed": 42,
+        "cache": "artifacts/data/porto/cache.pkl",
+        "output": "artifacts/pilot/porto_road_motion_aux_seed42",
+        "train_size": 1024,
+        "val_size": 256,
+        "epochs": 5,
+        "batch_size": 8,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.01,
+        "gradient_clip": 1,
+        "cpu_threads": 4,
+        "device": "cuda",
+        "feature_mode": "local_motion",
+        "motion_aux_weight": 1.0,
+        "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+        "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+        "cuda_visible_devices": "7",
+        "torch_version": "2.12.1+cu130",
+        "deterministic_algorithms": false,
+        "status": "completed",
+        "elapsed_seconds": 124.60749195329845
+      },
+      "cuda_visible_devices": "7",
+      "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+      "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+      "prompt_allowlist": [
+        "city",
+        "departure time",
+        "day type",
+        "trip type",
+        "complete route"
+      ],
+      "num_roads": 10537,
+      "sizes": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "prefixes": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "mode": "road",
+      "model_updates": 0,
+      "elapsed_seconds": 11.812229875475168
+    },
+    "device": "cpu",
+    "optimizer_steps": 0,
+    "alignment": "Existing full-trip codes, oracle native point counts/parities/time anchors; no new encoding and no LLM generation",
+    "elapsed_seconds": 25.53191472776234
+  },
+  "metrics": {
+    "samples": {
+      "train": 1024,
+      "validation": 256
+    },
+    "blocks": {
+      "train": 26117,
+      "validation": 6321
+    },
+    "points": {
+      "train": 44924,
+      "validation": 11065
+    },
+    "source_codes_preserved": true,
+    "features_sha256": "6066883bf29e912603a1a275207989ccc21429d099ba58d80bf0b1aa4eb73968",
+    "elapsed_seconds": 25.53191472776234
+  },
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_data --corpus artifacts/language_data/porto_road_seed42 --output artifacts/detail_features/detail_features_porto_seed42",
+  "output": "artifacts/detail_features/detail_features_porto_seed42",
+  "kind": "E-detail冻结decoder特征准备；oracle原始点数/时间；0优化步，非LLM生成"
+}
