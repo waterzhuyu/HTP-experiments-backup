@@ -9,8 +9,9 @@ def report(path):
     metrics=json.loads((path/'metrics.json').read_text()) if (path/'metrics.json').exists() else {}
     name=run.get('experiment_id','corpus_'+path.name)
     if run.get('kind')=='continuous_features':
-        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.continuous_data --corpus {run['corpus']} --output {path}"
-        kind='冻结连续特征提取；CPU、0优化步、未执行GPS解码'
+        device_env=run.get('cuda_visible_devices') or "''"
+        cmd=f"CUDA_VISIBLE_DEVICES={device_env} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.continuous_data --corpus {run['corpus']} --output {path} --device {run['device']}"
+        kind='冻结连续特征提取；0优化步、未执行GPS解码'
         changes=Path('docs/continuous_input_method.md').read_text()
     elif run.get('kind')=='condition_shuffle':
         cmd=f"CUDA_VISIBLE_DEVICES={run['cuda_visible_devices']} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false uv run python -m hierarchical_tokenizer.condition_shuffle --config configs/{name}.json"

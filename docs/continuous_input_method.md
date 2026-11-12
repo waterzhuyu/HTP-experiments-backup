@@ -38,3 +38,7 @@ U256：TRAIN数字候选约束argmax、macroF1/Acc/balanced Acc/majority；U-onl
 | 评估对齐与指标 | U256、Joint G64原index | 相同，预设配对gate | 否 |
 
 相对原token-only baseline，两向量臂均新增W、替换pattern input lookup、共同TRAIN标准化，这是同时发生的架构变化，不能隐藏。用户划分/官方TEST排除、整trip map matching限制、duration半开支持及全部GPS重构语义见h2_generation_method；损失细节与8指标见h2_sft_method；任务定义见h4_type_pilot_method。
+
+## 提取设备修正（首次失败后，连续SFT尚未开始）
+
+CPU首次两城提取在严格corpus匹配检查处失败；保留失败目录continuous_features_{city}_seed42，不覆盖。相同checkpoint的CPU和原CUDA forward可能在近量化边界出现不同code，不能把重新量化结果静默替换既有corpus。新增显式--device cuda，在首张空闲4090上以原batch8/float32/seed42重提取，输出新目录continuous_features_{city}_seed42_gpu；保持逐字一致门槛，失败则继续定位，绝不容忍错配训练。后续SFT配置全部引用新GPU特征目录，方法/训练预算不变。

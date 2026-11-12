@@ -45,15 +45,17 @@ def run(args):
     out=Path(args.output);out.mkdir(parents=True,exist_ok=False);source=Path(args.corpus)
     meta=json.loads((source/'run.json').read_text())
     with open(source/'corpus.pkl','rb') as f:corpus=pickle.load(f)
-    model,cache,cfg=load_tokenizer_run(meta['tokenizer_run'],torch.device('cpu'))
+    device=torch.device(args.device)
+    model,cache,cfg=load_tokenizer_run(meta['tokenizer_run'],device)
     if model.quantizer_type!='rq' or cfg['mode']!='road':raise ValueError('Requires RQ road tokenizer')
     if sha256(Path(meta['tokenizer_run'])/'best.pt')!=meta['checkpoint_sha256'] or sha256(cfg['cache'])!=meta['cache_sha256']:
         raise ValueError('Tokenizer/cache changed')
     resolved=dict(experiment_id=out.name,kind='continuous_features',status='running',git_revision=rev,seed=42,
-        corpus=str(source),corpus_sha256=sha256(source/'corpus.pkl'),corpus_metadata=meta,device='cpu',optimizer_steps=0)
+        corpus=str(source),corpus_sha256=sha256(source/'corpus.pkl'),corpus_metadata=meta,device=args.device,
+        cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),optimizer_steps=0)
     dump_json(out/'run.json',resolved)
     try:
-        result={split:extract(model,cache['data'][split][:len(rows)],rows,cache,cfg,torch.device('cpu')) for split,rows in corpus.items()}
+        result={split:extract(model,cache['data'][split][:len(rows)],rows,cache,cfg,device) for split,rows in corpus.items()}
         result['normalization']=fit_normalization(result['train'])
         with open(out/'features.pkl','wb') as f:pickle.dump(result,f)
         metrics=dict(samples={split:len(result[split]) for split in ['train','validation']},
@@ -63,8 +65,9 @@ def run(args):
         dump_json(out/'metrics.json',metrics);dump_json(out/'run.json',dict(resolved,status='completed',elapsed_seconds=metrics['elapsed_seconds']))
         print(json.dumps({k:v for k,v in metrics.items() if k!='normalization_mean'}),flush=True)
     except BaseException as exc:
-        dump_json(out/'run.json',dict(resolved,status='failed',error=repr(exc)));raise
+        dump_json(out/'run.json',dict(resolved,status='failed',error=repr(exc),elapsed_seconds=time.monotonic()-started));raise
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--corpus',required=True);p.add_argument('--output',required=True);run(p.parse_args())
+    p=argparse.ArgumentParser();p.add_argument('--corpus',required=True);p.add_argument('--output',required=True)
+    p.add_argument('--device',choices=['cpu','cuda'],default='cpu');run(p.parse_args())
