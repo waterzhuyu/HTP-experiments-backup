@@ -5,10 +5,10 @@ from pathlib import Path
 from .common import dump_json,revision
 
 
-def compare(city):
+def compare(city,suffix=''):
     root=Path('artifacts/detail_generation');names=['regression','gaussian','ar1'];runs={};metrics={}
     for name in names:
-        p=root/f'detail_generate_{city}_{name}_seed42';runs[name]=json.loads((p/'run.json').read_text());metrics[name]=json.loads((p/'metrics.json').read_text())
+        p=root/f'detail_generate_{city}_{name}_seed42{suffix}';runs[name]=json.loads((p/'run.json').read_text());metrics[name]=json.loads((p/'metrics.json').read_text())
         if runs[name]['status']!='completed':raise ValueError('Completed head generation required')
     for name in names[1:]:
         for key in ['city','seed','sample_seed','generated_sha256','source','road_info']:
@@ -41,4 +41,5 @@ def compare(city):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--city',required=True,choices=['chengdu','porto']);compare(p.parse_args().city)
+    p=argparse.ArgumentParser();p.add_argument('--city',required=True,choices=['chengdu','porto']);p.add_argument('--suffix',default='')
+    a=p.parse_args();compare(a.city,a.suffix)

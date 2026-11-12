@@ -2,7 +2,7 @@ import inspect
 import numpy as np
 import pytest
 import torch
-from hierarchical_tokenizer.detail_generation import decode_detail,lateral_summary
+from hierarchical_tokenizer.detail_generation import decode_detail,lateral_summary,load_head_checkpoint
 from hierarchical_tokenizer.detail_head import LocalDetailHead
 from hierarchical_tokenizer.geometry import project
 from hierarchical_tokenizer.model import BlockRQVAE
@@ -43,3 +43,12 @@ def test_generation_acf_uses_separate_runs_and_preserves_sparse_groups():
     assert summary['within_road_run_acf']['3']['correlation'] is None
     assert summary['road_class']['minor']['points']==3
     assert summary['road_class']['major']['sparse']
+
+
+def test_local_head_checkpoint_with_resolved_torch_version(tmp_path):
+    head=LocalDetailHead('gaussian');path=tmp_path/'head.pt'
+    torch.save(dict(model=head.state_dict(),config=dict(torch_version=torch.__version__)),path)
+    data=load_head_checkpoint(path)
+    assert str(data['config']['torch_version'])==str(torch.__version__)
+    fresh=LocalDetailHead('gaussian');fresh.load_state_dict(data['model'])
+    for key,value in head.state_dict().items():torch.testing.assert_close(value,fresh.state_dict()[key],rtol=0,atol=0)

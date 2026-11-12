@@ -70,7 +70,14 @@ def metrics(real,predicted,road_wkt,city,road_types):
         alignment='Unaligned distributions; ACF within contiguous same-road observation runs, separately in each population; no pointwise GPS RMSE')
 
 
-def run(cfg):
+def load_head_checkpoint(path):
+    # Own SHA-verified checkpoints store torch.__version__ inside resolved config.
+    # Keep tensor-only loading; allow only this known string subclass metadata.
+    with torch.serialization.safe_globals([torch.torch_version.TorchVersion]):
+        return torch.load(path,map_location='cpu',weights_only=True)
+
+
+def _run(cfg):
     rev=revision();started=time.monotonic();torch.set_num_threads(4);torch.manual_seed(cfg['seed'])
     out=Path(cfg['output']);out.mkdir(parents=True,exist_ok=False)
     source=Path(cfg['source']);sr=json.loads((source/'run.json').read_text());sm=json.loads((source/'metrics.json').read_text())
@@ -87,7 +94,7 @@ def run(cfg):
     if frame.geometry.tolist()!=cache['road_wkt'] or sha256(cfg['road_info'])!=hcfg['road_info_sha256']:raise ValueError('Static road map changed')
     col='road_type' if cfg['city']=='chengdu' else 'highway_type';road_types=frame[col].fillna('unknown').astype(str).tolist()
     head=LocalDetailHead(cfg['head'],model.dxy_head[0],cfg['seed'])
-    head.load_state_dict(torch.load(hr/'head.pt',map_location='cpu',weights_only=True)['model']);head.eval()
+    head.load_state_dict(load_head_checkpoint(hr/'head.pt')['model']);head.eval()
     with open(source/'generated.pkl','rb') as f:generated=pickle.load(f)
     if len(generated)!=64 or any(not x['valid'] for x in generated):raise ValueError('Exactly64 valid frozen G samples required')
     resolved=dict(cfg,status='running',git_revision=rev,source_run=sr,head_training_run=hcfg,
@@ -118,6 +125,17 @@ def run(cfg):
         print(json.dumps({k:values[k] for k in ['successful','cpu_gpu_baseline_max_drift_m','elapsed_seconds']}),flush=True)
     except BaseException as exc:
         dump_json(out/'run.json',dict(resolved,status='failed',error=repr(exc),elapsed_seconds=time.monotonic()-started));raise
+
+
+def run(cfg):
+    rev=revision();out=Path(cfg['output']);started=time.monotonic()
+    if out.exists():raise FileExistsError('Experiment directory already exists: '+str(out))
+    try:return _run(cfg)
+    except BaseException as exc:
+        out.mkdir(parents=True,exist_ok=True)
+        path=out/'run.json';record=json.loads(path.read_text()) if path.exists() else dict(cfg,git_revision=rev)
+        dump_json(path,dict(record,status='failed',error=repr(exc),elapsed_seconds=time.monotonic()-started))
+        raise
 
 
 if __name__=='__main__':

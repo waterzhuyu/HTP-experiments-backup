@@ -38,3 +38,7 @@ ACF：真实/生成分别按**连续相同opath观测段**划分，lag1..5只在
 | 评估对齐与指标 | 无点对齐的分布/段内ACF/物理gate | 相同 | 否 |
 
 已知完整route由条件提供并由语法强制，不能据道路指标证明路线选择能力。本轮不做flow matching；那是单独待做的容量对照，也不把它预称为数学上界。
+
+## 首次加载失败后的修正
+
+首批6次在head checkpoint载入前失败：保存的resolved config含`torch.__version__`的TorchVersion字符串子类，weights_only加载器拒绝。未生成任何GPS、未修改任何权重；保留原目录/日志并补全失败元数据。修正仅在严格加载上下文中允许已知TorchVersion元数据类型，不启用任意pickle加载；新增使用真实torch版本类型的save/reload回归测试。新配置后缀`_v2`仅改变experiment_id和output，训练源/生成文本/采样RNG/门槛均不变；旧6次失败继续入板。
