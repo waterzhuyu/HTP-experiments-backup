@@ -1,0 +1,67 @@
+{
+  "analysis_git_revision": "1f14e3d2208e84ac4f7d29b157c8a81c9beea8b2",
+  "runs": {
+    "road": "sft_chengdu_road_seed42",
+    "road8": "sft_chengdu_road8_seed42"
+  },
+  "checks": "all common configs, base manifest, cache, actual trip IDs and exact condition prompts match; both64/64",
+  "metrics": {
+    "T_Dist": {
+      "road": 0.00272277768808522,
+      "road8": 0.02412768037853591,
+      "direction": "lower"
+    },
+    "S_Dist": {
+      "road": 0.0206001270978216,
+      "road8": 0.010946721681029923,
+      "direction": "lower"
+    },
+    "Radius": {
+      "road": 0.001551595568216236,
+      "road8": 0.02614951376279346,
+      "direction": "lower"
+    },
+    "G_Den": {
+      "road": 0.7074974647198354,
+      "road8": 0.5197051734429275,
+      "direction": "higher"
+    },
+    "G_Pat": {
+      "road": 0.2058823529411765,
+      "road8": 0.2140221402214022,
+      "direction": "higher"
+    },
+    "R_Den": {
+      "road": 0.7856165335340124,
+      "road8": 0.8064789897885951,
+      "direction": "higher"
+    },
+    "R_Pat": {
+      "road": 0.42914979757085026,
+      "road8": 0.45901639344262296,
+      "direction": "higher"
+    },
+    "PR_Dist": {
+      "road": 0.09964183751154887,
+      "road8": 0.1279514389802132,
+      "direction": "lower"
+    }
+  },
+  "cost": {
+    "mean_generated_tokens": {
+      "road": 156.34375,
+      "road8": 193.296875,
+      "road_reduction_vs_road8": 0.19117290437313073
+    },
+    "mean_generation_seconds": {
+      "road": 12.061523435811978,
+      "road8": 14.910173659038264,
+      "road_reduction_vs_road8": 0.1910541277632597
+    }
+  },
+  "formal_H2_gate": "unassessed: user skipped original HTP; same2048 cap but unequal actual tokens/latency; exploratory new-road vs new-road8",
+  "source_outputs": {
+    "road": "artifacts/language/sft_chengdu_road_seed42",
+    "road8": "artifacts/language/sft_chengdu_road8_seed42"
+  }
+}
