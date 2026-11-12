@@ -16,7 +16,11 @@ def report(path):
         if observed<=0:raise ValueError('Saved continuous projector remained at initialization')
         metrics['saved_projector_max_update_verified']=observed
     name=run.get('experiment_id','corpus_'+path.name)
-    if run.get('kind')=='detail_head_pilot':
+    if run.get('kind')=='detail_generated_pilot':
+        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_generation --config configs/{name}.json"
+        kind='冻结LLM实际生成token的细节头重解码；不输入真实点数/时间或encoder'
+        changes=Path('docs/detail_generation_method.md').read_text()+'\n\n'+Path('docs/detail_training_method.md').read_text()
+    elif run.get('kind')=='detail_head_pilot':
         cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_train --config configs/{name}.json"
         kind='冻结特征的E-detail小头；oracle点数/时间，非LLM生成'
         changes=Path('docs/detail_training_method.md').read_text()+'\n\n'+Path('docs/detail_feature_method.md').read_text()
