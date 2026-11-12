@@ -7,6 +7,14 @@ from .common import dump_json
 def report(path):
     path=Path(path);run=json.loads((path/'run.json').read_text())
     metrics=json.loads((path/'metrics.json').read_text()) if (path/'metrics.json').exists() else {}
+    if run.get('continuous_input') and run['status']=='completed':
+        import torch
+        from .continuous_input import make_projector
+        saved=torch.load(path/'continuous_projector.pt',map_location='cpu',weights_only=True)['weight']
+        initial=make_projector(saved.shape[0]).weight.detach()
+        observed=float((saved-initial).abs().max())
+        if observed<=0:raise ValueError('Saved continuous projector remained at initialization')
+        metrics['saved_projector_max_update_verified']=observed
     name=run.get('experiment_id','corpus_'+path.name)
     if run.get('kind')=='continuous_features':
         device_env=run.get('cuda_visible_devices') or "''"

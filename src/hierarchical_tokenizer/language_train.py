@@ -163,6 +163,7 @@ def run(cfg):
         torch.cuda.reset_peak_memory_stats();optimizer=torch.optim.AdamW(trainable,lr=cfg['learning_rate'],weight_decay=.01)
         generator=torch.Generator().manual_seed(seed);history=[];step=0;training_started=time.monotonic()
         initial_rows=[p.detach().clone() for n,p in model.named_parameters() if 'trainable_tokens_delta' in n]
+        initial_projector=model.continuous_projector.weight.detach().clone() if continuous is not None else None
         for epoch in range(cfg['epochs']):
             model.train();order=torch.randperm(len(train_rows),generator=generator).tolist()
             for start in range(0,len(order),cfg['accumulation_steps']):
@@ -186,6 +187,11 @@ def run(cfg):
             [p for n,p in model.named_parameters() if 'trainable_tokens_delta' in n],initial_rows,strict=True))
         del initial_rows
         if row_change<=0:raise RuntimeError('New vocabulary rows did not update')
+        projector_change=None
+        if continuous is not None:
+            projector_change=float((model.continuous_projector.weight.detach()-initial_projector).abs().max())
+            if projector_change<=0:raise RuntimeError('Continuous projector did not update')
+            del initial_projector
         model.save_pretrained(out/'adapter',save_embedding_layers=False)
         if continuous is not None:
             torch.save(model.continuous_projector.state_dict(),out/'continuous_projector.pt')
@@ -211,7 +217,9 @@ def run(cfg):
             adapter_sha256=sha256(out/'adapter/adapter_model.safetensors'),
             engineering_gate_passed=(generation is None or generation['valid_rate']==1.) and row_change>0,
             formal_H2_gate='Not claimed: no reproduced HTP baseline; single-seed exploratory given-route pilot')
-        if continuous is not None:result['continuous_projector_sha256']=sha256(out/'continuous_projector.pt')
+        if continuous is not None:
+            result['continuous_projector_sha256']=sha256(out/'continuous_projector.pt')
+            result['continuous_projector_max_update']=projector_change
         dump_json(out/'metrics.json',result);dump_json(out/'run.json',dict(resolved,status='completed',elapsed_seconds=result['elapsed_seconds']))
         print(json.dumps(result),flush=True)
     except BaseException as exc:
