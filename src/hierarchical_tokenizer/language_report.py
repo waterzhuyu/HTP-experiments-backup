@@ -8,7 +8,10 @@ def report(path):
     path=Path(path);run=json.loads((path/'run.json').read_text())
     metrics=json.loads((path/'metrics.json').read_text()) if (path/'metrics.json').exists() else {}
     name=run.get('experiment_id','corpus_'+path.name)
-    if 'raw_crop' in run:
+    if run.get('oracle_token_diagnostic'):
+        cmd=run['command'];kind='oracle-token独立解码诊断；不是LLM生成，不是数学性能上界'
+        changes=Path('docs/codec_evaluation_method.md').read_text()+'\n\n'+Path('docs/h2_sft_method.md').read_text()
+    elif 'raw_crop' in run:
         cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.prefix_probe --run {run['tokenizer_run']} --output {path} --device {run['device']}"
         kind='先裁原始GPS再编码的冻结前缀线性probe；map matching仍来自完整trip'
         changes=Path('docs/prefix_probe_method.md').read_text()
