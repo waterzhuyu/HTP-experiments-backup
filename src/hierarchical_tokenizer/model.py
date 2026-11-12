@@ -31,7 +31,7 @@ def sinusoidal(n, dim, device):
 
 
 class BlockRQVAE(nn.Module):
-    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True):
+    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps"):
         super().__init__()
         self.block_position=block_position
         self.encoder=unet.Encoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout)
@@ -48,6 +48,10 @@ class BlockRQVAE(nn.Module):
         self.road_context=nn.TransformerEncoder(road_layer,4,enable_nested_tensor=False)
         self.percent_head=nn.Sequential(nn.Linear(64,128),nn.ReLU(),nn.Linear(128,1))
         self.dxy_head=nn.Sequential(nn.Linear(64,256),nn.ReLU(),nn.Linear(256,2))
+        # Replace last so common module initializations retain the same RNG draws.
+        if feature_mode=="local_motion":
+            with torch.random.fork_rng(devices=[]):self.encoder.conv_in=nn.Linear(6,64)
+        elif feature_mode!="gps":raise ValueError(feature_mode)
 
     def contextualize(self,z,batch):
         b=len(batch["segment_lengths"]); s=batch["segment_count"]

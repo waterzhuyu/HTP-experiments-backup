@@ -7,6 +7,34 @@ BOUNDS = {"porto": (-8.69,41.13,-8.55,41.19),
           "chengdu": (103.92,30.56,104.21,30.79)}
 
 
+def motion_features(record, city):
+    """Past-only point features; timestamps and velocities are in seconds/metres."""
+    xy=project(record["gps"],city)
+    dt=np.r_[0.,np.diff(record["time"])]
+    if np.any(dt[1:]<=0):
+        raise ValueError("Motion features require strictly increasing timestamps")
+    speed=np.zeros(len(dt))
+    speed[1:]=np.linalg.norm(np.diff(xy,axis=0),axis=1)/dt[1:]
+    valid=np.ones(len(dt));valid[0]=0
+    return np.column_stack([record["fraction"],record["dxy_m"]/30,
+        np.log1p(speed)/np.log(31),np.log1p(dt)/np.log(31),valid]).astype(np.float32)
+
+
+def ablate_content(batch, feature_mode="gps"):
+    """Hold masks/time support fixed while replacing GPS-derived input content."""
+    altered=dict(batch);x=batch["x"].clone()
+    mask=torch.arange(x.shape[1],device=x.device)[None]<batch["lengths"][:,None]
+    if feature_mode=="gps":
+        x[mask]=0.5
+    elif feature_mode=="local_motion":
+        value=x[mask].clone();value[:,:4]=0;value[:,0]=0.5
+        x[mask]=value
+    else:
+        raise ValueError(feature_mode)
+    altered["x"]=x
+    return altered
+
+
 def make_blocks(record, mode, city):
     blocks = []
     default_dt = 15.0 if city == "porto" else 10.0
@@ -29,7 +57,8 @@ def make_blocks(record, mode, city):
     return blocks
 
 
-def collate(records, mode, city, road_geo):
+def collate(records, mode, city, road_geo, feature_mode="gps"):
+    if feature_mode not in {"gps","local_motion"}:raise ValueError(feature_mode)
     all_blocks = [make_blocks(r,mode,city) for r in records]
     nseg = max(map(len,all_blocks))
     owner, slot, live = [], [], []
@@ -41,13 +70,15 @@ def collate(records, mode, city, road_geo):
     if not len(live):
         raise ValueError("Batch has no observed points")
     maxp = int(lengths.max())
-    x = torch.zeros(len(live),maxp,2)
+    x = torch.zeros(len(live),maxp,6 if feature_mode=="local_motion" else 2)
     percent = torch.zeros(len(live),maxp)
     dxy = torch.zeros(len(live),maxp,2)
     lo=np.array(BOUNDS[city][:2]); hi=np.array(BOUNDS[city][2:])
+    features=[motion_features(r,city) for r in records] if feature_mode=="local_motion" else None
     for k,b in enumerate(live):
         n=len(b["indices"])
-        x[k,:n]=torch.from_numpy(((b["gps"]-lo)/(hi-lo)).astype(np.float32))
+        values=features[owner[k]][b["indices"]] if features is not None else ((b["gps"]-lo)/(hi-lo)).astype(np.float32)
+        x[k,:n]=torch.from_numpy(values)
         percent[k,:n]=torch.from_numpy(b["target_percent"])
         dxy[k,:n]=torch.from_numpy(b["dxy"])
     roads=torch.tensor([b["road"] for b in live],dtype=torch.long)

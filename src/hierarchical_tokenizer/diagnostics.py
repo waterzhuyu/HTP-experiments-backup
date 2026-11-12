@@ -11,7 +11,7 @@ import shapely
 import torch
 from torch.utils.data import DataLoader
 from .common import dump_json,revision
-from .data import collate
+from .data import collate,ablate_content
 from .geometry import road_line
 from .model import BlockRQVAE
 from .segments import duration_seconds
@@ -31,26 +31,27 @@ def diagnose(args):
     run=Path(args.run);config=json.loads((run/"run.json").read_text())
     with open(config["cache"],"rb") as f:cache=pickle.load(f)
     city=cache["city"];mode=config["mode"];device=torch.device("cuda")
+    feature_mode=config.get("feature_mode","gps")
     geos=[np.asarray(shapely.from_wkt(w).coords) for w in cache["road_wkt"]]
     lines=[road_line(w,city) for w in cache["road_wkt"]]
     val=cache["data"]["validation"][:config["val_size"]]
     loader=DataLoader(val,batch_size=8,shuffle=False,
-        collate_fn=partial(collate,mode=mode,city=city,road_geo=geos))
-    model=BlockRQVAE(cache["road_emb"],block_position=config.get("block_position",True)).to(device).eval()
+        collate_fn=partial(collate,mode=mode,city=city,road_geo=geos,feature_mode=feature_mode))
+    model=BlockRQVAE(cache["road_emb"],block_position=config.get("block_position",True),
+                    feature_mode=feature_mode).to(device).eval()
     ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False)
     model.load_state_dict(ckpt["model"])
     base_encode=model.encode; base_forward=model.forward
     results={"diagnostic_git_revision":rev,"training_git_revision":config["git_revision"],
         "checkpoint":str(run/"best.pt"),"seed":42,"split":"same fixed validation; exploratory",
-        "training_added":0}
+        "training_added":0,"feature_mode":feature_mode,
+        "content_intervention":"GPS=.5" if feature_mode=="gps" else "fraction=.5, dx=dy=speed=0; dt and velocity-valid retained"}
     agreement=[]
     with torch.no_grad():
         for cpu in loader:
             b=device_batch(cpu,device)
             _,codes,*_=base_encode(b)
-            altered=dict(b);x=b["x"].clone()
-            mask=torch.arange(x.shape[1],device=device)[None]<b["lengths"][:,None]
-            x[mask]=0.5;altered["x"]=x
+            altered=ablate_content(b,feature_mode)
             _,constant,*_=base_encode(altered)
             agreement.append((codes==constant).cpu().numpy())
     equal=np.concatenate(agreement)
@@ -66,10 +67,7 @@ def diagnose(args):
     results["shuffled_patterns"],_=evaluate(model,loader,device,lines,city)
     model.encode=base_encode
     def constant(self,b):
-        altered=dict(b);x=b["x"].clone()
-        mask=torch.arange(x.shape[1],device=x.device)[None]<b["lengths"][:,None]
-        x[mask]=0.5;altered["x"]=x
-        return base_encode(altered)
+        return base_encode(ablate_content(b,feature_mode))
     model.encode=types.MethodType(constant,model)
     results["constant_gps"],_=evaluate(model,loader,device,lines,city)
     model.encode=base_encode

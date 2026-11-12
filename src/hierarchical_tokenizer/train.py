@@ -116,12 +116,14 @@ def run(config):
     train=cache["data"]["train"][:config["train_size"]]
     val=cache["data"]["validation"][:config["val_size"]]
     loader_kwargs=dict(batch_size=config["batch_size"],num_workers=0,
-        collate_fn=partial(collate,mode=config["mode"],city=city,road_geo=roads))
+        collate_fn=partial(collate,mode=config["mode"],city=city,road_geo=roads,
+                           feature_mode=config.get("feature_mode","gps")))
     trainloader=DataLoader(train,shuffle=True,**loader_kwargs)
     valloader=DataLoader(val,shuffle=False,**loader_kwargs)
     device=torch.device(config["device"])
     model=BlockRQVAE(cache["road_emb"],context_layers=2,dropout=0.1,
-                    block_position=config.get("block_position",True)).to(device)
+                    block_position=config.get("block_position",True),
+                    feature_mode=config.get("feature_mode","gps")).to(device)
     if config.get("quantizer_init", "uniform") == "train_kmeans":
         model.eval()
         pool=[]; count=0

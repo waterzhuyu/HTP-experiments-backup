@@ -127,3 +127,38 @@ def test_no_position_identical_block_inputs_have_identical_context():
     with torch.no_grad():out=m.contextualize(z,b)
     torch.testing.assert_close(out[0],out[2],rtol=1e-5,atol=1e-6)
 
+
+def test_local_motion_units_and_prefix_invariance():
+    from hierarchical_tokenizer.data import motion_features
+    r=record();features=motion_features(r,"porto")
+    xy=project(r["gps"],"porto")
+    speed=np.linalg.norm(xy[1]-xy[0])/15
+    np.testing.assert_allclose(features[1,3],np.log1p(speed)/np.log(31),rtol=1e-6)
+    np.testing.assert_allclose(features[1,4],np.log(16)/np.log(31),rtol=1e-6)
+    assert features[0,3:].tolist()==[0,0,0]
+    np.testing.assert_array_equal(features[:6],motion_features(truncate_record(r,6),"porto"))
+
+
+def test_motion_content_ablation_preserves_time_and_padding():
+    from hierarchical_tokenizer.data import ablate_content
+    r=record();geos=[np.array([[-8.621,41.16],[-8.618,41.16]])]*3
+    b=collate([r],"road8","porto",geos,feature_mode="local_motion")
+    a=ablate_content(b,"local_motion")
+    torch.testing.assert_close(a["x"][:,:,4:],b["x"][:,:,4:])
+    valid=torch.arange(b["x"].shape[1])[None]<b["lengths"][:,None]
+    assert torch.all(a["x"][valid][:,0]==.5)
+    assert torch.all(a["x"][~valid]==0)
+    m=BlockRQVAE(torch.randn(3,128),dropout=0,block_position=False,feature_mode="local_motion")
+    out=m(b);out["loss"].backward()
+    assert torch.isfinite(out["loss"]) and m.encoder.conv_in.weight.grad[:,3].abs().sum()>0
+
+
+def test_motion_input_replacement_preserves_common_initialization_and_rng():
+    road=torch.randn(3,128)
+    torch.manual_seed(42);a=BlockRQVAE(road,feature_mode="gps");state=torch.random.get_rng_state()
+    torch.manual_seed(42);b=BlockRQVAE(road,feature_mode="local_motion")
+    assert torch.equal(state,torch.random.get_rng_state())
+    for key,value in a.state_dict().items():
+        if not key.startswith("encoder.conv_in"):
+            torch.testing.assert_close(value,b.state_dict()[key],rtol=0,atol=0)
+
