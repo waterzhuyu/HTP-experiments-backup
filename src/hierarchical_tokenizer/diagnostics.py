@@ -14,6 +14,7 @@ from .common import dump_json,revision
 from .data import collate,ablate_content
 from .geometry import road_line
 from .model import BlockRQVAE
+from .priors import load_priors
 from .segments import duration_seconds
 from .train import device_batch,evaluate
 
@@ -30,15 +31,17 @@ def diagnose(args):
     rev=revision();torch.set_num_threads(4);started=time.monotonic()
     run=Path(args.run);config=json.loads((run/"run.json").read_text())
     with open(config["cache"],"rb") as f:cache=pickle.load(f)
+    prior=load_priors(config)
     city=cache["city"];mode=config["mode"];device=torch.device("cuda")
     feature_mode=config.get("feature_mode","gps")
     geos=[np.asarray(shapely.from_wkt(w).coords) for w in cache["road_wkt"]]
     lines=[road_line(w,city) for w in cache["road_wkt"]]
     val=cache["data"]["validation"][:config["val_size"]]
     loader=DataLoader(val,batch_size=8,shuffle=False,
-        collate_fn=partial(collate,mode=mode,city=city,road_geo=geos,feature_mode=feature_mode))
+        collate_fn=partial(collate,mode=mode,city=city,road_geo=geos,feature_mode=feature_mode,prior=prior))
     model=BlockRQVAE(cache["road_emb"],block_position=config.get("block_position",True),
-                    feature_mode=feature_mode,motion_aux_weight=config.get("motion_aux_weight",0.)).to(device).eval()
+                    feature_mode=feature_mode,motion_aux_weight=config.get("motion_aux_weight",0.),
+                    prior_condition=config.get("prior_condition",False)).to(device).eval()
     ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False)
     model.load_state_dict(ckpt["model"])
     base_encode=model.encode; base_forward=model.forward

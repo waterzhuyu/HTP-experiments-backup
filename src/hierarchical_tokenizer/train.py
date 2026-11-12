@@ -17,6 +17,7 @@ from .data import collate
 from .geometry import project, reconstruct, road_line
 from .model import BlockRQVAE
 from .initialization import initialize_rq
+from .priors import load_priors
 from .segments import serialize_blocks, duration_seconds
 
 
@@ -121,11 +122,14 @@ def run(config):
     # Record rather than promise bit-exact GPU determinism.
     torch.use_deterministic_algorithms(False)
     resolved=dict(config,git_revision=rev,cache_sha256=sha256(config["cache"]),
+        prior_sha256=sha256(config["prior_path"]) if config.get("prior_path") else None,
         cuda_visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"),
         torch_version=torch.__version__,deterministic_algorithms=False,
         status="running")
     dump_json(output/"run.json",resolved)
     with open(config["cache"],"rb") as f:cache=pickle.load(f)
+    prior=load_priors(config)
+    if config.get("prior_condition") and prior is None:raise ValueError("Missing prior for conditioned decoder")
     city=cache["city"]
     roads=[np.asarray(shapely.from_wkt(w).coords) for w in cache["road_wkt"]]
     lines=[road_line(w,city) for w in cache["road_wkt"]]
@@ -133,14 +137,15 @@ def run(config):
     val=cache["data"]["validation"][:config["val_size"]]
     loader_kwargs=dict(batch_size=config["batch_size"],num_workers=0,
         collate_fn=partial(collate,mode=config["mode"],city=city,road_geo=roads,
-                           feature_mode=config.get("feature_mode","gps")))
+                           feature_mode=config.get("feature_mode","gps"),prior=prior))
     trainloader=DataLoader(train,shuffle=True,**loader_kwargs)
     valloader=DataLoader(val,shuffle=False,**loader_kwargs)
     device=torch.device(config["device"])
     model=BlockRQVAE(cache["road_emb"],context_layers=2,dropout=0.1,
                     block_position=config.get("block_position",True),
                     feature_mode=config.get("feature_mode","gps"),
-                    motion_aux_weight=config.get("motion_aux_weight",0.)).to(device)
+                    motion_aux_weight=config.get("motion_aux_weight",0.),
+                    prior_condition=config.get("prior_condition",False)).to(device)
     if config.get("quantizer_init", "uniform") == "train_kmeans":
         model.eval()
         pool=[]; count=0

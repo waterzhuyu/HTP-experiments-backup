@@ -20,19 +20,26 @@ from torch.utils.data import DataLoader
 from .common import dump_json, revision, sha256
 from .data import collate
 from .model import BlockRQVAE
+from .priors import load_priors,point_priors,prior_trip_features
 from .train import device_batch
 
 
-def motion_targets(records):
+def motion_targets(records,prior=None):
     """Duration-weighted raw observed speeds; no road/time-of-day typical values."""
-    labels=[];means=[];stops=[]
+    labels=[];means=[];stops=[];relative=[];congestion=[]
     for r in records:
         dt=np.diff(r["time"]);v=r["speed"][1:]
         if np.any(dt<=0):raise ValueError("Nonpositive time difference")
         labels.append(r["label"])
         means.append(np.sum(v*dt)/dt.sum())
         stops.append(np.sum(dt*(v<=.5))/dt.sum())
-    return dict(trip_type=np.asarray(labels),mean_speed_mps=np.asarray(means),stop_time_fraction=np.asarray(stops))
+        if prior is not None:
+            typical=point_priors(prior,r)[1:]
+            relative.append(np.average(v/typical,weights=dt))
+            congestion.append(np.average(v<.5*typical,weights=dt))
+    result=dict(trip_type=np.asarray(labels),mean_speed_mps=np.asarray(means),stop_time_fraction=np.asarray(stops))
+    if prior is not None:result.update(relative_mean_speed=np.asarray(relative),congestion_fraction=np.asarray(congestion))
+    return result
 
 
 def road_time_features(records, embedding, pooling="mean"):
@@ -47,10 +54,10 @@ def road_time_features(records, embedding, pooling="mean"):
 
 
 @torch.no_grad()
-def extract(model,records,cache,config,device,pooling="mean"):
+def extract(model,records,cache,config,device,pooling="mean",prior=None):
     geos=[np.asarray(shapely.from_wkt(w).coords) for w in cache["road_wkt"]]
     loader=DataLoader(records,batch_size=8,shuffle=False,collate_fn=partial(collate,
-        mode=config["mode"],city=cache["city"],road_geo=geos,feature_mode=config.get("feature_mode","gps")))
+        mode=config["mode"],city=cache["city"],road_geo=geos,feature_mode=config.get("feature_mode","gps"),prior=prior))
     pool={name:[] for name in ["P","Z","P_L1","P_L2","P_L3","P_L4"]}
     for cpu in loader:
         b=device_batch(cpu,device)
@@ -71,7 +78,11 @@ def extract(model,records,cache,config,device,pooling="mean"):
     r,t=road_time_features(records,cache["road_emb"].cpu().numpy(),pooling)
     features.update(R=r,R_T=np.column_stack([r,t]),R_P=np.column_stack([r,features["P"]]),
         R_T_P=np.column_stack([r,t,features["P"]]),R_T_Z=np.column_stack([r,t,features["Z"]]))
-    return features,motion_targets(records)
+    if prior is not None:
+        s=np.stack([prior_trip_features(prior,r) for r in records])
+        features.update(R_TS=np.column_stack([features["R_T"],s]),
+            R_TS_P=np.column_stack([features["R_T"],s,features["P"]]),R_TS_Z=np.column_stack([features["R_T"],s,features["Z"]]))
+    return features,motion_targets(records,prior)
 
 
 def fit_probes(train_x,train_y,val_x,val_y):
@@ -103,23 +114,26 @@ def probe(args):
     run=Path(args.run);out=Path(args.output);out.mkdir(parents=True,exist_ok=False)
     cfg=json.loads((run/"run.json").read_text());device=torch.device("cuda")
     with open(cfg["cache"],"rb") as f:cache=pickle.load(f)
+    prior=load_priors(cfg)
     metadata=dict(experiment_id=out.name,status="running",git_revision=rev,training_revision=cfg["git_revision"],
         training_config=cfg,checkpoint=str(run/"best.pt"),checkpoint_sha256=sha256(run/"best.pt"),
         cache_sha256=sha256(cfg["cache"]),seed=42,cuda_visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES"),
+        prior_sha256=sha256(cfg["prior_path"]) if prior is not None else None,
         sample_unit="whole native trip; pooled nonempty road-block latents",pooling=args.pooling,
         road_pooling="mean cpath including empty" if args.pooling=="mean" else "observed opath weighted by backward seconds; same support as P/Z",
         split="same 1024 train / 256 validation; exploratory, not independent confirmation",
         tokenizer_frozen=True,tokenizer_training_added=0,official_test_records_used=False,
         classifiers="StandardScaler(train only)+LogisticRegression(C=1,class_weight=balanced,lbfgs,max_iter=2000,tol=1e-4,seed=42)",
         regressors="StandardScaler(train only)+Ridge(alpha=10,solver=svd); no clipping of predictions",
-        targets="trip label; duration-weighted observed speed m/s; observed interval stop-time fraction v<=0.5m/s")
+        targets="trip label; duration-weighted observed speed m/s; stop fraction v<=0.5m/s; with prior additionally relative mean speed and congestion fraction v<0.5*typical",
+        prior_controls="R_TS adds backward-time-weighted mean/std typical speed /15 and mean log1p(typical)/log31" if prior is not None else None)
     dump_json(out/"run.json",metadata)
     try:
-        model=BlockRQVAE(cache["road_emb"],block_position=cfg.get("block_position",True),feature_mode=cfg.get("feature_mode","gps"),motion_aux_weight=cfg.get("motion_aux_weight",0.)).to(device).eval()
+        model=BlockRQVAE(cache["road_emb"],block_position=cfg.get("block_position",True),feature_mode=cfg.get("feature_mode","gps"),motion_aux_weight=cfg.get("motion_aux_weight",0.),prior_condition=cfg.get("prior_condition",False)).to(device).eval()
         ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False);model.load_state_dict(ckpt["model"])
         torch.cuda.reset_peak_memory_stats()
-        tx,ty=extract(model,cache["data"]["train"][:cfg["train_size"]],cache,cfg,device,args.pooling)
-        vx,vy=extract(model,cache["data"]["validation"][:cfg["val_size"]],cache,cfg,device,args.pooling)
+        tx,ty=extract(model,cache["data"]["train"][:cfg["train_size"]],cache,cfg,device,args.pooling,prior)
+        vx,vy=extract(model,cache["data"]["validation"][:cfg["val_size"]],cache,cfg,device,args.pooling,prior)
         metrics,estimators=fit_probes(tx,ty,vx,vy)
         np.savez_compressed(out/"features.npz",**{f"{split}_{k}":v for split,d in [("train",tx),("validation",vx)] for k,v in d.items()})
         with open(out/"probes.pkl","wb") as f:pickle.dump(estimators,f)
@@ -130,6 +144,10 @@ def probe(args):
             feature_dimensions={k:v.shape[1] for k,v in tx.items()},
             label_counts={split:{int(k):int(n) for k,n in zip(*np.unique(y["trip_type"],return_counts=True))} for split,y in [("train",ty),("validation",vy)]},
             elapsed_seconds=time.monotonic()-started,peak_gpu_memory_mib=torch.cuda.max_memory_allocated()/2**20)
+        if prior is not None:
+            result["prior_proxy_increment"]={task:1-metrics["R_TS_P"][task]["mae"]/max(metrics["R_TS"][task]["mae"],1e-12)
+                for task in ["relative_mean_speed","congestion_fraction"]}
+            result["prior_proxy_gate_passed"]=all(v>=.05 for v in result["prior_proxy_increment"].values())
         dump_json(out/"metrics.json",result)
         dump_json(out/"run.json",dict(metadata,status="completed",elapsed_seconds=result["elapsed_seconds"]))
         print(json.dumps(result),flush=True)

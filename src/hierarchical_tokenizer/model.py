@@ -31,7 +31,7 @@ def sinusoidal(n, dim, device):
 
 
 class BlockRQVAE(nn.Module):
-    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps",motion_aux_weight=0.):
+    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps",motion_aux_weight=0.,prior_condition=False):
         super().__init__()
         self.block_position=block_position
         self.encoder=unet.Encoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout)
@@ -49,15 +49,20 @@ class BlockRQVAE(nn.Module):
         self.percent_head=nn.Sequential(nn.Linear(64,128),nn.ReLU(),nn.Linear(128,1))
         self.dxy_head=nn.Sequential(nn.Linear(64,256),nn.ReLU(),nn.Linear(256,2))
         # Replace last so common module initializations retain the same RNG draws.
-        if feature_mode=="local_motion":
+        if feature_mode in {"local_motion","local_motion_relative"}:
             with torch.random.fork_rng(devices=[]):self.encoder.conv_in=nn.Linear(6,64)
         elif feature_mode!="gps":raise ValueError(feature_mode)
         if not math.isfinite(motion_aux_weight) or motion_aux_weight<0:raise ValueError("Invalid auxiliary weight")
         self.motion_aux_weight=float(motion_aux_weight)
+        self.prior_condition=bool(prior_condition)
         if motion_aux_weight>0:
             with torch.random.fork_rng(devices=[]):
                 torch.random.default_generator.manual_seed(torch.initial_seed()+10000)
-                self.motion_head=nn.Sequential(nn.Linear(64,64),nn.SiLU(),nn.Linear(64,2))
+                self.motion_head=nn.Sequential(nn.Linear(64+int(self.prior_condition),64),nn.SiLU(),nn.Linear(64,2))
+        if self.prior_condition:
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(torch.initial_seed()+20000)
+                self.prior_emb=nn.Linear(1,256)
 
     def contextualize(self,z,batch):
         b=len(batch["segment_lengths"]); s=batch["segment_count"]
@@ -85,6 +90,7 @@ class BlockRQVAE(nn.Module):
         maxlen=int(lens.max())
         mask=torch.arange(maxlen,device=quant.device)[None]<lens[:,None]
         z=self.post(quant)+self.duration_emb(batch["duration"])
+        if self.prior_condition:z=z+self.prior_emb(batch["speed_prior"])
         z=(z[:,None,:]+sinusoidal(maxlen,256,quant.device)[None])*mask[:,:,None]
         geo=batch["road_geo"]
         geo_mask=torch.arange(geo.shape[1],device=geo.device)[None]<batch["road_geo_lengths"][:,None]
@@ -102,7 +108,7 @@ class BlockRQVAE(nn.Module):
         dloss=F.mse_loss(dxy[mask],batch["dxy"][mask])
         mloss=quant.sum()*0;motion=None
         if self.motion_aux_weight>0:
-            motion=self.motion_head(quant)
+            motion=self.motion_head(torch.cat([quant,batch["speed_prior"]],dim=-1) if self.prior_condition else quant)
             valid=batch["motion_seconds"]>0
             if valid.any():mloss=F.mse_loss(motion[valid],batch["motion_target"][valid])
         return dict(loss=ploss+dloss+qloss+self.motion_aux_weight*mloss,

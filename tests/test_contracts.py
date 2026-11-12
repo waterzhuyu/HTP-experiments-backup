@@ -222,3 +222,61 @@ def test_weighted_road_probe_uses_same_observed_interval_support():
     np.testing.assert_allclose(rr[0],expected)
     assert rr[0,1]==0 # Empty road cannot receive observed interval weight.
 
+
+def test_prior_shrinkage_and_validation_lookup_is_observation_independent():
+    from hierarchical_tokenizer.priors import fit_priors,point_priors,time_bins
+    start=1407139200.
+    train=[dict(index=i,traj_id=i,opath=np.array([i,i]),time=np.array([start,start+10]),speed=np.array([0.,v])) for i,v in enumerate([10.,30.])]
+    p=fit_priors(train,["a","a","a"],"UTC",20.)
+    slot=time_bins([start+10],"UTC")[0]
+    np.testing.assert_allclose(p["typical_mps"][:,slot],[20-10/21,20+10/21,20],rtol=1e-6)
+    val=dict(opath=np.array([2,9]),time=np.array([start,start+10]),speed=np.array([1000.,1000.]))
+    before=point_priors(p,val);val["speed"]*=10
+    np.testing.assert_array_equal(before,point_priors(p,val))
+    np.testing.assert_allclose(before,[20,20]);assert p["training_row_indices"]==[0,1]
+
+
+def test_half_hour_prior_bins_respect_porto_dst_and_shanghai_midnight():
+    from datetime import datetime,timezone
+    from hierarchical_tokenizer.priors import time_bins
+    dates=[datetime(2014,10,26,h,30,tzinfo=timezone.utc).timestamp() for h in [0,1]]
+    assert time_bins(dates,"Europe/Lisbon").tolist()==[51,51]
+    t=datetime(2014,8,4,16,5,tzinfo=timezone.utc).timestamp()
+    assert time_bins([t],"Asia/Shanghai").tolist()==[0]
+
+
+def test_prior_pair_changes_only_speed_feature_and_shared_weights():
+    from hierarchical_tokenizer.priors import prior_trip_features
+    from hierarchical_tokenizer.probe import motion_targets
+    r=record();geos=[np.array([[-8.621,41.16],[-8.618,41.16]])]*3
+    prior=dict(typical_mps=np.full((3,96),10.,dtype=np.float32),global_mean_mps=10.,timezone="UTC")
+    a=collate([r],"road","porto",geos,feature_mode="local_motion",prior=prior)
+    b=collate([r],"road","porto",geos,feature_mode="local_motion_relative",prior=prior)
+    torch.testing.assert_close(a["x"][:,:,[0,1,2,4,5]],b["x"][:,:,[0,1,2,4,5]])
+    assert not torch.allclose(a["x"][:,:,3],b["x"][:,:,3])
+    torch.testing.assert_close(a["speed_prior"],torch.full_like(a["speed_prior"],10/15))
+    target=motion_targets([r],prior)
+    np.testing.assert_allclose(target["relative_mean_speed"],[.6])
+    np.testing.assert_allclose(target["congestion_fraction"],[4/11])
+    np.testing.assert_allclose(prior_trip_features(prior,r)[:2],[10/15,0],rtol=1e-6)
+    road=torch.randn(3,128)
+    torch.manual_seed(42);absolute=BlockRQVAE(road,feature_mode="local_motion",motion_aux_weight=1.,prior_condition=True,dropout=0)
+    torch.manual_seed(42);relative=BlockRQVAE(road,feature_mode="local_motion_relative",motion_aux_weight=1.,prior_condition=True,dropout=0)
+    for key,value in absolute.state_dict().items():torch.testing.assert_close(value,relative.state_dict()[key],rtol=0,atol=0)
+    out=relative(b);out["loss"].backward()
+    assert relative.prior_emb.weight.grad.abs().sum()>0
+    assert relative.motion_head[0].weight.grad[:,-1].abs().sum()>0
+
+
+def test_prior_cache_hash_guard(tmp_path):
+    import pickle
+    from hierarchical_tokenizer.priors import load_priors
+    from hierarchical_tokenizer.common import sha256
+    cache=tmp_path/'cache';cache.write_text('first')
+    prior=tmp_path/'prior.pkl'
+    with open(prior,'wb') as f:pickle.dump({'cache_sha256':sha256(cache)},f)
+    config={'cache':str(cache),'prior_path':str(prior)}
+    assert load_priors(config)['cache_sha256']==sha256(cache)
+    cache.write_text('changed')
+    with pytest.raises(ValueError,match='hash mismatch'):load_priors(config)
+

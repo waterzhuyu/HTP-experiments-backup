@@ -19,6 +19,8 @@ def main():
         text=f"# {r['experiment_id']}\n\n状态：completed。预定义双运动proxy门槛：{m['proxy_gate_passed']}。负结果保留；不能把proxy增量等同语义或LLM任务提升。\n\nGit: {r['git_revision']}\n\n```bash\ncd /workspace/guozuyu/HTP-hierarchical-tokenizer\n{command}\n```\n\n"+'\n'.join(rows)+'\n\n'+run_method+'\n\n完整解析记录与结果：\n\n```json\n'+json.dumps(dict(run=r,results=m),indent=2,ensure_ascii=False)+'\n```\n'
         if r['training_config'].get('motion_aux_weight',0)>0:
             text+='\n\n'+Path('docs/motion_auxiliary_ablation.md').read_text()
+        if r['training_config'].get('prior_path'):
+            text+='\n\n'+Path('docs/residual_prior_ablation.md').read_text()
         (out/(r['experiment_id']+'.md')).write_text(text)
     (out/'probe_summary.md').write_text('\n'.join(summary)+'\n')
     print('\n'.join(summary))
