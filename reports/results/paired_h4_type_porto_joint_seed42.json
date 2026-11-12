@@ -1,0 +1,37 @@
+{
+  "analysis_git_revision": "f35d13b255ae6dbef6836b2ea5187d87c5d8df8b",
+  "joint": "h4_type_porto_joint_seed42",
+  "g_only": "sft_porto_road_seed42",
+  "u_only": "h4_type_porto_u_seed42",
+  "run_revisions": {
+    "joint": "f5e326634b082f9f8ff96e4843b7bfdbbc9d0c80",
+    "g_only": "0088e0507002e0153dbc9146ee06898e9ead3f87",
+    "u_only": "1f14e3d2208e84ac4f7d29b157c8a81c9beea8b2"
+  },
+  "generation_fraction": 0.5,
+  "task_counts": {
+    "g": 512,
+    "u": 512
+  },
+  "g_only_error": 0.21522588585892183,
+  "joint_error": 0.22565879785782073,
+  "generation_error_relative_increase": 0.048474243501255954,
+  "u_only_macro_f1": 0.2681888363823515,
+  "joint_macro_f1": 0.13333333333333333,
+  "type_delta_pp": -13.48555030490182,
+  "all64_valid": true,
+  "generation_gate_passed": false,
+  "type_gate_passed": false,
+  "gate_passed": false,
+  "shared_function_ast_hashes": {
+    "generate": "4f7fd7fcaeb4c05a8fd7b083990e1c8bc194bd805cbf6719d288c45e255acc67",
+    "resize_and_initialize": "b6241b98fb110af6c2014c8e7f0afebb0aa79f9af2eec44d1f2c1fad5038b931",
+    "attach_lora": "9efb3a692b01d4415cc65927416cd255bd85d38a347405f632b3fe17b2f14346",
+    "chat_prompt_ids": "929b2bcafd9b23c68e4d3bf8556c4c1c63ae8896691250fd4fd74bbeafa5d7f6",
+    "type_prompt": "afe8677f1e9079894dd47da1372eb5098b3c35e3ee4bb1e6aaac7897a7b92343",
+    "prepare_type_rows": "8cc3091e6b54442278c96193211c2ec391299b56eacfb6a6e56a80aea8d10c83",
+    "evaluate_type": "3207693c21b0a14d4922584a938ed849d7e6dac140080f23af8ec07f1c11593e"
+  },
+  "controls": "same corpus bytes/labels, base manifest, total/trainable parameters, train/eval sample counts, 128 updates, seed, optimizer settings; actual task sample composition differs by design",
+  "scope": "Single-seed type-only quick pilot, not all-task H4 or full-parameter scratch baseline"
+}
