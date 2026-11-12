@@ -1,0 +1,64 @@
+import numpy as np
+import torch
+from .segments import boundaries, duration_bin
+from .geometry import project
+
+BOUNDS = {"porto": (-8.69,41.13,-8.55,41.19),
+          "chengdu": (103.92,30.56,104.21,30.79)}
+
+
+def make_blocks(record, mode, city):
+    blocks = []
+    default_dt = 15.0 if city == "porto" else 10.0
+    for occurrence, idx in boundaries(record, mode):
+        road = int(record["cpath"][occurrence])
+        if not len(idx):
+            blocks.append(dict(road=road, indices=idx, empty=True))
+            continue
+        # Each sampled point owns a half-open interval [t_i,t_{i+1}); last point
+        # has the TRAIN-independent city cadence. Singleton blocks have dt support.
+        times = record["time"][idx]
+        next_t = record["time"][idx[-1]+1] if idx[-1]+1 < len(record["time"]) else times[-1]+default_dt
+        seconds = float(next_t-times[0])
+        frac = record["fraction"][idx]
+        blocks.append(dict(road=road, indices=idx, empty=False,
+            gps=record["gps"][idx], target_percent=np.r_[frac[0],np.diff(frac)].astype(np.float32),
+            dxy=(record["dxy_m"][idx]/30).astype(np.float32),
+            duration=duration_bin(seconds), seconds=seconds,
+            times=times, reference_gps=record["gps"][idx]))
+    return blocks
+
+
+def collate(records, mode, city, road_geo):
+    all_blocks = [make_blocks(r,mode,city) for r in records]
+    nseg = max(map(len,all_blocks))
+    owner, slot, live = [], [], []
+    for i,blocks in enumerate(all_blocks):
+        for j,b in enumerate(blocks):
+            if not b["empty"]:
+                owner.append(i); slot.append(j); live.append(b)
+    lengths = torch.tensor([len(b["indices"]) for b in live],dtype=torch.long)
+    if not len(live):
+        raise ValueError("Batch has no observed points")
+    maxp = int(lengths.max())
+    x = torch.zeros(len(live),maxp,2)
+    percent = torch.zeros(len(live),maxp)
+    dxy = torch.zeros(len(live),maxp,2)
+    lo=np.array(BOUNDS[city][:2]); hi=np.array(BOUNDS[city][2:])
+    for k,b in enumerate(live):
+        n=len(b["indices"])
+        x[k,:n]=torch.from_numpy(((b["gps"]-lo)/(hi-lo)).astype(np.float32))
+        percent[k,:n]=torch.from_numpy(b["target_percent"])
+        dxy[k,:n]=torch.from_numpy(b["dxy"])
+    roads=torch.tensor([b["road"] for b in live],dtype=torch.long)
+    geos=[torch.tensor(road_geo[int(r)],dtype=torch.float32) for r in roads]
+    geo_lengths=torch.tensor([len(g) for g in geos],dtype=torch.long)
+    geo=torch.nn.utils.rnn.pad_sequence(geos,batch_first=True)
+    geo=(geo-torch.tensor(lo,dtype=torch.float32))/torch.tensor(hi-lo,dtype=torch.float32)
+    return dict(x=x,lengths=lengths,percent=percent,dxy=dxy,roads=roads,
+        road_geo=geo,road_geo_lengths=geo_lengths,
+        owner=torch.tensor(owner),slot=torch.tensor(slot),
+        segment_lengths=torch.tensor([len(b) for b in all_blocks]),
+        segment_count=nseg,duration=torch.tensor([b["duration"] for b in live]),
+        records=records,blocks=all_blocks,live=live)
+

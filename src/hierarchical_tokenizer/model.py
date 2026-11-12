@@ -1,0 +1,89 @@
+"""Reuse HTP CNN/Transformer encoder, decoder, heads and RQ objective.
+
+All modifications are in this adapter: road blocks, masked block pooling,
+block-causal context, and explicit seconds-duration conditioning.
+"""
+import importlib.util
+import math
+from pathlib import Path
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+ROOT=Path(__file__).resolve().parents[2]
+# Load leaf modules without importing upstream training entry points.
+def upstream(name):
+    spec=importlib.util.spec_from_file_location("htp_reference_"+name,ROOT/"third_party/htp/model"/(name+".py"))
+    mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod
+
+unet=upstream("unet")
+rq=upstream("rq_quant")
+
+
+def sinusoidal(n, dim, device):
+    p=torch.arange(n,device=device).float()[:,None]
+    f=torch.exp(torch.arange(0,dim,2,device=device).float()*(-math.log(10000)/dim))
+    out=torch.zeros(n,dim,device=device)
+    out[:,0::2]=torch.sin(p*f); out[:,1::2]=torch.cos(p*f)
+    return out
+
+
+class BlockRQVAE(nn.Module):
+    def __init__(self,road_emb,context_layers=2,dropout=0.1):
+        super().__init__()
+        self.encoder=unet.Encoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout)
+        self.pre=nn.Linear(256,64)
+        layer=nn.TransformerEncoderLayer(64,4,256,dropout,batch_first=True,activation=F.silu)
+        self.context=nn.TransformerEncoder(layer,context_layers,enable_nested_tensor=False)
+        self.quantizer=rq.RQBottleneck(256,64,4,[8,4,2,1],0.25)
+        self.post=nn.Linear(64,256)
+        self.duration_emb=nn.Embedding(16,256)
+        self.decoder=unet.Decoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout,road_dim=128)
+        self.road_emb=nn.Embedding.from_pretrained(road_emb.clone(),freeze=False)
+        self.road_geo_lin=nn.Linear(2,128)
+        road_layer=nn.TransformerEncoderLayer(128,4,512,dropout,batch_first=True,activation=F.silu)
+        self.road_context=nn.TransformerEncoder(road_layer,4,enable_nested_tensor=False)
+        self.percent_head=nn.Sequential(nn.Linear(64,128),nn.ReLU(),nn.Linear(128,1))
+        self.dxy_head=nn.Sequential(nn.Linear(64,256),nn.ReLU(),nn.Linear(256,2))
+
+    def contextualize(self,z,batch):
+        b=len(batch["segment_lengths"]); s=batch["segment_count"]
+        seq=z.new_zeros(b,s,64)
+        seq[batch["owner"],batch["slot"]]=z
+        seq=seq+sinusoidal(s,64,z.device)[None]
+        padding=torch.arange(s,device=z.device)[None]>=batch["segment_lengths"][:,None]
+        causal=torch.triu(torch.ones(s,s,dtype=torch.bool,device=z.device),diagonal=1)
+        out=self.context(seq,mask=causal,src_key_padding_mask=padding)
+        return out[batch["owner"],batch["slot"]]
+
+    def encode(self,batch):
+        enc,lens,parities,mask=self.encoder(batch["x"],batch["lengths"])
+        pooled=(enc*mask[:,:,None]).sum(1)/lens[:,None]
+        latent=self.contextualize(self.pre(pooled),batch)
+        quant,codes,qloss,info=self.quantizer(latent)
+        return quant,codes,qloss,info,lens,parities
+
+    def decode(self,quant,batch,lens,parities):
+        maxlen=int(lens.max())
+        mask=torch.arange(maxlen,device=quant.device)[None]<lens[:,None]
+        z=self.post(quant)+self.duration_emb(batch["duration"])
+        z=(z[:,None,:]+sinusoidal(maxlen,256,quant.device)[None])*mask[:,:,None]
+        geo=batch["road_geo"]
+        geo_mask=torch.arange(geo.shape[1],device=geo.device)[None]<batch["road_geo_lengths"][:,None]
+        geo_emb=(self.road_geo_lin(geo)*geo_mask[:,:,None]).sum(1)/batch["road_geo_lengths"][:,None]
+        road=(self.road_emb(batch["roads"])+geo_emb)[:,None,:]
+        road=self.road_context(road)
+        road_mask=torch.ones(len(road),1,1,dtype=torch.bool,device=road.device)
+        decoded,point_mask=self.decoder(z,lens,parities,road,road_mask)
+        return self.percent_head(decoded).squeeze(-1),self.dxy_head(decoded),point_mask
+
+    def forward(self,batch):
+        quant,codes,qloss,info,lens,parities=self.encode(batch)
+        percent,dxy,mask=self.decode(quant,batch,lens,parities)
+        ploss=F.mse_loss(percent[mask],batch["percent"][mask])
+        dloss=F.mse_loss(dxy[mask],batch["dxy"][mask])
+        return dict(loss=ploss+dloss+qloss,percent_loss=ploss,dxy_loss=dloss,
+            quant_loss=qloss,percent=percent,dxy=dxy,mask=mask,codes=codes,info=info)
+

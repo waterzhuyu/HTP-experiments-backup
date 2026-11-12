@@ -1,0 +1,98 @@
+import numpy as np
+import pytest
+import torch
+from shapely.geometry import LineString
+from hierarchical_tokenizer.geometry import project,unproject,locate,reconstruct
+from hierarchical_tokenizer.segments import (assign_occurrences,boundaries,duration_bin,
+    duration_seconds,serialize_blocks,parse_blocks,truncate_record)
+from hierarchical_tokenizer.data import make_blocks,collate
+from hierarchical_tokenizer.model import BlockRQVAE
+
+
+def record():
+    n=12
+    gps=np.column_stack([np.linspace(-8.62,-8.619,n),np.full(n,41.16)])
+    opath=np.array([0]*5+[2]*4+[0]*3)
+    cpath=np.array([0,1,2,0])
+    return dict(index=0,traj_id=3,user_id=1,label=0,gps=gps,
+        time=np.arange(n)*15.,opath=opath,cpath=cpath,
+        occurrence=assign_occurrences(opath,cpath),
+        fraction=np.linspace(0.1,0.9,n),dxy_m=np.zeros((n,2)),
+        speed=np.arange(n,dtype=float))
+
+
+def test_repeat_and_empty_roads():
+    r=record();assert r["occurrence"].tolist()==[0]*5+[2]*4+[3]*3
+    b=boundaries(r,"road")
+    assert [len(x[1]) for x in b]==[5,0,4,3]
+    with pytest.raises(ValueError):assign_occurrences([0,2,0],[0,2])
+    with pytest.raises(ValueError):assign_occurrences([0,0],[0,0])
+
+
+def test_no_point_dropped_or_duplicated():
+    r=record()
+    for mode in ["road","road8","rule"]:
+        idx=np.concatenate([i for _,i in boundaries(r,mode)])
+        assert np.array_equal(idx,np.arange(12))
+        assert all(len(np.unique(r["opath"][i]))<=1 for _,i in boundaries(r,mode))
+
+
+def test_prefix_does_not_carry_future_roads():
+    r=truncate_record(record(),6)
+    assert len(r["gps"])==6 and r["cpath"].tolist()==[0,1,2]
+    assert sum(len(i) for _,i in boundaries(r))==6
+
+
+def test_codec_roundtrip_and_rejection():
+    text=serialize_blocks([0,1,0],[[1,2,3,4],None,[31,63,127,255]],[2,None,15])
+    assert parse_blocks(text)==[(0,[1,2,3,4],2),(1,None,None),(0,[31,63,127,255],15)]
+    with pytest.raises(ValueError):parse_blocks(text.replace("<a_31>","<a_32>"))
+    with pytest.raises(ValueError):parse_blocks(text+"trash")
+
+
+def test_singleton_duration_and_monotonic_bins():
+    bins=[duration_bin(x) for x in [1,10,15,60,600,3600]]
+    assert bins==sorted(bins) and duration_seconds(15)>duration_seconds(0)
+    r=truncate_record(record(),1)
+    assert make_blocks(r,"road","porto")[0]["seconds"]==15
+
+
+def test_projection_reconstruction_roundtrip():
+    gps=np.array([[-8.6201,41.1601],[-8.6198,41.1602]])
+    assert np.allclose(unproject(project(gps,"porto"),"porto"),gps,atol=1e-12)
+    line=LineString(project([[-8.621,41.16],[-8.619,41.16]],"porto"))
+    frac,off=locate(gps,[0,0],[line],"porto")
+    assert np.max(abs(reconstruct(frac,off,0,[line],"porto")-gps))<1e-10
+
+
+def batch():
+    r=record()
+    geos=[np.array([[-8.621,41.16],[-8.618,41.16]])]*3
+    return collate([r],"road8","porto",geos)
+
+
+def test_block_context_is_causal():
+    torch.manual_seed(42);m=BlockRQVAE(torch.randn(3,128),dropout=0).eval()
+    b=batch();z=torch.randn(len(b["owner"]),64)
+    with torch.no_grad():
+        a=m.contextualize(z,b)
+        changed=z.clone();changed[-1]+=100
+        c=m.contextualize(changed,b)
+    torch.testing.assert_close(a[:-1],c[:-1],rtol=1e-5,atol=1e-6)
+
+
+def test_full_model_gradient_and_code_decode():
+    torch.set_num_threads(2);torch.manual_seed(42)
+    b=batch();m=BlockRQVAE(torch.randn(3,128),dropout=0)
+    out=m(b);assert torch.isfinite(out["loss"])
+    out["loss"].backward()
+    assert m.encoder.conv_in.weight.grad.abs().sum()>0
+    assert m.quantizer.codebooks[0].codebook.weight.grad.abs().sum()>0
+    m.eval()
+    with torch.no_grad():
+        q,c,_,_,lens,parities=m.encode(b)
+        explicit=m.quantizer.encode(c.T)
+        torch.testing.assert_close(q,explicit)
+        p,d,mask=m.decode(explicit,b,lens,parities)
+    assert mask.sum().item()==12 and p.shape[1]==5 and d.shape[-1]==2
+
