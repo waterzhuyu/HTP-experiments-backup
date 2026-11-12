@@ -179,3 +179,54 @@ def test_joint_task_budget_and_rng_isolation():
     np.testing.assert_array_equal(state[1],np.random.get_state()[1])
     assert torch.equal(torch_state,torch.random.get_rng_state())
     assert mix_rows(g,u,'g')[0] is g and mix_rows(g,u,'u')[0] is u
+
+
+def test_random_qwen_control_is_reconstructable_without_weights(tmp_path):
+    from transformers import Qwen3Config
+    from hierarchical_tokenizer.language_initialization import build_base,parameter_sha256
+    cfg=Qwen3Config(vocab_size=32,hidden_size=32,intermediate_size=64,num_hidden_layers=1,
+        num_attention_heads=4,num_key_value_heads=2,head_dim=8,tie_word_embeddings=True)
+    cfg.save_pretrained(tmp_path)
+    args=dict(base_model=str(tmp_path),base_init='random',seed=42)
+    a,info=build_base(args);torch.manual_seed(999);b,other=build_base(args)
+    assert info['initial_parameter_sha256']==other['initial_parameter_sha256']==parameter_sha256(a)
+    assert next(a.parameters()).dtype==torch.bfloat16
+    assert a.get_input_embeddings().weight.data_ptr()==a.get_output_embeddings().weight.data_ptr()
+
+
+def test_projection_changes_only_pattern_rows_and_preserves_rng():
+    from transformers import Qwen3Config,Qwen3ForCausalLM
+    from hierarchical_tokenizer.language_initialization import initialize_pattern_projection
+    cfg=Qwen3Config(vocab_size=40,hidden_size=32,intermediate_size=64,num_hidden_layers=1,
+        num_attention_heads=4,num_key_value_heads=2,head_dim=8,tie_word_embeddings=True)
+    model=Qwen3ForCausalLM(cfg).to(torch.bfloat16)
+    before=model.get_input_embeddings().weight.clone();books=[torch.randn(3,4),torch.randn(4,4)]
+    ids={f'<a_{i}>':24+i for i in range(3)};ids.update({f'<b_{i}>':27+i for i in range(4)})
+    state=torch.random.get_rng_state().clone();info=initialize_pattern_projection(model,ids,books,['a','b'])
+    after=model.get_input_embeddings().weight
+    assert info['pattern_rows']==7 and torch.equal(state,torch.random.get_rng_state())
+    torch.testing.assert_close(before[:24],after[:24]);torch.testing.assert_close(before[31:],after[31:])
+    assert not torch.equal(before[24:31],after[24:31])
+    assert float(after[24:27].detach().float().square().mean().sqrt())==pytest.approx(.02,rel=.01)
+    assert model.get_output_embeddings().weight.data_ptr()==after.data_ptr()
+
+
+def test_pretrained_factory_preserves_saved_base_and_matches_new_adapter_initialization(tmp_path):
+    from transformers import Qwen3Config,Qwen3ForCausalLM
+    from hierarchical_tokenizer.language_initialization import build_base,parameter_sha256
+    from hierarchical_tokenizer.language_model import resize_and_initialize,attach_lora
+    torch.manual_seed(17)
+    cfg=Qwen3Config(vocab_size=32,hidden_size=32,intermediate_size=64,num_hidden_layers=1,
+        num_attention_heads=4,num_key_value_heads=2,head_dim=8,tie_word_embeddings=True)
+    original=Qwen3ForCausalLM(cfg);original.save_pretrained(tmp_path)
+    pretrained,_=build_base(dict(base_model=str(tmp_path),seed=42))
+    assert parameter_sha256(pretrained)==parameter_sha256(original.to(torch.bfloat16))
+    random,_=build_base(dict(base_model=str(tmp_path),base_init='random',seed=42))
+    assert parameter_sha256(random)!=parameter_sha256(pretrained)
+    models=[]
+    for model in [pretrained,random]:
+        resize_and_initialize(model,40,list(range(24,40)));torch.manual_seed(42)
+        models.append(attach_lora(model,list(range(24,40))))
+    values=[{k:p for k,p in m.named_parameters() if p.requires_grad} for m in models]
+    assert values[0].keys()==values[1].keys()
+    for k in values[0]:torch.testing.assert_close(values[0][k],values[1][k],rtol=0,atol=0)

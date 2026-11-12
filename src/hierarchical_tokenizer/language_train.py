@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 import torch
-from transformers import AutoModelForCausalLM,AutoTokenizer
+from transformers import AutoTokenizer
 
 from .common import dump_json,revision,sha256
 from .generation_metrics import distribution_metrics
@@ -18,6 +18,7 @@ from .language_data import load_tokenizer_run
 from .language_model import resize_and_initialize,attach_lora,chat_prompt_ids
 from .token_decoder import decode_trajectory
 from .understanding import prepare_type_rows,mix_rows,evaluate_type
+from .language_initialization import build_base,initialize_pattern_projection
 
 
 def prepare_rows(tokenizer,rows,ids,meta,max_context):
@@ -112,8 +113,19 @@ def run(cfg):
             task_assignment_sha256=sha256(out/'task_assignment.json'),
             task_class_counts={t:{int(c):int(n) for c,n in zip(*np.unique(
                 [int(row['condition']['trip_type']) for row,a in zip(corpus['train'][:cfg['train_size']],assignment,strict=True) if a==t],return_counts=True),strict=True)} for t in sorted(set(assignment))})
-        model=AutoModelForCausalLM.from_pretrained(cfg['base_model'],local_files_only=True,dtype=torch.bfloat16,attn_implementation='sdpa')
+        model,base_info=build_base(cfg)
         vocab_info=resize_and_initialize(model,len(tokenizer),new_ids)
+        token_info=dict(kind='random',embedding_init_seed=1042)
+        if cfg.get('token_init','random')=='code_projection':
+            with torch.random.fork_rng(devices=[]):
+                source,_,_=load_tokenizer_run(meta['tokenizer_run'],torch.device('cpu'))
+            if source.quantizer_type!='rq':raise ValueError('Projection control requires RQ codebooks')
+            token_info=initialize_pattern_projection(model,ids,[b.codebook.weight for b in source.quantizer.codebooks],source.code_prefixes)
+            token_info['checkpoint_sha256']=sha256(Path(meta['tokenizer_run'])/'best.pt')
+            if token_info['checkpoint_sha256']!=meta['checkpoint_sha256']:raise ValueError('Tokenizer checkpoint changed')
+            del source
+        elif cfg.get('token_init','random')!='random':raise ValueError('Unknown token initialization')
+        resolved.update(base_initialization_info=base_info,token_initialization_info=token_info)
         torch.manual_seed(seed);model=attach_lora(model,new_ids)
         for p in model.parameters():
             if p.requires_grad:p.data=p.data.float()
