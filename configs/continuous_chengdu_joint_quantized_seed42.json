@@ -1,0 +1,22 @@
+{
+  "experiment_id": "continuous_chengdu_joint_quantized_seed42",
+  "kind": "continuous_input_control",
+  "city": "chengdu",
+  "seed": 42,
+  "task": "joint",
+  "generation_fraction": 0.5,
+  "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+  "corpus": "artifacts/language_data/chengdu_road_seed42",
+  "output": "artifacts/language/continuous_chengdu_joint_quantized_seed42",
+  "train_size": 1024,
+  "val_size": 64,
+  "generation_samples": 64,
+  "understanding_samples": 256,
+  "epochs": 1,
+  "accumulation_steps": 8,
+  "learning_rate": 0.0002,
+  "max_context": 4096,
+  "max_new_tokens": 2048,
+  "continuous_input": "quantized",
+  "continuous_features": "artifacts/continuous_features/continuous_features_chengdu_seed42"
+}

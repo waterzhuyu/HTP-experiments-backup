@@ -19,6 +19,7 @@ from .language_model import resize_and_initialize,attach_lora,chat_prompt_ids
 from .token_decoder import decode_trajectory
 from .understanding import prepare_type_rows,mix_rows,evaluate_type
 from .language_initialization import build_base,initialize_pattern_projection
+from .continuous_input import make_projector,continuous_forward,continuous_nll,evaluate_continuous_type
 
 
 def prepare_rows(tokenizer,rows,ids,meta,max_context):
@@ -108,6 +109,23 @@ def run(cfg):
             train_rows,assignment=mix_rows(train_rows,u_rows,task,seed,cfg.get('generation_fraction',.5))
             if task=='u':val_rows=prepare_type_rows(tokenizer,corpus['validation'][:cfg['val_size']],cfg['max_context'])
         elif task!='g':raise ValueError('Unknown SFT task')
+        continuous=None
+        if cfg.get('continuous_input'):
+            if task not in {'u','joint'}:raise ValueError('Continuous features only allowed for U input')
+            if cfg['continuous_input'] not in {'quantized','residual'}:raise ValueError('Unknown continuous input')
+            feature_dir=Path(cfg['continuous_features'])
+            feature_run=json.loads((feature_dir/'run.json').read_text())
+            feature_metrics=json.loads((feature_dir/'metrics.json').read_text())
+            if feature_run['status']!='completed' or feature_run['corpus_sha256']!=resolved['corpus_sha256']:
+                raise ValueError('Continuous feature corpus differs')
+            if sha256(feature_dir/'features.pkl')!=feature_metrics['features_sha256']:raise ValueError('Continuous features changed')
+            with open(feature_dir/'features.pkl','rb') as f:continuous=pickle.load(f)
+            for split in ['train','validation']:
+                if [r['index'] for r in continuous[split]]!=[r['index'] for r in corpus[split]]:
+                    raise ValueError('Continuous trip alignment differs')
+            resolved.update(continuous_features_sha256=feature_metrics['features_sha256'],continuous_feature_run=feature_run,
+                continuous_projector_seed=31042,continuous_projector_parameters=64*2048,
+                continuous_normalization='joint TRAIN quantized/residual per-layer mean64 and scalar RMS, shared by both arms')
         dump_json(out/'task_assignment.json',assignment)
         resolved.update(task=task,task_counts={t:assignment.count(t) for t in sorted(set(assignment))},
             task_assignment_sha256=sha256(out/'task_assignment.json'),
@@ -127,6 +145,9 @@ def run(cfg):
         elif cfg.get('token_init','random')!='random':raise ValueError('Unknown token initialization')
         resolved.update(base_initialization_info=base_info,token_initialization_info=token_info)
         torch.manual_seed(seed);model=attach_lora(model,new_ids)
+        if continuous is not None:
+            model.add_module('continuous_projector',make_projector(model.config.hidden_size))
+            resolved['continuous_projector_parameters']=sum(p.numel() for p in model.continuous_projector.parameters())
         for p in model.parameters():
             if p.requires_grad:p.data=p.data.float()
         model=model.cuda();model.config.use_cache=False
@@ -148,7 +169,9 @@ def run(cfg):
                 group=order[start:start+cfg['accumulation_steps']];optimizer.zero_grad(set_to_none=True);losses=[]
                 for j in group:
                     batch={k:v.cuda() for k,v in pad_supervised([train_rows[j]],tokenizer.pad_token_id).items()}
-                    loss=model(**batch).loss
+                    if continuous is not None and assignment[j]=='u':
+                        loss=continuous_forward(model,batch,continuous['train'][j],continuous['normalization'],cfg['continuous_input'],ids,meta['prefixes']).loss
+                    else:loss=model(**batch).loss
                     if not torch.isfinite(loss):raise RuntimeError('Nonfinite SFT loss')
                     losses.append(float(loss.detach()));(loss/len(group)).backward()
                 grad=torch.nn.utils.clip_grad_norm_(trainable,1.)
@@ -164,11 +187,18 @@ def run(cfg):
         del initial_rows
         if row_change<=0:raise RuntimeError('New vocabulary rows did not update')
         model.save_pretrained(out/'adapter',save_embedding_layers=False)
-        validation=nll(model,val_rows,tokenizer.pad_token_id)
+        if continuous is not None:
+            torch.save(model.continuous_projector.state_dict(),out/'continuous_projector.pt')
+        if continuous is not None and task=='u':
+            validation=continuous_nll(model,val_rows,continuous['validation'][:cfg['val_size']],continuous['normalization'],cfg['continuous_input'],ids,meta['prefixes'],tokenizer.pad_token_id)
+        else:validation=nll(model,val_rows,tokenizer.pad_token_id)
         del optimizer;torch.cuda.empty_cache()
         understanding=None
         if cfg.get('understanding_samples',0):
-            understanding,pred,target=evaluate_type(model,tokenizer,corpus['train'][:cfg['train_size']],corpus['validation'][:cfg['understanding_samples']])
+            if continuous is not None:
+                understanding,pred,target=evaluate_continuous_type(model,tokenizer,corpus['train'][:cfg['train_size']],corpus['validation'][:cfg['understanding_samples']],
+                    continuous['validation'][:cfg['understanding_samples']],continuous['normalization'],cfg['continuous_input'],ids,meta['prefixes'])
+            else:understanding,pred,target=evaluate_type(model,tokenizer,corpus['train'][:cfg['train_size']],corpus['validation'][:cfg['understanding_samples']])
             np.savez_compressed(out/'type_predictions.npz',predictions=pred,targets=target)
         generation=None
         if cfg['generation_samples']:
@@ -181,6 +211,7 @@ def run(cfg):
             adapter_sha256=sha256(out/'adapter/adapter_model.safetensors'),
             engineering_gate_passed=(generation is None or generation['valid_rate']==1.) and row_change>0,
             formal_H2_gate='Not claimed: no reproduced HTP baseline; single-seed exploratory given-route pilot')
+        if continuous is not None:result['continuous_projector_sha256']=sha256(out/'continuous_projector.pt')
         dump_json(out/'metrics.json',result);dump_json(out/'run.json',dict(resolved,status='completed',elapsed_seconds=result['elapsed_seconds']))
         print(json.dumps(result),flush=True)
     except BaseException as exc:

@@ -1,0 +1,22 @@
+{
+  "experiment_id": "continuous_smoke_chengdu_joint_residual_seed42",
+  "kind": "continuous_input_engineering_smoke",
+  "city": "chengdu",
+  "seed": 42,
+  "task": "joint",
+  "generation_fraction": 0.5,
+  "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+  "corpus": "artifacts/language_data/chengdu_road_seed42",
+  "output": "artifacts/language/continuous_smoke_chengdu_joint_residual_seed42",
+  "train_size": 8,
+  "val_size": 4,
+  "generation_samples": 2,
+  "understanding_samples": 4,
+  "epochs": 1,
+  "accumulation_steps": 8,
+  "learning_rate": 0.0002,
+  "max_context": 4096,
+  "max_new_tokens": 2048,
+  "continuous_input": "residual",
+  "continuous_features": "artifacts/continuous_features/continuous_features_chengdu_seed42"
+}

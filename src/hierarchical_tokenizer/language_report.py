@@ -8,7 +8,11 @@ def report(path):
     path=Path(path);run=json.loads((path/'run.json').read_text())
     metrics=json.loads((path/'metrics.json').read_text()) if (path/'metrics.json').exists() else {}
     name=run.get('experiment_id','corpus_'+path.name)
-    if run.get('kind')=='condition_shuffle':
+    if run.get('kind')=='continuous_features':
+        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.continuous_data --corpus {run['corpus']} --output {path}"
+        kind='冻结连续特征提取；CPU、0优化步、未执行GPS解码'
+        changes=Path('docs/continuous_input_method.md').read_text()
+    elif run.get('kind')=='condition_shuffle':
         cmd=f"CUDA_VISIBLE_DEVICES={run['cuda_visible_devices']} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false uv run python -m hierarchical_tokenizer.condition_shuffle --config configs/{name}.json"
         kind='冻结条件bundle干预；不重训，route不变，非条件满足能力的充分检验'
         changes=Path('docs/condition_shuffle_method.md').read_text()+'\n\n'+Path('docs/h2_sft_method.md').read_text()
@@ -47,6 +51,9 @@ def report(path):
         if run.get('task','g')!='g':changes+='\n\n'+Path('docs/h4_type_pilot_method.md').read_text()
         if run.get('base_init','pretrained')!='pretrained' or run.get('token_init','random')!='random':
             changes+='\n\n'+Path('docs/llm_control_method.md').read_text()
+        if run.get('continuous_input'):
+            kind='连续/量化向量输入配对；非BIGCity复现'
+            changes+='\n\n'+Path('docs/continuous_input_method.md').read_text()
     record=dict(run=run,metrics=metrics,command=cmd,output=str(path),kind=kind)
     dump_json(Path('reports/results')/(name+'.json'),record)
     text=f"# {name}\n\n状态：{run['status']}。{kind}\n\nGit：{run['git_revision']}\n\n输出：`{path}`（4090s）\n\n```bash\ncd /workspace/guozuyu/HTP-hierarchical-tokenizer\n{cmd}\n```\n\n## 解析配置与结果\n\n```json\n{json.dumps(record,ensure_ascii=False,indent=2)}\n```\n\n## 方法差异\n\n{changes}\n\n"+Path('docs/h2_generation_method.md').read_text()
