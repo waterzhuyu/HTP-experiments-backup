@@ -1,0 +1,189 @@
+{
+  "run": {
+    "experiment_id": "control_smoke_chengdu_g_random_base_seed42",
+    "kind": "llm_initialization_engineering_smoke",
+    "city": "chengdu",
+    "seed": 42,
+    "task": "g",
+    "base_init": "random",
+    "token_init": "random",
+    "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+    "corpus": "artifacts/language_data/chengdu_road_seed42",
+    "output": "artifacts/language/control_smoke_chengdu_g_random_base_seed42",
+    "train_size": 8,
+    "val_size": 4,
+    "generation_samples": 2,
+    "understanding_samples": 0,
+    "epochs": 1,
+    "accumulation_steps": 8,
+    "learning_rate": 0.0002,
+    "max_context": 4096,
+    "max_new_tokens": 2048,
+    "git_revision": "7ba47e9abb2bdfcf516552f880d11002c525a927",
+    "status": "completed",
+    "corpus_metadata": {
+      "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+      "status": "completed",
+      "seed": 42,
+      "city": "chengdu",
+      "tokenizer_run": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+      "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+      "checkpoint_sha256": "ae03eef0ea987afa0119c771f5f66b7edf15e6b027a7be75dcf08f6fa4b50b16",
+      "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+      "tokenizer_config": {
+        "experiment_id": "pilot_chengdu_road_motion_aux_seed42",
+        "kind": "pilot_motion_auxiliary",
+        "city": "chengdu",
+        "mode": "road",
+        "quantizer_init": "train_kmeans",
+        "block_position": false,
+        "seed": 42,
+        "cache": "artifacts/data/chengdu/cache.pkl",
+        "output": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+        "train_size": 1024,
+        "val_size": 256,
+        "epochs": 5,
+        "batch_size": 8,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.01,
+        "gradient_clip": 1,
+        "cpu_threads": 4,
+        "device": "cuda",
+        "feature_mode": "local_motion",
+        "motion_aux_weight": 1.0,
+        "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+        "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+        "cuda_visible_devices": "6",
+        "torch_version": "2.12.1+cu130",
+        "deterministic_algorithms": false,
+        "status": "completed",
+        "elapsed_seconds": 121.00341316498816
+      },
+      "cuda_visible_devices": "7",
+      "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+      "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+      "prompt_allowlist": [
+        "city",
+        "departure time",
+        "day type",
+        "trip type",
+        "complete route"
+      ],
+      "num_roads": 39503,
+      "sizes": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "prefixes": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "mode": "road",
+      "model_updates": 0,
+      "elapsed_seconds": 12.079361354932189
+    },
+    "corpus_sha256": "9d6b89f2c407dfbe41287c85cf842433275bf8742067d0ec8f4d9353664f1a4b",
+    "cuda_visible_devices": "7",
+    "torch_version": "2.12.1+cu130",
+    "deterministic_algorithms": false,
+    "base_file_manifest_sha256": "a3ae656ec42b2fd03262c7e3bd0b4ca0c12cc0443bfe2499c55e33152a814a48",
+    "prompt_mask": "All prompt and pad tokens -100; answer and native EOS supervised",
+    "generation_seed": 42,
+    "base_weights_frozen": true,
+    "precision": "BF16 base/forward; FP32 trainable adapter/token rows and optimizer states",
+    "task_counts": {
+      "g": 8
+    },
+    "task_assignment_sha256": "3cc8c95ab97b155ba9f9f3684ec3774ab333c36f3c94f1feea50af689066ec83",
+    "task_class_counts": {
+      "g": {
+        "0": 2,
+        "1": 6
+      }
+    },
+    "base_initialization_info": {
+      "kind": "random",
+      "base_config_sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+      "initial_parameter_sha256": "583a823aa87929cb62394506114a5a60dc897a7fc1b6afc641645f3713469517",
+      "initialization_seed": 42,
+      "scope": "same Qwen3 architecture randomly initialized then frozen; same LoRA/new-row budget, not full-parameter scratch training"
+    },
+    "token_initialization_info": {
+      "kind": "random",
+      "embedding_init_seed": 1042
+    },
+    "vocabulary": {
+      "original_model_vocab": 151936,
+      "expanded_vocab": 191672,
+      "new_token_count": 40003,
+      "embedding_init_seed": 1042
+    },
+    "trainable_parameters": 99358720,
+    "total_parameters": 1901313024,
+    "max_train_sequence": 642,
+    "max_val_sequence": 370,
+    "elapsed_seconds": 109.69816480576992
+  },
+  "metrics": {
+    "validation": {
+      "answer_token_nll": 12.178978401647608,
+      "answer_tokens": 609,
+      "samples": 4
+    },
+    "generation": {
+      "requested": 2,
+      "successful": 2,
+      "valid_rate": 1.0,
+      "mean_generated_tokens": 186.5,
+      "mean_generation_seconds": 14.911773984320462,
+      "elapsed_seconds": 30.42122338525951,
+      "distribution_metrics": {
+        "htp8": {
+          "T_Dist": 0.0,
+          "S_Dist": 0.4568199457665725,
+          "Radius": 0.0,
+          "G_Den": 0.714879127003006,
+          "G_Pat": 0.6548672566371682,
+          "R_Den": 0.8310106319973213,
+          "R_Pat": 0.8037383177570094,
+          "PR_Dist": 0.15425913516079168
+        },
+        "physical": {
+          "speeds_js_fixed": 0.6414757979405344,
+          "max_stop_js_fixed": 0.9999999944007035,
+          "counts_js_fixed": 0.9999999927676047,
+          "pr_wasserstein_m": 4.423083494480637,
+          "pr_real_mean_m": 5.687411917146031,
+          "pr_generated_mean_m": 9.987462419705714,
+          "mean_generated_points": 1311.5,
+          "mean_real_points": 53.5,
+          "generated_speed_over_60mps_fraction": 0.0011446012972148034,
+          "generated_out_of_bounds_fraction": 0.0
+        },
+        "samples": 2,
+        "metric_alignment": "Unaligned population distributions of generated GPS; HTP8 rounds generated GPS to six decimals, no reference point counts or timestamps used for decoding",
+        "road_metric_caveat": "Generated opath at generated points, so EMPTY choices affect density; emitted complete route is given and grammar-enforced"
+      },
+      "point_count_clipped_blocks": 8,
+      "fraction_out_of_range_mean": 0.8019236478540344,
+      "failures": []
+    },
+    "understanding": null,
+    "optimizer_steps": 1,
+    "epochs": 1,
+    "trainable_token_max_update": 0.00020018219947814941,
+    "training_seconds": 3.405721440911293,
+    "elapsed_seconds": 109.69816480576992,
+    "peak_gpu_memory_mib": 6998.98828125,
+    "adapter_sha256": "82821febf75e7f9b776713e320b84bef212649ea2ac2645c70739f2ab39e05cc",
+    "engineering_gate_passed": true,
+    "formal_H2_gate": "Not claimed: no reproduced HTP baseline; single-seed exploratory given-route pilot"
+  },
+  "command": "CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false uv run python -m hierarchical_tokenizer.language_train --config configs/control_smoke_chengdu_g_random_base_seed42.json",
+  "output": "artifacts/language/control_smoke_chengdu_g_random_base_seed42",
+  "kind": "G-only单seed42快速SFT；工程gate与H2研究gate分开"
+}
