@@ -73,3 +73,47 @@ def test_frozen_detail_features_preserve_codes_lengths_and_never_encode():
         assert np.isfinite(b['baseline_offset_m']).all()
     bad=copy.deepcopy(rows);bad[0]['answer']=re.sub(r'<dur_(\d+)>',lambda m:f'<dur_{(int(m[1])+1)%16}>',bad[0]['answer'],count=1)
     with pytest.raises(ValueError,match='alignment'):extract_detail(model,records,bad,cache,cfg)
+
+
+def test_detail_pack_does_not_cross_blocks_and_acf_pair_counts():
+    from hierarchical_tokenizer.detail_train import pack,within_block_acf
+    blocks=[]
+    for n in [1,3,2]:
+        blocks.append(dict(hidden=np.ones((n,64),dtype=np.float32),target_local=np.zeros((n,2),dtype=np.float32),gap_ratio=np.ones(n,dtype=np.float32)))
+    x,y,gap,reset=pack([dict(blocks=blocks[:2]),dict(blocks=blocks[2:])])
+    assert reset.tolist()==[True,True,False,False,True,False] and x.shape==(6,64)
+    acf=within_block_acf([np.array([1.]),np.array([1.,2.,3.]),np.array([5.,6.])])
+    assert acf['1']['pairs']==3 and acf['2']['pairs']==1 and acf['3']['pairs']==0
+    assert acf['1']['correlation']==pytest.approx(1.) and acf['2']['correlation'] is None
+
+
+def test_detail_lateral_metric_uses_signed_local_metres():
+    from hierarchical_tokenizer.detail_train import lateral_offsets
+    from hierarchical_tokenizer.geometry import road_line,project,unproject
+    line=road_line('LINESTRING (-8.621 41.16, -8.618 41.16)','porto')
+    base=project([[-8.62,41.16],[-8.6195,41.16]],'porto')
+    gps=unproject(base+np.array([[0.,5.],[0.,-2.]]),'porto')
+    np.testing.assert_allclose(lateral_offsets(gps,line,'porto'),[5.,-2.],atol=1e-7)
+
+
+def test_detail_head_training_evaluation_and_checkpoint_smoke(tmp_path):
+    from hierarchical_tokenizer.detail_train import pack,evaluate
+    from hierarchical_tokenizer.geometry import project,unproject
+    torch.set_num_threads(2)
+    n=5;fraction=np.linspace(.2,.8,n);line='LINESTRING (-8.621 41.16, -8.618 41.16)'
+    gps=np.column_stack([-8.621+.003*fraction,np.full(n,41.16)])
+    offset=np.column_stack([np.zeros(n),np.arange(n)-2.])
+    gps=unproject(project(gps,'porto')+offset,'porto')
+    block=dict(hidden=np.ones((n,64),dtype=np.float32),target_local=(offset/30).astype(np.float32),
+        gap_ratio=np.ones(n,dtype=np.float32),basis_pred=np.tile(np.eye(2,dtype=np.float32),(n,1,1)),
+        fraction_pred=fraction,baseline_offset_m=np.zeros((n,2)),reference_gps=gps,road=0,time=np.arange(n)*15.)
+    rows=[dict(index=0,blocks=[block])];head=LocalDetailHead('gaussian');optimizer=torch.optim.AdamW(head.parameters(),lr=.001)
+    loss=head.loss(*pack(rows));loss.backward();optimizer.step()
+    metrics,samples=evaluate(head,rows,[line]*128,'porto',['residential']*128,42042)
+    assert metrics['points']==5 and metrics['trips']==1 and math.isfinite(metrics['sample_gps_rmse_m'])
+    assert metrics['proposed']['within_block_acf_real']['1']['pairs']==4
+    assert metrics['proposed']['road_class']['residential']['points']==5
+    torch.save(head.state_dict(),tmp_path/'head.pt')
+    restored=LocalDetailHead('gaussian');restored.load_state_dict(torch.load(tmp_path/'head.pt',weights_only=True))
+    _,again=evaluate(restored,rows,[line]*128,'porto',['residential']*128,42042)
+    np.testing.assert_array_equal(samples[0]['gps'],again[0]['gps'])
