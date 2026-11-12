@@ -54,7 +54,10 @@ def main():
             manifest_path = Path(f'artifacts/{prior_dir}/{city}/manifest.json')
             if manifest_path.exists():
                 manifest = read(manifest_path)
-                compact = {k: v for k, v in manifest.items() if k not in ['training_row_indices', 'training_traj_ids']}
+                compact = {k: v for k, v in manifest.items() if k not in ['training_rows', 'training_row_indices', 'training_traj_ids']}
+                if 'training_rows' in manifest:
+                    compact['training_rows_count'] = len(manifest['training_rows'])
+                    compact['exact_ids_location'] = str(manifest_path)
                 key = f'prior_{suffix}_{city}'
                 dump_json(out / 'results' / f'{key}.json', compact)
                 text = '# ' + key + '\n\n确定性统计数据审计；无神经训练。\n\n' + base_method

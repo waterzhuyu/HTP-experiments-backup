@@ -1,0 +1,508 @@
+{
+  "run": {
+    "experiment_id": "probe_porto_absolute_prior_seed42",
+    "status": "completed",
+    "git_revision": "6185c76abdc8321baf915181d4287c131aec0120",
+    "training_revision": "a790acbafe25a08660218c3a3b96e49f2ee21a6d",
+    "training_config": {
+      "experiment_id": "pilot_porto_road_absolute_prior_seed42",
+      "kind": "pilot_residual_prior",
+      "city": "porto",
+      "mode": "road",
+      "quantizer_init": "train_kmeans",
+      "block_position": false,
+      "seed": 42,
+      "cache": "artifacts/data/porto/cache.pkl",
+      "output": "artifacts/pilot/porto_road_absolute_prior_seed42",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1,
+      "cpu_threads": 4,
+      "device": "cuda",
+      "feature_mode": "local_motion",
+      "motion_aux_weight": 1.0,
+      "prior_condition": true,
+      "prior_path": "artifacts/priors/porto/priors.pkl",
+      "git_revision": "a790acbafe25a08660218c3a3b96e49f2ee21a6d",
+      "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+      "prior_sha256": "1a07590b0acdc4162b5966832fdbc1107fe101ea92e6d42a994d6ae485e849f6",
+      "cuda_visible_devices": "5",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "status": "completed",
+      "elapsed_seconds": 128.189280891791
+    },
+    "checkpoint": "artifacts/pilot/porto_road_absolute_prior_seed42/best.pt",
+    "checkpoint_sha256": "59d39a04facd4503c4b0d6587dd2b1d1a3fc6d27ab74d881b5fb3925a455e9c4",
+    "cache_sha256": "76e6905e4289604a9cae1e6ea9391f146328374780ea61c678a806b9f9430bda",
+    "seed": 42,
+    "cuda_visible_devices": "5",
+    "prior_sha256": "1a07590b0acdc4162b5966832fdbc1107fe101ea92e6d42a994d6ae485e849f6",
+    "sample_unit": "whole native trip; pooled nonempty road-block latents",
+    "pooling": "mean",
+    "road_pooling": "mean cpath including empty",
+    "split": "same 1024 train / 256 validation; exploratory, not independent confirmation",
+    "tokenizer_frozen": true,
+    "tokenizer_training_added": 0,
+    "official_test_records_used": false,
+    "classifiers": "StandardScaler(train only)+LogisticRegression(C=1,class_weight=balanced,lbfgs,max_iter=2000,tol=1e-4,seed=42)",
+    "regressors": "StandardScaler(train only)+Ridge(alpha=10,solver=svd); no clipping of predictions",
+    "targets": "trip label; duration-weighted observed speed m/s; stop fraction v<=0.5m/s; with prior additionally relative mean speed and congestion fraction v<0.5*typical",
+    "prior_controls": "R_TS adds backward-time-weighted mean/std typical speed /15 and mean log1p(typical)/log31",
+    "elapsed_seconds": 15.397968595847487
+  },
+  "results": {
+    "metrics": {
+      "constant": {
+        "trip_type": {
+          "macro_f1": 0.22793487574978577,
+          "accuracy": 0.51953125,
+          "balanced_accuracy": 0.3333333333333333
+        },
+        "mean_speed_mps": {
+          "mae": 2.396855965934366,
+          "rmse": 2.938036515184158,
+          "r2": -0.04496689642902174
+        },
+        "stop_time_fraction": {
+          "mae": 0.06901144979830928,
+          "rmse": 0.08816519252579516,
+          "r2": -1.7872131485408005e-05
+        },
+        "relative_mean_speed": {
+          "mae": 0.19058964175259543,
+          "rmse": 0.24644475825674364,
+          "r2": -0.001431467276315379
+        },
+        "congestion_fraction": {
+          "mae": 0.10608053101384116,
+          "rmse": 0.13292131691684297,
+          "r2": -0.02908629755779324
+        }
+      },
+      "P": {
+        "trip_type": {
+          "macro_f1": 0.3589811984708719,
+          "accuracy": 0.390625,
+          "balanced_accuracy": 0.3612500530988488
+        },
+        "mean_speed_mps": {
+          "mae": 0.5707505917941088,
+          "rmse": 0.7832062608862829,
+          "r2": 0.9257424774997043
+        },
+        "stop_time_fraction": {
+          "mae": 0.04307829784946908,
+          "rmse": 0.059338844168144264,
+          "r2": 0.5470068794516506
+        },
+        "relative_mean_speed": {
+          "mae": 0.13572786804207942,
+          "rmse": 0.17681911435911307,
+          "r2": 0.48448597518568726
+        },
+        "congestion_fraction": {
+          "mae": 0.06168781925553873,
+          "rmse": 0.07831113539349065,
+          "r2": 0.6428015497290858
+        }
+      },
+      "Z": {
+        "trip_type": {
+          "macro_f1": 0.4270802027609144,
+          "accuracy": 0.46875,
+          "balanced_accuracy": 0.42979469330104925
+        },
+        "mean_speed_mps": {
+          "mae": 0.4567698213781264,
+          "rmse": 0.6229977581746909,
+          "r2": 0.9530147954169694
+        },
+        "stop_time_fraction": {
+          "mae": 0.03494551066231864,
+          "rmse": 0.046796173922098824,
+          "r2": 0.7182693261242946
+        },
+        "relative_mean_speed": {
+          "mae": 0.1329704852832187,
+          "rmse": 0.17510138452173135,
+          "r2": 0.4944533660046553
+        },
+        "congestion_fraction": {
+          "mae": 0.05435363527040628,
+          "rmse": 0.06946099864433997,
+          "r2": 0.7189752497423243
+        }
+      },
+      "P_L1": {
+        "trip_type": {
+          "macro_f1": 0.2818803418803419,
+          "accuracy": 0.28515625,
+          "balanced_accuracy": 0.3038940040779916
+        },
+        "mean_speed_mps": {
+          "mae": 1.8246377575649264,
+          "rmse": 2.3030547883185393,
+          "r2": 0.3579088355014416
+        },
+        "stop_time_fraction": {
+          "mae": 0.049685038007519416,
+          "rmse": 0.06573507245820608,
+          "r2": 0.44408584397476325
+        },
+        "relative_mean_speed": {
+          "mae": 0.1508316868090277,
+          "rmse": 0.19663671678654385,
+          "r2": 0.3624543431615077
+        },
+        "congestion_fraction": {
+          "mae": 0.06986376999858818,
+          "rmse": 0.08705417274860898,
+          "r2": 0.558590464691081
+        }
+      },
+      "P_L2": {
+        "trip_type": {
+          "macro_f1": 0.42159758050169005,
+          "accuracy": 0.4296875,
+          "balanced_accuracy": 0.43892238541268425
+        },
+        "mean_speed_mps": {
+          "mae": 1.0480882213269478,
+          "rmse": 1.4055458890328933,
+          "r2": 0.7608456895014328
+        },
+        "stop_time_fraction": {
+          "mae": 0.059060744513260294,
+          "rmse": 0.07749643458732373,
+          "r2": 0.2273605380132785
+        },
+        "relative_mean_speed": {
+          "mae": 0.1655661356511417,
+          "rmse": 0.21730846869594575,
+          "r2": 0.22136241031678228
+        },
+        "congestion_fraction": {
+          "mae": 0.08336288055079312,
+          "rmse": 0.10777556417674014,
+          "r2": 0.3234449584788158
+        }
+      },
+      "P_L3": {
+        "trip_type": {
+          "macro_f1": 0.36059527339750624,
+          "accuracy": 0.3828125,
+          "balanced_accuracy": 0.3693064759356017
+        },
+        "mean_speed_mps": {
+          "mae": 1.0282291269694395,
+          "rmse": 1.286693906062091,
+          "r2": 0.7995811145551737
+        },
+        "stop_time_fraction": {
+          "mae": 0.059976804682573576,
+          "rmse": 0.07725830976909537,
+          "r2": 0.23210145198751975
+        },
+        "relative_mean_speed": {
+          "mae": 0.16497732030726503,
+          "rmse": 0.21169904508348641,
+          "r2": 0.2610418197714869
+        },
+        "congestion_fraction": {
+          "mae": 0.08840569160637918,
+          "rmse": 0.10675734370610444,
+          "r2": 0.3361682145556858
+        }
+      },
+      "P_L4": {
+        "trip_type": {
+          "macro_f1": 0.29758148003641566,
+          "accuracy": 0.3203125,
+          "balanced_accuracy": 0.30312207956331505
+        },
+        "mean_speed_mps": {
+          "mae": 1.1258864358668057,
+          "rmse": 1.4649115367427377,
+          "r2": 0.7402168652990813
+        },
+        "stop_time_fraction": {
+          "mae": 0.058450164418619055,
+          "rmse": 0.07543127664661912,
+          "r2": 0.26799110675918203
+        },
+        "relative_mean_speed": {
+          "mae": 0.16797727034181323,
+          "rmse": 0.21862148738578935,
+          "r2": 0.21192463389611804
+        },
+        "congestion_fraction": {
+          "mae": 0.0858915441416656,
+          "rmse": 0.10894145998594428,
+          "r2": 0.3087280938680096
+        }
+      },
+      "R": {
+        "trip_type": {
+          "macro_f1": 0.430778878602494,
+          "accuracy": 0.4609375,
+          "balanced_accuracy": 0.4351490484686292
+        },
+        "mean_speed_mps": {
+          "mae": 1.4989575729037732,
+          "rmse": 2.0108517210130334,
+          "r2": 0.5105050126604221
+        },
+        "stop_time_fraction": {
+          "mae": 0.06729037407482455,
+          "rmse": 0.08765992903057501,
+          "r2": 0.011411234631860667
+        },
+        "relative_mean_speed": {
+          "mae": 0.1741739498897256,
+          "rmse": 0.22679279400547445,
+          "r2": 0.15191268813779846
+        },
+        "congestion_fraction": {
+          "mae": 0.09462740559012606,
+          "rmse": 0.12119608803947447,
+          "r2": 0.1444611638543064
+        }
+      },
+      "R_T": {
+        "trip_type": {
+          "macro_f1": 0.402777947333907,
+          "accuracy": 0.4375,
+          "balanced_accuracy": 0.40571834777622023
+        },
+        "mean_speed_mps": {
+          "mae": 0.8097273304085649,
+          "rmse": 1.1277407244828574,
+          "r2": 0.8460404326500333
+        },
+        "stop_time_fraction": {
+          "mae": 0.05365603190381829,
+          "rmse": 0.07070531680811087,
+          "r2": 0.35684213279807486
+        },
+        "relative_mean_speed": {
+          "mae": 0.12924917636582098,
+          "rmse": 0.16653740189733549,
+          "r2": 0.5426953334198459
+        },
+        "congestion_fraction": {
+          "mae": 0.06409498293600788,
+          "rmse": 0.07868245492313301,
+          "r2": 0.6394061396153099
+        }
+      },
+      "R_P": {
+        "trip_type": {
+          "macro_f1": 0.3815101624693608,
+          "accuracy": 0.4140625,
+          "balanced_accuracy": 0.386213149398921
+        },
+        "mean_speed_mps": {
+          "mae": 0.5874619296417911,
+          "rmse": 0.7761428638016072,
+          "r2": 0.9270758304832672
+        },
+        "stop_time_fraction": {
+          "mae": 0.044705384383344426,
+          "rmse": 0.06261424373805695,
+          "r2": 0.495617836427932
+        },
+        "relative_mean_speed": {
+          "mae": 0.1242415553805219,
+          "rmse": 0.16343398767371362,
+          "r2": 0.5595802179489758
+        },
+        "congestion_fraction": {
+          "mae": 0.05999900054061135,
+          "rmse": 0.07735628829018791,
+          "r2": 0.6514590815706403
+        }
+      },
+      "R_T_P": {
+        "trip_type": {
+          "macro_f1": 0.3999158976581944,
+          "accuracy": 0.4375,
+          "balanced_accuracy": 0.40395281105305636
+        },
+        "mean_speed_mps": {
+          "mae": 0.5301613665076811,
+          "rmse": 0.6827222095810226,
+          "r2": 0.9435743960012137
+        },
+        "stop_time_fraction": {
+          "mae": 0.04334650605590969,
+          "rmse": 0.05754934603556617,
+          "r2": 0.5739169802938635
+        },
+        "relative_mean_speed": {
+          "mae": 0.11899804073938777,
+          "rmse": 0.15543625871969136,
+          "r2": 0.6016299024891298
+        },
+        "congestion_fraction": {
+          "mae": 0.05568384271639153,
+          "rmse": 0.06856828272626787,
+          "r2": 0.7261523172365305
+        }
+      },
+      "R_T_Z": {
+        "trip_type": {
+          "macro_f1": 0.4687758864229452,
+          "accuracy": 0.5078125,
+          "balanced_accuracy": 0.47106975595769085
+        },
+        "mean_speed_mps": {
+          "mae": 0.4364788335134181,
+          "rmse": 0.5636275089814325,
+          "r2": 0.9615432554368503
+        },
+        "stop_time_fraction": {
+          "mae": 0.035118396613051425,
+          "rmse": 0.04679710779680267,
+          "r2": 0.7182580814539368
+        },
+        "relative_mean_speed": {
+          "mae": 0.1167113471919135,
+          "rmse": 0.15246203568814157,
+          "r2": 0.6167294133401322
+        },
+        "congestion_fraction": {
+          "mae": 0.051030475888618934,
+          "rmse": 0.06358471306138601,
+          "r2": 0.7645124472977115
+        }
+      },
+      "R_TS": {
+        "trip_type": {
+          "macro_f1": 0.4178632844527968,
+          "accuracy": 0.453125,
+          "balanced_accuracy": 0.42203031413278963
+        },
+        "mean_speed_mps": {
+          "mae": 0.8065807112794506,
+          "rmse": 1.1049735380423755,
+          "r2": 0.8521940525229089
+        },
+        "stop_time_fraction": {
+          "mae": 0.05642224843591011,
+          "rmse": 0.07409069862140139,
+          "r2": 0.2937786852638712
+        },
+        "relative_mean_speed": {
+          "mae": 0.10837638363548188,
+          "rmse": 0.1430852357230809,
+          "r2": 0.6624238858759379
+        },
+        "congestion_fraction": {
+          "mae": 0.06376831722175072,
+          "rmse": 0.0788293294965467,
+          "r2": 0.6380586600289784
+        }
+      },
+      "R_TS_P": {
+        "trip_type": {
+          "macro_f1": 0.39452771575752266,
+          "accuracy": 0.42578125,
+          "balanced_accuracy": 0.39957746591053905
+        },
+        "mean_speed_mps": {
+          "mae": 0.5576935869696142,
+          "rmse": 0.7375829558387543,
+          "r2": 0.9341417935297971
+        },
+        "stop_time_fraction": {
+          "mae": 0.04479768575162498,
+          "rmse": 0.060003162781195656,
+          "r2": 0.5368072780709101
+        },
+        "relative_mean_speed": {
+          "mae": 0.0879252260063265,
+          "rmse": 0.11608754310408598,
+          "r2": 0.7777952683265574
+        },
+        "congestion_fraction": {
+          "mae": 0.05498752129721306,
+          "rmse": 0.06789525281789019,
+          "r2": 0.731501821126959
+        }
+      },
+      "R_TS_Z": {
+        "trip_type": {
+          "macro_f1": 0.4801075268817205,
+          "accuracy": 0.515625,
+          "balanced_accuracy": 0.4850712586551124
+        },
+        "mean_speed_mps": {
+          "mae": 0.4858156747626774,
+          "rmse": 0.6256983446403344,
+          "r2": 0.9526065672212115
+        },
+        "stop_time_fraction": {
+          "mae": 0.036807054303697524,
+          "rmse": 0.04963117642911645,
+          "r2": 0.6830997509909038
+        },
+        "relative_mean_speed": {
+          "mae": 0.07943589964753145,
+          "rmse": 0.10624593995036723,
+          "r2": 0.8138741264199087
+        },
+        "congestion_fraction": {
+          "mae": 0.04888093728080513,
+          "rmse": 0.06085965383212609,
+          "r2": 0.7842645672093588
+        }
+      }
+    },
+    "increment_over_road_time": {
+      "mean_speed_mps": 0.34525938967605674,
+      "stop_time_fraction": 0.1921410414096415,
+      "trip_type_macro_f1": -0.0028620496757125746
+    },
+    "proxy_gate_passed": true,
+    "feature_dimensions": {
+      "P": 64,
+      "Z": 64,
+      "P_L1": 64,
+      "P_L2": 64,
+      "P_L3": 64,
+      "P_L4": 64,
+      "R": 128,
+      "R_T": 133,
+      "R_P": 192,
+      "R_T_P": 197,
+      "R_T_Z": 197,
+      "R_TS": 136,
+      "R_TS_P": 200,
+      "R_TS_Z": 200
+    },
+    "label_counts": {
+      "train": {
+        "0": 302,
+        "1": 473,
+        "2": 249
+      },
+      "validation": {
+        "0": 64,
+        "1": 133,
+        "2": 59
+      }
+    },
+    "elapsed_seconds": 15.397968595847487,
+    "peak_gpu_memory_mib": 184.576171875,
+    "prior_proxy_increment": {
+      "relative_mean_speed": 0.18870492761542723,
+      "congestion_fraction": 0.13769841054458032
+    },
+    "prior_proxy_gate_passed": true
+  }
+}

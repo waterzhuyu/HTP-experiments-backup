@@ -28,6 +28,8 @@ def main():
         if run["mode"]=="rule":text+="\n\n"+Path("docs/rule_segmentation_ablation.md").read_text()
         if run.get("motion_aux_weight",0)>0:text+="\n\n"+Path("docs/motion_auxiliary_ablation.md").read_text()
         if run.get("prior_path"):text+="\n\n"+Path("docs/residual_prior_ablation.md").read_text()
+        if run.get("prior_path") and diag:
+            text+="\n\n"+Path("docs/prior_frozen_diagnostics.md").read_text()
         if "priors_full/" in run.get("prior_path",""):
             text+="\n\n"+Path("docs/full_prior_model_ablation.md").read_text()
         text+="\n\n"+Path("docs/data_scan_clarification.md").read_text()

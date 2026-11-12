@@ -6,6 +6,8 @@
 |---|---|---:|---:|---:|---:|---:|---:|---|
 |prior|chengdu|89.657→85.871|-4.22%|-26.47%|+0.0429|+7.20%|-1.83%|False|
 |prior|porto|39.159→44.154|+12.76%|+31.75%|-0.0689|+4.86%|+11.01%|False|
+|fullprior|chengdu|90.063→90.799|+0.82%|+3.61%|-0.0102|-0.05%|+4.92%|False|
+|fullprior|porto|48.505→43.019|-11.31%|+36.22%|-0.0427|+1.95%|+3.66%|False|
 
 ## chengdu_prior
 
@@ -30,6 +32,32 @@ R_TS_P旧任务变化：绝对速度MAE下降-21.07%、停车MAE下降-7.25%、�
 |---|---:|---:|---|---|---|
 |absolute|0.087925|0.054988|True|1.786 / 16.029 / 31.849 / 51.106|0.8401 / 0.1565 / 0.1647 / 0.0924|
 |relative|0.083652|0.048932|True|2.785 / 17.905 / 40.291 / 69.887|0.7125 / 0.1220 / 0.0704 / 0.0731|
+
+单模型增量通过不代表配对H3通过；不依据诊断/分类结果重新选择epoch。
+
+## chengdu_fullprior
+
+绝对控制健康=False；相对模型健康=False。门槛逐项：{"relative_codebooks_healthy": false, "gps_within_5pct": true, "ppl_geomean_up_5pct": false, "mean_maxshare_nonincreasing": true, "relative_speed_mae_down_5pct": false, "congestion_mae_down_5pct": false}。
+
+R_TS_P旧任务变化：绝对速度MAE下降-18.27%、停车MAE下降-0.84%、类型macro-F1差+2.50pp。
+
+|模型|相对速度MAE|低速比例MAE|R_TS增量子门槛|逐层PPL|逐层maxshare|
+|---|---:|---:|---|---|---|
+|absolute|0.082425|0.057149|True|1.028 / 11.605 / 19.596 / 33.335|0.9957 / 0.2290 / 0.1958 / 0.1235|
+|relative|0.082465|0.054339|True|1.121 / 9.445 / 20.672 / 41.016|0.9810 / 0.2813 / 0.1679 / 0.0731|
+
+单模型增量通过不代表配对H3通过；不依据诊断/分类结果重新选择epoch。
+
+## porto_fullprior
+
+绝对控制健康=False；相对模型健康=True。门槛逐项：{"relative_codebooks_healthy": true, "gps_within_5pct": true, "ppl_geomean_up_5pct": true, "mean_maxshare_nonincreasing": true, "relative_speed_mae_down_5pct": false, "congestion_mae_down_5pct": false}。
+
+R_TS_P旧任务变化：绝对速度MAE下降-25.49%、停车MAE下降-4.16%、类型macro-F1差-3.87pp。
+
+|模型|相对速度MAE|低速比例MAE|R_TS增量子门槛|逐层PPL|逐层maxshare|
+|---|---:|---:|---|---|---|
+|absolute|0.082662|0.050773|True|1.859 / 15.201 / 30.008 / 54.052|0.8252 / 0.1637 / 0.2098 / 0.0699|
+|relative|0.081048|0.048913|True|2.519 / 17.829 / 41.398 / 84.882|0.7700 / 0.1595 / 0.1087 / 0.0598|
 
 单模型增量通过不代表配对H3通过；不依据诊断/分类结果重新选择epoch。
 

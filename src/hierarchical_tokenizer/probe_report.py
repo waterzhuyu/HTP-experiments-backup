@@ -26,6 +26,7 @@ def main():
             text+='\n\n'+Path('docs/motion_auxiliary_ablation.md').read_text()
         if r['training_config'].get('prior_path'):
             text+='\n\n'+Path('docs/residual_prior_ablation.md').read_text()
+            text+='\n\n'+Path('docs/prior_probe_evaluation.md').read_text()
         if 'priors_full/' in r['training_config'].get('prior_path',''):
             text+='\n\n'+Path('docs/full_prior_model_ablation.md').read_text()
         (out/(r['experiment_id']+'.md')).write_text(text)
