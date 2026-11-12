@@ -157,3 +157,25 @@ def test_prefix_probe_keeps_unseen_labels_and_train_only_scalers():
     assert scores['destination']['validation_seen_target_fraction']==pytest.approx(2/3)
     assert scores['next_road']['validation_samples']==2
     np.testing.assert_allclose(models['destination']['R'][0].mean_,features.mean(0))
+
+
+def test_understanding_prompt_never_exposes_generation_label():
+    from hierarchical_tokenizer.understanding import type_prompt
+    row=dict(condition=dict(city='porto',start_time='2020-01-01',day_type='weekday',trip_type=0,route=[7]),
+        prompt='Trip type: 0',answer='<traj><seg><road_7><a_0><b_0><c_0><d_0><dur_3><end>')
+    before=type_prompt(row);row['condition']['trip_type']=2;row['prompt']='Trip type: 2'
+    assert type_prompt(row)==before and 'Trip type:' not in before
+    assert row['answer'] in before
+
+
+def test_joint_task_budget_and_rng_isolation():
+    from hierarchical_tokenizer.understanding import mix_rows
+    g=[{'g':i} for i in range(1024)];u=[{'u':i} for i in range(1024)]
+    state=np.random.get_state();torch_state=torch.random.get_rng_state().clone()
+    rows,labels=mix_rows(g,u,'joint',42,.5)
+    assert labels.count('g')==512 and labels.count('u')==512 and len(rows)==1024
+    assert [next(iter(r.values())) for r in rows]==list(range(1024))
+    assert labels==mix_rows(g,u,'joint',42,.5)[1]
+    np.testing.assert_array_equal(state[1],np.random.get_state()[1])
+    assert torch.equal(torch_state,torch.random.get_rng_state())
+    assert mix_rows(g,u,'g')[0] is g and mix_rows(g,u,'u')[0] is u

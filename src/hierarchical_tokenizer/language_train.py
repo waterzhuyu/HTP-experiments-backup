@@ -1,4 +1,4 @@
-"""Small single-seed G-only Qwen3 LoRA pilot; no reference-count decoding."""
+"""Single-seed Qwen3 G/U pilots; no reference-count decoding or U-label prompts."""
 import argparse
 import json
 import os
@@ -17,6 +17,7 @@ from .language_codec import special_tokens,atomic_ids,RouteGrammar,supervised_se
 from .language_data import load_tokenizer_run
 from .language_model import resize_and_initialize,attach_lora,chat_prompt_ids
 from .token_decoder import decode_trajectory
+from .understanding import prepare_type_rows,mix_rows,evaluate_type
 
 
 def prepare_rows(tokenizer,rows,ids,meta,max_context):
@@ -100,6 +101,17 @@ def run(cfg):
         if min(new_ids)!=original_vocab or len(tokenizer)!=original_vocab+added:raise ValueError('Noncontiguous new IDs')
         train_rows=prepare_rows(tokenizer,corpus['train'][:cfg['train_size']],ids,meta,cfg['max_context'])
         val_rows=prepare_rows(tokenizer,corpus['validation'][:cfg['val_size']],ids,meta,cfg['max_context'])
+        task=cfg.get('task','g');assignment=['g']*len(train_rows)
+        if task in {'u','joint'}:
+            u_rows=prepare_type_rows(tokenizer,corpus['train'][:cfg['train_size']],cfg['max_context'])
+            train_rows,assignment=mix_rows(train_rows,u_rows,task,seed,cfg.get('generation_fraction',.5))
+            if task=='u':val_rows=prepare_type_rows(tokenizer,corpus['validation'][:cfg['val_size']],cfg['max_context'])
+        elif task!='g':raise ValueError('Unknown SFT task')
+        dump_json(out/'task_assignment.json',assignment)
+        resolved.update(task=task,task_counts={t:assignment.count(t) for t in sorted(set(assignment))},
+            task_assignment_sha256=sha256(out/'task_assignment.json'),
+            task_class_counts={t:{int(c):int(n) for c,n in zip(*np.unique(
+                [int(row['condition']['trip_type']) for row,a in zip(corpus['train'][:cfg['train_size']],assignment,strict=True) if a==t],return_counts=True),strict=True)} for t in sorted(set(assignment))})
         model=AutoModelForCausalLM.from_pretrained(cfg['base_model'],local_files_only=True,dtype=torch.bfloat16,attn_implementation='sdpa')
         vocab_info=resize_and_initialize(model,len(tokenizer),new_ids)
         torch.manual_seed(seed);model=attach_lora(model,new_ids)
@@ -142,14 +154,20 @@ def run(cfg):
         model.save_pretrained(out/'adapter',save_embedding_layers=False)
         validation=nll(model,val_rows,tokenizer.pad_token_id)
         del optimizer;torch.cuda.empty_cache()
-        decoder,cache,_=load_tokenizer_run(meta['tokenizer_run'],torch.device('cuda'))
-        if sha256(Path(meta['tokenizer_run'])/'best.pt')!=meta['checkpoint_sha256']:raise ValueError('Tokenizer checkpoint changed')
-        generation=generate(model,tokenizer,corpus['validation'][:cfg['generation_samples']],ids,meta,cfg,out,decoder,cache)
-        result=dict(validation=validation,generation=generation,optimizer_steps=step,epochs=cfg['epochs'],
+        understanding=None
+        if cfg.get('understanding_samples',0):
+            understanding,pred,target=evaluate_type(model,tokenizer,corpus['train'][:cfg['train_size']],corpus['validation'][:cfg['understanding_samples']])
+            np.savez_compressed(out/'type_predictions.npz',predictions=pred,targets=target)
+        generation=None
+        if cfg['generation_samples']:
+            decoder,cache,_=load_tokenizer_run(meta['tokenizer_run'],torch.device('cuda'))
+            if sha256(Path(meta['tokenizer_run'])/'best.pt')!=meta['checkpoint_sha256']:raise ValueError('Tokenizer checkpoint changed')
+            generation=generate(model,tokenizer,corpus['validation'][:cfg['generation_samples']],ids,meta,cfg,out,decoder,cache)
+        result=dict(validation=validation,generation=generation,understanding=understanding,optimizer_steps=step,epochs=cfg['epochs'],
             trainable_token_max_update=row_change,training_seconds=training_seconds,
             elapsed_seconds=time.monotonic()-started,peak_gpu_memory_mib=torch.cuda.max_memory_allocated()/2**20,
             adapter_sha256=sha256(out/'adapter/adapter_model.safetensors'),
-            engineering_gate_passed=generation['valid_rate']==1. and row_change>0,
+            engineering_gate_passed=(generation is None or generation['valid_rate']==1.) and row_change>0,
             formal_H2_gate='Not claimed: no reproduced HTP baseline; single-seed exploratory given-route pilot')
         dump_json(out/'metrics.json',result);dump_json(out/'run.json',dict(resolved,status='completed',elapsed_seconds=result['elapsed_seconds']))
         print(json.dumps(result),flush=True)

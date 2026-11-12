@@ -38,8 +38,9 @@ def report(path):
         changes='逐项差异表见下方“Tokenizer切分对照”章节；本run仅road→road8，其他配置不变。'
     else:
         cmd=f"CUDA_VISIBLE_DEVICES={run['cuda_visible_devices']} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false uv run python -m hierarchical_tokenizer.language_train --config configs/{name}.json"
-        kind='G-only单seed42快速SFT；工程gate与H2研究gate分开'
+        kind='G-only单seed42快速SFT；工程gate与H2研究gate分开' if run.get('task','g')=='g' else 'H4出行类型最小干扰pilot；非完整多任务结论'
         changes=Path('docs/h2_sft_method.md').read_text()
+        if run.get('task','g')!='g':changes+='\n\n'+Path('docs/h4_type_pilot_method.md').read_text()
     record=dict(run=run,metrics=metrics,command=cmd,output=str(path),kind=kind)
     dump_json(Path('reports/results')/(name+'.json'),record)
     text=f"# {name}\n\n状态：{run['status']}。{kind}\n\nGit：{run['git_revision']}\n\n输出：`{path}`（4090s）\n\n```bash\ncd /workspace/guozuyu/HTP-hierarchical-tokenizer\n{cmd}\n```\n\n## 解析配置与结果\n\n```json\n{json.dumps(record,ensure_ascii=False,indent=2)}\n```\n\n## 方法差异\n\n{changes}\n\n"+Path('docs/h2_generation_method.md').read_text()
