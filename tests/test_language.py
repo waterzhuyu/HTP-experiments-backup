@@ -230,3 +230,56 @@ def test_pretrained_factory_preserves_saved_base_and_matches_new_adapter_initial
     values=[{k:p for k,p in m.named_parameters() if p.requires_grad} for m in models]
     assert values[0].keys()==values[1].keys()
     for k in values[0]:torch.testing.assert_close(values[0][k],values[1][k],rtol=0,atol=0)
+
+
+def test_condition_shuffle_preserves_route_targets_and_temporal_bundle():
+    import copy
+    from hierarchical_tokenizer.condition_shuffle import shuffle_conditions
+    from hierarchical_tokenizer.language_data import generation_prompt
+    rows=[]
+    for i in range(8):
+        c=dict(city='porto',start_time=f'date{i}',day_type=str(i%2),trip_type=i%3,route=[i,9])
+        rows.append(dict(index=i,condition=c,answer=f'answer{i}',prompt=generation_prompt(c)))
+    original=copy.deepcopy(rows);state=np.random.get_state()
+    changed,donors=shuffle_conditions(rows)
+    assert rows==original and donors==shuffle_conditions(rows)[1]
+    assert sorted(donors)==list(range(8)) and all(i!=j for i,j in enumerate(donors))
+    np.testing.assert_array_equal(state[1],np.random.get_state()[1])
+    for i,j in enumerate(donors):
+        assert changed[i]['answer']==rows[i]['answer'] and changed[i]['index']==i
+        assert changed[i]['condition']['route']==rows[i]['condition']['route']
+        for k in ['start_time','day_type','trip_type']:
+            assert changed[i]['condition'][k]==rows[j]['condition'][k]
+        assert changed[i]['prompt']==generation_prompt(changed[i]['condition'])
+    with pytest.raises(ValueError):shuffle_conditions(rows[:1])
+
+
+@pytest.mark.parametrize('kind',['pretrained','random'])
+def test_adapter_reload_factory_checks_hash_and_exact_logits(tmp_path,kind):
+    from transformers import Qwen3Config,Qwen3ForCausalLM
+    from hierarchical_tokenizer.language_initialization import build_base
+    from hierarchical_tokenizer.language_model import resize_and_initialize,attach_lora
+    from hierarchical_tokenizer.language_reload import load_saved_adapter
+    from hierarchical_tokenizer.common import sha256
+    cfg=Qwen3Config(vocab_size=32,hidden_size=32,intermediate_size=64,num_hidden_layers=1,
+        num_attention_heads=4,num_key_value_heads=2,head_dim=8,tie_word_embeddings=True)
+    path=tmp_path/'base';Qwen3ForCausalLM(cfg).save_pretrained(path)
+    run=dict(base_model=str(path),base_init=kind,seed=42)
+    model,info=build_base(run);run['base_initialization_info']=info
+    ids=list(range(24,40));vocab=resize_and_initialize(model,40,ids);vocab['ids']={str(i):i for i in ids}
+    model=attach_lora(model,ids)
+    for p in model.parameters():
+        if p.requires_grad:p.data=p.data.float()
+    x=torch.tensor([[3,25,30]])
+    model.train();optimizer=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=.01)
+    model(input_ids=x,labels=x).loss.backward();optimizer.step();model.eval()
+    with torch.no_grad():expected=model(input_ids=x).logits
+    adapter=tmp_path/'adapter';model.save_pretrained(adapter,save_embedding_layers=False)
+    digest=sha256(adapter/'adapter_model.safetensors')
+    fresh,_=load_saved_adapter(run,vocab,adapter,digest,device='cpu')
+    with torch.no_grad():actual=fresh(input_ids=x).logits
+    torch.testing.assert_close(expected,actual,rtol=1e-5,atol=1e-6)
+    assert not any(p.requires_grad for p in fresh.parameters())
+    with pytest.raises(ValueError,match='checkpoint'):load_saved_adapter(run,vocab,adapter,'bad',device='cpu')
+    run['base_initialization_info']={**info,'base_config_sha256':'bad'}
+    with pytest.raises(ValueError,match='fingerprint'):load_saved_adapter(run,vocab,adapter,digest,device='cpu')

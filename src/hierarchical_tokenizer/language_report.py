@@ -8,7 +8,11 @@ def report(path):
     path=Path(path);run=json.loads((path/'run.json').read_text())
     metrics=json.loads((path/'metrics.json').read_text()) if (path/'metrics.json').exists() else {}
     name=run.get('experiment_id','corpus_'+path.name)
-    if run.get('oracle_token_diagnostic'):
+    if run.get('kind')=='condition_shuffle':
+        cmd=f"CUDA_VISIBLE_DEVICES={run['cuda_visible_devices']} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false uv run python -m hierarchical_tokenizer.condition_shuffle --config configs/{name}.json"
+        kind='冻结条件bundle干预；不重训，route不变，非条件满足能力的充分检验'
+        changes=Path('docs/condition_shuffle_method.md').read_text()+'\n\n'+Path('docs/h2_sft_method.md').read_text()
+    elif run.get('oracle_token_diagnostic'):
         cmd=run['command'];kind='oracle-token独立解码诊断；不是LLM生成，不是数学性能上界'
         changes=Path('docs/codec_evaluation_method.md').read_text()+'\n\n'+Path('docs/h2_sft_method.md').read_text()
     elif 'raw_crop' in run:
