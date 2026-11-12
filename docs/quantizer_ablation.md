@@ -20,7 +20,7 @@
 
 上游CNN ch64/[1,2,2,4]、每尺度2残差块/attention、三次stride2；mask平均池化256→64；两层64维、4头、FF256的块间因果context，无绝对块位置，输出z64。decoder、road条件与aux head和原RQ完全相同；q64经post64→256加16桶duration embedding，再按ceil(n/8)重复加decoder位置编码；原CNN decoder结合current-road Node2Vec128/geometry，预测fraction首值+差分及dxdy/30。真实原点数及三次下采样parity为oracle；地图插值时fraction clip[0,1]，加米制dxdy偏移反投影并拼接，主GPS指标逐原观测点一一对齐。
 
-单码本序列为 <traj><seg><road_r><vq_k或fsq_k><dur_d>…<end>；非空block4 token，EMPTY仍3 token；RQ非空7 token。dur为原前向半开观测支持的16个[1,3600]秒对数桶，末点加Chengdu10s/Porto15s cadence；非真实road旅行时间。序列parse必须显式传匹配schema，词表越界/缺层/缺duration/坏包络一律拒绝；不能用RQ默认parser读取单码本序列。
+单码本序列为 `<traj><seg><road_r><vq_k或fsq_k><dur_d>…<end>`；非空block4 token，EMPTY仍3 token；RQ非空7 token。dur为原前向半开观测支持的16个[1,3600]秒对数桶，末点加Chengdu10s/Porto15s cadence；非真实road旅行时间。序列parse必须显式传匹配schema，词表越界/缺层/缺duration/坏包络一律拒绝；不能用RQ默认parser读取单码本序列。
 
 ## 精确量化、初始化和loss
 
