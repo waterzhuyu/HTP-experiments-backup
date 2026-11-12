@@ -34,6 +34,7 @@ def main():
             text+="\n\n"+Path("docs/full_prior_model_ablation.md").read_text()
         if run.get("quantizer_type","rq")!="rq":
             text+="\n\n本记录量化器/序列/loss/初始化的实际方法以以下E-quant节覆盖历史RQ4基线描述。\n\n"+Path("docs/quantizer_ablation.md").read_text()
+            if diag:text+="\n\n"+Path("docs/quantizer_frozen_diagnostics.md").read_text()
         text+="\n\n"+Path("docs/data_scan_clarification.md").read_text()
         (out/(run["experiment_id"]+".md")).write_text(text)
         if diag:

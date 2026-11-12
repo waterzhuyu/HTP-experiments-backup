@@ -1,0 +1,243 @@
+{
+  "run": {
+    "experiment_id": "probe_chengdu_vq512_aux_seed42",
+    "status": "completed",
+    "git_revision": "8339dfaa66b19c9a37da2333e1d97cb3e11fd0e6",
+    "training_revision": "9dd6f33f2218d86d46a54b14f46244a78599ebf4",
+    "training_config": {
+      "experiment_id": "pilot_chengdu_road_vq512_aux_seed42",
+      "kind": "pilot_quantizer",
+      "city": "chengdu",
+      "mode": "road",
+      "quantizer_init": "train_kmeans",
+      "block_position": false,
+      "seed": 42,
+      "cache": "artifacts/data/chengdu/cache.pkl",
+      "output": "artifacts/pilot/chengdu_road_vq512_aux_seed42",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1,
+      "cpu_threads": 4,
+      "device": "cuda",
+      "feature_mode": "local_motion",
+      "motion_aux_weight": 1.0,
+      "quantizer_type": "vq",
+      "codebook_size": 512,
+      "git_revision": "9dd6f33f2218d86d46a54b14f46244a78599ebf4",
+      "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+      "prior_sha256": null,
+      "cuda_visible_devices": "5",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "status": "completed",
+      "elapsed_seconds": 121.03189093619585
+    },
+    "checkpoint": "artifacts/pilot/chengdu_road_vq512_aux_seed42/best.pt",
+    "checkpoint_sha256": "12765857805492beb725159367c27094a5d38b372fff3f1cc4792cc8350a3472",
+    "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+    "seed": 42,
+    "cuda_visible_devices": "6",
+    "prior_sha256": null,
+    "sample_unit": "whole native trip; pooled nonempty road-block latents",
+    "pooling": "mean",
+    "road_pooling": "mean cpath including empty",
+    "split": "same 1024 train / 256 validation; exploratory, not independent confirmation",
+    "tokenizer_frozen": true,
+    "tokenizer_training_added": 0,
+    "official_test_records_used": false,
+    "classifiers": "StandardScaler(train only)+LogisticRegression(C=1,class_weight=balanced,lbfgs,max_iter=2000,tol=1e-4,seed=42)",
+    "regressors": "StandardScaler(train only)+Ridge(alpha=10,solver=svd); no clipping of predictions",
+    "targets": "trip label; duration-weighted observed speed m/s; stop fraction v<=0.5m/s; with prior additionally relative mean speed and congestion fraction v<0.5*typical",
+    "prior_controls": null,
+    "elapsed_seconds": 11.61557924002409
+  },
+  "results": {
+    "metrics": {
+      "constant": {
+        "trip_type": {
+          "macro_f1": 0.42857142857142855,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.5
+        },
+        "mean_speed_mps": {
+          "mae": 1.9566740352328194,
+          "rmse": 2.534688596065211,
+          "r2": -0.007808019829713464
+        },
+        "stop_time_fraction": {
+          "mae": 0.08055457544102348,
+          "rmse": 0.09892109139904495,
+          "r2": -0.0024048133650149683
+        }
+      },
+      "P": {
+        "trip_type": {
+          "macro_f1": 0.5817196473347893,
+          "accuracy": 0.60546875,
+          "balanced_accuracy": 0.6484375
+        },
+        "mean_speed_mps": {
+          "mae": 0.7294870652529091,
+          "rmse": 0.9953678534827192,
+          "r2": 0.8445839705466869
+        },
+        "stop_time_fraction": {
+          "mae": 0.04855620833482717,
+          "rmse": 0.06401014572249637,
+          "r2": 0.5802767987586563
+        }
+      },
+      "Z": {
+        "trip_type": {
+          "macro_f1": 0.5812125811619867,
+          "accuracy": 0.62109375,
+          "balanced_accuracy": 0.6223958333333333
+        },
+        "mean_speed_mps": {
+          "mae": 0.590410129217784,
+          "rmse": 0.7686277125949482,
+          "r2": 0.9073254116247513
+        },
+        "stop_time_fraction": {
+          "mae": 0.04106712979662103,
+          "rmse": 0.053565820185654055,
+          "r2": 0.7060720653472108
+        }
+      },
+      "P_L1": {
+        "trip_type": {
+          "macro_f1": 0.5817196473347893,
+          "accuracy": 0.60546875,
+          "balanced_accuracy": 0.6484375
+        },
+        "mean_speed_mps": {
+          "mae": 0.7294870652529091,
+          "rmse": 0.9953678534827192,
+          "r2": 0.8445839705466869
+        },
+        "stop_time_fraction": {
+          "mae": 0.04855620833482717,
+          "rmse": 0.06401014572249637,
+          "r2": 0.5802767987586563
+        }
+      },
+      "R": {
+        "trip_type": {
+          "macro_f1": 0.6045474268853597,
+          "accuracy": 0.65234375,
+          "balanced_accuracy": 0.6380208333333333
+        },
+        "mean_speed_mps": {
+          "mae": 1.542668440345669,
+          "rmse": 2.0349696048411756,
+          "r2": 0.3504023548714693
+        },
+        "stop_time_fraction": {
+          "mae": 0.08100241652105131,
+          "rmse": 0.1003800350991723,
+          "r2": -0.03219091254516826
+        }
+      },
+      "R_T": {
+        "trip_type": {
+          "macro_f1": 0.6207407407407407,
+          "accuracy": 0.671875,
+          "balanced_accuracy": 0.6510416666666667
+        },
+        "mean_speed_mps": {
+          "mae": 1.1486218252761118,
+          "rmse": 1.5549687551438893,
+          "r2": 0.6207095376021792
+        },
+        "stop_time_fraction": {
+          "mae": 0.06947711579123839,
+          "rmse": 0.08735570400405518,
+          "r2": 0.2182860162606438
+        }
+      },
+      "R_P": {
+        "trip_type": {
+          "macro_f1": 0.6297707231040564,
+          "accuracy": 0.6796875,
+          "balanced_accuracy": 0.6614583333333333
+        },
+        "mean_speed_mps": {
+          "mae": 0.7946956055281418,
+          "rmse": 1.0336414470964737,
+          "r2": 0.8324021592634777
+        },
+        "stop_time_fraction": {
+          "mae": 0.05150689743317313,
+          "rmse": 0.06667777993539747,
+          "r2": 0.544563736722858
+        }
+      },
+      "R_T_P": {
+        "trip_type": {
+          "macro_f1": 0.6434292081621282,
+          "accuracy": 0.6875,
+          "balanced_accuracy": 0.6822916666666667
+        },
+        "mean_speed_mps": {
+          "mae": 0.7712751961234046,
+          "rmse": 0.9988445662926421,
+          "r2": 0.8434963714889112
+        },
+        "stop_time_fraction": {
+          "mae": 0.048447262668672796,
+          "rmse": 0.06215877780795625,
+          "r2": 0.6042050232936244
+        }
+      },
+      "R_T_Z": {
+        "trip_type": {
+          "macro_f1": 0.6232127838519764,
+          "accuracy": 0.671875,
+          "balanced_accuracy": 0.65625
+        },
+        "mean_speed_mps": {
+          "mae": 0.6278969422045961,
+          "rmse": 0.8204261606163689,
+          "r2": 0.894413695857183
+        },
+        "stop_time_fraction": {
+          "mae": 0.04148285358753037,
+          "rmse": 0.05275146696109248,
+          "r2": 0.7149412163999247
+        }
+      }
+    },
+    "increment_over_road_time": {
+      "mean_speed_mps": 0.32852120763245873,
+      "stop_time_fraction": 0.30268748037490667,
+      "trip_type_macro_f1": 0.022688467421387526
+    },
+    "proxy_gate_passed": true,
+    "feature_dimensions": {
+      "P": 64,
+      "Z": 64,
+      "P_L1": 64,
+      "R": 128,
+      "R_T": 133,
+      "R_P": 192,
+      "R_T_P": 197,
+      "R_T_Z": 197
+    },
+    "label_counts": {
+      "train": {
+        "0": 274,
+        "1": 750
+      },
+      "validation": {
+        "0": 64,
+        "1": 192
+      }
+    },
+    "elapsed_seconds": 11.61557924002409,
+    "peak_gpu_memory_mib": 243.6220703125
+  }
+}
