@@ -26,6 +26,7 @@ def main():
         if diag:text+="\n\n"+Path("docs/frozen_diagnostics.md").read_text()
         if run.get("feature_mode")=="local_motion":text+="\n\n"+Path("docs/local_motion_ablation.md").read_text()
         if run["mode"]=="rule":text+="\n\n"+Path("docs/rule_segmentation_ablation.md").read_text()
+        text+="\n\n"+Path("docs/data_scan_clarification.md").read_text()
         (out/(run["experiment_id"]+".md")).write_text(text)
         if diag:
             changes=diag["gps_rmse_relative_changes"]
