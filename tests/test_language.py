@@ -76,7 +76,8 @@ def test_token_only_decode_never_encodes_or_accepts_reference():
     assert set(inspect.signature(decode_trajectory).parameters)=={'text','model','road_wkt','city','mode'}
 
 
-def test_new_rows_tied_gradient_frozen_base_and_save_reload(tmp_path):
+@pytest.mark.parametrize('dtype',[torch.float32,torch.bfloat16])
+def test_new_rows_tied_gradient_frozen_base_and_save_reload(tmp_path,dtype):
     from transformers import Qwen3Config,Qwen3ForCausalLM
     from peft import PeftModel
     from hierarchical_tokenizer.language_model import resize_and_initialize,attach_lora
@@ -84,12 +85,14 @@ def test_new_rows_tied_gradient_frozen_base_and_save_reload(tmp_path):
     cfg=Qwen3Config(vocab_size=32,hidden_size=32,intermediate_size=64,num_hidden_layers=1,
         num_attention_heads=4,num_key_value_heads=2,head_dim=8,tie_word_embeddings=True,
         attention_dropout=0.,pad_token_id=0,eos_token_id=2)
-    base=Qwen3ForCausalLM(cfg);original={k:v.clone() for k,v in base.state_dict().items()}
+    base=Qwen3ForCausalLM(cfg).to(dtype);original={k:v.clone() for k,v in base.state_dict().items()}
     old_rows=base.get_input_embeddings().weight[:24].detach().clone()
     # IDs 24..31 overlap original padded rows; all must be newly initialized/trainable.
     ids=list(range(24,40));resize_and_initialize(base,40,ids)
     torch.testing.assert_close(old_rows,base.get_input_embeddings().weight[:24])
     model=attach_lora(base,ids)
+    for p in model.parameters():
+        if p.requires_grad:p.data=p.data.float()
     x=torch.tensor([[4,25,26,27,28]])
     opt=torch.optim.AdamW([p for p in model.parameters() if p.requires_grad],lr=.01)
     model.train();out=model(input_ids=x,labels=torch.tensor([[-100,-100,26,27,28]]));out.loss.backward()
@@ -102,7 +105,7 @@ def test_new_rows_tied_gradient_frozen_base_and_save_reload(tmp_path):
     with torch.no_grad():expected=model(input_ids=x).logits
     model.save_pretrained(tmp_path/'adapter',save_embedding_layers=False)
     fresh_cfg=Qwen3Config(**{**cfg.to_dict(),'vocab_size':32})
-    fresh=Qwen3ForCausalLM(fresh_cfg);fresh.load_state_dict(original)
+    fresh=Qwen3ForCausalLM(fresh_cfg).to(dtype);fresh.load_state_dict(original)
     resize_and_initialize(fresh,40,ids,seed=999)
     loaded=PeftModel.from_pretrained(fresh,tmp_path/'adapter').eval()
     with torch.no_grad():actual=loaded(input_ids=x).logits
