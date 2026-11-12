@@ -1,4 +1,4 @@
-"""Read-only source audit and trip-disjoint exploratory caches; never read test GPS."""
+"""Read-only source audit; only selected official-train rows enter caches/fitting."""
 import argparse
 from collections import Counter
 from pathlib import Path
@@ -115,7 +115,8 @@ def prepare(args):
         "mean_empty_cpath_fraction":float(np.mean(empty_ratios)),
         "vehicle_overlap":len(users["train"] & users["validation"]),
         "road_overlap":len(roadsets["train"] & roadsets["validation"]),
-        "trip_overlap":0, "official_test_gps_read":False,
+        "trip_overlap":0, "official_test_records_used":False,
+        "parquet_batch_scan_contains_official_test_rows":True,
         "road_columns":roads.columns.tolist(),
         "road_attribute_nonnull":{c:float(roads[c].notna().mean()) for c in roads.columns if c!="geometry"},
         "coordinate_system":"source coordinates preserved; metric local projection; WGS84 vs GCJ02 not externally verified",

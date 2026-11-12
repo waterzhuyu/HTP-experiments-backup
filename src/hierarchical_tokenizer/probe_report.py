@@ -1,0 +1,24 @@
+import json
+from pathlib import Path
+from .common import dump_json
+
+
+def main():
+    method=Path('docs/frozen_probe_method.md').read_text()
+    out=Path('reports');(out/'results').mkdir(parents=True,exist_ok=True)
+    summary=['# 冻结表示探测结果','','全部为same exploratory validation、seed42，不是独立确认或HTP复现。正的MAE下降表示改善。','','|run|速度MAE下降 R+T+P vs R+T|停车MAE下降|类型macro-F1差|双proxy门槛|','|---|---:|---:|---:|---|']
+    for path in sorted(Path('artifacts/probes').glob('*')):
+        if not (path/'metrics.json').exists():continue
+        r=json.loads((path/'run.json').read_text());m=json.loads((path/'metrics.json').read_text())
+        dump_json(out/'results'/(r['experiment_id']+'.json'),dict(run=r,results=m))
+        command=f"CUDA_VISIBLE_DEVICES={r['cuda_visible_devices']} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.probe --run {Path(r['checkpoint']).parent} --output {path}"
+        rows=['|输入组|类型macro-F1|速度MAE m/s|停车比例MAE|','|---|---:|---:|---:|']
+        for arm,metrics in m['metrics'].items():rows.append(f"|{arm}|{metrics['trip_type']['macro_f1']:.4f}|{metrics['mean_speed_mps']['mae']:.4f}|{metrics['stop_time_fraction']['mae']:.4f}|")
+        delta=m['increment_over_road_time'];summary.append(f"|{r['experiment_id']}|{delta['mean_speed_mps']:.2%}|{delta['stop_time_fraction']:.2%}|{delta['trip_type_macro_f1']:+.4f}|{m['proxy_gate_passed']}|")
+        text=f"# {r['experiment_id']}\n\n状态：completed。预定义双运动proxy门槛：{m['proxy_gate_passed']}。负结果保留；不能把proxy增量等同语义或LLM任务提升。\n\nGit: {r['git_revision']}\n\n```bash\ncd /workspace/guozuyu/HTP-hierarchical-tokenizer\n{command}\n```\n\n"+'\n'.join(rows)+'\n\n'+method+'\n\n完整解析记录与结果：\n\n```json\n'+json.dumps(dict(run=r,results=m),indent=2,ensure_ascii=False)+'\n```\n'
+        (out/(r['experiment_id']+'.md')).write_text(text)
+    (out/'probe_summary.md').write_text('\n'.join(summary)+'\n')
+    print('\n'.join(summary))
+
+
+if __name__=='__main__':main()

@@ -60,6 +60,8 @@ def boundaries(record, mode="road", fixed_points=8, stop_speed=0.5, speed_jump=5
         elif mode == "rule":
             speed = record["speed"][idx]
             for k in range(1, len(idx)):
+                # The trip's first speed is a placeholder without a past interval.
+                if idx[k-1]==0:continue
                 if ((speed[k] <= stop_speed) != (speed[k-1] <= stop_speed)
                         or abs(speed[k] - speed[k-1]) >= speed_jump):
                     cuts.append(k)

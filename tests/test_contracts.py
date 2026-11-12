@@ -162,3 +162,24 @@ def test_motion_input_replacement_preserves_common_initialization_and_rng():
         if not key.startswith("encoder.conv_in"):
             torch.testing.assert_close(value,b.state_dict()[key],rtol=0,atol=0)
 
+
+def test_rule_boundary_uses_valid_past_speed_and_covers_stop_switch():
+    r=record();r["speed"]=np.array([0,2,2,0,0,2,2,2,2,2,2,2],dtype=float)
+    first=[idx.tolist() for occurrence,idx in boundaries(r,"rule") if occurrence==0]
+    assert first==[[0,1,2],[3,4]]
+
+
+def test_probe_targets_are_time_weighted_and_scaler_uses_train_only():
+    from hierarchical_tokenizer.probe import motion_targets,fit_probes
+    r=record();r["time"]=np.r_[0,np.cumsum([1,9]+[1]*9)]
+    r["speed"]=np.r_[0,0,10,np.zeros(9)]
+    y=motion_targets([r])
+    np.testing.assert_allclose(y["mean_speed_mps"],[90/19])
+    np.testing.assert_allclose(y["stop_time_fraction"],[10/19])
+    tx={"R":np.array([[0.,0.],[1.,1.],[2.,2.],[3.,3.]])};vx={"R":np.array([[100.,100.],[200.,200.]])}
+    ty=dict(trip_type=np.array([0,0,1,1]),mean_speed_mps=np.array([0.,1.,2.,3.]),stop_time_fraction=np.array([0.,.1,.2,.3]))
+    vy=dict(trip_type=np.array([0,1]),mean_speed_mps=np.array([1.,2.]),stop_time_fraction=np.array([.1,.2]))
+    scores,estimators=fit_probes(tx,ty,vx,vy)
+    np.testing.assert_allclose(estimators["R"]["mean_speed_mps"].steps[0][1].mean_,[1.5,1.5])
+    assert set(scores)=={"R","constant"}
+
