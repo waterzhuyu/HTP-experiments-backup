@@ -31,8 +31,9 @@ def sinusoidal(n, dim, device):
 
 
 class BlockRQVAE(nn.Module):
-    def __init__(self,road_emb,context_layers=2,dropout=0.1):
+    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True):
         super().__init__()
+        self.block_position=block_position
         self.encoder=unet.Encoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout)
         self.pre=nn.Linear(256,64)
         layer=nn.TransformerEncoderLayer(64,4,256,dropout,batch_first=True,activation=F.silu)
@@ -52,7 +53,8 @@ class BlockRQVAE(nn.Module):
         b=len(batch["segment_lengths"]); s=batch["segment_count"]
         seq=z.new_zeros(b,s,64)
         seq[batch["owner"],batch["slot"]]=z
-        seq=seq+sinusoidal(s,64,z.device)[None]
+        if self.block_position:
+            seq=seq+sinusoidal(s,64,z.device)[None]
         padding=torch.arange(s,device=z.device)[None]>=batch["segment_lengths"][:,None]
         causal=torch.triu(torch.ones(s,s,dtype=torch.bool,device=z.device),diagonal=1)
         out=self.context(seq,mask=causal,src_key_padding_mask=padding)

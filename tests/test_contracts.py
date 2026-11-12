@@ -118,3 +118,12 @@ def test_duration_lengths_recover_original_parities():
         restored=restored*2-p.long()
     assert torch.equal(restored,n)
 
+
+def test_no_position_identical_block_inputs_have_identical_context():
+    m=BlockRQVAE(torch.randn(3,128),dropout=0,block_position=False).eval()
+    b={"segment_lengths":torch.tensor([3]),"segment_count":3,
+       "owner":torch.tensor([0,0,0]),"slot":torch.tensor([0,1,2])}
+    z=torch.randn(1,64).expand(3,-1)
+    with torch.no_grad():out=m.contextualize(z,b)
+    torch.testing.assert_close(out[0],out[2],rtol=1e-5,atol=1e-6)
+

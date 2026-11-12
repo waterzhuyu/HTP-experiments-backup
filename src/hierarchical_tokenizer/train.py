@@ -120,7 +120,8 @@ def run(config):
     trainloader=DataLoader(train,shuffle=True,**loader_kwargs)
     valloader=DataLoader(val,shuffle=False,**loader_kwargs)
     device=torch.device(config["device"])
-    model=BlockRQVAE(cache["road_emb"],context_layers=2,dropout=0.1).to(device)
+    model=BlockRQVAE(cache["road_emb"],context_layers=2,dropout=0.1,
+                    block_position=config.get("block_position",True)).to(device)
     if config.get("quantizer_init", "uniform") == "train_kmeans":
         model.eval()
         pool=[]; count=0

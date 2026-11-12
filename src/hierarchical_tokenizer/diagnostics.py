@@ -36,7 +36,7 @@ def diagnose(args):
     val=cache["data"]["validation"][:config["val_size"]]
     loader=DataLoader(val,batch_size=8,shuffle=False,
         collate_fn=partial(collate,mode=mode,city=city,road_geo=geos))
-    model=BlockRQVAE(cache["road_emb"]).to(device).eval()
+    model=BlockRQVAE(cache["road_emb"],block_position=config.get("block_position",True)).to(device).eval()
     ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False)
     model.load_state_dict(ckpt["model"])
     base_encode=model.encode; base_forward=model.forward
