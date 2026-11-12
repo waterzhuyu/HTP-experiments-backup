@@ -108,3 +108,13 @@ def test_data_initialization_reduces_quantization_error():
         _,c,_,_=m.quantizer(z)
     assert len(torch.unique(c[:,0]))>1
 
+
+def test_duration_lengths_recover_original_parities():
+    from hierarchical_tokenizer.diagnostics import length_state
+    n=torch.arange(1,201)
+    reduced,parities=length_state(n)
+    restored=reduced.clone()
+    for p in reversed(parities):
+        restored=restored*2-p.long()
+    assert torch.equal(restored,n)
+
