@@ -25,9 +25,11 @@ def device_batch(batch,device):
     return {k:v.to(device) if isinstance(v,torch.Tensor) else v for k,v in batch.items()}
 
 
-def health(codes):
+def health(codes,sizes=(32,64,128,256)):
     result=[]
-    for layer,size in enumerate([32,64,128,256]):
+    if codes.ndim!=2 or codes.shape[1]!=len(sizes):raise ValueError('Code width mismatch')
+    for layer,size in enumerate(sizes):
+        if np.any(codes[:,layer]<0) or np.any(codes[:,layer]>=size):raise ValueError('Code index out of range')
         counts=np.bincount(codes[:,layer],minlength=size)
         p=counts[counts>0]/counts.sum()
         result.append(dict(layer=layer+1,size=size,used=int((counts>0).sum()),
@@ -84,9 +86,9 @@ def evaluate(model,loader,device,lines,city,save_tokens=False):
                     cs.append(None); ds.append(None)
                 else:
                     k=mapping[(owner,slot)]; cs.append(codes[k].tolist()); ds.append(b["duration"])
-            text=serialize_blocks(roads,cs,ds)
+            text=serialize_blocks(roads,cs,ds,model.quantizer.n_embed,model.code_prefixes)
             # Every marker, road ID, individual RQ layer code and duration is one token.
-            count=sum(3 if c is None else 7 for c in cs)+2
+            count=sum(3 if c is None else 3+len(c) for c in cs)+2
             token_counts.append(count)
             if save_tokens:
                 r=cpu["records"][owner]
@@ -98,7 +100,11 @@ def evaluate(model,loader,device,lines,city,save_tokens=False):
         offset_rmse_m=float(np.sqrt(offset_square/total)),
         loss=float(np.mean(losses)),points=total,blocks=nblocks,
         fraction_out_of_range=float(fraction_invalid/total),
-        codebooks=health(codes),unique_tuples=int(len(np.unique(codes,axis=0))),
+        codebooks=health(codes,model.quantizer.n_embed),unique_tuples=int(len(np.unique(codes,axis=0))),
+        quantizer_type=model.quantizer_type,pattern_tokens_per_block=len(model.quantizer.n_embed),
+        pattern_vocab_size=sum(model.quantizer.n_embed),pattern_capacity_bits_per_block=float(sum(np.log2(model.quantizer.n_embed))),
+        quantizer_trainable_parameters=sum(p.numel() for p in model.quantizer.parameters() if p.requires_grad),
+        trainable_parameters=sum(p.numel() for p in model.parameters() if p.requires_grad),
         mean_tokens_per_trip=float(np.mean(token_counts)),
         mean_blocks_per_trip=float(nblocks/len(token_counts)),
         duration_mae_seconds=float(np.mean(duration_abs)),
@@ -145,7 +151,10 @@ def run(config):
                     block_position=config.get("block_position",True),
                     feature_mode=config.get("feature_mode","gps"),
                     motion_aux_weight=config.get("motion_aux_weight",0.),
-                    prior_condition=config.get("prior_condition",False)).to(device)
+                    prior_condition=config.get("prior_condition",False),
+                    quantizer_type=config.get("quantizer_type","rq"),codebook_size=config.get("codebook_size",512),
+                    fsq_levels=config.get("fsq_levels",(8,8,8))).to(device)
+    if model.quantizer_type=="fsq" and config.get("quantizer_init")!="none":raise ValueError('FSQ has no kmeans initialization')
     if config.get("quantizer_init", "uniform") == "train_kmeans":
         model.eval()
         pool=[]; count=0

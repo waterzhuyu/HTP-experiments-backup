@@ -58,13 +58,13 @@ def extract(model,records,cache,config,device,pooling="mean",prior=None):
     geos=[np.asarray(shapely.from_wkt(w).coords) for w in cache["road_wkt"]]
     loader=DataLoader(records,batch_size=8,shuffle=False,collate_fn=partial(collate,
         mode=config["mode"],city=cache["city"],road_geo=geos,feature_mode=config.get("feature_mode","gps"),prior=prior))
-    pool={name:[] for name in ["P","Z","P_L1","P_L2","P_L3","P_L4"]}
+    pool={name:[] for name in ["P","Z",*[f"P_L{i+1}" for i in range(len(model.quantizer.n_embed))]]}
     for cpu in loader:
         b=device_batch(cpu,device)
         z,_,_=model.latent(b);q,c,_,_=model.quantizer(z)
         values={"P":q,"Z":z}
-        for layer in range(4):
-            values[f"P_L{layer+1}"]=model.quantizer.codebooks[layer].codebook(c[:,layer])
+        for layer,value in enumerate(model.layer_vectors(c)):
+            values[f"P_L{layer+1}"]=value
         for name,value in values.items():
             for owner in range(len(cpu["records"])):
                 select=b["owner"]==owner
@@ -129,7 +129,7 @@ def probe(args):
         prior_controls="R_TS adds backward-time-weighted mean/std typical speed /15 and mean log1p(typical)/log31" if prior is not None else None)
     dump_json(out/"run.json",metadata)
     try:
-        model=BlockRQVAE(cache["road_emb"],block_position=cfg.get("block_position",True),feature_mode=cfg.get("feature_mode","gps"),motion_aux_weight=cfg.get("motion_aux_weight",0.),prior_condition=cfg.get("prior_condition",False)).to(device).eval()
+        model=BlockRQVAE(cache["road_emb"],block_position=cfg.get("block_position",True),feature_mode=cfg.get("feature_mode","gps"),motion_aux_weight=cfg.get("motion_aux_weight",0.),prior_condition=cfg.get("prior_condition",False),quantizer_type=cfg.get("quantizer_type","rq"),codebook_size=cfg.get("codebook_size",512),fsq_levels=cfg.get("fsq_levels",(8,8,8))).to(device).eval()
         ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False);model.load_state_dict(ckpt["model"])
         torch.cuda.reset_peak_memory_stats()
         tx,ty=extract(model,cache["data"]["train"][:cfg["train_size"]],cache,cfg,device,args.pooling,prior)

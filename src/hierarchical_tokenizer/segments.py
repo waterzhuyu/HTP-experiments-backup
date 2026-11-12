@@ -87,27 +87,42 @@ def truncate_record(record, n):
     return r
 
 
-def serialize_blocks(roads, codes, durations):
+def code_schema(codebook_sizes, code_prefixes):
+    import re
+    if not codebook_sizes or len(codebook_sizes)!=len(code_prefixes):raise ValueError('Invalid code schema')
+    if any(int(n)!=n or n<2 for n in codebook_sizes):raise ValueError('Invalid vocabulary size')
+    if len(set(code_prefixes))!=len(code_prefixes) or any(not re.fullmatch('[a-z]+',p) for p in code_prefixes):raise ValueError('Invalid code prefix')
+
+
+def serialize_blocks(roads, codes, durations, codebook_sizes=(32,64,128,256), code_prefixes=('a','b','c','d')):
+    code_schema(codebook_sizes,code_prefixes)
     parts = ["<traj>"]
     for road, code, dur in zip(roads, codes, durations, strict=True):
+        if int(road)!=road or road<0:raise ValueError('Invalid road ID')
         parts.extend(["<seg>", f"<road_{int(road)}>"])
         if code is None:
+            if dur is not None:raise ValueError('EMPTY has no duration')
             parts.append("<empty>")
         else:
-            parts.extend(f"<{prefix}_{int(value)}>" for prefix, value in zip("abcd", code, strict=True))
+            for prefix,value,size in zip(code_prefixes,code,codebook_sizes,strict=True):
+                if int(value)!=value or not 0<=value<size:raise ValueError('Code out of range')
+                parts.append(f"<{prefix}_{int(value)}>")
+            if dur is None or int(dur)!=dur:raise ValueError('Invalid duration')
+            duration_seconds(dur)
             parts.append(f"<dur_{int(dur)}>")
     parts.append("<end>")
     return "".join(parts)
 
 
-def parse_blocks(text):
+def parse_blocks(text, codebook_sizes=(32,64,128,256), code_prefixes=('a','b','c','d')):
     import re
+    code_schema(codebook_sizes,code_prefixes)
     tokens = re.findall(r"<[^>]+>", text)
-    if "".join(tokens) != text or tokens[0] != "<traj>" or tokens[-1] != "<end>":
+    if len(tokens)<2 or "".join(tokens) != text or tokens[0] != "<traj>" or tokens[-1] != "<end>":
         raise ValueError("Invalid trajectory envelope")
     result, i = [], 1
     while i < len(tokens)-1:
-        if tokens[i] != "<seg>" or not re.fullmatch(r"<road_\d+>", tokens[i+1]):
+        if i+2>=len(tokens)-1 or tokens[i] != "<seg>" or not re.fullmatch(r"<road_\d+>", tokens[i+1]):
             raise ValueError("Invalid road block")
         road = int(tokens[i+1][6:-1])
         i += 2
@@ -116,15 +131,15 @@ def parse_blocks(text):
             i += 1
             continue
         code = []
-        for prefix, size in zip("abcd", (32, 64, 128, 256)):
-            if not re.fullmatch(f"<{prefix}_\\d+>", tokens[i]):
-                raise ValueError("Invalid RQ code")
-            value = int(tokens[i][3:-1])
+        for prefix, size in zip(code_prefixes,codebook_sizes,strict=True):
+            if i>=len(tokens)-1 or not re.fullmatch(f"<{prefix}_\\d+>", tokens[i]):
+                raise ValueError("Invalid pattern code")
+            value = int(tokens[i][len(prefix)+2:-1])
             if value >= size:
-                raise ValueError("RQ code out of range")
+                raise ValueError("Pattern code out of range")
             code.append(value)
             i += 1
-        if not re.fullmatch(r"<dur_\d+>", tokens[i]):
+        if i>=len(tokens)-1 or not re.fullmatch(r"<dur_\d+>", tokens[i]):
             raise ValueError("Missing duration")
         dur = int(tokens[i][5:-1])
         duration_seconds(dur)

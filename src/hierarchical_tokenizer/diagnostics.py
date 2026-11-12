@@ -42,7 +42,7 @@ def diagnose(args):
         collate_fn=partial(collate,mode=mode,city=city,road_geo=geos,feature_mode=feature_mode,prior=prior))
     model=BlockRQVAE(cache["road_emb"],block_position=config.get("block_position",True),
                     feature_mode=feature_mode,motion_aux_weight=config.get("motion_aux_weight",0.),
-                    prior_condition=config.get("prior_condition",False)).to(device).eval()
+                    prior_condition=config.get("prior_condition",False),quantizer_type=config.get("quantizer_type","rq"),codebook_size=config.get("codebook_size",512),fsq_levels=config.get("fsq_levels",(8,8,8))).to(device).eval()
     ckpt=torch.load(run/"best.pt",map_location=device,weights_only=False)
     model.load_state_dict(ckpt["model"])
     base_encode=model.encode; base_forward=model.forward
@@ -53,7 +53,7 @@ def diagnose(args):
         "cuda_visible_devices":os.environ.get("CUDA_VISIBLE_DEVICES"),
         "prior_condition_held_fixed":config.get("prior_condition",False),
         "duration_only_prior_condition_uses_observed_timestamps":config.get("prior_condition",False),
-        "training_added":0,"feature_mode":feature_mode,
+        "training_added":0,"feature_mode":feature_mode,"quantizer_type":config.get("quantizer_type","rq"),
         "content_intervention":"GPS=.5" if feature_mode=="gps" else "fraction=.5, dx=dy=speed=0; dt and velocity-valid retained"}
     agreement=[]
     with torch.no_grad():

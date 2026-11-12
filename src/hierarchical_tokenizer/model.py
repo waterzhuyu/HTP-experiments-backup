@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.nn import functional as F
+from .scalar_quantizer import FiniteScalarQuantizer
 
 ROOT=Path(__file__).resolve().parents[2]
 # Load leaf modules without importing upstream training entry points.
@@ -31,7 +32,7 @@ def sinusoidal(n, dim, device):
 
 
 class BlockRQVAE(nn.Module):
-    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps",motion_aux_weight=0.,prior_condition=False):
+    def __init__(self,road_emb,context_layers=2,dropout=0.1,block_position=True,feature_mode="gps",motion_aux_weight=0.,prior_condition=False,quantizer_type="rq",codebook_size=512,fsq_levels=(8,8,8)):
         super().__init__()
         self.block_position=block_position
         self.encoder=unet.Encoder(ch=64,ch_multi=[1,2,2,4],num_res_blocks=2,dropout=dropout)
@@ -63,6 +64,22 @@ class BlockRQVAE(nn.Module):
             with torch.random.fork_rng(devices=[]):
                 torch.random.default_generator.manual_seed(torch.initial_seed()+20000)
                 self.prior_emb=nn.Linear(1,256)
+        self.quantizer_type=quantizer_type
+        if quantizer_type not in {"rq","vq","fsq"}:raise ValueError(quantizer_type)
+        if quantizer_type!="rq":
+            # Replace last; all shared weights and the next RNG draw match RQ.
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(torch.initial_seed()+30000)
+                self.quantizer=(rq.RQBottleneck(codebook_size,64,1,[1],0.25) if quantizer_type=="vq"
+                                else FiniteScalarQuantizer(64,fsq_levels))
+
+    @property
+    def code_prefixes(self):
+        return list("abcd") if self.quantizer_type=="rq" else [self.quantizer_type]
+
+    def layer_vectors(self,codes):
+        if self.quantizer_type=="fsq":return [self.quantizer.encode(codes.T)]
+        return [book.codebook(codes[:,i]) for i,book in enumerate(self.quantizer.codebooks)]
 
     def contextualize(self,z,batch):
         b=len(batch["segment_lengths"]); s=batch["segment_count"]

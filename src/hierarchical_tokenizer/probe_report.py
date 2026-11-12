@@ -29,6 +29,8 @@ def main():
             text+='\n\n'+Path('docs/prior_probe_evaluation.md').read_text()
         if 'priors_full/' in r['training_config'].get('prior_path',''):
             text+='\n\n'+Path('docs/full_prior_model_ablation.md').read_text()
+        if r['training_config'].get('quantizer_type','rq')!='rq':
+            text+='\n\n本记录的单码本方法以以下E-quant节覆盖历史RQ4基线描述；所有源tokenizer模块冻结，未执行GPS解码。\n\n'+Path('docs/quantizer_ablation.md').read_text()
         (out/(r['experiment_id']+'.md')).write_text(text)
     (out/'probe_summary.md').write_text('\n'.join(summary)+'\n')
     print('\n'.join(summary))
