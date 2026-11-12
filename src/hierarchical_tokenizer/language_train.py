@@ -1,0 +1,161 @@
+"""Small single-seed G-only Qwen3 LoRA pilot; no reference-count decoding."""
+import argparse
+import json
+import os
+from pathlib import Path
+import pickle
+import random
+import time
+
+import numpy as np
+import torch
+from transformers import AutoModelForCausalLM,AutoTokenizer
+
+from .common import dump_json,revision,sha256
+from .generation_metrics import distribution_metrics
+from .language_codec import special_tokens,atomic_ids,RouteGrammar,supervised_sequence,pad_supervised
+from .language_data import load_tokenizer_run
+from .language_model import resize_and_initialize,attach_lora,chat_prompt_ids
+from .token_decoder import decode_trajectory
+
+
+def prepare_rows(tokenizer,rows,ids,meta,max_context):
+    result=[]
+    for row in rows:
+        prompt=chat_prompt_ids(tokenizer,row['prompt'])
+        answer=RouteGrammar(row['condition']['route'],ids,meta['sizes'],meta['prefixes'],meta['mode']).validate(row['answer'])
+        actual=tokenizer.encode(row['answer'],add_special_tokens=False)
+        if answer!=actual:raise ValueError('Atomic vocabulary mismatch')
+        sample=supervised_sequence(prompt,answer,tokenizer.eos_token_id)
+        if len(sample['input_ids'])>max_context:raise ValueError('Context limit exceeded; truncation forbidden')
+        result.append(sample)
+    return result
+
+
+@torch.no_grad()
+def nll(model,rows,pad):
+    model.eval();loss=0.;tokens=0
+    for row in rows:
+        b={k:v.cuda() for k,v in pad_supervised([row],pad).items()}
+        count=int((b['labels'][:,1:]!=-100).sum());out=model(**b)
+        loss+=float(out.loss)*count;tokens+=count
+    return dict(answer_token_nll=loss/tokens,answer_tokens=tokens,samples=len(rows))
+
+
+@torch.no_grad()
+def generate(model,tokenizer,rows,ids,meta,cfg,out,decoder,cache):
+    model.eval();model.config.use_cache=True
+    model.gradient_checkpointing_disable()
+    records={int(r['index']):r for r in cache['data']['validation']};outputs=[];success=[];real=[]
+    torch.manual_seed(cfg['seed']);started=time.monotonic()
+    for i,row in enumerate(rows):
+        before=time.monotonic();prompt=chat_prompt_ids(tokenizer,row['prompt']);offset=len(prompt)
+        grammar=RouteGrammar(row['condition']['route'],ids,meta['sizes'],meta['prefixes'],meta['mode'])
+        def allowed(batch_id,input_ids):return grammar.allowed(input_ids[offset:].tolist())
+        x=torch.tensor([prompt],device='cuda');attention=torch.ones_like(x)
+        y=model.generate(input_ids=x,attention_mask=attention,max_new_tokens=cfg['max_new_tokens'],
+            do_sample=True,temperature=.9,top_p=.95,top_k=0,num_beams=1,
+            prefix_allowed_tokens_fn=allowed,eos_token_id=ids['<end>'],pad_token_id=tokenizer.pad_token_id,
+            use_cache=True,repetition_penalty=1.)
+        suffix=y[0,offset:].tolist();text=tokenizer.decode(suffix,skip_special_tokens=False,clean_up_tokenization_spaces=False)
+        info=dict(index=row['index'],generated_text=text,generated_tokens=len(suffix),seconds=time.monotonic()-before)
+        try:
+            grammar.validate(text)
+            decoded=decode_trajectory(text,decoder,cache['road_wkt'],cache['city'],meta['mode'])
+            if not np.isfinite(decoded['gps']).all():raise ValueError('Nonfinite GPS')
+            info.update(valid=True,decoded=decoded);success.append(decoded);real.append(records[row['index']])
+        except ValueError as exc:info.update(valid=False,error=str(exc))
+        outputs.append(info)
+        # Keep private GPS/text remote; log only non-identifying aggregate progress.
+        print(json.dumps(dict(generated=i+1,requested=len(rows),valid=info['valid'],tokens=len(suffix),seconds=info['seconds'])),flush=True)
+    with open(out/'generated.pkl','wb') as f:pickle.dump(outputs,f)
+    scores=distribution_metrics(real,success,cache['road_wkt'],cache['city']) if success else None
+    return dict(requested=len(rows),successful=len(success),valid_rate=len(success)/len(rows),
+        mean_generated_tokens=float(np.mean([r['generated_tokens'] for r in outputs])),
+        mean_generation_seconds=float(np.mean([r['seconds'] for r in outputs])),
+        elapsed_seconds=time.monotonic()-started,distribution_metrics=scores,
+        point_count_clipped_blocks=sum(r['point_count_clipped_blocks'] for r in success),
+        fraction_out_of_range_mean=float(np.mean([r['fraction_out_of_range'] for r in success])) if success else None,
+        failures=[dict(index=r['index'],error=r['error']) for r in outputs if not r['valid']])
+
+
+def run(cfg):
+    rev=revision();started=time.monotonic();out=Path(cfg['output']);out.mkdir(parents=True,exist_ok=False)
+    seed=cfg['seed'];random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);torch.set_num_threads(4)
+    torch.backends.cudnn.benchmark=False;torch.use_deterministic_algorithms(False)
+    corpus_dir=Path(cfg['corpus']);meta=json.loads((corpus_dir/'run.json').read_text())
+    with open(corpus_dir/'corpus.pkl','rb') as f:corpus=pickle.load(f)
+    resolved=dict(cfg,git_revision=rev,status='running',corpus_metadata=meta,corpus_sha256=sha256(corpus_dir/'corpus.pkl'),
+        cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),torch_version=torch.__version__,
+        deterministic_algorithms=False,base_file_manifest_sha256=sha256('reports/qwen3_1.7b_source.sha256'),
+        prompt_mask='All prompt and pad tokens -100; answer and native EOS supervised',
+        generation_seed=seed,base_weights_frozen=True,precision='BF16 base/forward; FP32 trainable adapter/token rows and optimizer states')
+    dump_json(out/'run.json',resolved)
+    try:
+        tokenizer=AutoTokenizer.from_pretrained(cfg['base_model'],local_files_only=True)
+        original_vocab=len(tokenizer);tokens=special_tokens(meta['num_roads'],meta['sizes'],meta['prefixes'])
+        added=tokenizer.add_special_tokens({'additional_special_tokens':tokens})
+        if added!=len(tokens):raise ValueError('Trajectory token already in base vocabulary')
+        ids=atomic_ids(tokenizer,tokens);new_ids=sorted(ids.values())
+        if min(new_ids)!=original_vocab or len(tokenizer)!=original_vocab+added:raise ValueError('Noncontiguous new IDs')
+        train_rows=prepare_rows(tokenizer,corpus['train'][:cfg['train_size']],ids,meta,cfg['max_context'])
+        val_rows=prepare_rows(tokenizer,corpus['validation'][:cfg['val_size']],ids,meta,cfg['max_context'])
+        model=AutoModelForCausalLM.from_pretrained(cfg['base_model'],local_files_only=True,dtype=torch.bfloat16,attn_implementation='sdpa')
+        vocab_info=resize_and_initialize(model,len(tokenizer),new_ids)
+        torch.manual_seed(seed);model=attach_lora(model,new_ids)
+        for p in model.parameters():
+            if p.requires_grad:p.data=p.data.float()
+        model=model.cuda();model.config.use_cache=False
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
+        model.enable_input_require_grads()
+        trainable=[p for p in model.parameters() if p.requires_grad]
+        resolved.update(vocabulary=vocab_info,trainable_parameters=sum(p.numel() for p in trainable),
+            total_parameters=sum(p.numel() for p in model.parameters()),
+            max_train_sequence=max(len(r['input_ids']) for r in train_rows),
+            max_val_sequence=max(len(r['input_ids']) for r in val_rows))
+        dump_json(out/'run.json',resolved);dump_json(out/'vocabulary.json',dict(ids=ids,**vocab_info))
+        tokenizer.save_pretrained(out/'tokenizer')
+        torch.cuda.reset_peak_memory_stats();optimizer=torch.optim.AdamW(trainable,lr=cfg['learning_rate'],weight_decay=.01)
+        generator=torch.Generator().manual_seed(seed);history=[];step=0;training_started=time.monotonic()
+        initial_rows=[p.detach().clone() for n,p in model.named_parameters() if 'trainable_tokens_delta' in n]
+        for epoch in range(cfg['epochs']):
+            model.train();order=torch.randperm(len(train_rows),generator=generator).tolist()
+            for start in range(0,len(order),cfg['accumulation_steps']):
+                group=order[start:start+cfg['accumulation_steps']];optimizer.zero_grad(set_to_none=True);losses=[]
+                for j in group:
+                    batch={k:v.cuda() for k,v in pad_supervised([train_rows[j]],tokenizer.pad_token_id).items()}
+                    loss=model(**batch).loss
+                    if not torch.isfinite(loss):raise RuntimeError('Nonfinite SFT loss')
+                    losses.append(float(loss.detach()));(loss/len(group)).backward()
+                grad=torch.nn.utils.clip_grad_norm_(trainable,1.)
+                if not torch.isfinite(grad):raise RuntimeError('Nonfinite SFT gradient')
+                optimizer.step();step+=1
+                row=dict(epoch=epoch+1,optimizer_step=step,answer_mean_trip_loss=float(np.mean(losses)),gradient_norm=float(grad),seconds=time.monotonic()-training_started)
+                history.append(row)
+                with open(out/'history.jsonl','a') as f:f.write(json.dumps(row)+'\n')
+                if step%8==0 or cfg['train_size']<=8:print(json.dumps(row),flush=True)
+        training_seconds=time.monotonic()-training_started
+        row_change=max(float((p.detach()-before).abs().max()) for p,before in zip(
+            [p for n,p in model.named_parameters() if 'trainable_tokens_delta' in n],initial_rows,strict=True))
+        del initial_rows
+        if row_change<=0:raise RuntimeError('New vocabulary rows did not update')
+        model.save_pretrained(out/'adapter',save_embedding_layers=False)
+        validation=nll(model,val_rows,tokenizer.pad_token_id)
+        del optimizer;torch.cuda.empty_cache()
+        decoder,cache,_=load_tokenizer_run(meta['tokenizer_run'],torch.device('cuda'))
+        if sha256(Path(meta['tokenizer_run'])/'best.pt')!=meta['checkpoint_sha256']:raise ValueError('Tokenizer checkpoint changed')
+        generation=generate(model,tokenizer,corpus['validation'][:cfg['generation_samples']],ids,meta,cfg,out,decoder,cache)
+        result=dict(validation=validation,generation=generation,optimizer_steps=step,epochs=cfg['epochs'],
+            trainable_token_max_update=row_change,training_seconds=training_seconds,
+            elapsed_seconds=time.monotonic()-started,peak_gpu_memory_mib=torch.cuda.max_memory_allocated()/2**20,
+            adapter_sha256=sha256(out/'adapter/adapter_model.safetensors'),
+            engineering_gate_passed=generation['valid_rate']==1. and row_change>0,
+            formal_H2_gate='Not claimed: no reproduced HTP baseline; single-seed exploratory given-route pilot')
+        dump_json(out/'metrics.json',result);dump_json(out/'run.json',dict(resolved,status='completed',elapsed_seconds=result['elapsed_seconds']))
+        print(json.dumps(result),flush=True)
+    except BaseException as exc:
+        dump_json(out/'run.json',dict(resolved,status='failed',error=repr(exc),elapsed_seconds=time.monotonic()-started));raise
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--config',required=True);a=p.parse_args();run(json.loads(Path(a.config).read_text()))

@@ -1,0 +1,86 @@
+{
+  "run": {
+    "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+    "status": "completed",
+    "seed": 42,
+    "city": "chengdu",
+    "tokenizer_run": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+    "tokenizer_training_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+    "checkpoint_sha256": "ae03eef0ea987afa0119c771f5f66b7edf15e6b027a7be75dcf08f6fa4b50b16",
+    "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+    "tokenizer_config": {
+      "experiment_id": "pilot_chengdu_road_motion_aux_seed42",
+      "kind": "pilot_motion_auxiliary",
+      "city": "chengdu",
+      "mode": "road",
+      "quantizer_init": "train_kmeans",
+      "block_position": false,
+      "seed": 42,
+      "cache": "artifacts/data/chengdu/cache.pkl",
+      "output": "artifacts/pilot/chengdu_road_motion_aux_seed42",
+      "train_size": 1024,
+      "val_size": 256,
+      "epochs": 5,
+      "batch_size": 8,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "gradient_clip": 1,
+      "cpu_threads": 4,
+      "device": "cuda",
+      "feature_mode": "local_motion",
+      "motion_aux_weight": 1.0,
+      "git_revision": "571052ee51cfeb9009dc57d4aced18d0d81b5436",
+      "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+      "cuda_visible_devices": "6",
+      "torch_version": "2.12.1+cu130",
+      "deterministic_algorithms": false,
+      "status": "completed",
+      "elapsed_seconds": 121.00341316498816
+    },
+    "cuda_visible_devices": "7",
+    "sample_unit": "whole native trip, frozen encoder; no GPS decoder in corpus extraction",
+    "split": "1024 TRAIN / 256 held-out-user validation; exploratory; official test excluded",
+    "prompt_allowlist": [
+      "city",
+      "departure time",
+      "day type",
+      "trip type",
+      "complete route"
+    ],
+    "num_roads": 39503,
+    "sizes": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "prefixes": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "mode": "road",
+    "model_updates": 0,
+    "elapsed_seconds": 12.079361354932189
+  },
+  "metrics": {
+    "summary": {
+      "train": {
+        "samples": 1024,
+        "mean_answer_tokens": 156.349609375,
+        "max_answer_tokens": 618
+      },
+      "validation": {
+        "samples": 256,
+        "mean_answer_tokens": 153.51171875,
+        "max_answer_tokens": 583
+      }
+    },
+    "corpus_sha256": "9d6b89f2c407dfbe41287c85cf842433275bf8742067d0ec8f4d9353664f1a4b",
+    "elapsed_seconds": 12.078998420387506
+  },
+  "command": "CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.language_data --run artifacts/pilot/chengdu_road_motion_aux_seed42 --output artifacts/language_data/chengdu_road_seed42",
+  "output": "artifacts/language_data/chengdu_road_seed42",
+  "kind": "冻结语料提取；全部token语法可解析不代表模型生成有效"
+}

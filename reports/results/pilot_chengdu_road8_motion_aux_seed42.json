@@ -1,0 +1,108 @@
+{
+  "run": {
+    "experiment_id": "pilot_chengdu_road8_motion_aux_seed42",
+    "kind": "pilot_h2_segmentation_control",
+    "city": "chengdu",
+    "mode": "road8",
+    "quantizer_init": "train_kmeans",
+    "block_position": false,
+    "seed": 42,
+    "cache": "artifacts/data/chengdu/cache.pkl",
+    "output": "artifacts/pilot/chengdu_road8_motion_aux_seed42",
+    "train_size": 1024,
+    "val_size": 256,
+    "epochs": 5,
+    "batch_size": 8,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "gradient_clip": 1,
+    "cpu_threads": 4,
+    "device": "cuda",
+    "feature_mode": "local_motion",
+    "motion_aux_weight": 1.0,
+    "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+    "cache_sha256": "a096ee9ddc84842c6ad358ca9195367db92736dca845cde849af6aec88242d0c",
+    "prior_sha256": null,
+    "cuda_visible_devices": "5",
+    "torch_version": "2.12.1+cu130",
+    "deterministic_algorithms": false,
+    "status": "completed",
+    "elapsed_seconds": 113.55997972935438
+  },
+  "metrics": {
+    "gps_rmse_m": 77.73110254862019,
+    "along_road_rmse_m": 77.86745495632287,
+    "offset_rmse_m": 11.072545051574707,
+    "loss": 0.1389235584065318,
+    "points": 14125,
+    "blocks": 5157,
+    "fraction_out_of_range": 0.00368141592920354,
+    "codebooks": [
+      {
+        "layer": 1,
+        "size": 32,
+        "used": 21,
+        "utilization": 0.65625,
+        "perplexity": 7.1754168638406135,
+        "max_share": 0.4250533255768858
+      },
+      {
+        "layer": 2,
+        "size": 64,
+        "used": 40,
+        "utilization": 0.625,
+        "perplexity": 20.852176591421628,
+        "max_share": 0.12255187124297072
+      },
+      {
+        "layer": 3,
+        "size": 128,
+        "used": 82,
+        "utilization": 0.640625,
+        "perplexity": 36.74044625575708,
+        "max_share": 0.11246848943184022
+      },
+      {
+        "layer": 4,
+        "size": 256,
+        "used": 145,
+        "utilization": 0.56640625,
+        "perplexity": 66.89964067946586,
+        "max_share": 0.04789606360286989
+      }
+    ],
+    "unique_tuples": 2717,
+    "quantizer_type": "rq",
+    "pattern_tokens_per_block": 4,
+    "pattern_vocab_size": 480,
+    "pattern_capacity_bits_per_block": 26.0,
+    "quantizer_trainable_parameters": 30720,
+    "trainable_parameters": 13964999,
+    "mean_tokens_per_trip": 159.5,
+    "mean_blocks_per_trip": 20.14453125,
+    "duration_mae_seconds": 3.709163284856814,
+    "duration_only_point_count_mae": 0.6625945317044794,
+    "reconstruction_alignment": "oracle original point counts and time anchors; duration-conditioned; no LLM generation",
+    "motion_auxiliary": {
+      "block_mae_speed_mps_stop_fraction": [
+        0.8439818444946753,
+        0.05090407227674091
+      ],
+      "trip_mae_speed_mps_stop_fraction": [
+        0.3759544136119075,
+        0.03706655608175424
+      ],
+      "aggregation": "true backward interval seconds; auxiliary targets not supplied to encoder or decoder"
+    },
+    "best_epoch": 5,
+    "git_revision": "f3b98185830acf37eecd0e3f177c385805b1eb72",
+    "seed": 42,
+    "training_samples": 1024,
+    "validation_samples": 256,
+    "elapsed_seconds": 113.55941593274474,
+    "peak_gpu_memory_mib": 431.494140625
+  },
+  "command": "CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.train --config configs/pilot_chengdu_road8_motion_aux.json",
+  "output": "artifacts/pilot/chengdu_road8_motion_aux_seed42",
+  "kind": "新模型road8切分对照；非HTP复现、非生成质量"
+}

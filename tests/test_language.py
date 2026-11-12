@@ -95,3 +95,21 @@ def test_new_rows_tied_gradient_frozen_base_and_save_reload(tmp_path):
     with torch.no_grad():actual=loaded(input_ids=x).logits
     torch.testing.assert_close(expected,actual,rtol=1e-5,atol=1e-6)
     torch.testing.assert_close(old_rows,loaded.get_input_embeddings().original_module.weight[:24])
+
+
+def test_generation_metrics_upstream_binning_and_physical_units():
+    import pandas as pd
+    from hierarchical_tokenizer.generation_metrics import adaptive_js,js_counts,haversine,distribution_metrics
+    a=np.array([0.,1.,1.,4.,5.]);b=np.array([1.,1.,2.,3.])
+    n=min(max(int(np.log2(len(a)+len(b)))+1,5),50)
+    edges=np.linspace(-1e-6,5+1e-6,num=n)
+    expected=js_counts(pd.cut(a,edges).value_counts().sort_index().values/len(a),
+        pd.cut(b,edges).value_counts().sort_index().values/len(b))
+    assert adaptive_js(a,b)==pytest.approx(expected)
+    assert float(haversine([0,0],[0,1]))==pytest.approx(111.19492664455873)
+    r=dict(gps=np.array([[-8.620,41.16],[-8.619,41.16],[-8.619,41.16]]),opath=np.array([0,0,0]),time=np.array([0.,15.,30.]))
+    m=distribution_metrics([r],[r],['LINESTRING (-8.621 41.16, -8.618 41.16)']*120,'porto')
+    for key in ['T_Dist','S_Dist','Radius','PR_Dist']:assert m['htp8'][key]==pytest.approx(0.)
+    for key in ['G_Den','G_Pat','R_Den','R_Pat']:assert m['htp8'][key]==pytest.approx(1.)
+    assert m['physical']['pr_wasserstein_m']==pytest.approx(0.)
+    assert m['physical']['max_stop_js_fixed']==pytest.approx(0.)
