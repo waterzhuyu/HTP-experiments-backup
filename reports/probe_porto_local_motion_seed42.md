@@ -6,7 +6,7 @@ Git: 08a5832da781d8e47a8a8574cb5167ffc2444caa
 
 ```bash
 cd /workspace/guozuyu/HTP-hierarchical-tokenizer
-CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.probe --run artifacts/pilot/porto_road_local_motion_seed42 --output artifacts/probes/probe_porto_local_motion_seed42
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.probe --run artifacts/pilot/porto_road_local_motion_seed42 --output artifacts/probes/probe_porto_local_motion_seed42 --pooling mean
 ```
 
 |输入组|类型macro-F1|速度MAE m/s|停车比例MAE|
