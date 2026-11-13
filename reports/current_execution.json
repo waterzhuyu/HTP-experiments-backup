@@ -2,33 +2,33 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "445eb517295519af75341e33a72b525c2f609772",
+  "git_head": "c0b2004f42003104f54ceb5c75d14a506cbbe63f",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "running",
-  "completed_epochs_at_snapshot": 80,
+  "completed_epochs_at_snapshot": 91,
   "last_epoch": {
-    "epoch": 80,
-    "optimizer_steps": 20240,
-    "loss": 0.9196164842415233,
-    "recon_loss": 0.823257417488004,
-    "quant_loss": 0.09635906670934598,
-    "percent_loss": 0.21328555116717052,
-    "dxy_loss": 0.6099718664239047,
+    "epoch": 91,
+    "optimizer_steps": 23023,
+    "loss": 0.9137761460344782,
+    "recon_loss": 0.8116404165627928,
+    "quant_loss": 0.10213572895632902,
+    "percent_loss": 0.2078855467790907,
+    "dxy_loss": 0.6037548702107116,
     "samples_with_ddp_tail_padding": 518144,
-    "epoch_seconds": 105.92782833427191,
-    "lr": 1.9443024443093935e-05
+    "epoch_seconds": 106.19898638501763,
+    "lr": 1.2202456766718093e-05
   },
   "chengdu_launcher_pid": 2240266,
   "porto_queue_pid": 1859251,
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794539121.4636047,
+    "checked_unix": 1794540325.9933405,
     "target": "htp_porto_full_seed42"
   },
-  "notion_record_count": 169,
+  "notion_record_count": 171,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
-  "tests": "21 passed,1 benign PEFT fixture warning,6.53s; full1.7B GPU smoke queued but not yet executed",
+  "tests": "Full suite24 passed/1 opt-in CPUAdam test skipped/1 benign fixture warning in7.28s; separate CPUAdam check passed. New global-code statistics plus corpus tests4 passed in4.38s.",
   "next_steps": [
     "Queue now prioritizes completed Chengdu full GPU corpus and2step actual1.7B SFT smoke before Porto100epoch when four GPUs become free.",
     "Every terminal run must be recorded in Notion. New corpus64 CPU smoke is completed and recorded.",
@@ -37,7 +37,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T03:05:38.102618+00:00",
+  "snapshot_utc": "2026-11-13T03:25:49.047672+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
@@ -45,5 +45,7 @@
     "git_revision": "379ca0bcbcd89fd19ee940252dc3beaf2e725693",
     "policy": "When four idle: completed Chengdu full GPU corpus if ready; then2step SFT smoke; thenPorto100epoch. Preserve failures; no other process stopped."
   },
-  "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending."
+  "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending.",
+  "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
+  "sft_memory_check": "Queued2step Chengdu smoke pads64 real examples to audited TRAIN max765 withmask0/labels-100 added; sourcecode0769ed7; official fullSFT keeps dynamicpadding."
 }
