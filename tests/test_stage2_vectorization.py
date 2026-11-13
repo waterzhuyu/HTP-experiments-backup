@@ -36,6 +36,26 @@ def test_vector_pack_values_metadata_and_input_gradient_exact():
     assert torch.isfinite(g1).all()
 
 
+def test_autocast_norm_promotion_matches_legacy_slice_copy():
+    torch.manual_seed(42)
+    layer = TransformerSA(64, 2, 0.).eval()
+    other = copy.deepcopy(layer)
+    # CPU norms can retain BF16; explicitly exercise CUDA's FP32 promotion.
+    handles = [norm.register_forward_hook(lambda module, args, out: out.float())
+               for obj in (layer, other) for norm in (obj.norm1, obj.norm2)]
+    x = torch.randn(3, 64, 9, dtype=torch.bfloat16, requires_grad=True)
+    y = x.detach().clone().requires_grad_()
+    lengths, owners, slots = torch.tensor([1, 9, 3]), torch.tensor([0, 0, 1]), torch.tensor([0, 1, 0])
+    with torch.autocast('cpu', dtype=torch.bfloat16):
+        a = fast._causal_attention(layer, x, lengths, owners, slots)
+        b = ref._causal_attention(other, y, lengths, owners, slots)
+    assert a.dtype == b.dtype == torch.bfloat16
+    torch.testing.assert_close(a, b, atol=0, rtol=0)
+    a.float().sum().backward(); b.float().sum().backward()
+    torch.testing.assert_close(x.grad, y.grad, atol=0, rtol=0)
+    for handle in handles: handle.remove()
+
+
 @pytest.mark.parametrize('dropout', [0., .1])
 def test_attention_values_all_parameter_gradients_and_reused_layout(dropout):
     torch.manual_seed(42)

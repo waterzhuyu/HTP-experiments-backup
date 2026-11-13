@@ -109,7 +109,9 @@ def _causal_attention(layer, h, lengths, owners, slots, layout=None):
     out = layer.norm1(seq + layer.dropout1(attn))
     out = layer.norm2(out + layer.dropout2(layer.feed_forward(out))) + seq
     restored = torch.zeros_like(h)
-    restored[br, :, bc] = out[tr, tc]
+    # CUDA autocast promotes LayerNorm outputs to FP32. The old slice-copy
+    # cast them back to h.dtype; advanced index_put needs that cast explicitly.
+    restored[br, :, bc] = out[tr, tc].to(h.dtype)
     return restored
 
 
