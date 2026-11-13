@@ -1,0 +1,48 @@
+{
+  "kind": "h1_teacher_source_audit",
+  "observed_utc": "2026-11-13T05:16:15.205904+00:00",
+  "status": "source_pinned_training_not_started",
+  "sources": [
+    {
+      "name": "START",
+      "origin": "https://github.com/aptx1231/START.git",
+      "revision": "8e5dfca136b63fab402ea43a9a5bf5fffed5074b",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/upstream_sources/START_8e5dfca",
+      "status": "source_only_not_executed",
+      "tracked_weight_files": [],
+      "sha256": {
+        "readme.md": "75584e6c35d1bb4e3977000cfe10d28879f69ea16d3af0516f0242ccfacc25c9",
+        "requirements.txt": "2befe16951196332e2ff26e1064d9f990aadd801f39b7fda6754ac2d332a3e4d",
+        "porto.json": "5d4d1a7300377436c742589da8b4c0b8ba44152a07c803191a4bf1d176b28ab7",
+        "setup_vocab.py": "ae857420879c232554a7b65984a10141154a980a6243025f39fccef72ae2d191",
+        "trans_prob.py": "62c10ea505608a0e52d74a2fa40dfa77dc5b5b0ca13944a18e63f0935db34e95",
+        "libcity/data/dataset/bert_vocab.py": "e07d107a7bc5d8ec354f60d899c7c9babd1102fd417bb2b915d4722ff5aefb49",
+        "libcity/model/trajectory_embedding/BERT.py": "71ec33349437c7f6451bec70616db61b92dd960646ed0b12ffdd44f3d97ac4ba",
+        "libcity/config/model/trajectory_embedding/BERTContrastiveLM.json": "11951f05fab27c9c568a7f0a6473187fa84510841205ce6fd049111fc573ff99"
+      }
+    },
+    {
+      "name": "TrajCL",
+      "origin": "https://github.com/changyanchuan/TrajCL.git",
+      "revision": "fbc98f58c8b46135bf2507cd83c9a1e96ede0ff3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/upstream_sources/TrajCL_fbc98f5",
+      "status": "source_only_not_executed",
+      "tracked_weight_files": [],
+      "sha256": {
+        "readme.md": "cf6944fc787163be65bb3657446b1b95a2318bb4068fcad3b9d10d22f5b7ba8d",
+        "requirements.txt": "8de58bda880abeaa2ac264bd62b53a28606c4191bbcc72d8d3d0c7c117fb6a03",
+        "config.py": "c4caa4759f650a4dc8861c1475d4d9da80309d492f717adbac71d1161c60f2d7",
+        "utils/data_loader.py": "b4e453d2458a3cc31708090d18fb3dadffe41fb1bd59959aa2b11280da2354be",
+        "utils/preprocessing_porto.py": "5a4181d5af93daf675ee537165dae93dbfdbe89ab0cb08cf697d3e9bd6f48339",
+        "utils/traj.py": "156e7d3dd7f61472c83c987ffe7724d6c8ac74d3b16e88bfd0ac12ab30b96727",
+        "model/trajcl.py": "de7de5187a05f845d72bc9adf9fe70d1e3c448053b1b892057e461acf59d64c5",
+        "model/dual_attention.py": "9f0e7dd3d80f70ed2258bf34ee818bcb000e46e3dace5bb6f966fb7aedfae923",
+        "model/node2vec_.py": "a5b0c1f3828aa894ad573d1b5f73235c13569cd1e2fa726b65e5575819e5195d"
+      }
+    }
+  ],
+  "scope": "Dependency/source audit only. No teacher checkpoint loaded, no representation or H1 result. Public README and tracked trees inspected; absence of tracked weights is not proof that no weights exist elsewhere.",
+  "transport": "Direct 4090s GitHub HTTPS connection timed out; stopped only our own clone process. Completed local shallow clones transferred by rsync, remote revisions and clean trees verified.",
+  "environment_policy": "Original requirements preserved. Do not change the frozen HTP uv.lock. Teacher environments require isolated uv specifications and compatibility checks before training.",
+  "seed_policy": "Future main experiments seed42 only. Stage0 full reproduction remains a prerequisite for formal H1."
+}
