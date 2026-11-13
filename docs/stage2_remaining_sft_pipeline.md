@@ -36,10 +36,12 @@ stem=`stage2_<city>_<e3a/e3b/e3c>_<given_route/destination>`：
 各自同ID `artifacts/queues/<id>/launch.json`、`worker.log`，真实解析命令和环境逐次记录。
 
 ```sh
-CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false uv run --frozen python -m htp_reproduction.queue_stage2_remaining_sft --output artifacts/queues/queue_stage2_remaining_sft_20261114_attempt1/runtime
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false uv run --frozen python -m htp_reproduction.queue_stage2_remaining_sft --output artifacts/queues/queue_stage2_remaining_sft_20261114_attempt2/runtime
 ```
 
 部署队列/通过代码测试不新增实验卡；实际worker启动或结束才依唯一ID同步。完整VAL推理、GPS解码和评价在完整SFT/终态passed之后独立进行；本队列没有自动TEST步骤。相同训练轮数、1024生成cap不代表实际预算匹配；完整VAL测量并预先固定公平比较协议后才能进行正式H2 TEST。阶段三/四仍按原表逐项检验。
+
+部署记录：attempt1 在导入依赖期间遇到新报告写入，被 clean Git 检查拦下，未派发任何训练/核验、未申请GPU。日志和 `reports/stage2_remaining_sft_queue_attempt1_failure.json` 保留。提交报告后，以独立 attempt2 重新启动；生产Git `f8dba02a0819defd11f7d42e2175a0b39ddfd3a2`、实现Git `9d154187405a02a4ec0725f4a5d00eaa5b371515`。uv727555/worker727559 真实argv、runtime状态均已核验，再继续写报告；没有把首次失败当成GPU实验失败卡。
 
 ## 方法差异表
 

@@ -1,3 +1,7 @@
+## Complete and terminal-checked 2026-11-14 05:51 +08
+
+All597771 rows across TRAIN513770/VAL24223/TEST59778 completed. Encoded510902/24090/59457; matching failures2868/133/321 retained. Verified293 JSONL chunk SHA plus16 source/code hashes in1.345s. Full ID/code text replay delegated to task builder and independent verifier; this check authenticates producer coverage/counts, not model quality. TRAIN layer PPL29.459349/61.619357/122.289583/235.472784; all codes used. Source run SHA d8a74fa2cc366f3d90be907324ab2d3856da8e06398c73525b87ba1f2d6ae5aa. Task queue started independent destination corpus. Report: `reports/stage2_porto_encoding_terminal_check.json`.
+
 ## Phase update 2026-11-14 05:44 +08
 
 Full TRAIN513770 and VAL24223 complete; encoded510902/24090, matching failures2868/133 retained. All 251 TRAIN and 12 VAL JSONL chunk SHA plus aggregate rows verified. Producer full ID coverage authenticated, not independently replayed. TEST continues; whole encoding experiment is still running, not an LLM or H2 result. See `reports/stage2_porto_encoding_phase_check.json`.

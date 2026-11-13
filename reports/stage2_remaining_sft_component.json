@@ -1,0 +1,83 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "Remaining ten complete task SFT and terminal verification scheduling",
+  "status": "implemented_tested_deployed_waiting_dependencies_and_idle_gpu",
+  "git_revision": "9d154187405a02a4ec0725f4a5d00eaa5b371515",
+  "updated_utc": "2026-11-13T21:56:10.827037+00:00",
+  "protocol": "docs/stage2_remaining_sft_pipeline.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_queue_stage2_remaining_sft.py tests/test_queue_stage2_sft.py tests/test_queue_stage2_sft_verification.py tests/test_stage2_sft_run.py",
+    "passed": 35,
+    "seconds": 5.96
+  },
+  "queue": {
+    "experiment_id": "queue_stage2_remaining_sft_20261114_attempt2",
+    "pid": 727555,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_stage2_remaining_sft",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_remaining_sft_20261114_attempt2/runtime"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "TOKENIZERS_PARALLELISM": "false"
+    },
+    "git_revision": "f8dba02a0819defd11f7d42e2175a0b39ddfd3a2",
+    "implementation_git": "9d154187405a02a4ec0725f4a5d00eaa5b371515",
+    "started_utc": "2026-11-13T21:52:32.912899+00:00",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_remaining_sft_20261114_attempt2/worker.log",
+    "previous_failed_attempt": "queue_stage2_remaining_sft_20261114_attempt1"
+  },
+  "queue_worker_pid": 727559,
+  "real_queue_argv_and_state_verified": true,
+  "remaining_combinations": 10,
+  "stages": 30,
+  "interval_seconds": 30,
+  "max_owned_cpu_verifiers": 1,
+  "training_budget_unchanged": true,
+  "full_data": true,
+  "seed": 42,
+  "new_sft_runs_started": 0,
+  "formal_hypothesis_result": false,
+  "actual_budget_matched": false,
+  "startup_failure_report": "reports/stage2_remaining_sft_queue_attempt1_failure.json",
+  "new_experiment_cards_for_queue_or_tests": 0,
+  "new_actual_run_cards": 1,
+  "new_card": "stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+  "runtime_snapshot": "reports/stage2_remaining_sft_runtime_snapshot.json",
+  "source_code_sha256": {
+    "src/htp_reproduction/queue_stage2_remaining_sft.py": "890e7012f769b326bf67d763533e743166e0788c6ae7fa43e7230ba6f15b5ba9",
+    "tests/test_queue_stage2_remaining_sft.py": "e335366e996d3f6c369ac5b187c31b2b2a214d07118cd3cd449f9dfecaf9f983",
+    "docs/stage2_remaining_sft_pipeline.md": "64399f20fef86c8170e9812fbff3d9e3d03d966e6d158b9e383b512d09bc46d4"
+  },
+  "limitations": [
+    "No idle GPU; new real engineering/full SFT still not started.",
+    "CPU verifier scheduling checks real processes; independent old queue has no shared atomic CPU-slot guarantee.",
+    "No new complete LLM quality/H2 results; full VAL cost and fair predeclared TEST budget remain necessary.",
+    "OD and complete phase4 task mixture not yet implemented; phase3 modules not complete."
+  ],
+  "next_actions": [
+    "Let existing task queue finish and independently verify Porto destination corpus then CPU preflight.",
+    "Implement safe full VAL inference/decode/evaluation scheduling after complete SFT terminal passed.",
+    "Continue original phase3/4 implementation without substituting component checks for results."
+  ],
+  "notion_sync": {
+    "pages": [
+      "417c24a261be811aae38f4381fc798bd",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "416c24a261be813ca2b2d65a55087051",
+      "417c24a261be81ef867bd6b905e7ed5a",
+      "417c24a261be81fa869be553ee0f4268"
+    ],
+    "board_unique_ids": 36,
+    "new_run_cards": 1
+  }
+}
