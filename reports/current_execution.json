@@ -1,8 +1,8 @@
 {
-  "goal_status": "blocked",
+  "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "3da069b7a7bb81ac971dc2a22a2836ea9e9bec78",
+  "git_head": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -18,39 +18,76 @@
     "epoch_seconds": 105.3823869843036,
     "lr": 1.002220478354208e-05
   },
-  "porto_queue_pid": 1859251,
+  "porto_queue_pid": 4020708,
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794547879.7309837,
+    "checked_unix": 1794555656.30129,
     "target": "htp_porto_full_seed42"
   },
-  "notion_record_count": 173,
+  "notion_record_count": 174,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Chengdu fullRQ and fullcorpus are complete; do not repeat them. FullTRAIN real context verification passed516534/516534 withzero mismatches,max765.",
-    "All8cards currently occupied by external jobs; queue1859251 waits for4idle,then2step SFT smoke thenPorto100epoch. Do not kill others or force co-location.",
-    "Every terminal run goes to Notion;173unique completed/failed records verified.",
-    "FullSFT still2epochs/effectivebatch64. Diagnose any actualGPU smoke failure usingpreservedattempt.",
-    "Full2city TEST Table1 checks thenformalH1-H4; seed42only."
+    "One idle GPU triggers2stepSFT smoke,then full2epochChengduSFT if strict finite/update/normalization/source gate passes. Do not overwrite failed attempts or run on occupied cards.",
+    "Porto full100epoch RQ waits4idle independently; can overlapChengdu1GPU if5idle.",
+    "Chengdu RQ/fullcorpus/fullTESToracle completed,do not repeat.174uniqueNotion IDs verified.",
+    "Full2city SFT/generation/Table1 thenformalH1-H4;seed42only.",
+    "Investigate reconstruction error onlywithTRAIN/VAL; fullTESToracle diagnostics do not prove generation or hypothesis quality."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T05:31:30.013207+00:00",
+  "snapshot_utc": "2026-11-13T07:41:16.534558+00:00",
   "queue_policy": {
-    "old_queue_pid": 2520320,
-    "new_uv_pid": 1859251,
-    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_full_queue_v2.log",
-    "git_revision": "379ca0bcbcd89fd19ee940252dc3beaf2e725693",
-    "policy": "When four idle: completed Chengdu full GPU corpus if ready; then2step SFT smoke; thenPorto100epoch. Preserve failures; no other process stopped."
+    "started_utc": "2026-11-13T07:32:53.550357+00:00",
+    "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
+    "old_waiting_queue": {
+      "uv_pid": 1859251,
+      "python_pid": 1859274,
+      "state": {
+        "status": "waiting_for_four_idle_gpus",
+        "idle_gpus": [],
+        "checked_unix": 1794555145.541198,
+        "target": "htp_porto_full_seed42"
+      },
+      "action": "Terminated only idle queue to load revised policy; no experiment process interrupted."
+    },
+    "queues": [
+      {
+        "module": "queue_single_sft",
+        "pid": 4020707,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.queue_single_sft"
+        ],
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/single_sft_queue_20261113.log"
+      },
+      {
+        "module": "queue_porto",
+        "pid": 4020708,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.queue_porto"
+        ],
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_full_queue_v3.log"
+      }
+    ],
+    "policy": "singleSFT waits1idle: smoke2updates thenfull2epochs/global64; PortoRQ independent4idle; shared perGPUlocks; no co-location on busy cards."
   },
   "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending.",
   "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
-  "sft_memory_check": "Queued2step Chengdu smoke pads64 real examples to audited TRAIN max765 withmask0/labels-100 added; sourcecode0769ed7; official fullSFT keeps dynamicpadding.",
+  "sft_memory_check": "One-GPU real1.7B smoke awaits one idle card: microbatch2,accum32,global64,2updates,64real rows padded765. FullSFT2epochs on516534TRAIN uses dynamicpadding; actualDeepSpeed GPU fit untested.",
   "training_gpu_hours": 11.921151897694088,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 173,
+  "notion_unique_ids": 174,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -128,5 +165,50 @@
     }
   },
   "resource_blocker_report": "reports/resource_blocked_20261113.json",
-  "resource_blocker_reason": "No four idle GPUs for the next authorized full-reproduction steps. Same resource condition verified in at least three consecutive goal turns; source/component preparation completed while waiting. No other process interrupted, no budget/host change authorized."
+  "single_sft_queue_pid": 4020707,
+  "single_sft_queue": {
+    "status": "waiting_for_one_idle_gpu",
+    "idle_gpus": [],
+    "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
+    "checked_unix": 1794555656.1620424
+  },
+  "gpu_snapshot": "0, 19044 MiB, 24564 MiB, 94 %\n1, 19024 MiB, 24564 MiB, 100 %\n2, 19028 MiB, 24564 MiB, 62 %\n3, 19310 MiB, 24564 MiB, 100 %\n4, 5460 MiB, 24564 MiB, 65 %\n5, 5456 MiB, 24564 MiB, 65 %\n6, 5460 MiB, 24564 MiB, 69 %\n7, 5460 MiB, 24564 MiB, 67 %\n",
+  "single_gpu_validation": {
+    "implementation": "d0720c8",
+    "queue": "f2197f3",
+    "method": "16f13ae",
+    "tests": "19 passed in11.16s (runtime,launcher,accumulation,memory);2 queue/GPU guard tests passed in0.08s.",
+    "scope": "Tiny CPU Qwen3+PEFT variable lengths/partial tail: accumulated vs fullbatch trainable weights maxdiff<2e-6,all10sampleIDs consumed. No actual1.7B/DeepSpeed GPU result yet.",
+    "new_configs": [
+      "configs/sft_chengdu_smoke64_1gpu_seed42.json",
+      "configs/sft_chengdu_full_1gpu_seed42.json"
+    ]
+  },
+  "full_oracle": {
+    "status": "completed",
+    "git_revision": "c591368a7bb018bcf3c6108071d4a1fd52a15a97",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42",
+    "samples": 60288,
+    "paired_reconstruction": {
+      "samples": 60288,
+      "points": 3475397,
+      "point_mean_m": 155.04725022922128,
+      "point_rmse_m": 252.79852975588898,
+      "point_quantiles_m": {
+        "0.5": 93.50303206629495,
+        "0.9": 351.1902082176723,
+        "0.95": 502.3273336003618,
+        "0.99": 967.8146903299612,
+        "1": 5879.721420800942
+      },
+      "equal_trip_mean_m": 119.76623084154963,
+      "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+    },
+    "gpu_hours": 0,
+    "elapsed_seconds": 704.706904867664,
+    "notion_url": "https://app.notion.com/p/417c24a261be818ea08fe56c00f2de99",
+    "limitation": "True code/length bits and given route; not LLM generation or Table1 pass. No TEST tuning."
+  },
+  "historical_blocker_reason": "No four idle GPUs for the next authorized full-reproduction steps. Same resource condition verified in at least three consecutive goal turns; source/component preparation completed while waiting. No other process interrupted, no budget/host change authorized.",
+  "historical_blocker_note": "User resumed2026-11-13 requesting fewer-card work; now one-GPU SFT independent from4GPU PortoRQ. Old blocked state/queue superseded, audit retained."
 }

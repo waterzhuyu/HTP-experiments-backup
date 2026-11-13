@@ -1,0 +1,235 @@
+{
+  "experiment_id": "htp_chengdu_full_oracle_cpu_seed42",
+  "run": {
+    "experiment_id": "htp_chengdu_full_oracle_cpu_seed42",
+    "kind": "official_oracle_codec_full",
+    "status": "completed",
+    "phase": "completed",
+    "git_revision": "c591368a7bb018bcf3c6108071d4a1fd52a15a97",
+    "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "batch_size": 64,
+    "threads": 8,
+    "seed": 42,
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": "8"
+    },
+    "started_utc": "2026-11-13T07:24:21.083378+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.oracle_full --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42 --experiment-id htp_chengdu_full_oracle_cpu_seed42 --batch-size 64 --threads 8",
+    "scope": "Complete official TEST oracle reconstruction from the100epoch RQ. True code tuples, length bits and given route; no LLM prediction or Table1 generation-equivalence claim.",
+    "city": "chengdu",
+    "tokenizer_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+    "source_training_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+    "source_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+    "rq_checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+    "oracle_corpus_sha256": "b69b5cf55f22fc957088f38efedf987ef6080bbee8a55736d5a6cb68bed13cf0",
+    "test_index_sha256": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+    "config": {
+      "RQ_quant": {
+        "base_vocab_size": 256,
+        "beta": 0.25,
+        "d_model": 64,
+        "decay": 0.99,
+        "n_codebooks": 4,
+        "vocab_multi": [
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "Unet": {
+        "ch_multi": [
+          1,
+          2,
+          2,
+          4
+        ],
+        "coords_in_chs": 2,
+        "hidden_chs": 64,
+        "nheads": 2,
+        "num_res_blocks": 2,
+        "out_chs": 2,
+        "road_dim": 128,
+        "road_layers": 4,
+        "tlayers": 2
+      },
+      "args_settings": {
+        "city": "chengdu",
+        "exp_name": "htp_chengdu_full_seed42",
+        "seed": 42
+      },
+      "batch_size": 512,
+      "city": "chengdu",
+      "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+      "dropout": 0.1,
+      "mbr": {
+        "max_lat": 30.79,
+        "max_lon": 104.21,
+        "min_lat": 30.56,
+        "min_lon": 103.92
+      },
+      "num_roads": 39503,
+      "optimizer": {
+        "lr": 0.0001,
+        "lr_min": 1e-05,
+        "n_epochs": 100,
+        "opt": "AdamW",
+        "sched": "cos",
+        "warmup_epoch": 10,
+        "warmup_lr_init": 1e-06
+      },
+      "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu",
+      "save_per": 1,
+      "start_epoch": 0
+    },
+    "requested_samples": 60288,
+    "source_sha256": {
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "src/htp_reproduction/oracle_full.py": "56a25dca05de41139876fa8924b5c14a316dc906479d95811c3e421a8f1b40e4",
+      "src/htp_reproduction/decode.py": "0f6df0c71953426d86c4cc1c150eb3257442e2f504212e2cc818b78f4fc871d7",
+      "src/htp_reproduction/generation_schema.py": "237c184975162af082e3d9a5bfc57825a8fb4dea8ef69f593f2b8a1b2f5960d1",
+      "src/htp_reproduction/official_metrics.py": "fce572da23bc5800f75dd4ae47f6f8938f69e4c5b0dca506303bb051013e61d2",
+      "third_party/htp/stage3_traj_generation.py": "20a3a702e667b1ca0255958af99ef9cce3ef0d827f4cc0c2878d9c469face53d",
+      "third_party/htp/stage4_evaluation.py": "b916d0279572ee305e12a0273c24f3d20da95a751ac92b8344599011626e38b3"
+    },
+    "decoded_samples": 60288,
+    "all_lengths_match_reference": true,
+    "finite_gps": true,
+    "generated_artifact_sha256": "22dcad9f4d20eded4800c006149b0d10ab8ad97fbbf3d9170daaf8f73daf16d8",
+    "paired_reconstruction": {
+      "samples": 60288,
+      "points": 3475397,
+      "point_mean_m": 155.04725022922128,
+      "point_rmse_m": 252.79852975588898,
+      "point_quantiles_m": {
+        "0.5": 93.50303206629495,
+        "0.9": 351.1902082176723,
+        "0.95": 502.3273336003618,
+        "0.99": 967.8146903299612,
+        "1": 5879.721420800942
+      },
+      "equal_trip_mean_m": 119.76623084154963,
+      "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+    },
+    "oracle_distribution_metrics": {
+      "htp8": {
+        "T_Dist": 0.00022328355125024864,
+        "S_Dist": 5.830421777825459e-05,
+        "Radius": 0.00010681487519036277,
+        "G_Den": 0.9961554722677288,
+        "G_Pat": 0.8436018957345972,
+        "R_Den": 0.9974343087557147,
+        "R_Pat": 0.9411764705882353,
+        "PR_Dist": 0.0300965236680395
+      },
+      "additional": {
+        "pr_wasserstein_m": 3.1998728622476476,
+        "real_pr_mean_m": 7.675208458716337,
+        "generated_pr_mean_m": 4.47533559646944,
+        "real_points": 3475397,
+        "generated_points": 3475397,
+        "real_samples": 60288,
+        "generated_samples": 60288
+      },
+      "convention": "Exact vendor functions: GENERATED GPS rounded6 decimals; source km preserved for JSD. No pointwise or time warping.",
+      "physical": {
+        "speed_js_fixed": 0.00874632019408908,
+        "longest_stop_js_fixed": 0.05210032633092196,
+        "point_count_js_fixed": 0.0,
+        "real_mean_longest_stop_seconds": 41.51879312632696,
+        "generated_mean_longest_stop_seconds": 26.630672770700638,
+        "generated_speed_over_60mps_fraction": 0.0009671726436842865,
+        "generated_out_of_bounds_fraction": 0.0,
+        "histogram_edges": {
+          "speed_mps": [
+            0.0,
+            0.1,
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            5.0,
+            8.0,
+            12.0,
+            20.0,
+            30.0,
+            45.0,
+            60.0,
+            90.0,
+            "+inf"
+          ],
+          "longest_stop_seconds": [
+            0.0,
+            1.0,
+            10.0,
+            30.0,
+            60.0,
+            120.0,
+            300.0,
+            600.0,
+            1800.0,
+            3600.0,
+            "+inf"
+          ],
+          "point_count": [
+            0.0,
+            20.0,
+            40.0,
+            60.0,
+            80.0,
+            100.0,
+            120.0,
+            160.0,
+            200.0,
+            256.0,
+            512.0,
+            "+inf"
+          ]
+        },
+        "definition": "Raw unrounded GPS; speed is interval geodesic distance / seconds; stop <=0.5m/s and longest contiguous stopped duration per trip. Generated timestamps are index*given city cadence, never warped to true duration.",
+        "generated_cadence_seconds": 10.0
+      }
+    },
+    "conclusion": "FullTEST oracle RQ reconstruction diagnostic only. Does not replace language generation, Table1 reproduction, or H1-H4.",
+    "elapsed_seconds": 704.706904867664
+  },
+  "analysis_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
+  "output": "artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42",
+  "launch": {
+    "experiment_id": "htp_chengdu_full_oracle_cpu_seed42",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.oracle_full",
+      "--corpus",
+      "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42",
+      "--experiment-id",
+      "htp_chengdu_full_oracle_cpu_seed42",
+      "--batch-size",
+      "64",
+      "--threads",
+      "8"
+    ],
+    "git_revision": "c591368a7bb018bcf3c6108071d4a1fd52a15a97",
+    "pid": 4012472,
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_chengdu_full_oracle_cpu_seed42.log",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42",
+    "started_utc": "2026-11-13T07:24:15.300190+00:00",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": "8"
+    }
+  },
+  "launcher_attempts": []
+}

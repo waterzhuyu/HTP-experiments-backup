@@ -1,0 +1,44 @@
+{
+  "started_utc": "2026-11-13T07:32:53.550357+00:00",
+  "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
+  "old_waiting_queue": {
+    "uv_pid": 1859251,
+    "python_pid": 1859274,
+    "state": {
+      "status": "waiting_for_four_idle_gpus",
+      "idle_gpus": [],
+      "checked_unix": 1794555145.541198,
+      "target": "htp_porto_full_seed42"
+    },
+    "action": "Terminated only idle queue to load revised policy; no experiment process interrupted."
+  },
+  "queues": [
+    {
+      "module": "queue_single_sft",
+      "pid": 4020707,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_single_sft"
+      ],
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/single_sft_queue_20261113.log"
+    },
+    {
+      "module": "queue_porto",
+      "pid": 4020708,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto"
+      ],
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_full_queue_v3.log"
+    }
+  ],
+  "policy": "singleSFT waits1idle: smoke2updates thenfull2epochs/global64; PortoRQ independent4idle; shared perGPUlocks; no co-location on busy cards."
+}
