@@ -1,5 +1,5 @@
 {
-  "goal_status": "active",
+  "goal_status": "blocked",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
   "git_head": "3da069b7a7bb81ac971dc2a22a2836ea9e9bec78",
@@ -22,7 +22,7 @@
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794547578.4147027,
+    "checked_unix": 1794547879.7309837,
     "target": "htp_porto_full_seed42"
   },
   "notion_record_count": 173,
@@ -37,7 +37,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T05:26:27.008101+00:00",
+  "snapshot_utc": "2026-11-13T05:31:30.013207+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
@@ -126,5 +126,7 @@
       "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
       "tests/test_h1_features.py": "868608313558324231383ce919f11281b7d3740795ed6f72a9350927b24422b9"
     }
-  }
+  },
+  "resource_blocker_report": "reports/resource_blocked_20261113.json",
+  "resource_blocker_reason": "No four idle GPUs for the next authorized full-reproduction steps. Same resource condition verified in at least three consecutive goal turns; source/component preparation completed while waiting. No other process interrupted, no budget/host change authorized."
 }

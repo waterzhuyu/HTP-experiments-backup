@@ -1,0 +1,98 @@
+{
+  "goal_status": "blocked",
+  "reason": "No four idle GPUs for the next authorized full-reproduction steps. Same resource condition verified in at least three consecutive goal turns; source/component preparation completed while waiting. No other process interrupted, no budget/host change authorized.",
+  "observed_utc": "2026-11-13T05:31:30.013207+00:00",
+  "gpus": [
+    [
+      0,
+      19044,
+      81
+    ],
+    [
+      1,
+      19024,
+      67
+    ],
+    [
+      2,
+      19028,
+      59
+    ],
+    [
+      3,
+      19310,
+      87
+    ],
+    [
+      4,
+      5460,
+      100
+    ],
+    [
+      5,
+      8945,
+      100
+    ],
+    [
+      6,
+      5460,
+      100
+    ],
+    [
+      7,
+      5460,
+      100
+    ]
+  ],
+  "idle_gpus": [],
+  "queue_processes": "    PID    PPID     ELAPSED STAT COMMAND\n1859251       1    02:36:11 Ssl  uv run --frozen python -m htp_reproduction.queue_porto\n1859274 1859251    02:36:11 S    /workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_porto\n",
+  "queue": {
+    "status": "waiting_for_four_idle_gpus",
+    "idle_gpus": [],
+    "checked_unix": 1794547879.7309837,
+    "target": "htp_porto_full_seed42"
+  },
+  "alternate_host_readonly_check": {
+    "host": "3090s",
+    "checked": "current goal turn",
+    "memory_used_mib": [
+      7768,
+      7768,
+      17546,
+      17546
+    ],
+    "utilization_percent": [
+      0,
+      0,
+      100,
+      100
+    ],
+    "idle_gpus": [],
+    "action": "Read-only resource inspection; no workload launched or stopped."
+  },
+  "remaining": "Actual1.7B SFT smoke, Porto fullRQ, both fullSFT and TEST generation/decode/evaluation, formalH1-H4 and required downstream experiments.",
+  "queue_policy": "Existing remote queue remains alive. Four idle cards trigger SFT2step smoke thenPorto100epoch. Agent-side result verification and Notion updates resume when goal is resumed.",
+  "notion_record_count": 173,
+  "prior_goal_turn_evidence": [
+    {
+      "commit": "75400db",
+      "snapshot_utc": "2026-11-13T05:18:44.032461+00:00",
+      "queue": {
+        "status": "waiting_for_four_idle_gpus",
+        "idle_gpus": [],
+        "checked_unix": 1794547096.177647,
+        "target": "htp_porto_full_seed42"
+      }
+    },
+    {
+      "commit": "3368629",
+      "snapshot_utc": "2026-11-13T05:26:27.008101+00:00",
+      "queue": {
+        "status": "waiting_for_four_idle_gpus",
+        "idle_gpus": [],
+        "checked_unix": 1794547578.4147027,
+        "target": "htp_porto_full_seed42"
+      }
+    }
+  ]
+}
