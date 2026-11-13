@@ -1,0 +1,67 @@
+{
+  "component": "Full new generated trajectory quality evaluation",
+  "status": "implemented_and_component_verified",
+  "git_revision": "f4955ceab85f46469fcc55e06e0074e392f988ee",
+  "updated_utc": "2026-11-13T21:25:02.358741+00:00",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_generation_metrics.py tests/test_official_metrics.py tests/test_stage2_generation_decode.py",
+    "passed": 54,
+    "seconds": 6.99,
+    "warnings": "4 known Transformer nested-tensor warnings",
+    "development_correction": "Two synthetic end-to-end assertions initially assumed identical unrounded GPS implied zero JSD. Upstream rounds generated GPS only; corrected the tests to exact upstream parity without changing metric implementation or discarding failures."
+  },
+  "real_reference_component_check": {
+    "kind": "stage2_generation_metric_reference_component_check",
+    "status": "passed",
+    "git_revision": "f4955ceab85f46469fcc55e06e0074e392f988ee",
+    "checked_utc": "2026-11-13T21:22:41.524493+00:00",
+    "elapsed_seconds": 20.68444682471454,
+    "cities": [
+      {
+        "city": "chengdu",
+        "split": "validation",
+        "rows": 26058,
+        "points": 1488356,
+        "full_frozen_ids_equal": true,
+        "all_coordinates_roads_times_valid": true,
+        "source_files_verified": 10
+      },
+      {
+        "city": "porto",
+        "split": "validation",
+        "rows": 24223,
+        "points": 1027796,
+        "full_frozen_ids_equal": true,
+        "all_coordinates_roads_times_valid": true,
+        "source_files_verified": 10
+      }
+    ],
+    "gpu_hours": 0,
+    "scope": "Read-only full VAL reference reader and schema/source authentication; no generated predictions or metric comparison, no TEST reading, not formal H2"
+  },
+  "method": "docs/stage2_generation_evaluation_protocol.md",
+  "actual_new_llm_inference_runs": 0,
+  "actual_full_generation_evaluations": 0,
+  "formal_h2_results": 0,
+  "actual_budget_matched": false,
+  "new_run_cards": 0,
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_generation_metrics.py": "058ac3af3982092c17b9086655c368e2972fe561a29604f4ff972e1c81a6cbc1",
+    "src/htp_reproduction/stage2_generation_evaluate.py": "8f934fffbd58af1ec74d975f29a90a360f2df99a5b046df0d7a7d97bfa525264",
+    "tests/test_stage2_generation_metrics.py": "cc506d6b04613166394df82c0981ec2e054a23481d252e9183a932cca20164a8",
+    "docs/stage2_generation_evaluation_protocol.md": "c0d491a1a6b85fb46bea2e1db9a7105e5912e7a2962c78a74608f37de6cb2691"
+  },
+  "runtime_snapshot": "reports/stage2_generation_metrics_runtime_snapshot.json",
+  "next_actions": [
+    "Connect completed prefix real exports to destination corpora and terminal verification with safe scheduling",
+    "Wait for complete new SFT and passed terminal, then full VAL inference/GPS decode/evaluation",
+    "Use full VAL actual cost to fix fair paired inference protocol before formal TEST",
+    "Proceed original phases3/4 without changing full-data single-seed scope"
+  ],
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope_updated": "New f4955ce scoring command after full new VAL GPS decode; Chengdu TRAIN/VAL completed, TEST ongoing; next destination corpus pipeline"
+  }
+}

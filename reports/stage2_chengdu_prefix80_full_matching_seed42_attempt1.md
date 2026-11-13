@@ -1,3 +1,7 @@
+## 最新阶段：完整TRAIN与VAL结束（2026-11-14 05:23 +08）
+
+完整VAL26058完成，成功26039、失败19保留；13chunk/65文件SHA及聚合计数通过。此前TRAIN516534/253chunk/1265文件已核验；两阶段累计1330文件。TEST正在继续，整个实验未完成。报告 `reports/stage2_chengdu_prefix_phase_check.json`；非LLM/H2结果。下方是历史快照。
+
 ## 最新阶段核验（2026-11-14 05:09 +08）
 
 完整TRAIN516534结束；253chunk/1265文件SHA与汇总计数通过。成功516183，失败351全部保留。VAL仍运行，整个run未完成；真实worker421862仍在运行。核验reports/stage2_chengdu_prefix_phase_check.json；不是LLM/H2结果。下文为历史启动快照。

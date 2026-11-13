@@ -1,7 +1,7 @@
 {
   "experiment_id": "stage2_chengdu_prefix80_full_matching_seed42_attempt1",
   "status": "running",
-  "checked_utc": "2026-11-13T21:08:04.256276+00:00",
+  "checked_utc": "2026-11-13T21:22:53.354703+00:00",
   "verified_completed_splits": {
     "train": {
       "rows": 516534,
@@ -10,8 +10,57 @@
       "chunks": 253,
       "files_sha_verified": 1265,
       "all_sha_equal": true
+    },
+    "validation": {
+      "rows": 26058,
+      "matched": 26039,
+      "failed": 19,
+      "chunks": 13,
+      "files_sha_verified": 65,
+      "all_sha_equal": true,
+      "seconds": 0.349176624789834
     }
   },
   "elapsed_seconds": 6.949345745146275,
-  "scope": "Complete TRAIN chunk manifests and input/output SHA plus aggregate counts; not independently replaying every trip ID; VAL/TEST pending, no overall completion claim"
+  "scope": "Previously authenticated completed TRAIN plus newly authenticated completed VAL manifests/input/output SHA and aggregate rows; TEST running, no whole-run completion claim, no independently repeated full trip-ID replay",
+  "latest_splits": {
+    "train": {
+      "status": "completed",
+      "samples": 516534,
+      "expected": 516534,
+      "statuses": {
+        "matched": 516183,
+        "unmatched_disconnected": 351
+      },
+      "matched_points": 23570662,
+      "mean_matching_error_m": 9.989831382963759,
+      "max_matching_error_m": 299.827,
+      "unique_full_coverage": true
+    },
+    "validation": {
+      "status": "completed",
+      "samples": 26058,
+      "expected": 26058,
+      "statuses": {
+        "matched": 26039,
+        "unmatched_disconnected": 19
+      },
+      "matched_points": 1179053,
+      "mean_matching_error_m": 9.986871503271006,
+      "max_matching_error_m": 298.474,
+      "unique_full_coverage": true
+    },
+    "test": {
+      "status": "running",
+      "samples": 24576,
+      "expected": 60288,
+      "statuses": {
+        "matched": 24558,
+        "unmatched_disconnected": 18
+      },
+      "matched_points": 1117143,
+      "mean_matching_error_m": 10.173583354810368,
+      "max_matching_error_m": 299.647
+    }
+  }
 }
