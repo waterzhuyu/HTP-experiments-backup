@@ -2,41 +2,47 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "d0073a077026a30abdba3fd4e3571216335aa500",
+  "git_head": "379ca0bcbcd89fd19ee940252dc3beaf2e725693",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "running",
-  "completed_epochs_at_snapshot": 70,
+  "completed_epochs_at_snapshot": 74,
   "last_epoch": {
-    "epoch": 70,
-    "optimizer_steps": 17710,
-    "loss": 0.9304880648851395,
-    "recon_loss": 0.8410302794026763,
-    "quant_loss": 0.08945778552663657,
-    "percent_loss": 0.22199651201369733,
-    "dxy_loss": 0.619033768714181,
+    "epoch": 74,
+    "optimizer_steps": 18722,
+    "loss": 0.9250125066918347,
+    "recon_loss": 0.8329416450422272,
+    "quant_loss": 0.09207086231220853,
+    "percent_loss": 0.21818382992398128,
+    "dxy_loss": 0.6147578156630512,
     "samples_with_ddp_tail_padding": 518144,
-    "epoch_seconds": 114.09027433209121,
-    "lr": 2.970624799665412e-05
+    "epoch_seconds": 144.94671650603414,
+    "lr": 2.5240966060435677e-05
   },
   "chengdu_launcher_pid": 2240266,
-  "porto_queue_pid": 2520296,
+  "porto_queue_pid": 1859251,
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794538035.701813,
+    "checked_unix": 1794538549.363563,
     "target": "htp_porto_full_seed42"
   },
-  "notion_record_count": 168,
+  "notion_record_count": 169,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
-  "tests": "20 passed,1 benign PEFT fixture warning,6.49s; full1.7B DeepSpeed GPU smoke pending",
+  "tests": "21 passed,1 benign PEFT fixture warning,6.53s; full1.7B GPU smoke queued but not yet executed",
   "next_steps": [
-    "Complete full100epoch RQ for both cities; keep Porto idle-card queue active.",
-    "Extract full corpus only from completed100epoch source.",
-    "Run actual1.7B four-GPU SFT smoke; then fullTRAIN2epoch with explicit effectivebatch64.",
-    "Merge/generate/decode/evaluate wrappers implemented and20tests passed; real-data4-rowCPU oracle check completed in16.09s, not LLM generation.",
+    "Queue now prioritizes completed Chengdu full GPU corpus and2step actual1.7B SFT smoke before Porto100epoch when four GPUs become free.",
+    "Every terminal run must be recorded in Notion. New corpus64 CPU smoke is completed and recorded.",
+    "If SFT smoke fails diagnose its immutable attempt; do not overwrite. Full SFT configs retain2epochs and16x4 effectivebatch64.",
     "Complete fullTEST Table1 checks before formalH1-H4."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T02:47:40.285375+00:00"
+  "snapshot_utc": "2026-11-13T02:56:03.421799+00:00",
+  "queue_policy": {
+    "old_queue_pid": 2520320,
+    "new_uv_pid": 1859251,
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_full_queue_v2.log",
+    "git_revision": "379ca0bcbcd89fd19ee940252dc3beaf2e725693",
+    "policy": "When four idle: completed Chengdu full GPU corpus if ready; then2step SFT smoke; thenPorto100epoch. Preserve failures; no other process stopped."
+  }
 }
