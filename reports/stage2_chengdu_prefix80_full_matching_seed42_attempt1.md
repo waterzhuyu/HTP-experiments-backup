@@ -1,3 +1,7 @@
+## 最新阶段核验（2026-11-14 05:09 +08）
+
+完整TRAIN516534结束；253chunk/1265文件SHA与汇总计数通过。成功516183，失败351全部保留。VAL仍运行，整个run未完成；真实worker421862仍在运行。核验reports/stage2_chengdu_prefix_phase_check.json；不是LLM/H2结果。下文为历史启动快照。
+
 # stage2_chengdu_prefix80_full_matching_seed42_attempt1
 
 状态：running；CPU worker 421862；计划处理完整三分区，共602880条。当前快照 `{}`。失败匹配不丢样本，尚无模型任务指标或H2结论。源run.json持续更新，本报告为启动快照。

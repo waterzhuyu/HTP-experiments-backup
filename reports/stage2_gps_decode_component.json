@@ -1,0 +1,84 @@
+{
+  "component": "New full generated GPS decoder",
+  "status": "implemented_and_component_verified",
+  "git_revision": "24d0520d07a3123a91a078fad556b39e1c009183",
+  "updated_utc": "2026-11-13T21:09:36.311283+00:00",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_generation_decode.py tests/test_stage2_codec.py",
+    "passed": 48,
+    "seconds": 6.98,
+    "warnings": "4 known Transformer nested-tensor warnings"
+  },
+  "existing_asset_component_check": {
+    "kind": "stage2_gps_decoder_existing_asset_component_check",
+    "status": "passed",
+    "git_revision": "24d0520d07a3123a91a078fad556b39e1c009183",
+    "checked_utc": "2026-11-13T21:05:11.806498+00:00",
+    "elapsed_seconds": 8.585672872141004,
+    "cities": [
+      {
+        "city": "chengdu",
+        "verified_files": 635,
+        "counts": {
+          "train": 516534,
+          "validation": 26058,
+          "test": 60288
+        },
+        "model_provenance": {
+          "variant": "E3-a",
+          "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+          "git_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+          "checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+          "initialization": "Reused authenticated original complete 100epoch RQ model"
+        },
+        "task_source_authenticated": true,
+        "frozen_cpu_model_loaded": true
+      },
+      {
+        "city": "porto",
+        "verified_files": 630,
+        "counts": {
+          "train": 513770,
+          "validation": 24223,
+          "test": 59778
+        },
+        "model_provenance": {
+          "variant": "E3-a",
+          "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+          "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+          "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+          "initialization": "Reused authenticated original complete 100epoch RQ model"
+        },
+        "task_source_authenticated": true,
+        "frozen_cpu_model_loaded": true
+      }
+    ],
+    "scope": "Read-only authentication and CPU loading of existing complete E3-a RQ/task artifacts; no new LLM inference, no actual GPS generation/decode or formal hypothesis result",
+    "gpu_hours": 0
+  },
+  "method": "docs/stage2_generated_gps_protocol.md",
+  "actual_new_llm_inference_runs": 0,
+  "actual_new_full_gps_decode_runs": 0,
+  "formal_h2_results": 0,
+  "actual_budget_matched": false,
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_generation_decode.py": "defd6f963611aa5f7404f4ae29aa5c212b60e53315d37fde37f176d7304d5cba",
+    "src/htp_reproduction/stage2_generation_decode_run.py": "6d686d00511eb1ca8fff4f77f7f3495a363948764595fe4a07548cb6405a4d42",
+    "tests/test_stage2_generation_decode.py": "f9998d260e26b28805571e2efdd63ab804aa91da442435f490887b32ab3c2ffd",
+    "docs/stage2_generated_gps_protocol.md": "663bece2fe9b95b49a3b6c9b012fabfcb13df1270ec1e321ab122a35a75990b3"
+  },
+  "board_check": "reports/stage2_gps_decode_board_check.json",
+  "next_actions": [
+    "Implement full quality scorer consuming new GPS outputs with explicit failed coverage and emitted-time diagnostics",
+    "Wait for complete new SFT and passed terminal, run full VAL inference then new decoder under existing resource rules",
+    "Consume completed real prefix exports into destination corpora; never use zero placeholders or future route",
+    "Full VAL actual budget calibration before formal TEST; phases3/4 follow original table"
+  ],
+  "runtime_snapshot": "reports/stage2_gps_decode_runtime_snapshot.json",
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "updated_scope": "New GPS decoder 24d0520, Porto matching completed and encoding active, Chengdu TRAIN matching complete, board34; meaningful changes only"
+  }
+}

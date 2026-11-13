@@ -1,0 +1,47 @@
+{
+  "kind": "stage2_gps_decoder_existing_asset_component_check",
+  "status": "passed",
+  "git_revision": "24d0520d07a3123a91a078fad556b39e1c009183",
+  "checked_utc": "2026-11-13T21:05:11.806498+00:00",
+  "elapsed_seconds": 8.585672872141004,
+  "cities": [
+    {
+      "city": "chengdu",
+      "verified_files": 635,
+      "counts": {
+        "train": 516534,
+        "validation": 26058,
+        "test": 60288
+      },
+      "model_provenance": {
+        "variant": "E3-a",
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+        "git_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+        "checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+        "initialization": "Reused authenticated original complete 100epoch RQ model"
+      },
+      "task_source_authenticated": true,
+      "frozen_cpu_model_loaded": true
+    },
+    {
+      "city": "porto",
+      "verified_files": 630,
+      "counts": {
+        "train": 513770,
+        "validation": 24223,
+        "test": 59778
+      },
+      "model_provenance": {
+        "variant": "E3-a",
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+        "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+        "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+        "initialization": "Reused authenticated original complete 100epoch RQ model"
+      },
+      "task_source_authenticated": true,
+      "frozen_cpu_model_loaded": true
+    }
+  ],
+  "scope": "Read-only authentication and CPU loading of existing complete E3-a RQ/task artifacts; no new LLM inference, no actual GPS generation/decode or formal hypothesis result",
+  "gpu_hours": 0
+}

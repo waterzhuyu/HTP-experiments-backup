@@ -1,3 +1,7 @@
+## 完整终态核验（2026-11-14 05:04 +08）
+
+全部597771条完成：TRAIN513770/VAL24223/TEST59778；匹配510902/24090/59457，失败2868/133/321（总3322）均保留。293个chunk、1465个文件SHA与聚合行数及12个源文件核验通过（6.428秒）；生产完整ID检查由不可变manifest认证，本检查未另行重放每条ID。原worker已退出，既有CPU编码队列已自动启动新E3-a前缀编码。报告 `reports/stage2_porto_prefix_terminal_check.json`。此为数据准备完成，未执行LLM预测/正式H2；下方运行中段落是历史快照。
+
 ## 最新阶段核验（2026-11-13T20:48:46.972319+00:00）
 
 完整TRAIN513770及VAL24223已结束，251+12个chunk的1315个manifest/inputCSV/outputCSV/log/JSONL SHA与汇总行数全部一致。TRAIN匹配510902/失败2868，VAL匹配24090/失败133，全部失败保留。核验见 `reports/stage2_porto_prefix_phase_check.json`；TEST仍运行，整个实验不能标已完成。worker421864真实argv已核验。原始匹配不重跑，不新增实验ID。
