@@ -1,0 +1,63 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 completed-model source loader and CPU terminal verification CLI",
+  "status": "implemented_tested_no_actual_completed_e5_model",
+  "git_revision": "5936db8368dcfcc131338d741dfdcdaf8797ce48",
+  "updated_utc": "2026-11-13T23:13:56.447Z",
+  "protocol": "docs/stage3_e5_model_source_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_model_source.py tests/test_stage3_e5_training.py tests/test_stage3_e5_io.py",
+    "passed": 101,
+    "seconds": 12.83,
+    "warnings": "9 upstream nested_tensor configuration warnings"
+  },
+  "cli_help_verified": true,
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_model_source.py",
+    "src/htp_reproduction/verify_stage3_e5_tokenizer.py",
+    "tests/test_stage3_e5_model_source.py",
+    "docs/stage3_e5_model_source_protocol.md"
+  ],
+  "actual_e5_training_runs": 0,
+  "actual_production_terminal_verifications": 0,
+  "formal_e5_result": false,
+  "stage2_winner_verified": false,
+  "actual_budget_matched": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "100-manifest integration fixture is synthetic with one real CPU update, not full-population or hundred-epoch training.",
+    "First99 epoch payloads checksum/metadata only; final payload inspected; full training is not independently replayed.",
+    "CUDA RNG byte format only; no GPU state replay or full resume execution.",
+    "No actual completed E5 model yet; source loader is not Stage2 winner/fair-budget/scientific release validation.",
+    "Full E5 export/task/SFT/quality and remaining Stage3/4 experiments are incomplete."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_model_source_runtime_snapshot.json",
+  "notion_sync": {
+    "unique_ids": 41,
+    "group_count": 18,
+    "run_count": 23,
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "new_run_cards": 0,
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven Stage2 queues; E5 source loader implemented/not a research release; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_model_source.py": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
+    "src/htp_reproduction/verify_stage3_e5_tokenizer.py": "e995946b25c161a2b101f12d5fb65e62773a786ee0aad87279931c0fb667b21b",
+    "tests/test_stage3_e5_model_source.py": "d975220fd2f958b207d7908084b162c9facdaec815db954ee1302e152c7110db",
+    "docs/stage3_e5_model_source_protocol.md": "ff151060e4cac409d898c0ed8e538dd5f9c99782a699446545782ffe725067a3"
+  }
+}
