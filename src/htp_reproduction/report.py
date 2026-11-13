@@ -18,6 +18,7 @@ def main(args):
         record['epochs']=[json.loads(s) for s in (path/'epochs.jsonl').read_text().splitlines()]
     text=f"# {name}\n\n状态：{run['status']}。Git：{run['git_revision']}。\n\n"
     if run['status']=='failed':text+='工程失败，不作研究结论；首次失败与后续修复均保留。\n\n'
+    elif run.get('kind')=='official_frozen_corpus':text+='冻结官方token与文本转换；无LLM训练、预测或GPS生成。\n\n'
     elif 'prepare' in name:text+='CPU全量预处理完成，尚未训练/解码；不代表HTP数值复现通过。\n\n'
     else:text+='RQ训练/工程检查记录；完整SFT、生成及表1比较尚需另行完成。\n\n'
     text+='## 完整运行记录\n\n```json\n'+json.dumps(record,ensure_ascii=False,indent=2)+'\n```\n\n'
@@ -63,6 +64,8 @@ TRAIN按冻结顺序前4096条（512×4×2），shuffle seed42，1epoch/每rank2
 | 评估对齐与指标 | 全TEST最终八指标 | 仅finite/update/显存/保存一致；未执行正式评测 | 是 |
 
 '''
+    if run.get('kind')=='official_frozen_corpus':
+        text+=(ROOT/'docs/corpus_method.md').read_text()+'\n\n'
     text+='## 整体复现协议（上下文，实际执行范围以上述run配置为准）\n\n'
     text+=(ROOT/'docs/protocol.md').read_text()
     (ROOT/'reports'/(name+'.md')).write_text(text)
