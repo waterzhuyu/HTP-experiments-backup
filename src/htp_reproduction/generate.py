@@ -31,7 +31,8 @@ def atomic_batch(path, record):
 def run(args):
     rev=revision();started=time.monotonic();set_seed(args.seed)
     accelerator=Accelerator(mixed_precision='bf16');world=accelerator.num_processes
-    if world!=args.expected_world_size:raise ValueError('Generation world size differs')
+    if world not in (1,2,4) or world!=args.expected_world_size:raise ValueError('Generation world size differs or is unsupported')
+    if args.batch_size<1 or args.limit<0:raise ValueError('Positive batch size and nonnegative limit required')
     source=Path(args.model_run).resolve();merged=json.loads((source/'run.json').read_text())
     if merged['status']!='completed':raise ValueError('Merged model not completed')
     if merged['sft_smoke_steps'] and not args.limit:raise ValueError('Full generation cannot use an SFT smoke adapter')
@@ -41,6 +42,7 @@ def run(args):
     controls=dict(model_run=str(source),merged_manifest=merged['merged_files_sha256'],
         corpus_test_sha256=sha256(test),world_size=world,batch_size=args.batch_size,seed=args.seed,
         limit=args.limit,max_new_tokens=256,temperature=.7,
+        batching_policy='Per-rank batches, original Accelerate even_batches; one GPU has no DDP tail padding. World changes RNG assignment, not TEST coverage or sampler parameters.',
         wrapper_sha256=sha256(ROOT/'src/htp_reproduction/generate.py'),
         parser_sha256=sha256(ROOT/'src/htp_reproduction/generation_schema.py'),
         upstream_sha256=sha256(UPSTREAM/'stage3_pattern_generation.py'),uv_lock_sha256=sha256(ROOT/'uv.lock'))

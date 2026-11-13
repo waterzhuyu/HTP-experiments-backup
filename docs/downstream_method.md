@@ -32,13 +32,15 @@ Chengdu完整corpus已经完成。用户少卡指令后改为两个独立队列�
 
 合并按原始base+特殊词扩容+PeftModel加载+merge_and_unload，CPU BF16，所有模块eval。adapter所有文件与base所有已审计文件SHA校验。合并前后用不含真实轨迹的固定合成token串检查实际模型logits差异，并报告BF16舍入偏差；保存后重载logits要求rtol=atol=1e-5、共享权重保持。合并不训练、不选择TEST输出。
 
-生成直接使用原始TestDataset/TestCollator，左padding、不截断。每rank16、4rank、seed42；BF16 model，官方max_new_tokens256、temperature0.7，继承base generation_config的do_sample=true/top_k20/top_p0.95及EOS/pad设置。不加grammar constraint、强制闭合或失败重采样。完整TEST的每个唯一trip必须被尝试；Accelerate默认even_batches可能重复尾部trip，按官方rank gather顺序取第一个有效输出，并报告重复/无效slot、有效唯一覆盖率、截断、缺失t_end和意外道路变动。
+生成直接使用原始TestDataset/TestCollator，左padding、不截断。每rank16、seed42；原始4rank，现支持1/2/4rank，Chengdu计划用1rank完成全部60288条TEST，limit=0。BF16 model，官方max_new_tokens256、temperature0.7，继承base generation_config的do_sample=true/top_k20/top_p0.95及EOS/pad设置。不加grammar constraint、强制闭合或失败重采样。完整TEST的每个唯一trip必须被尝试；多卡Accelerate默认even_batches可能重复尾部trip，按官方rank gather顺序取第一个有效输出，并报告重复/无效slot、有效唯一覆盖率、截断、缺失t_end和意外道路变动。单卡无跨rank尾部补齐；world改变随机数分配和批次顺序，因此不声称单卡与四卡逐条采样结果相同。seed与采样分布参数不变，不缩小TEST。
+
+单卡后续队列`queue_chengdu_downstream`等待完整SFT及其launcher成功：516534条TRAIN、global64、2epoch、16142更新、seed42、smoke_steps0及finite loss均核对；工程子集或不足预算不能进入全TEST链。随后CPU合并、等待1空闲GPU完整生成、CPU FP32/batch64解码、CPU评测。每步独立run/output/不可覆盖日志；失败停止依赖步骤，保留首个失败，无自动采样重试。各CPU步骤设CUDA_VISIBLE_DEVICES为空及OMP/MKL4线程；合并/解码/评测名称中的1gpu指来源SFT方案，不表示它们占用GPU。队列的completed只说明Chengdu四步骤终止成功，Table1是否匹配仍以评测gate为准，不代表Porto或H1–H4完成。
 
 解析首先调用官方extract_response；额外检查四列code范围、三个二进制长度bit、有效道路范围和位置编码长度上限，防止非法输出进入decoder。不是修复无效文本。官方parser可能接受没有t_end但已有完整p块的输出，仍保留并单独计数；模型若续写road词会被官方parser并入route，此行为不暗中纠正，报告route-change数。每batch原始文本、预测token ID、解析结果、CPU/CUDA RNG原子保存到远端；恢复跳过已完成batch并恢复采样RNG。CPU原子保存/RNG恢复已测，不等于四rank中断恢复实测通过。重启必须同模型/语料/种子/world/batch/源代码SHA。
 
 ## GPS 与时间语义
 
-解码仅接收生成tuple、生成长度bits、给定或实际解析出的道路序列；不接收TEST真实GPS、点数或时间。原dataset要求但不用的real_opath以空数组替代。模型用FP32、eval/no_grad，所有参数冻结；推理batch512（原脚本2048），数值顺序差异如实记录。由tuple数M依次遍历反序三个bit，`N=2*N-bit`，恢复预测点数；不强行变成真实点数。
+解码仅接收生成tuple、生成长度bits、给定或实际解析出的道路序列；不接收TEST真实GPS、点数或时间。原dataset要求但不用的real_opath以空数组替代。模型用FP32、eval/no_grad，所有参数冻结；封装默认推理batch512（原脚本2048），当前Chengdu单卡链后续解码使用CPU/batch64，硬件及数值顺序差异如实记录。由tuple数M依次遍历反序三个bit，`N=2*N-bit`，恢复预测点数；不强行变成真实点数。
 
 重构直接执行未改vendor中经检查的纯GPS代码块：percent预测反归一化后cumsum，再abs，clip到[0,0.9999999]；不是对每步abs后累加。拼接给定道路LineString，在经纬度平面按归一化路线进度Shapely插值，再加反归一化dx/dy度偏移。按道路累计几何长度searchsorted分配每个点的road ID，未重新做FMM。没有将真实GPS插入结果、将预测时间拉伸到真实时长或事后路线吸附。
 

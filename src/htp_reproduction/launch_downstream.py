@@ -28,9 +28,8 @@ def build_command(stage, config, gpus, port):
     if not re.fullmatch(r'[A-Za-z0-9_-]+',config.get('experiment_id','')):
         raise ValueError('Invalid experiment ID')
     world=len(gpus)
-    allowed=(1,2,4) if stage=='sft' else (4,)
-    if world not in allowed or len(set(gpus))!=world:
-        raise ValueError('SFT requires1/2/4 distinct GPUs; current generation protocol requires4')
+    if world not in (1,2,4) or len(set(gpus))!=world:
+        raise ValueError('SFT/generation requires1/2/4 distinct GPUs')
     required={'experiment_id','tokenizer_run','corpus'} if stage=='sft' else {'experiment_id','model_run','output'}
     if not required<=set(config):raise ValueError('Missing required configuration keys')
     if world==1:
