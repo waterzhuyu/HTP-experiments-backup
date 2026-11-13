@@ -25,6 +25,24 @@ from preprocess_stage3_data4llm import get_parquet
 from utils import set_seed
 
 
+def global_code_statistics(latent,sizes=(32,64,128,256)):
+    codes=np.concatenate([x['latent_code'] for x in latent],axis=0)
+    if codes.ndim!=2 or codes.shape[1]!=len(sizes) or not len(codes):
+        raise ValueError('Invalid corpus code dimensions')
+    layers=[]
+    for layer,size in enumerate(sizes):
+        if np.any(codes[:,layer]<0) or np.any(codes[:,layer]>=size):raise ValueError('Code out of range')
+        counts=np.bincount(codes[:,layer],minlength=size);p=counts[counts>0]/len(codes)
+        entropy=float(-np.sum(p*np.log(p)));ppl=float(np.exp(entropy))
+        layers.append(dict(size=size,counts=counts.tolist(),used_codes=int((counts>0).sum()),
+            utilization=float((counts>0).mean()),perplexity=ppl,normalized_perplexity=ppl/size,
+            entropy_bits=entropy/np.log(2),maximum_share=float(p.max())))
+    _,tuple_counts=np.unique(codes,axis=0,return_counts=True)
+    return dict(valid_tuples=len(codes),layers=layers,unique_full_tuples=len(tuple_counts),
+        maximum_full_tuple_share=float(tuple_counts.max()/len(codes)),
+        definition='Global valid-code counts, weighted per latent position over the complete split. Vendor info.ppl is batch perplexity divided by codebook size; it is not raw/global perplexity. No padding codes included.')
+
+
 def official_prompts_chunked(tokens, roads, raw_trips, city, chunk_size=2048):
     """Same official template; bound its per-trip dataframe search to a chunk."""
     if raw_trips.traj_id.duplicated().any():
@@ -89,12 +107,14 @@ def run(args):
             latent=get_latent_code(model,loader,args.device)
             if [row['traj_id'] for row in latent]!=expected_ids:
                 raise ValueError('Latent extraction did not preserve every split trip exactly once')
+            statistics=global_code_statistics(latent)
             tokens=make_token(latent,config['RQ_quant']['base_vocab_size'],config['RQ_quant']['vocab_multi'],config['Unet']['ch_multi'])
             with (out/f'{split}_latent_token.pkl').open('wb') as f:pickle.dump(tokens,f)
             frame=official_prompts_chunked(tokens,roads,raw,city)
             if frame.traj_id.tolist()!=expected_ids:raise ValueError('Prompt row alignment changed')
             frame.to_parquet(out/f'llm_{split}_traj.parquet',index=False)
             r.setdefault('splits',{})[split]=dict(samples=len(frame),
+                code_statistics=statistics,
                 tuple_count_mean=float(np.mean([len(t['latent_token']) for t in tokens])),
                 target_chars_mean=float(frame.answer.str.len().mean()),
                 token_pickle_sha256=sha256(out/f'{split}_latent_token.pkl'),
