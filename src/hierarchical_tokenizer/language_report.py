@@ -16,7 +16,11 @@ def report(path):
         if observed<=0:raise ValueError('Saved continuous projector remained at initialization')
         metrics['saved_projector_max_update_verified']=observed
     name=run.get('experiment_id','corpus_'+path.name)
-    if run.get('kind')=='detail_generated_pilot':
+    if run.get('kind')=='detail_flow_pilot':
+        cmd=f"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_flow_train --config configs/{name}.json"
+        kind='E-detail时序流匹配容量对照；oracle点数/时间，非数学上界'
+        changes=Path('docs/detail_flow_method.md').read_text()+'\n\n'+Path('docs/detail_feature_method.md').read_text()
+    elif run.get('kind')=='detail_generated_pilot':
         visible=run.get('cuda_visible_devices') if run.get('device')=='cuda' else "''"
         cmd=f"CUDA_VISIBLE_DEVICES={visible} OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run python -m hierarchical_tokenizer.detail_generation --config configs/{name}.json"
         kind='冻结LLM实际生成token的细节头重解码；不输入真实点数/时间或encoder'

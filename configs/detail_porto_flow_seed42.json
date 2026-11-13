@@ -1,0 +1,30 @@
+{
+  "experiment_id": "detail_porto_flow_seed42",
+  "kind": "detail_flow_pilot",
+  "city": "porto",
+  "seed": 42,
+  "sample_seed": 42042,
+  "mean_seed": 42044,
+  "training_noise_seed": 42043,
+  "mean_pairs": 4,
+  "width": 64,
+  "ode_steps": 32,
+  "sigma_min": 0.01,
+  "features": "artifacts/detail_features/detail_features_porto_seed42",
+  "baseline": "artifacts/detail/detail_porto_ar1_seed42",
+  "output": "artifacts/detail/detail_porto_flow_seed42",
+  "road_info": "/workspace/guozuyu/htp_data/traj_data/porto/rn/edge_info.csv",
+  "train_size": 1024,
+  "val_size": 256,
+  "epochs": 5,
+  "batch_size": 8,
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "adam_betas": [
+    0.9,
+    0.999
+  ],
+  "adam_eps": 1e-08,
+  "gradient_clip": 1.0,
+  "cpu_threads": 4
+}
