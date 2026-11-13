@@ -99,23 +99,27 @@ class BlockCausalEncoder(nn.Module):
         self.backbone = encoder
 
     def forward(self, x, lengths, block_ids):
-        x, lens, owners, slots, starts = _pack(x, lengths, block_ids)
-        point_lengths = lens.clone()
-        base = self.backbone
-        padding = _mask(lens, x.shape[1]).unsqueeze(1)
-        h = base.conv_in(x).transpose(1, 2).contiguous() * padding
-        bits = [(lens % 2).bool()]
-        for level in range(base.num_resolution):
-            for i in range(base.num_res_blocks):
-                h = base.down[level].block[i](h, padding)
-                h = _causal_attention(base.down[level].attn[i], h, lens, owners, slots)
-            h, lens, padding = base.down[level].downsample(h, lens)
-            if level != base.num_resolution - 1:
-                bits.append((lens % 2).bool())
-        h = base.mid.block1(h, padding)
-        h = _causal_attention(base.mid.block2, h, lens, owners, slots)
-        h = base.mid.block3(h, padding)
-        h = F.silu(base.norm_out(h)) * padding
-        h = (base.conv_out(h) * padding).transpose(1, 2).contiguous()
-        pooled = h.sum(1) / lens[:, None]
-        return BlockEncoding(pooled, h, lens, tuple(bits), owners, slots, starts, point_lengths)
+        return encode_blocks(self.backbone, x, lengths, block_ids)
+
+
+def encode_blocks(base, x, lengths, block_ids):
+    """Functional form for an RQVAE adapter without duplicate registered weights."""
+    x, lens, owners, slots, starts = _pack(x, lengths, block_ids)
+    point_lengths = lens.clone()
+    padding = _mask(lens, x.shape[1]).unsqueeze(1)
+    h = base.conv_in(x).transpose(1, 2).contiguous() * padding
+    bits = [(lens % 2).bool()]
+    for level in range(base.num_resolution):
+        for i in range(base.num_res_blocks):
+            h = base.down[level].block[i](h, padding)
+            h = _causal_attention(base.down[level].attn[i], h, lens, owners, slots)
+        h, lens, padding = base.down[level].downsample(h, lens)
+        if level != base.num_resolution - 1:
+            bits.append((lens % 2).bool())
+    h = base.mid.block1(h, padding)
+    h = _causal_attention(base.mid.block2, h, lens, owners, slots)
+    h = base.mid.block3(h, padding)
+    h = F.silu(base.norm_out(h)) * padding
+    h = (base.conv_out(h) * padding).transpose(1, 2).contiguous()
+    pooled = h.sum(1) / lens[:, None]
+    return BlockEncoding(pooled, h, lens, tuple(bits), owners, slots, starts, point_lengths)
