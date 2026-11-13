@@ -1,0 +1,93 @@
+{
+  "experiment_id": "stage2_porto_full_destination_labels_seed42_attempt1",
+  "kind": "stage2_full_destination_labels",
+  "status": "completed",
+  "city": "porto",
+  "git_revision": "9ab98e56a7d4958c8a727662193aa1d7ebec8f39",
+  "seed": 42,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "started_utc": "2026-11-13T18:25:15.333240+00:00",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_destination_labels.py": "c67e3b732febd5d86bbceae4967c0bd2d23fd77b6bd23ec6b71976391e02924d",
+    "src/htp_reproduction/stage2_destination.py": "efa83ea1fe68a612550c39ba867c955873a5ee8d693c4891e324ef553bab8eed",
+    "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+    "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+    "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "command": [
+    "uv",
+    "run",
+    "--frozen",
+    "python",
+    "-m",
+    "htp_reproduction.stage2_destination_labels",
+    "--city",
+    "porto",
+    "--output",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_destination/stage2_porto_full_destination_labels_seed42_attempt1"
+  ],
+  "counts": {
+    "train": 513770,
+    "validation": 24223,
+    "test": 59778
+  },
+  "num_roads": 10537,
+  "source_sha256": {
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42/run.json": "a41434894b0cdae49cb47802a03ac27b32808d7cc41bb5ab4f7ecb7c6fd305f6",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/run.json": "c5e0c702e509806d0c22fa8c0e2d0ef870ffbf4810cb2209ffbe99de2eaa8455",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/stage1_config.yaml": "69f00b529ab66f7b7088f6a0c4d787a51e8da518439acb808552d67b0aa50989",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/rqvae/rqvae.pt": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/checkpoint_check.json": "2fa7c99967abc625f15ae2dd9ab3d6d5284436ef223d0e3b8631390db5e75a1f",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/run.json": "4f1bd7a4aa1cd2c4b17464a4da733b4245b7d406a2717ed8e956b1dabdbedf3c",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/train_index.npy": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/validation_index.npy": "167adfdd5bb6cb9200b314a224171c8f2a7181888908ff2663dedbf7c60a0bb1",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+    "/workspace/guozuyu/htp_data/traj_data/porto/traj.parquet": "975b521e929bc248bc5534718a6a043f56d918c546ed6fe5109eb9161bcb45e8",
+    "/workspace/guozuyu/htp_data/traj_data/porto/rn/edge_info.csv": "021ac689cf64afcd8a695af70a8b21a75139db375e9d59ec4ff458537cf0eaf5"
+  },
+  "fixed_frame": {
+    "lon0": -8.620000000000001,
+    "lat0": 41.16,
+    "radius_m": 6371008.8
+  },
+  "source_target_fields": [
+    "traj_id",
+    "geometry",
+    "opath"
+  ],
+  "target": "Original opath[-1] and raw geometry[-1]; complete-trip fields allowed ONLY in label artifact",
+  "representatives": "Half projected arclength of static road; not fitted to any endpoint",
+  "output_access": "Labels are separate from prefix matching/encoding; raw destination coordinates remain remote",
+  "limitation": "Labels inherit original matching errors; no task/model quality result or formal H2 decision",
+  "splits": {
+    "train": {
+      "samples": 513770,
+      "labels_sha256": "bd05ca52d13f7a91125e2c346387275ba894b28499d54cd3235e8af99582d49b",
+      "unique_endpoint_roads": 7985,
+      "unseen_train_road_labels": 0
+    },
+    "validation": {
+      "samples": 24223,
+      "labels_sha256": "15445704755876d13cef8d6af0c67426f62b21c85dee8cb1174cfdb64be65958",
+      "unique_endpoint_roads": 3837,
+      "unseen_train_road_labels": 39
+    },
+    "test": {
+      "samples": 59778,
+      "labels_sha256": "39eeb9c6efa3483e18b9eb8a2359aa448f6afa7f70a857558d121af94c4c96e0",
+      "unique_endpoint_roads": 5244,
+      "unseen_train_road_labels": 112
+    }
+  },
+  "output_sha256": {
+    "road_midpoints_lonlat.npy": "a96ab637c425970357333bead6e40eb6e743ee2eb3f09b4b102e66918438a02a",
+    "test_labels.npz": "39eeb9c6efa3483e18b9eb8a2359aa448f6afa7f70a857558d121af94c4c96e0",
+    "train_labels.npz": "bd05ca52d13f7a91125e2c346387275ba894b28499d54cd3235e8af99582d49b",
+    "validation_labels.npz": "15445704755876d13cef8d6af0c67426f62b21c85dee8cb1174cfdb64be65958"
+  },
+  "elapsed_seconds": 137.00845218636096,
+  "finished_utc": "2026-11-13T18:27:32.340959+00:00"
+}
