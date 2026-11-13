@@ -78,6 +78,8 @@ TRAIN按冻结顺序前4096条（512×4×2），shuffle seed42，1epoch/每rank2
         text+=(ROOT/'docs/corpus_method.md').read_text()+'\n\n'
     elif run.get('kind')=='official_oracle_codec_smoke':
         text+=(ROOT/'docs/oracle_smoke_method.md').read_text()+'\n\n'
+    elif run.get('kind')=='official_oracle_codec_full':
+        text+=(ROOT/'docs/oracle_full_method.md').read_text()+'\n\n'
     elif run.get('kind')=='official_training_context_audit':
         text+=(ROOT/'docs/context_audit_method.md').read_text()+'\n\n'
     elif run.get('kind','').startswith('official_'):
