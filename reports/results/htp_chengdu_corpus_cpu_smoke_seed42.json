@@ -1,0 +1,201 @@
+{
+  "experiment_id": "htp_chengdu_corpus_cpu_smoke_seed42",
+  "run": {
+    "experiment_id": "htp_chengdu_corpus_cpu_smoke_seed42",
+    "status": "completed",
+    "git_revision": "acbc94bf1d758a24aaef8bc450b6d46d9ebcf8ea",
+    "kind": "official_frozen_corpus",
+    "source_run": "artifacts/runs/chengdu/htp_chengdu_ddp_smoke_seed42",
+    "output": "artifacts/corpus/htp_chengdu_corpus_cpu_smoke_seed42",
+    "seed": 42,
+    "device": "cpu",
+    "cuda_visible_devices": "",
+    "batch_size": 4,
+    "smoke_rows": 4,
+    "started_utc": "2026-11-13T00:51:43.630220+00:00",
+    "timezone": [
+      "CST",
+      "CST"
+    ],
+    "tz_env": null,
+    "scope": "CPU/GPU pipeline engineering check",
+    "command": "uv run --frozen python -m htp_reproduction.corpus --tokenizer-run artifacts/runs/chengdu/htp_chengdu_ddp_smoke_seed42 --output artifacts/corpus/htp_chengdu_corpus_cpu_smoke_seed42 --experiment-id htp_chengdu_corpus_cpu_smoke_seed42 --device cpu --batch-size 4 --smoke-rows 4 --seed 42",
+    "city": "chengdu",
+    "source_training_revision": "d1b8be74688b4dabce2618e9370f624f03ea0477",
+    "data_preparation": {
+      "experiment_id": "full_prepare_chengdu_v2",
+      "status": "completed",
+      "git_revision": "c153edd91fde4b1ffa6ce37e29a252e9386998be",
+      "city": "chengdu",
+      "split_seed": 20261113,
+      "command": "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/prepare.py --city chengdu --output artifacts/data_v2/chengdu --experiment-id full_prepare_chengdu_v2",
+      "source": "/workspace/guozuyu/htp_data/traj_data/chengdu",
+      "output": "artifacts/data_v2/chengdu",
+      "started_utc": "2026-11-13T00:33:32.497822+00:00",
+      "gpu_hours": 0,
+      "scope": "Full official TRAIN minus 5% user groups; full official TEST. No subsampling.",
+      "source_sha256": {
+        "traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+        "traj_rel_info.parquet": "004bbfc41d1e5dfe6d90b616973d818c92b5877881a9618afac6dbcd9cdde714",
+        "train_index.npy": "fa665ad3172973ffe9c31c4cd65cc577fd9e0d5a4373e0afc49f479018fc38e4",
+        "test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+        "rn/edge_info.csv": "8563096dc9d7a98599c48e95693f59f8e6b4553f7a5e213ffaef0d8dd551f39d",
+        "rn/edge_graph.csv": "b72d8941e45256ea363407a60722d6ec4b28f20b1cfd43a9ec873c0976311402",
+        "road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad",
+        "z_score.json": "826ebc4875f7432beb8c09e7b261792e951465fdc992476c6d7b023ee6813714"
+      },
+      "parquet_engine": "pyarrow (nested-list compatibility fix; upstream fastparquet failed)",
+      "counts": {
+        "train": 516534,
+        "validation": 26058,
+        "test": 60288
+      },
+      "official_train_count": 542592,
+      "held_out_user_count": 672,
+      "users": {
+        "train": 12760,
+        "validation": 672,
+        "test": 11894
+      },
+      "train_validation_user_overlap": 0,
+      "train_test_user_overlap": 11292,
+      "validation_fraction_of_official_train": 0.04802503538570418,
+      "split_caveat": "Official TEST is trip-random and may share users/roads with TRAIN; no held-out-user/road test claim. Validation users are disjoint.",
+      "road_counts": {
+        "train": 29371,
+        "validation": 19969,
+        "test": 22885
+      },
+      "lengths": {
+        "train": {
+          "points_min": 20,
+          "points_max": 200,
+          "points_mean": 57.59294451091313,
+          "route_min": 6,
+          "route_max": 139
+        },
+        "validation": {
+          "points_min": 20,
+          "points_max": 200,
+          "points_mean": 57.117046588379765,
+          "route_min": 6,
+          "route_max": 125
+        },
+        "test": {
+          "points_min": 20,
+          "points_max": 200,
+          "points_mean": 57.64657975053078,
+          "route_min": 6,
+          "route_max": 129
+        }
+      },
+      "output_sha256": {
+        "processed_train_traj.pkl": "c4aaa10b652a5a3402bb4c791116aa5d5c6bbd01c0e91808f87b21bd3c81b501",
+        "train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+        "processed_validation_traj.pkl": "994b3478488f669b2a2b1b5b7006ebc85f15f50ee114c04ad850f82fff64534a",
+        "validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+        "processed_test_traj.pkl": "b15fd3894eb8b2cc927bf39b473b88e2debb3d2c9045921cfc886a6b0b695ca5",
+        "test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+        "z_score.json": "e829ce21f1325abbd40c40548642477d9b5366b54f833ba76a74b604e33c8296"
+      },
+      "normalization": {
+        "mean_dx": 3.099768584972282e-06,
+        "mean_dy": 2.4912682451276268e-05,
+        "std_dx": 7.46151093906064e-05,
+        "std_dy": 7.737973420323498e-05,
+        "mean_percent_dist": 0.0166683812200564,
+        "std_percent_dist": 0.01914363693822756
+      },
+      "train_validation_road_overlap": 19827,
+      "train_test_road_overlap": 22620,
+      "elapsed_seconds": 316.59541548229754
+    },
+    "checkpoint_sha256": "fd984f0e04f1f7ec2fdbc955ae52129f567c74d8d6c34e394bd55fc42f41ec66",
+    "config": {
+      "RQ_quant": {
+        "base_vocab_size": 256,
+        "beta": 0.25,
+        "d_model": 64,
+        "decay": 0.99,
+        "n_codebooks": 4,
+        "vocab_multi": [
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "Unet": {
+        "ch_multi": [
+          1,
+          2,
+          2,
+          4
+        ],
+        "coords_in_chs": 2,
+        "hidden_chs": 64,
+        "nheads": 2,
+        "num_res_blocks": 2,
+        "out_chs": 2,
+        "road_dim": 128,
+        "road_layers": 4,
+        "tlayers": 2
+      },
+      "args_settings": {
+        "city": "chengdu",
+        "exp_name": "htp_chengdu_ddp_smoke_seed42",
+        "seed": 42
+      },
+      "batch_size": 512,
+      "city": "chengdu",
+      "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+      "dropout": 0.1,
+      "mbr": {
+        "max_lat": 30.79,
+        "max_lon": 104.21,
+        "min_lat": 30.56,
+        "min_lon": 103.92
+      },
+      "num_roads": 39503,
+      "optimizer": {
+        "lr": 0.0001,
+        "lr_min": 1e-05,
+        "n_epochs": 1,
+        "opt": "AdamW",
+        "sched": "cos",
+        "warmup_epoch": 10,
+        "warmup_lr_init": 1e-06
+      },
+      "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu",
+      "save_per": 1,
+      "start_epoch": 0
+    },
+    "splits": {
+      "train": {
+        "samples": 4,
+        "tuple_count_mean": 4.75,
+        "target_chars_mean": 247.25,
+        "token_pickle_sha256": "b8b9bf1359b312566f600fe4ca2bd68ae367e45d2d226ae0c6f27ccf9fb97389",
+        "parquet_sha256": "c44cde535e9b0fcc37084390b26692b16284432728ba21f5dae4516c39b6d13e"
+      },
+      "validation": {
+        "samples": 4,
+        "tuple_count_mean": 4.75,
+        "target_chars_mean": 247.25,
+        "token_pickle_sha256": "578de0384d48320f9571882f7f7e22c69f3b5546cdc7df504d22ca0a55ecb128",
+        "parquet_sha256": "73f8fe003e12d8cda481d9dacd2c9f24b6f9096c2629d0097216e327fdbd8a34"
+      },
+      "test": {
+        "samples": 4,
+        "tuple_count_mean": 6.75,
+        "target_chars_mean": 340.75,
+        "token_pickle_sha256": "e960dde5e621aa5d41e8857eae9d499975bffb6023df7aebc1e003cd2e463082",
+        "parquet_sha256": "57b9abf27e151d8cad7f62db4522f81b82be271170775e0ed13ef1b43cc081ac"
+      }
+    },
+    "elapsed_seconds": 18.733458595350385,
+    "gpu_hours": 0
+  },
+  "analysis_revision": "cbab9d5e4b2d6b10fd36c0da9ce22d9fbdc98616",
+  "output": "artifacts/corpus/htp_chengdu_corpus_cpu_smoke_seed42"
+}
