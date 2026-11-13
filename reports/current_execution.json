@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "d8f4b0e1962597af0dfc96ee7318a55cc8b5fff0",
+  "git_head": "19bb87e54ffb500a5db83331a5d2cb4c75da333e",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -22,7 +22,7 @@
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794542546.7209709,
+    "checked_unix": 1794547096.177647,
     "target": "htp_porto_full_seed42"
   },
   "notion_record_count": 173,
@@ -37,7 +37,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T04:02:47.424970+00:00",
+  "snapshot_utc": "2026-11-13T05:18:44.032461+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
@@ -101,5 +101,12 @@
     "resource_observation": "GPU4 was idle at launch and held by this workspace lock. Subsequent nvidia-smi showed external processes on GPU4-7, including concurrent allocation on GPU4. Their processes are not controlled or stopped. Corpus extraction remains live.",
     "timing_interpretation": "Elapsed/GPU hours describe this observed shared-server run; do not claim isolated throughput. Locks coordinate this workspace only, not other users.",
     "subsequent_schedule": "SFT and Porto retain four-idle-GPU preflight; do not force co-location on occupied cards."
+  },
+  "h1_teacher_source_audit": {
+    "status": "source_only_not_executed",
+    "commit": "19bb87e",
+    "report": "reports/h1_teacher_sources.json",
+    "method": "docs/h1_teacher_source_audit.md",
+    "finding": "START default vocabulary merges train/eval/test; TrajCL default train cap200000 and independent positional splits. Explicit frozen-split adapters and isolated uv environments required before teachers. No teacher training/probe/weights verified."
   }
 }
