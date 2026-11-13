@@ -1802,7 +1802,7 @@
     "elapsed_seconds": 995.9657453540713,
     "gpu_hours": 0.276657151487242
   },
-  "analysis_revision": "aca3003996dd2840184b38cf8827bea1f93f7b59",
+  "analysis_revision": "d8f4b0e1962597af0dfc96ee7318a55cc8b5fff0",
   "output": "artifacts/corpus/htp_chengdu_full_corpus_seed42",
   "launch": {
     "experiment_id": "htp_chengdu_full_corpus_seed42",
@@ -1831,6 +1831,41 @@
     "resource_observation": "GPU4 was idle at launch and held by this workspace lock. Subsequent nvidia-smi showed external processes on GPU4-7, including concurrent allocation on GPU4. Their processes are not controlled or stopped. Corpus extraction remains live.",
     "timing_interpretation": "Elapsed/GPU hours describe this observed shared-server run; do not claim isolated throughput. Locks coordinate this workspace only, not other users.",
     "subsequent_schedule": "SFT and Porto retain four-idle-GPU preflight; do not force co-location on occupied cards."
+  },
+  "context_check": {
+    "status": "passed",
+    "analysis_revision": "d8f4b0e1962597af0dfc96ee7318a55cc8b5fff0",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42",
+    "audit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit",
+    "started_utc": "2026-11-13T03:59:18.300199+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.verify_corpus_context --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --audit artifacts/checks/htp_chengdu_full_train_context_audit --output artifacts/corpus/htp_chengdu_full_corpus_seed42/context_check.json",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "RAYON_NUM_THREADS": "4",
+      "TOKENIZERS_PARALLELISM": "true"
+    },
+    "scope": "All real TRAIN contexts and answer lengths, aligned by trip ID; no model fitting, generation, or VAL/TEST-based decisions.",
+    "city": "chengdu",
+    "samples": 516534,
+    "context_mismatches": 0,
+    "target_mismatches": 0,
+    "max_context": 765,
+    "vocabulary_size": 191664,
+    "corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+    "audit_revision": "cbdf631b8836340bfc8190678cd0d6298962543d",
+    "source_sha256": {
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/llm_train_traj.parquet": "89aae0795ecd0d2c876c460b90cd2949773b152339d953b1d23ddaabc94b023e",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit/context_lengths.npz": "d96e3807707f8863ad3ea22c6439f48d6fe3a11c1720261e086fc9fbd3c646d8",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit/run.json": "4f9067441816d6c48f6f4f6447da1534211ed070454d5edf2cf22680448b9937",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/verify_corpus_context.py": "ef25b2745e505ec5424e3b915ede1e838acc2657da93be1f6a6a2b1bb590ce99"
+    },
+    "conclusion": "Every real TRAIN context and answer length equals the audit after trip-ID alignment. This validates lengths only, not GPU fit or model quality.",
+    "elapsed_seconds": 134.4453946892172
   }
 }
 ```

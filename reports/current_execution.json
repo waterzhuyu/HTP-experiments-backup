@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "f2f9a95f928e374a3f1105d16fccfa216f775abd",
+  "git_head": "d8f4b0e1962597af0dfc96ee7318a55cc8b5fff0",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -18,37 +18,26 @@
     "epoch_seconds": 105.3823869843036,
     "lr": 1.002220478354208e-05
   },
-  "chengdu_launcher_pid": 2240266,
   "porto_queue_pid": 1859251,
   "porto_queue": {
-    "status": "prioritized_chengdu_full_corpus",
-    "command": [
-      "uv",
-      "run",
-      "--frozen",
-      "python",
-      "-m",
-      "htp_reproduction.launch_corpus",
-      "--city",
-      "chengdu",
-      "--gpu",
-      "4"
-    ],
-    "checked_unix": 1794541289.6264968
+    "status": "waiting_for_four_idle_gpus",
+    "idle_gpus": [],
+    "checked_unix": 1794542546.7209709,
+    "target": "htp_porto_full_seed42"
   },
-  "notion_record_count": 172,
+  "notion_record_count": 173,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
-  "tests": "Full suite24 passed/1 opt-in CPUAdam test skipped/1 benign fixture warning in7.28s; separate CPUAdam check passed. New global-code statistics plus corpus tests4 passed in4.38s.",
+  "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Full Chengdu corpus currently running on GPU4 after100epoch/checkpoint verification; do not duplicate.",
-    "Queue will next launch actual1.7B2step SFT smoke padded to765 thenPorto100epoch.",
-    "Every terminal run goes to Notion; fullCh RQ is recorded with overallHTP result pending.",
-    "Diagnose anySFT failure using its preserved attempt; retain2epochs/effectivebatch64 for fullSFT.",
-    "FullTEST Table1 checks thenformalH1-H4; seed42only."
+    "Chengdu fullRQ and fullcorpus are complete; do not repeat them. FullTRAIN real context verification passed516534/516534 withzero mismatches,max765.",
+    "All8cards currently occupied by external jobs; queue1859251 waits for4idle,then2step SFT smoke thenPorto100epoch. Do not kill others or force co-location.",
+    "Every terminal run goes to Notion;173unique completed/failed records verified.",
+    "FullSFT still2epochs/effectivebatch64. Diagnose any actualGPU smoke failure usingpreservedattempt.",
+    "Full2city TEST Table1 checks thenformalH1-H4; seed42only."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T03:47:42.062605+00:00",
+  "snapshot_utc": "2026-11-13T04:02:47.424970+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
@@ -61,8 +50,56 @@
   "sft_memory_check": "Queued2step Chengdu smoke pads64 real examples to audited TRAIN max765 withmask0/labels-100 added; sourcecode0769ed7; official fullSFT keeps dynamicpadding.",
   "training_gpu_hours": 11.921151897694088,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 172,
-  "full_corpus_status": "running",
+  "notion_unique_ids": 173,
+  "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
-  "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738"
+  "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+  "full_corpus_counts": {
+    "train": 516534,
+    "validation": 26058,
+    "test": 60288
+  },
+  "full_corpus_gpu_hours": 0.276657151487242,
+  "full_corpus_context_check": {
+    "status": "passed",
+    "analysis_revision": "d8f4b0e1962597af0dfc96ee7318a55cc8b5fff0",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42",
+    "audit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit",
+    "started_utc": "2026-11-13T03:59:18.300199+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.verify_corpus_context --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --audit artifacts/checks/htp_chengdu_full_train_context_audit --output artifacts/corpus/htp_chengdu_full_corpus_seed42/context_check.json",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "RAYON_NUM_THREADS": "4",
+      "TOKENIZERS_PARALLELISM": "true"
+    },
+    "scope": "All real TRAIN contexts and answer lengths, aligned by trip ID; no model fitting, generation, or VAL/TEST-based decisions.",
+    "city": "chengdu",
+    "samples": 516534,
+    "context_mismatches": 0,
+    "target_mismatches": 0,
+    "max_context": 765,
+    "vocabulary_size": 191664,
+    "corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+    "audit_revision": "cbdf631b8836340bfc8190678cd0d6298962543d",
+    "source_sha256": {
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/llm_train_traj.parquet": "89aae0795ecd0d2c876c460b90cd2949773b152339d953b1d23ddaabc94b023e",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit/context_lengths.npz": "d96e3807707f8863ad3ea22c6439f48d6fe3a11c1720261e086fc9fbd3c646d8",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit/run.json": "4f9067441816d6c48f6f4f6447da1534211ed070454d5edf2cf22680448b9937",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/verify_corpus_context.py": "ef25b2745e505ec5424e3b915ede1e838acc2657da93be1f6a6a2b1bb590ce99"
+    },
+    "conclusion": "Every real TRAIN context and answer length equals the audit after trip-ID alignment. This validates lengths only, not GPU fit or model quality.",
+    "elapsed_seconds": 134.4453946892172
+  },
+  "chengdu_rq_launcher_pid_historical_exited": 2240266,
+  "resource_observation": {
+    "observed_at_utc": "2026-11-13T03:52:10.306960+00:00",
+    "resource_observation": "GPU4 was idle at launch and held by this workspace lock. Subsequent nvidia-smi showed external processes on GPU4-7, including concurrent allocation on GPU4. Their processes are not controlled or stopped. Corpus extraction remains live.",
+    "timing_interpretation": "Elapsed/GPU hours describe this observed shared-server run; do not claim isolated throughput. Locks coordinate this workspace only, not other users.",
+    "subsequent_schedule": "SFT and Porto retain four-idle-GPU preflight; do not force co-location on occupied cards."
+  }
 }
