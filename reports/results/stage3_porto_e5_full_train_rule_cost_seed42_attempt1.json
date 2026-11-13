@@ -1,7 +1,7 @@
 {
   "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
   "kind": "stage3_e5_full_train_rule_cost_preparation",
-  "status": "running",
+  "status": "completed",
   "city": "porto",
   "seed": 42,
   "device": "cpu",
@@ -112,10 +112,227 @@
   "actual_budget_matched": false,
   "formal_hypothesis_result": false,
   "source_split_use": "Only full TRAIN samples scanned; VAL/TEST hashes authenticated as source provenance, no metrics/tuning there",
-  "processed_rows": 139264,
+  "processed_rows": 513770,
+  "summary": {
+    "road_only": {
+      "rq_tuples": {
+        "sum": 12847829.0,
+        "mean": 25.00696615216926,
+        "min": 4.0,
+        "max": 91.0,
+        "quantiles": {
+          "0.5": 24.0,
+          "0.9": 36.0,
+          "0.95": 41.0,
+          "0.99": 51.0
+        }
+      },
+      "target_tokens": {
+        "sum": 120777062.0,
+        "mean": 235.08002024252096,
+        "min": 49.0,
+        "max": 751.0,
+        "quantiles": {
+          "0.5": 221.0,
+          "0.9": 345.0,
+          "0.95": 392.0,
+          "0.99": 500.0
+        }
+      },
+      "corpus_tokens_per_km": 48.73649547607784,
+      "target_ratio_to_road_only": 1.0,
+      "trips_equal_road_only": 513770,
+      "added_blocks": 0
+    },
+    "fixed8_road": {
+      "rq_tuples": {
+        "sum": 12952922.0,
+        "mean": 25.211518772991806,
+        "min": 5.0,
+        "max": 91.0,
+        "quantiles": {
+          "0.5": 24.0,
+          "0.9": 37.0,
+          "0.95": 41.0,
+          "0.99": 51.0
+        }
+      },
+      "target_tokens": {
+        "sum": 121302527.0,
+        "mean": 236.10278334663371,
+        "min": 53.0,
+        "max": 751.0,
+        "quantiles": {
+          "0.5": 222.0,
+          "0.9": 347.0,
+          "0.95": 393.0,
+          "0.99": 501.0
+        }
+      },
+      "corpus_tokens_per_km": 48.94853344232127,
+      "target_ratio_to_road_only": 1.004350701956966,
+      "trips_equal_road_only": 431748,
+      "added_blocks": 105093
+    },
+    "rule_gap0s": {
+      "rq_tuples": {
+        "sum": 14599814.0,
+        "mean": 28.417023181579307,
+        "min": 5.0,
+        "max": 106.0,
+        "quantiles": {
+          "0.5": 27.0,
+          "0.9": 41.0,
+          "0.95": 47.0,
+          "0.99": 59.0
+        }
+      },
+      "target_tokens": {
+        "sum": 129536987.0,
+        "mean": 252.13030538957122,
+        "min": 53.0,
+        "max": 828.0,
+        "quantiles": {
+          "0.5": 237.0,
+          "0.9": 368.0,
+          "0.95": 418.0,
+          "0.99": 531.0
+        }
+      },
+      "corpus_tokens_per_km": 52.2713392457771,
+      "target_ratio_to_road_only": 1.07252970766916,
+      "trips_equal_road_only": 40129,
+      "added_blocks": 1751985
+    },
+    "rule_gap15s": {
+      "rq_tuples": {
+        "sum": 14599814.0,
+        "mean": 28.417023181579307,
+        "min": 5.0,
+        "max": 106.0,
+        "quantiles": {
+          "0.5": 27.0,
+          "0.9": 41.0,
+          "0.95": 47.0,
+          "0.99": 59.0
+        }
+      },
+      "target_tokens": {
+        "sum": 129536987.0,
+        "mean": 252.13030538957122,
+        "min": 53.0,
+        "max": 828.0,
+        "quantiles": {
+          "0.5": 237.0,
+          "0.9": 368.0,
+          "0.95": 418.0,
+          "0.99": 531.0
+        }
+      },
+      "corpus_tokens_per_km": 52.2713392457771,
+      "target_ratio_to_road_only": 1.07252970766916,
+      "trips_equal_road_only": 40129,
+      "added_blocks": 1751985
+    },
+    "rule_gap30s": {
+      "rq_tuples": {
+        "sum": 14599814.0,
+        "mean": 28.417023181579307,
+        "min": 5.0,
+        "max": 106.0,
+        "quantiles": {
+          "0.5": 27.0,
+          "0.9": 41.0,
+          "0.95": 47.0,
+          "0.99": 59.0
+        }
+      },
+      "target_tokens": {
+        "sum": 129536987.0,
+        "mean": 252.13030538957122,
+        "min": 53.0,
+        "max": 828.0,
+        "quantiles": {
+          "0.5": 237.0,
+          "0.9": 368.0,
+          "0.95": 418.0,
+          "0.99": 531.0
+        }
+      },
+      "corpus_tokens_per_km": 52.2713392457771,
+      "target_ratio_to_road_only": 1.07252970766916,
+      "trips_equal_road_only": 40129,
+      "added_blocks": 1751985
+    },
+    "rule_gap60s": {
+      "rq_tuples": {
+        "sum": 13267124.0,
+        "mean": 25.823080366701053,
+        "min": 5.0,
+        "max": 93.0,
+        "quantiles": {
+          "0.5": 24.0,
+          "0.9": 37.0,
+          "0.95": 42.0,
+          "0.99": 53.0
+        }
+      },
+      "target_tokens": {
+        "sum": 122873537.0,
+        "mean": 239.16059131517994,
+        "min": 53.0,
+        "max": 761.0,
+        "quantiles": {
+          "0.5": 225.0,
+          "0.9": 351.0,
+          "0.95": 398.0,
+          "0.99": 507.0
+        }
+      },
+      "corpus_tokens_per_km": 49.58247436197929,
+      "target_ratio_to_road_only": 1.0173582215470682,
+      "trips_equal_road_only": 268334,
+      "added_blocks": 419295
+    }
+  },
+  "full_unique_coverage": 513770,
+  "zero_dt_intervals": 0,
+  "zero_distance_trips": 0,
+  "total_observed_points": 22038257,
+  "total_distance_km": 2478164.6858314434,
+  "output_sha256": {
+    "train_layout_costs.npz": "9ffad53427873df756dd57d03c337c23a5f2fcdfb2a98143d3734f37f479dbe8"
+  },
+  "limitation": "Cost/boundary preparation only. Strict refinement increases code count; no fabricated equal-budget improvement, distortion, codebook utilization, E5 gate, learned-boundary release or phase2 winner selection.",
+  "finished_utc": "2026-11-13T22:33:58.133381+00:00",
+  "elapsed_seconds": 587.0160504411906,
   "source_file_count": 11,
-  "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+  "snapshot_utc": "2026-11-13T22:38:34.046500+00:00",
   "notion_url": "https://app.notion.com/p/417c24a261be81f09548ee76eefe1b21",
+  "terminal_verification": {
+    "kind": "stage3_e5_cost_terminal_verification",
+    "status": "passed",
+    "git_revision": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+    "source_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+    "started_utc": "2026-11-13T22:34:40.182238+00:00",
+    "code_sha256": "5cb07aee32e7219713238c8d400b2f088b16626645b8495f588fa20424a1afde",
+    "complete_unique_train_ids": 513770,
+    "all_array_shapes_and_counts_valid": true,
+    "all_saved_statistics_recomputed": true,
+    "all_layouts_share_identical_overhead": true,
+    "accepted_events_equal_added_blocks": true,
+    "formal_e5_result": false,
+    "limitations": "Source/hash/identity and saved-array arithmetic verified. Original per-point boundary choices and every duration are not independently replayed here; no distortion/codebook/generation result.",
+    "city": "porto",
+    "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+    "producer_git": "d21086db888f02fe402ae1b6bdaddda40282e036",
+    "producer_run_sha256": "19111b056f52a26c2c5d31cf3c3453db76eab69916699b5a9d28b6a2598cf33d",
+    "verified_files": 36,
+    "all_source_output_code_sha_equal": true,
+    "finished_utc": "2026-11-13T22:34:45.558108+00:00",
+    "elapsed_seconds": 5.375995147973299
+  },
+  "terminal_sha256": "6d7cbda1739ded5e5c3844fab31bbf06ccf837954ad4b503cdd4ce24c0827c3c",
   "launch": {
     "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
     "pid": 785838,
@@ -145,5 +362,31 @@
     "started_utc": "2026-11-13T22:24:06.184479+00:00",
     "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
     "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_porto_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+  },
+  "terminal_launch": {
+    "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1",
+    "pid": 795044,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.verify_stage3_e5_cost",
+      "--run",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_porto_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1.json"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "git_revision": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+    "started_utc": "2026-11-13T22:34:39.753858+00:00",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_porto_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1.json",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_porto_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1/worker.log"
   }
 }

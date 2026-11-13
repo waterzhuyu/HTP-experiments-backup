@@ -1,7 +1,7 @@
 {
   "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
   "kind": "stage3_e5_full_train_rule_cost_preparation",
-  "status": "running",
+  "status": "completed",
   "city": "chengdu",
   "seed": 42,
   "device": "cpu",
@@ -112,10 +112,227 @@
   "actual_budget_matched": false,
   "formal_hypothesis_result": false,
   "source_split_use": "Only full TRAIN samples scanned; VAL/TEST hashes authenticated as source provenance, no metrics/tuning there",
-  "processed_rows": 114688,
+  "processed_rows": 516534,
+  "summary": {
+    "road_only": {
+      "rq_tuples": {
+        "sum": 10320504.0,
+        "mean": 19.98029945753813,
+        "min": 4.0,
+        "max": 99.0,
+        "quantiles": {
+          "0.5": 17.0,
+          "0.9": 35.0,
+          "0.95": 42.0,
+          "0.99": 55.0
+        }
+      },
+      "target_tokens": {
+        "sum": 82364352.0,
+        "mean": 159.45581897803436,
+        "min": 37.0,
+        "max": 816.0,
+        "quantiles": {
+          "0.5": 137.0,
+          "0.9": 282.0,
+          "0.95": 335.0,
+          "0.99": 440.0
+        }
+      },
+      "corpus_tokens_per_km": 33.58047638966586,
+      "target_ratio_to_road_only": 1.0,
+      "trips_equal_road_only": 516534,
+      "added_blocks": 0
+    },
+    "fixed8_road": {
+      "rq_tuples": {
+        "sum": 10775337.0,
+        "mean": 20.860847495034207,
+        "min": 4.0,
+        "max": 100.0,
+        "quantiles": {
+          "0.5": 18.0,
+          "0.9": 37.0,
+          "0.95": 44.0,
+          "0.99": 57.0
+        }
+      },
+      "target_tokens": {
+        "sum": 84638517.0,
+        "mean": 163.85855916551475,
+        "min": 37.0,
+        "max": 821.0,
+        "quantiles": {
+          "0.5": 140.0,
+          "0.9": 290.0,
+          "0.95": 344.0,
+          "0.99": 450.0
+        }
+      },
+      "corpus_tokens_per_km": 34.50766809620299,
+      "target_ratio_to_road_only": 1.027611034929286,
+      "trips_equal_road_only": 256965,
+      "added_blocks": 454833
+    },
+    "rule_gap0s": {
+      "rq_tuples": {
+        "sum": 13941117.0,
+        "mean": 26.98973736482013,
+        "min": 4.0,
+        "max": 114.0,
+        "quantiles": {
+          "0.5": 23.0,
+          "0.9": 48.0,
+          "0.95": 57.0,
+          "0.99": 74.0
+        }
+      },
+      "target_tokens": {
+        "sum": 100467417.0,
+        "mean": 194.50300851444436,
+        "min": 37.0,
+        "max": 866.0,
+        "quantiles": {
+          "0.5": 166.0,
+          "0.9": 344.0,
+          "0.95": 407.0,
+          "0.99": 531.0
+        }
+      },
+      "corpus_tokens_per_km": 40.96121249760108,
+      "target_ratio_to_road_only": 1.2197924776971474,
+      "trips_equal_road_only": 11154,
+      "added_blocks": 3620613
+    },
+    "rule_gap15s": {
+      "rq_tuples": {
+        "sum": 13924317.0,
+        "mean": 26.957212884340624,
+        "min": 4.0,
+        "max": 114.0,
+        "quantiles": {
+          "0.5": 23.0,
+          "0.9": 48.0,
+          "0.95": 57.0,
+          "0.99": 74.0
+        }
+      },
+      "target_tokens": {
+        "sum": 100383417.0,
+        "mean": 194.34038611204684,
+        "min": 37.0,
+        "max": 866.0,
+        "quantiles": {
+          "0.5": 166.0,
+          "0.9": 344.0,
+          "0.95": 407.0,
+          "0.99": 531.0
+        }
+      },
+      "corpus_tokens_per_km": 40.92696515699514,
+      "target_ratio_to_road_only": 1.2187726190087673,
+      "trips_equal_road_only": 12286,
+      "added_blocks": 3603813
+    },
+    "rule_gap30s": {
+      "rq_tuples": {
+        "sum": 12497484.0,
+        "mean": 24.19489133338754,
+        "min": 4.0,
+        "max": 107.0,
+        "quantiles": {
+          "0.5": 21.0,
+          "0.9": 43.0,
+          "0.95": 51.0,
+          "0.99": 66.0
+        }
+      },
+      "target_tokens": {
+        "sum": 93249252.0,
+        "mean": 180.52877835728142,
+        "min": 37.0,
+        "max": 856.0,
+        "quantiles": {
+          "0.5": 154.0,
+          "0.9": 319.0,
+          "0.95": 378.0,
+          "0.99": 494.0
+        }
+      },
+      "corpus_tokens_per_km": 38.01832017254264,
+      "target_ratio_to_road_only": 1.1321554742517734,
+      "trips_equal_road_only": 32341,
+      "added_blocks": 2176980
+    },
+    "rule_gap60s": {
+      "rq_tuples": {
+        "sum": 11043172.0,
+        "mean": 21.379370961059678,
+        "min": 4.0,
+        "max": 102.0,
+        "quantiles": {
+          "0.5": 18.0,
+          "0.9": 38.0,
+          "0.95": 45.0,
+          "0.99": 58.0
+        }
+      },
+      "target_tokens": {
+        "sum": 85977692.0,
+        "mean": 166.4511764956421,
+        "min": 37.0,
+        "max": 831.0,
+        "quantiles": {
+          "0.5": 143.0,
+          "0.9": 294.0,
+          "0.95": 349.0,
+          "0.99": 456.0
+        }
+      },
+      "corpus_tokens_per_km": 35.053658362345445,
+      "target_ratio_to_road_only": 1.0438701927746605,
+      "trips_equal_road_only": 166096,
+      "added_blocks": 722668
+    }
+  },
+  "full_unique_coverage": 516534,
+  "zero_dt_intervals": 0,
+  "zero_distance_trips": 0,
+  "total_observed_points": 29748714,
+  "total_distance_km": 2452745.1917074947,
+  "output_sha256": {
+    "train_layout_costs.npz": "1522660e4dd75274f4c6ba39c95cd15b97009a14753168dc554ef6906414461b"
+  },
+  "limitation": "Cost/boundary preparation only. Strict refinement increases code count; no fabricated equal-budget improvement, distortion, codebook utilization, E5 gate, learned-boundary release or phase2 winner selection.",
+  "finished_utc": "2026-11-13T22:35:46.744670+00:00",
+  "elapsed_seconds": 695.68081266433,
   "source_file_count": 11,
-  "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+  "snapshot_utc": "2026-11-13T22:38:34.046500+00:00",
   "notion_url": "https://app.notion.com/p/417c24a261be8141934cf2d1a12a2aa6",
+  "terminal_verification": {
+    "kind": "stage3_e5_cost_terminal_verification",
+    "status": "passed",
+    "git_revision": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+    "source_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+    "started_utc": "2026-11-13T22:36:03.312492+00:00",
+    "code_sha256": "5cb07aee32e7219713238c8d400b2f088b16626645b8495f588fa20424a1afde",
+    "complete_unique_train_ids": 516534,
+    "all_array_shapes_and_counts_valid": true,
+    "all_saved_statistics_recomputed": true,
+    "all_layouts_share_identical_overhead": true,
+    "accepted_events_equal_added_blocks": true,
+    "formal_e5_result": false,
+    "limitations": "Source/hash/identity and saved-array arithmetic verified. Original per-point boundary choices and every duration are not independently replayed here; no distortion/codebook/generation result.",
+    "city": "chengdu",
+    "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+    "producer_git": "d21086db888f02fe402ae1b6bdaddda40282e036",
+    "producer_run_sha256": "de6a22840b14b615805db677ff592c409b65696f4b17f07f11170f2578434e0d",
+    "verified_files": 36,
+    "all_source_output_code_sha_equal": true,
+    "finished_utc": "2026-11-13T22:36:10.073103+00:00",
+    "elapsed_seconds": 6.7607407961040735
+  },
+  "terminal_sha256": "c2b7e802e5eadca7cb3a86b63de21e3da87cc8085f07d037b87c462c8065ab08",
   "launch": {
     "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
     "pid": 785837,
@@ -145,5 +362,31 @@
     "started_utc": "2026-11-13T22:24:06.182625+00:00",
     "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
     "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+  },
+  "terminal_launch": {
+    "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1",
+    "pid": 796237,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.verify_stage3_e5_cost",
+      "--run",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1.json"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "git_revision": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+    "started_utc": "2026-11-13T22:36:02.830371+00:00",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1.json",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1_terminal_verification_attempt1/worker.log"
   }
 }
