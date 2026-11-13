@@ -9,9 +9,10 @@ import subprocess
 import time
 
 from .common import ROOT, dump_json, revision
+from .gpu_guard import claim_gpus
 
 
-def main(args):
+def launch_claimed(args):
     revision()
     gpus = [int(x) for x in args.gpus.split(',')]
     if len(set(gpus)) != len(gpus):
@@ -54,6 +55,11 @@ def main(args):
                           launcher_elapsed_seconds=metadata['elapsed_seconds'])
             dump_json(out/'run.json',record)
     raise SystemExit(result.returncode)
+
+
+def main(args):
+    with claim_gpus([int(x) for x in args.gpus.split(',')]):
+        launch_claimed(args)
 
 
 if __name__=='__main__':

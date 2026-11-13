@@ -17,5 +17,12 @@ def test_official_paths_resolve_to_intended_artifacts(tmp_path):
     assert config['per_device_train_batch_size']*config['gradient_accumulation_steps']==16
     assert config['num_train_epochs']==2
     assert config['output_dir']=='stage2_oov_ckpt_5e-4'
+    assert not (source/'data').exists()
+    assert not (source/'stage2_config.yaml').exists()
+    second=prepare_runtime(tmp_path/'runtime_second',source,corpus,microbatch=16,smoke_steps=1)
+    first_dir=Path(result['experiment_work_dir']);second_dir=Path(second['experiment_work_dir'])
+    assert first_dir!=second_dir
+    (first_dir/'saved_adapter_marker').write_text('first experiment')
+    assert not (second_dir/'saved_adapter_marker').exists()
     link_once(source/'data',corpus)
     with pytest.raises(FileExistsError):link_once(source/'data',data)

@@ -131,7 +131,7 @@ def run(args):
         if dist.is_initialized():dist.all_gather(memories,memory)
         else:memories=[memory]
         record['peak_memory_mib_per_rank']=[float(x.item()) for x in memories]
-        adapter=source/resolved['stage2_config']['training_args']['output_dir']/'saved_lora_model'
+        adapter=Path(resolved['experiment_work_dir'])/resolved['stage2_config']['training_args']['output_dir']/'saved_lora_model'
         if rank==0:
             record['adapter']=str(adapter)
             record['adapter_sha256']=sha256(adapter/'adapter_model.safetensors')

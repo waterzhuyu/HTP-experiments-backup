@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from .common import ROOT, dump_json, revision, sha256
+from .gpu_guard import claim_gpus
 
 
 ALLOWED = {
@@ -40,7 +41,7 @@ def build_command(stage, config, gpus, port):
     return command+['--expected-world-size','4']
 
 
-def run(args):
+def launch_claimed(args):
     rev=revision();config_path=Path(args.config).resolve();config=json.loads(config_path.read_text())
     gpus=[int(x) for x in args.gpus.split(',')]
     command=build_command(args.stage,config,gpus,args.port)
@@ -81,6 +82,11 @@ def run(args):
         record.update(status='failed',launcher_error='Child exited zero without a completed run record')
     dump_json(path,record)
     raise SystemExit(result.returncode if result.returncode else (0 if record['status']=='completed' else 1))
+
+
+def run(args):
+    with claim_gpus([int(x) for x in args.gpus.split(',')]):
+        launch_claimed(args)
 
 
 if __name__=='__main__':

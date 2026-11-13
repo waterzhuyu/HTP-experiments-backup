@@ -22,5 +22,5 @@
 | 初始化与冻结模块 | 已训练RQ冻结 | SHA固定；无初始化训练 | 否 |
 | reconstruction/VQ loss | 只评估source loss | 相同，无优化 | 否 |
 | 新增loss与权重 | 无 | 不适用 | 否 |
-| 训练数据与超参数 | 无训练；默认推理batch2048 | 无训练；batch512（CPU smoke4）；FP32；seed42 | 推理batch/设备与路径适配 |
+| 训练数据与超参数 | 无训练；默认推理batch2048 | 无训练；正式batch512，CPU smoke按run配置；FP32；seed42 | 推理batch/设备与路径适配 |
 | 评估对齐与指标 | latent/文本转换 | 加完整trip ID一致、各split SHA/长度统计；非生成指标 | 增加审计 |

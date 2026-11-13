@@ -12,6 +12,12 @@ Qwen3-1.7B从本机官方结构资产加载BF16；来源HF commit未知，逐文
 
 默认每卡16、4卡、accum1、有效batch64，2epoch；AdamW lr5e-4/wd1e-4，linear、warmup0.05、clip1；BF16、非reentrant gradient checkpoint、ZeRO2 CPU optimizer offload。默认按epoch保存、无early stopping、无VAL自动选checkpoint；最终adapter用于生成。若显存迫使microbatch改为16的约数，明确记录accum=16/microbatch并先验证实际归一化；不能把这样的硬件适配称作原配置完全相同。smoke使用显式max_steps与独立输出，不覆盖正式训练。模型、adapter、语料、源文件和uv.lock SHA固定；恢复须新attempt ID且控制字段一致。四卡launcher启动前要求每卡显存≤100MiB且util≤1%，不终止现存进程；各attempt保存精确argv/env/退出码。这个瞬时检查不等于集群调度器的独占预留。
 
+## 输出隔离与GPU互斥
+
+每个SFT experiment使用独立runtime/work/logs/city/exp实体目录，仅将源stage1_config和指定corpus链接进去；不会将整个RQ目录用作可写SFT输出。因此两个smoke/重试或两种配置不会覆盖彼此的adapter、stage2_config或原RQ数据链接。launcher另用workspace内部逐GPU非阻塞flock协调RQ和SFT/生成，锁持有至子进程退出，并在取得锁后再次检查真实显存/利用率。内部锁无法约束其他用户的外部作业，仍不声称机器级独占调度。
+
+真实1.7B GPU smoke预设64条TRAIN、每rank16×4、2次优化、seed42；语料来自2步RQ smoke，使用独立64行CPU转换，不使用先前仅4行语料去冒充64样本有效batch。它验证所见长度的真实硬件链路；全TRAIN最长上下文能否装入显存仍须在完整语料后审核。正式配置保持2epoch全TRAIN，不由smoke替代。
+
 ## 合并与预测
 
 合并按原始base+特殊词扩容+PeftModel加载+merge_and_unload，CPU BF16，所有模块eval。adapter所有文件与base所有已审计文件SHA校验。合并前后用不含真实轨迹的固定合成token串检查实际模型logits差异，并报告BF16舍入偏差；保存后重载logits要求rtol=atol=1e-5、共享权重保持。合并不训练、不选择TEST输出。

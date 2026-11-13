@@ -33,10 +33,15 @@ def prepare_runtime(runtime_root, tokenizer_run, corpus, microbatch=16, smoke_st
         # Never collide with the full SFT adapter path under the same RQ run.
         training['output_dir']='stage2_engineering_smoke'
     (config_dir/'stage2_config.yaml').write_text(yaml.safe_dump(config))
-    link_once(work/'logs'/city/exp,tokenizer_run)
-    link_once(tokenizer_run/'data',corpus)
+    # Each SFT experiment owns its output/config directory. Linking the entire
+    # RQ directory would let a later smoke or retry overwrite an earlier adapter.
+    experiment_work=work/'logs'/city/exp
+    experiment_work.mkdir(parents=True)
+    link_once(experiment_work/'stage1_config.yaml',tokenizer_run/'stage1_config.yaml')
+    link_once(experiment_work/'data',corpus)
     link_once(runtime_root/'traj_dataset',Path(stage1['data_dir']))
     result=dict(work=str(work.resolve()),city=city,exp_name=exp,stage2_config=config,
-        tokenizer_run=str(tokenizer_run),corpus=str(corpus),data_root=stage1['data_dir'])
+        tokenizer_run=str(tokenizer_run),corpus=str(corpus),data_root=stage1['data_dir'],
+        experiment_work_dir=str(experiment_work.resolve()))
     dump_json(runtime_root/'ready.json',result)
     return result
