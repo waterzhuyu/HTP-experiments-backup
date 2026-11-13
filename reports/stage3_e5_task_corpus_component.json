@@ -1,0 +1,76 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 complete given-route/destination task corpus builder and independent all-row terminal verifier",
+  "status": "implemented_tested_no_actual_e5_model_or_production_corpus",
+  "git_revision": "b480d4c69b2cef8010af005725c47934c2d5701a",
+  "updated_utc": "2026-11-13T23:46:39.330Z",
+  "protocol": "docs/stage3_e5_task_corpus_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_task_corpus.py tests/test_stage3_e5_encoding.py tests/test_stage2_task_corpus.py",
+    "passed": 71,
+    "seconds": 43.36,
+    "warnings": "37 upstream nested_tensor configuration warnings",
+    "coverage": "Real original-size CPU RQ plus real Qwen tokenizer; two tasks x road-only/rule-gap0 synthetic three-split writer/terminal; prefix label isolation; exact supervision; 2048+3 tail; corruption rejection even with recomputed output SHA"
+  },
+  "cli_help_verified": [
+    "htp_reproduction.stage3_e5_task_corpus",
+    "htp_reproduction.verify_stage3_e5_task_corpus"
+  ],
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_task_corpus.py",
+    "src/htp_reproduction/stage3_e5_task_source.py",
+    "src/htp_reproduction/verify_stage3_e5_task_corpus.py",
+    "tests/test_stage3_e5_task_corpus.py",
+    "docs/stage3_e5_task_corpus_protocol.md"
+  ],
+  "actual_e5_training_runs": 0,
+  "actual_e5_production_corpora": 0,
+  "actual_e5_production_task_terminal_verifications": 0,
+  "formal_e5_result": false,
+  "stage2_winner_verified": false,
+  "actual_budget_matched": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "Synthetic three-split fixtures substitute complete-model authentication and destination-label reader; they are not actual full-data/100epoch experiments.",
+    "Independent terminal rebuilds every task row and re-tokenizes from original base, but does not recompute encoder codes, GPS boundaries or matching.",
+    "No actual completed E5 model/export/corpus/terminal yet; no LLM weights, fitting, generation or GPS quality execution in production.",
+    "Formal Stage2 selection, fair-rate budget and numeric acceptance criteria remain pending; existing E3 SFT runner cannot directly accept E5 artifacts.",
+    "E5 SFT/generation/evaluation integration and remaining Stage3/4 experiments remain incomplete."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_task_corpus_runtime_snapshot.json",
+  "notion_sync": {
+    "checked_utc": "2026-11-13T23:45:09.034Z",
+    "group_count": 18,
+    "run_count": 23,
+    "unique_ids": 41,
+    "duplicates": [],
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "has_more": [
+      false,
+      false
+    ],
+    "new_run_cards": 0,
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven existing Stage2 queues; E5 task data/terminal implemented but no production corpus; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_task_corpus.py": "ad027ba04a38e58705ef784c1af2fdc571cc20bc7145c9b65d2963b876875bf4",
+    "src/htp_reproduction/stage3_e5_task_source.py": "fa3b9ef3c0650402c62c62bfb357c5823dce6f7564aa1a519e7cf081c7f12835",
+    "src/htp_reproduction/verify_stage3_e5_task_corpus.py": "3607835d7b3663700fdbb23095ce8fedb290c76ee734bf39db943252496ce3c3",
+    "tests/test_stage3_e5_task_corpus.py": "b82704d9830bafde204a71b931c85599535a92134c43cbf1aced05d24b558f81",
+    "docs/stage3_e5_task_corpus_protocol.md": "66ca32fd1593a9ca8c2a77abb63376dc9da5a251d9dcf550c1330186af6eb720"
+  }
+}
