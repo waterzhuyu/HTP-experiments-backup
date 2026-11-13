@@ -1,0 +1,41 @@
+[project]
+name = "htp-full-reproduction"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate==1.11.0",
+    "datasets==3.6.0",
+    "einops==0.8.2",
+    "fastparquet==2024.11.0",
+    "loguru==0.7.3",
+    "numpy==2.2.6",
+    "pandas==2.2.3",
+    "peft==0.17.1",
+    "pyarrow==19.0.1",
+    "pyyaml==6.0.3",
+    "scikit-learn==1.6.1",
+    "scipy==1.15.3",
+    "shapely==2.1.2",
+    "tensorboard==2.20.0",
+    "timm==1.0.22",
+    "torch==2.7.1",
+    "torch-geometric==2.6.1",
+    "torchvision==0.22.1",
+    "tqdm==4.68.4",
+    "transformers==4.57.6",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+]
