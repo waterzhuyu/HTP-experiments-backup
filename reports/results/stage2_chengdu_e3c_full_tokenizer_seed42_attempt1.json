@@ -111,22 +111,22 @@
     "num_roads": 39503,
     "optimizer": {
       "lr": 0.0001,
-      "lr_min": 0.00001,
+      "lr_min": 1e-05,
       "n_epochs": 100,
       "opt": "AdamW",
       "sched": "cos",
       "warmup_epoch": 10,
-      "warmup_lr_init": 0.000001
+      "warmup_lr_init": 1e-06
     },
     "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu",
     "save_per": 1,
     "start_epoch": 0
   },
   "train_normalization": {
-    "mean_dx": 0.000003099768584972282,
-    "mean_dy": 0.000024912682451276268,
-    "std_dx": 0.0000746151093906064,
-    "std_dy": 0.00007737973420323498,
+    "mean_dx": 3.099768584972282e-06,
+    "mean_dy": 2.4912682451276268e-05,
+    "std_dx": 7.46151093906064e-05,
+    "std_dy": 7.737973420323498e-05,
     "mean_percent_dist": 0.0166683812200564,
     "std_percent_dist": 0.01914363693822756
   },
@@ -155,7 +155,7 @@
         0.9,
         0.999
       ],
-      "eps": 1e-8,
+      "eps": 1e-08,
       "weight_decay": 0.01,
       "amsgrad": false,
       "maximize": false,
@@ -167,35 +167,48 @@
     },
     "schedule": {
       "lr": 0.0001,
-      "lr_min": 0.00001,
+      "lr_min": 1e-05,
       "n_epochs": 100,
       "opt": "AdamW",
       "sched": "cos",
       "warmup_epoch": 10,
-      "warmup_lr_init": 0.000001
+      "warmup_lr_init": 1e-06
     },
     "gradient_clipping": null
   },
   "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
   "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
   "expected_optimizer_steps": 25300,
-  "optimizer_steps": 20,
+  "optimizer_steps": 270,
   "progress": {
-    "epoch": 1,
-    "optimizer_steps": 20,
-    "rank_batches_processed": 80,
+    "epoch": 2,
+    "optimizer_steps": 270,
+    "rank_batches_processed": 68,
     "rank_batches_in_epoch": 1009,
-    "unique_trips_in_epoch": 40960,
-    "microbatches_in_epoch": 720,
-    "gradient_norm": 2.4097518920898438,
-    "lr": 0.000001,
-    "loss": 1.9884514901787043,
-    "recon_loss": 1.973013753817671,
-    "quant_loss": 0.015437754917781807,
-    "points": 119159,
-    "blocks": 41422,
+    "unique_trips_in_epoch": 34816,
+    "microbatches_in_epoch": 612,
+    "gradient_norm": 0.7890466451644897,
+    "lr": 1.09e-05,
+    "loss": 1.8075061282142997,
+    "recon_loss": 1.7887871250451037,
+    "quant_loss": 0.01871900215684346,
+    "points": 116997,
+    "blocks": 40763,
     "trips": 2048
   },
-  "gpu_seconds": 142.62120342440903,
-  "peak_allocated_mib": 4509.56640625
+  "gpu_seconds": 1858.1083319112659,
+  "peak_allocated_mib": 4509.56640625,
+  "completed_epochs": 1,
+  "last_epoch": {
+    "epoch": 1,
+    "optimizer_steps": 253,
+    "exact_unique_trips": 516534,
+    "microbatches": 9080,
+    "epoch_seconds": 1741.133182540536,
+    "lr": 1e-06,
+    "loss": 1.924183414928733,
+    "recon_loss": 1.9080961772244536,
+    "quant_loss": 0.0160872380548972
+  },
+  "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1/checkpoints/epoch_001"
 }

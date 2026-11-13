@@ -1,3 +1,7 @@
+## 首epoch已完成并核验（2026-11-14 02:14 Asia/Shanghai）
+
+完整516534条TRAIN恰好一次；253updates、1741.133秒，平均训练loss1.924183（recon1.908096+RQ0.016087）。已进入第2/100epoch。checkpoint167325961字节，SHA `f219771612ccd9a26514e6bb447a05d7dbb494235965116849b69a0739688d9a`；620模型state、613optimizer参数可读取，递归2462个tensor浮点全有限；scheduler及所有RNG状态俱在。详见 `reports/stage2_chengdu_e3c_epoch001_verification.json`。未验证resume，不是H2质量结论。以下启动快照保留为历史。
+
 ## 当前状态：全量训练运行中
 
 本轮ID `stage2_chengdu_e3c_full_tokenizer_seed42_attempt1`；Git `83ecaeb305a7e41c688956775a059730ea76c19e`（训练实现a9d0227，向量化修复f1467a5）。GPU0，uv398396 / worker398399已用真实argv核验；20/25300 optimizer updates，epoch 1/100，已见40960条不重复TRAIN，loss=1.988451，梯度范数=2.409752，峰值allocated 4509.566MiB。该数值是进度快照，不是最终质量指标。
