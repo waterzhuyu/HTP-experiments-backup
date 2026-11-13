@@ -5,9 +5,11 @@ requires-python = ">=3.12"
 dependencies = [
     "accelerate==1.11.0",
     "datasets==3.6.0",
+    "deepspeed==0.17.6",
     "einops==0.8.2",
     "fastparquet==2024.11.0",
     "loguru==0.7.3",
+    "ninja==1.13.0",
     "numpy==2.2.6",
     "pandas==2.2.3",
     "peft==0.17.1",
@@ -39,3 +41,9 @@ testpaths = ["tests"]
 dev = [
     "pytest==8.4.2",
 ]
+
+[tool.uv.extra-build-dependencies]
+deepspeed = [{ requirement = "torch", match-runtime = true }]
+
+[tool.uv.extra-build-variables]
+deepspeed = { DS_BUILD_OPS = "0" }
