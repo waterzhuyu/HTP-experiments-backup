@@ -1,0 +1,48 @@
+{
+  "kind": "unit_component_check",
+  "component": "h1_gps_views_and_pattern_reencoding",
+  "status": "passed",
+  "git_revision": "23d810d63298a9f0dc9f22104b2cf2a22e619a4b",
+  "recorded_utc": "2026-11-13T15:29:05.783959+00:00",
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_views.py tests/test_h1_features.py tests/test_h1_sources.py tests/test_h1_labels.py tests/test_h1_probes.py --junitxml=artifacts/checks/h1_views_component_committed.xml",
+  "result": "107 passed,13 upstream SiLU/nested-tensor optimization warnings in10.55s",
+  "passed": 107,
+  "view_tests": 33,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "seed": 42,
+  "initial_check": {
+    "result": "33 passed,13 warnings in9.11s",
+    "log": "artifacts/checks/h1_views_component_initial.log",
+    "junit": "artifacts/checks/h1_views_component_initial.xml"
+  },
+  "committed_check": {
+    "log": "artifacts/checks/h1_views_component_committed.log",
+    "junit": "artifacts/checks/h1_views_component_committed.xml"
+  },
+  "method": "docs/h1_gps_views.md",
+  "scope": "Synthetic GPS and randomly initialized exact upstream RQVAE only; no real GPS/checkpoint loading, feature extraction, probe or formal H1 run. No new board experiment.",
+  "verification": [
+    "Exact cropped/parity indices with no endpoint repair and original selected times",
+    "FP32 collator inputs and all4codes/3lengthbits equal full upstream encode for same variable-length batch",
+    "Fixed-length held-out suffix GPS/time mutation leaves prefix P identical; full global encoder negative control changes",
+    "Even P invariant to odd-point changes; timestamps excluded from encoder",
+    "Forbidden route/decoder/full-cache path; complete tail batch; model/RNG/grad state unchanged; codebookhit restoration even on exception"
+  ],
+  "limitations": [
+    "Source/checkpoint authentication and full split view loader still needed",
+    "View-local map matching and R/R+P not implemented; no no-leakage claim for full task",
+    "Destination/next-road labels, retrieval, rhythm labels, teachers and formal runner remain",
+    "Two-city stage0/Table1 still incomplete; formal H1-H4 not started"
+  ],
+  "source_sha256": {
+    "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+    "tests/test_h1_views.py": "40c6305a8045676d9dc4c95250f5bd584a42abcc6d7e6ee8d42b833f8dc8fce5",
+    "docs/h1_gps_views.md": "a3dc0de47c9b24ca73b766acabe64e3d537b3938dd6d7d6ef465f3d73f270107",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+    "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+    "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+    "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+    "third_party/htp/dataloader_stage2.py": "85ac6ce4d4ab56a9389c5e73e6e7e7c14a6165949d793586b5cbcce981102a95"
+  }
+}
