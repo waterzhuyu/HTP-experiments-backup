@@ -57,7 +57,8 @@ def launch_claimed(args):
     state={int(parts[0]):tuple(map(int,parts[1:])) for line in raw.splitlines() if (parts:=line.split(','))}
     if any(g not in state or state[g][0]>100 or state[g][1]>1 for g in gpus):
         raise RuntimeError('Requested GPUs not idle: '+str({g:state.get(g) for g in gpus}))
-    overrides=dict(CUDA_VISIBLE_DEVICES=args.gpus,OMP_NUM_THREADS='4',MKL_NUM_THREADS='4',TOKENIZERS_PARALLELISM='false')
+    overrides=dict(CUDA_VISIBLE_DEVICES=args.gpus,OMP_NUM_THREADS='4',MKL_NUM_THREADS='4',TOKENIZERS_PARALLELISM='false',
+                   MAX_JOBS='2',TORCH_EXTENSIONS_DIR=str(ROOT/'artifacts/torch_extensions'))
     metadata=dict(experiment_id=config['experiment_id'],stage=args.stage,attempt=args.attempt,
         git_revision=rev,command=shlex.join(command),environment=overrides,config=config,
         config_path=str(config_path),config_sha256=sha256(config_path),idle_preflight=state,
