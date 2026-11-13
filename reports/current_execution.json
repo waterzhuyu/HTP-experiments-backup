@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "19bb87e54ffb500a5db83331a5d2cb4c75da333e",
+  "git_head": "3da069b7a7bb81ac971dc2a22a2836ea9e9bec78",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -22,7 +22,7 @@
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794547096.177647,
+    "checked_unix": 1794547578.4147027,
     "target": "htp_porto_full_seed42"
   },
   "notion_record_count": 173,
@@ -37,7 +37,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T05:18:44.032461+00:00",
+  "snapshot_utc": "2026-11-13T05:26:27.008101+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
@@ -108,5 +108,23 @@
     "report": "reports/h1_teacher_sources.json",
     "method": "docs/h1_teacher_source_audit.md",
     "finding": "START default vocabulary merges train/eval/test; TrajCL default train cap200000 and independent positional splits. Explicit frozen-split adapters and isolated uv environments required before teachers. No teacher training/probe/weights verified."
+  },
+  "h1_feature_component": {
+    "kind": "unit_component_check",
+    "component": "h1_full_trip_features",
+    "status": "passed",
+    "git_revision": "ad7d2ef5c0c2f6e39eb40aa6e4204532e41e20a3",
+    "recorded_utc": "2026-11-13T05:25:30.184466+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_features.py",
+    "observed_stdout": "18 passed in 5.12s",
+    "passed": 18,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "scope": "Synthetic2trip fixtures only; no real checkpoint/corpus extraction or formalH1 probe.",
+    "method": "docs/h1_full_trip_features.md",
+    "sha256": {
+      "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+      "tests/test_h1_features.py": "868608313558324231383ce919f11281b7d3740795ed6f72a9350927b24422b9"
+    }
   }
 }
