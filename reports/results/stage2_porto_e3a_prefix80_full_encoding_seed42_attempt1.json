@@ -804,5 +804,44 @@
   "training": "None; model entirely frozen; original Qwen tokenizer/LLM not loaded",
   "no_future_inputs": true,
   "reuse_note": "E3-a full native corpus must be reused, not rerun",
-  "snapshot_note": "Running snapshot; no completed full encoding or downstream SFT claim"
+  "snapshot_note": "Running snapshot; no completed full encoding or downstream SFT claim",
+  "latest_phase_verification": {
+    "experiment_id": "stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+    "status": "train_and_validation_complete_checked_test_running",
+    "checked_utc": "2026-11-13T21:43:28.343797+00:00",
+    "split": "train",
+    "rows": 513770,
+    "chunks": 251,
+    "all_chunk_sha_equal": true,
+    "failed_matching_retained": 2868,
+    "encoded": 510902,
+    "elapsed_seconds": 0.8018841650336981,
+    "scope": "All complete TRAIN JSONL SHA and producer row/count aggregates; full ID replay not repeated; no whole-run completion or model quality claim",
+    "validation": {
+      "rows": 24223,
+      "chunks": 12,
+      "all_chunk_sha_equal": true,
+      "failed_matching_retained": 133,
+      "encoded": 24090,
+      "elapsed_seconds": 0.04036181606352329
+    },
+    "latest_checked_utc": "2026-11-13T21:44:16.367669+00:00"
+  },
+  "latest_splits": {
+    "train": {
+      "status": "completed",
+      "expected": 513770,
+      "samples": 513770
+    },
+    "validation": {
+      "status": "completed",
+      "expected": 24223,
+      "samples": 24223
+    },
+    "test": {
+      "status": "running",
+      "expected": 59778,
+      "samples": 12288
+    }
+  }
 }

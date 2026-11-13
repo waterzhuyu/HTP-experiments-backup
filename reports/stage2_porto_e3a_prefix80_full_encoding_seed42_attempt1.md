@@ -1,3 +1,7 @@
+## Phase update 2026-11-14 05:44 +08
+
+Full TRAIN513770 and VAL24223 complete; encoded510902/24090, matching failures2868/133 retained. All 251 TRAIN and 12 VAL JSONL chunk SHA plus aggregate rows verified. Producer full ID coverage authenticated, not independently replayed. TEST continues; whole encoding experiment is still running, not an LLM or H2 result. See `reports/stage2_porto_encoding_phase_check.json`.
+
 # stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1
 
 状态running；既有CPU编码队列自动启动，launcher679371/worker679374，真实argv和首批产物已核验。数据准备/真实编码任务，不是LLM生成或H2结论。完整Porto三分区513770/24223/59778，单seed42。失败匹配保留match_failed。
