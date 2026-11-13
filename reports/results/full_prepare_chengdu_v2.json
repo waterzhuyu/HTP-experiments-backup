@@ -1,0 +1,93 @@
+{
+  "experiment_id": "full_prepare_chengdu_v2",
+  "run": {
+    "experiment_id": "full_prepare_chengdu_v2",
+    "status": "completed",
+    "git_revision": "c153edd91fde4b1ffa6ce37e29a252e9386998be",
+    "city": "chengdu",
+    "split_seed": 20261113,
+    "command": "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/prepare.py --city chengdu --output artifacts/data_v2/chengdu --experiment-id full_prepare_chengdu_v2",
+    "source": "/workspace/guozuyu/htp_data/traj_data/chengdu",
+    "output": "artifacts/data_v2/chengdu",
+    "started_utc": "2026-11-13T00:33:32.497822+00:00",
+    "gpu_hours": 0,
+    "scope": "Full official TRAIN minus 5% user groups; full official TEST. No subsampling.",
+    "source_sha256": {
+      "traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+      "traj_rel_info.parquet": "004bbfc41d1e5dfe6d90b616973d818c92b5877881a9618afac6dbcd9cdde714",
+      "train_index.npy": "fa665ad3172973ffe9c31c4cd65cc577fd9e0d5a4373e0afc49f479018fc38e4",
+      "test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+      "rn/edge_info.csv": "8563096dc9d7a98599c48e95693f59f8e6b4553f7a5e213ffaef0d8dd551f39d",
+      "rn/edge_graph.csv": "b72d8941e45256ea363407a60722d6ec4b28f20b1cfd43a9ec873c0976311402",
+      "road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad",
+      "z_score.json": "826ebc4875f7432beb8c09e7b261792e951465fdc992476c6d7b023ee6813714"
+    },
+    "parquet_engine": "pyarrow (nested-list compatibility fix; upstream fastparquet failed)",
+    "counts": {
+      "train": 516534,
+      "validation": 26058,
+      "test": 60288
+    },
+    "official_train_count": 542592,
+    "held_out_user_count": 672,
+    "users": {
+      "train": 12760,
+      "validation": 672,
+      "test": 11894
+    },
+    "train_validation_user_overlap": 0,
+    "train_test_user_overlap": 11292,
+    "validation_fraction_of_official_train": 0.04802503538570418,
+    "split_caveat": "Official TEST is trip-random and may share users/roads with TRAIN; no held-out-user/road test claim. Validation users are disjoint.",
+    "road_counts": {
+      "train": 29371,
+      "validation": 19969,
+      "test": 22885
+    },
+    "lengths": {
+      "train": {
+        "points_min": 20,
+        "points_max": 200,
+        "points_mean": 57.59294451091313,
+        "route_min": 6,
+        "route_max": 139
+      },
+      "validation": {
+        "points_min": 20,
+        "points_max": 200,
+        "points_mean": 57.117046588379765,
+        "route_min": 6,
+        "route_max": 125
+      },
+      "test": {
+        "points_min": 20,
+        "points_max": 200,
+        "points_mean": 57.64657975053078,
+        "route_min": 6,
+        "route_max": 129
+      }
+    },
+    "output_sha256": {
+      "processed_train_traj.pkl": "c4aaa10b652a5a3402bb4c791116aa5d5c6bbd01c0e91808f87b21bd3c81b501",
+      "train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+      "processed_validation_traj.pkl": "994b3478488f669b2a2b1b5b7006ebc85f15f50ee114c04ad850f82fff64534a",
+      "validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+      "processed_test_traj.pkl": "b15fd3894eb8b2cc927bf39b473b88e2debb3d2c9045921cfc886a6b0b695ca5",
+      "test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+      "z_score.json": "e829ce21f1325abbd40c40548642477d9b5366b54f833ba76a74b604e33c8296"
+    },
+    "normalization": {
+      "mean_dx": 3.099768584972282e-06,
+      "mean_dy": 2.4912682451276268e-05,
+      "std_dx": 7.46151093906064e-05,
+      "std_dy": 7.737973420323498e-05,
+      "mean_percent_dist": 0.0166683812200564,
+      "std_percent_dist": 0.01914363693822756
+    },
+    "train_validation_road_overlap": 19827,
+    "train_test_road_overlap": 22620,
+    "elapsed_seconds": 316.59541548229754
+  },
+  "analysis_revision": "fdac27a84a52114060e8edf233f466a292555fa6",
+  "output": "artifacts/data_v2/chengdu"
+}
