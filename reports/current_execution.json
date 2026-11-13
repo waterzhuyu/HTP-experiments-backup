@@ -2,42 +2,53 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "c0b2004f42003104f54ceb5c75d14a506cbbe63f",
+  "git_head": "f2f9a95f928e374a3f1105d16fccfa216f775abd",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
-  "training_status": "running",
-  "completed_epochs_at_snapshot": 91,
+  "training_status": "completed",
+  "completed_epochs_at_snapshot": 100,
   "last_epoch": {
-    "epoch": 91,
-    "optimizer_steps": 23023,
-    "loss": 0.9137761460344782,
-    "recon_loss": 0.8116404165627928,
-    "quant_loss": 0.10213572895632902,
-    "percent_loss": 0.2078855467790907,
-    "dxy_loss": 0.6037548702107116,
+    "epoch": 100,
+    "optimizer_steps": 25300,
+    "loss": 0.9088239025457103,
+    "recon_loss": 0.8047165623295448,
+    "quant_loss": 0.10410734048120589,
+    "percent_loss": 0.20477465303106743,
+    "dxy_loss": 0.5999419086653254,
     "samples_with_ddp_tail_padding": 518144,
-    "epoch_seconds": 106.19898638501763,
-    "lr": 1.2202456766718093e-05
+    "epoch_seconds": 105.3823869843036,
+    "lr": 1.002220478354208e-05
   },
   "chengdu_launcher_pid": 2240266,
   "porto_queue_pid": 1859251,
   "porto_queue": {
-    "status": "waiting_for_four_idle_gpus",
-    "idle_gpus": [],
-    "checked_unix": 1794540325.9933405,
-    "target": "htp_porto_full_seed42"
+    "status": "prioritized_chengdu_full_corpus",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.launch_corpus",
+      "--city",
+      "chengdu",
+      "--gpu",
+      "4"
+    ],
+    "checked_unix": 1794541289.6264968
   },
-  "notion_record_count": 171,
+  "notion_record_count": 172,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "Full suite24 passed/1 opt-in CPUAdam test skipped/1 benign fixture warning in7.28s; separate CPUAdam check passed. New global-code statistics plus corpus tests4 passed in4.38s.",
   "next_steps": [
-    "Queue now prioritizes completed Chengdu full GPU corpus and2step actual1.7B SFT smoke before Porto100epoch when four GPUs become free.",
-    "Every terminal run must be recorded in Notion. New corpus64 CPU smoke is completed and recorded.",
-    "If SFT smoke fails diagnose its immutable attempt; do not overwrite. Full SFT configs retain2epochs and16x4 effectivebatch64.",
-    "Complete fullTEST Table1 checks before formalH1-H4."
+    "Full Chengdu corpus currently running on GPU4 after100epoch/checkpoint verification; do not duplicate.",
+    "Queue will next launch actual1.7B2step SFT smoke padded to765 thenPorto100epoch.",
+    "Every terminal run goes to Notion; fullCh RQ is recorded with overallHTP result pending.",
+    "Diagnose anySFT failure using its preserved attempt; retain2epochs/effectivebatch64 for fullSFT.",
+    "FullTEST Table1 checks thenformalH1-H4; seed42only."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T03:25:49.047672+00:00",
+  "snapshot_utc": "2026-11-13T03:47:42.062605+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
@@ -47,5 +58,11 @@
   },
   "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending.",
   "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
-  "sft_memory_check": "Queued2step Chengdu smoke pads64 real examples to audited TRAIN max765 withmask0/labels-100 added; sourcecode0769ed7; official fullSFT keeps dynamicpadding."
+  "sft_memory_check": "Queued2step Chengdu smoke pads64 real examples to audited TRAIN max765 withmask0/labels-100 added; sourcecode0769ed7; official fullSFT keeps dynamicpadding.",
+  "training_gpu_hours": 11.921151897694088,
+  "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
+  "notion_unique_ids": 172,
+  "full_corpus_status": "running",
+  "full_corpus_run": "htp_chengdu_full_corpus_seed42",
+  "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738"
 }
