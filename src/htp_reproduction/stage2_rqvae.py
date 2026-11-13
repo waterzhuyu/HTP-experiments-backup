@@ -50,7 +50,14 @@ def _decode_local(decoder, z, lengths, bits, roads, road_mask):
     h = decoder.mid.block2(roads, road_mask, h, padding) * padding
     h = decoder.mid.block1(h, padding)
     for level in reversed(range(decoder.num_resolution)):
-        h, lengths, padding = decoder.up[level].upsample(h, bits[level], lengths)
+        # Per-row odd lengths must be cropped BEFORE the convolution. Upstream
+        # only crops when the batch maximum is odd; shorter rows can otherwise
+        # contribute a duplicated invalid endpoint to a valid convolution.
+        h = F.interpolate(h, scale_factor=2, mode='nearest')
+        lengths = 2 * lengths - bits[level].long()
+        h = h[:, :, :int(lengths.max())]
+        padding = _mask(lengths, h.shape[-1])[:, None]
+        h = decoder.up[level].upsample.conv(F.pad(h * padding, (1, 1))) * padding
         for i in range(decoder.num_res_blocks + 1):
             h = decoder.up[level].block[i](h, padding)
             h = decoder.up[level].attn[i](roads, road_mask, h, padding) * padding
