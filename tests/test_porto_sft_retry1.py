@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -64,6 +65,21 @@ def test_dependency_chain_stops_before_merge_if_full_sft_gate_fails(monkeypatch)
         def cpu(self,*args,**kwargs):pytest.fail('Must not merge failed/incomplete SFT')
     with pytest.raises(ValueError):retry.run(NoCPU())
     assert calls==['preflight']
+
+
+@pytest.mark.parametrize('relevant',[False,True])
+def test_unrelated_system_cwd_does_not_block_but_inaccessible_own_target_does(tmp_path,monkeypatch,relevant):
+    proc=tmp_path/'proc';proc.mkdir();p=proc/'1';p.mkdir()
+    argv=retry.OLD_ID if relevant else '/usr/bin/unrelated_service'
+    (p/'cmdline').write_bytes(('python\0'+argv+'\0').encode())
+    resolve=Path.resolve
+    def inaccessible(self,*args,**kwargs):
+        if self==p/'cwd':raise PermissionError('mock /proc/cwd access restriction')
+        return resolve(self,*args,**kwargs)
+    monkeypatch.setattr(Path,'resolve',inaccessible)
+    if relevant:
+        with pytest.raises(RuntimeError,match='Cannot inspect'):retry.reject_live_old_work(proc)
+    else:retry.reject_live_old_work(proc)
 
 
 def test_reviewed_retry_connects_new_full_sft_to_only_new_downstream_outputs(monkeypatch):

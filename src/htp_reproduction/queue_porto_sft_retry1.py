@@ -4,6 +4,7 @@ This is one explicitly reviewed retry, not an unlimited failure/restart loop.
 The previous RQ/corpus/smoke are reused; full SFT and downstream get new IDs.
 """
 import fcntl
+import os
 from pathlib import Path
 import traceback
 
@@ -31,11 +32,16 @@ def reject_live_old_work(proc_root=Path('/proc')):
         if not proc.name.isdigit(): continue
         try:
             argv=(proc/'cmdline').read_bytes().decode(errors='replace').strip('\0').split('\0')
+            if OLD_ID not in argv and 'htp_reproduction.queue_porto_after_rq' not in argv:
+                continue
             cwd=str((proc/'cwd').resolve())
         except FileNotFoundError:
             continue
         except PermissionError as exc:
-            # Cannot certify absence of unknown work when process access fails.
+            # This launcher never changes UID. Unrelated other-user system
+            # processes do not need their cwd inspected; unknown own work does.
+            if proc.stat().st_uid != os.getuid():
+                continue
             raise RuntimeError('Cannot inspect process; retry needs review') from exc
         if cwd==str(ROOT) or cwd.startswith(str(ROOT)+'/'):
             if OLD_ID in argv or 'htp_reproduction.queue_porto_after_rq' in argv:
