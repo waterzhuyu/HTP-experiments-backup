@@ -1,0 +1,149 @@
+{
+  "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+  "kind": "stage3_e5_full_train_rule_cost_preparation",
+  "status": "running",
+  "city": "chengdu",
+  "seed": 42,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+  "started_utc": "2026-11-13T22:24:11.063887+00:00",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_train_audit.py": "fac3aac0ebfb94010e815f4465e972dbd1b6de0baca2a04e79d82f1607a34a95",
+    "src/htp_reproduction/stage3_e5.py": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
+    "src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
+    "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+    "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+    "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+    "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+    "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+    "configs/stage3_e5_rules.json": "25fe1abe6e3e0017a73acb8df432b47d950f32dad6f6efbd9eda07f30a9dc255"
+  },
+  "command": [
+    "uv",
+    "run",
+    "--frozen",
+    "python",
+    "-m",
+    "htp_reproduction.stage3_e5_train_audit",
+    "--city",
+    "chengdu",
+    "--model",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+    "--output",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1"
+  ],
+  "full_train_population": 516534,
+  "variants": [
+    "road_only",
+    "fixed8_road",
+    "rule_gap0s",
+    "rule_gap15s",
+    "rule_gap30s",
+    "rule_gap60s"
+  ],
+  "rule_config": {
+    "kind": "E5 causal rule boundary preparation",
+    "seed": 42,
+    "scope": "complete TRAIN only; deterministic constants fixed before any new quality result",
+    "speed": "incoming haversine meters / actual positive dt seconds; duplicate time unknown",
+    "rules": {
+      "rule_gap0s": {
+        "stop_speed_mps": 0.5,
+        "speed_jump_mps": 3,
+        "min_block_seconds": 0,
+        "min_closed_points": 2
+      },
+      "rule_gap15s": {
+        "stop_speed_mps": 0.5,
+        "speed_jump_mps": 3,
+        "min_block_seconds": 15,
+        "min_closed_points": 2
+      },
+      "rule_gap30s": {
+        "stop_speed_mps": 0.5,
+        "speed_jump_mps": 3,
+        "min_block_seconds": 30,
+        "min_closed_points": 2
+      },
+      "rule_gap60s": {
+        "stop_speed_mps": 0.5,
+        "speed_jump_mps": 3,
+        "min_block_seconds": 60,
+        "min_closed_points": 2
+      }
+    },
+    "baseline": [
+      "road_only",
+      "fixed8_road"
+    ],
+    "formal_training_release": false,
+    "learned_boundary_release": false,
+    "matching": "full_native only in this audit; prefix tasks must independently rematch the cropped raw view",
+    "budget": "No matching claimed. Fixed same RQ alphabet/duration grammar. Each accepted refinement adds exactly5 target tokens; no dropping/padding or repeated generation to fake equality.",
+    "notes": "This audits a preregistered refractory grid, not an optimized configuration or pilot. Final paired training and fair-rate protocol await phase2 selection."
+  },
+  "full_train_only": true,
+  "cache_sha256": {
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/run.json": "6f8604d3e07ed3d667a44fe395776c277ab863bb958252c2fb7a1638f1969178",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/offsets.npy": "bb1cdf65669f98b2e3734cf23a9c5828940717dbb143b6c6b5e987e22274e4cb",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/earliest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/latest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/ambiguous.npy": "34b8ee6c5fea7bd7730a7d242be412558f3fbbecd929d9dc673a2c8b8db3e345",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/route_sha256.npy": "493cd625335d2001c9b2c51384b7ce04ecd176e8d2f0d3eb22691a0112f6fb33"
+  },
+  "tokenizer_sha256": {
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "/workspace/guozuyu/htp_models/Qwen3-1.7B/config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+  },
+  "alphabet_adjacency_verified": 40024,
+  "token_formula": "3 + 2*road_occurrences + empty_roads + 5*nonempty_blocks; includes traj/end/EOS, every atomic RQ code and duration",
+  "point_count_policy": "All observations retained; no minimum-size trip filter; zero-dt speed unknown and retained",
+  "geometry": "Original observed native lon/lat, haversine radius6371008.8m; actual timestamp seconds",
+  "time_policy": "Point i owns incoming interval, point0 owns zero; cuts use only observations<=i",
+  "model_execution": "none; no RQ/LLM forward, loss, optimizer, reconstruction or learned-boundary fitting",
+  "actual_budget_matched": false,
+  "formal_hypothesis_result": false,
+  "source_split_use": "Only full TRAIN samples scanned; VAL/TEST hashes authenticated as source provenance, no metrics/tuning there",
+  "processed_rows": 114688,
+  "source_file_count": 11,
+  "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+  "notion_url": "https://app.notion.com/p/417c24a261be8141934cf2d1a12a2aa6",
+  "launch": {
+    "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+    "pid": 785837,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.stage3_e5_train_audit",
+      "--city",
+      "chengdu",
+      "--model",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "TOKENIZERS_PARALLELISM": "false"
+    },
+    "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+    "started_utc": "2026-11-13T22:24:06.182625+00:00",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+  }
+}

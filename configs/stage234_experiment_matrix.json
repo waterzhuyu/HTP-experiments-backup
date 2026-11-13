@@ -226,14 +226,100 @@
       "acceptance": "原文未给数值门槛；正式开跑前冻结主指标和规则优于基线的判据",
       "dependencies": "阶段二配置固定；TRAIN/VAL规则阈值冻结",
       "variants": "规则细切；有条件学习式边界",
-      "status": "planned_not_implemented",
+      "status": "causal_rules_implemented_full_train_cost_preparations_running",
       "notion": {
         "id": "417c24a2-61be-81e9-b1ca-f54481cf0df4",
         "url": "https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4?pvs=204",
         "name": "E5 切分",
         "experiment_id": "plan_s3_e5_20261114",
         "stage": "阶段三｜逐个加模块"
-      }
+      },
+      "implementation_evidence": {
+        "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+        "report": "reports/stage3_e5_component.json",
+        "tests_passed": 43,
+        "formal_e5_result": false,
+        "formal_training_release": false,
+        "learned_boundary_release": false
+      },
+      "cost_preparations": [
+        {
+          "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+          "status": "running",
+          "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+          "processed_rows": 114688,
+          "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+          "notion_url": "https://app.notion.com/p/417c24a261be8141934cf2d1a12a2aa6",
+          "launch": {
+            "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+            "pid": 785837,
+            "command": [
+              "uv",
+              "run",
+              "--frozen",
+              "python",
+              "-m",
+              "htp_reproduction.stage3_e5_train_audit",
+              "--city",
+              "chengdu",
+              "--model",
+              "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+              "--output",
+              "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1"
+            ],
+            "environment": {
+              "CUDA_VISIBLE_DEVICES": "",
+              "OMP_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "RAYON_NUM_THREADS": "1",
+              "TOKENIZERS_PARALLELISM": "false"
+            },
+            "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+            "started_utc": "2026-11-13T22:24:06.182625+00:00",
+            "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+            "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+          }
+        },
+        {
+          "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+          "status": "running",
+          "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+          "processed_rows": 139264,
+          "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+          "notion_url": "https://app.notion.com/p/417c24a261be81f09548ee76eefe1b21",
+          "launch": {
+            "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+            "pid": 785838,
+            "command": [
+              "uv",
+              "run",
+              "--frozen",
+              "python",
+              "-m",
+              "htp_reproduction.stage3_e5_train_audit",
+              "--city",
+              "porto",
+              "--model",
+              "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+              "--output",
+              "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1"
+            ],
+            "environment": {
+              "CUDA_VISIBLE_DEVICES": "",
+              "OMP_NUM_THREADS": "1",
+              "MKL_NUM_THREADS": "1",
+              "OPENBLAS_NUM_THREADS": "1",
+              "RAYON_NUM_THREADS": "1",
+              "TOKENIZERS_PARALLELISM": "false"
+            },
+            "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+            "started_utc": "2026-11-13T22:24:06.184479+00:00",
+            "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+            "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_porto_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+          }
+        }
+      ]
     },
     {
       "order": 5,

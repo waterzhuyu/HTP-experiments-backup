@@ -1,0 +1,137 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "Stage3 E5 causal rule segmentation, unchanged-target collator, multiple duration-tuple grammar and full TRAIN cost audit",
+  "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+  "status": "implemented_tested_full_train_preparations_running",
+  "updated_utc": "2026-11-13T22:27:01.336Z",
+  "protocol": "docs/stage3_e5_rule_protocol.md",
+  "config": "configs/stage3_e5_rules.json",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5.py tests/test_stage2_native_data.py tests/test_stage2_codec.py",
+    "passed": 43,
+    "seconds": 5.34
+  },
+  "full_data": true,
+  "seed": 42,
+  "actual_budget_matched": false,
+  "formal_e5_result": false,
+  "learned_boundaries_released": false,
+  "formal_training_released": false,
+  "limitations": [
+    "Stage2 winning configuration and all formal Stage3 metrics/gates still require freezing before training.",
+    "Strict refinement adds five target tokens per additional tuple; no equal-budget quality claim from unmatched rates.",
+    "CPU preparation does not measure reconstruction/codebook use or perform model training.",
+    "E5 generated GPS/full task integration remains incomplete."
+  ],
+  "actual_runs": [
+    "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+    "stage3_porto_e5_full_train_rule_cost_seed42_attempt1"
+  ],
+  "notion_sync": {
+    "group": "417c24a261be81e9b1caf54481cf0df4",
+    "run_pages": [
+      "417c24a261be8141934cf2d1a12a2aa6",
+      "417c24a261be81f09548ee76eefe1b21"
+    ],
+    "board_unique_ids": 39,
+    "notion_parser_warnings": "Literal angle-bracket tags corrected in three pages; updates returned without warnings."
+  },
+  "source_files": [
+    "src/htp_reproduction/stage3_e5.py",
+    "tests/test_stage3_e5.py",
+    "src/htp_reproduction/stage3_e5_train_audit.py",
+    "configs/stage3_e5_rules.json",
+    "docs/stage3_e5_rule_protocol.md"
+  ],
+  "next_actions": [
+    "Verify both full TRAIN cost runs from actual workers/output when terminal; add metrics to existing cards.",
+    "Continue E5 generated support and fair-rate paired evaluation integration without editing pinned running source.",
+    "Continue seven existing Stage2 queues; preserve full frozen data and seed42; no old reproduction restart."
+  ],
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5.py": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
+    "tests/test_stage3_e5.py": "5f8d2e2324a36182d7775858dcc172ec5ed9b0ea386678e8af4fccf5a2cab0e7",
+    "src/htp_reproduction/stage3_e5_train_audit.py": "fac3aac0ebfb94010e815f4465e972dbd1b6de0baca2a04e79d82f1607a34a95",
+    "configs/stage3_e5_rules.json": "25fe1abe6e3e0017a73acb8df432b47d950f32dad6f6efbd9eda07f30a9dc255",
+    "docs/stage3_e5_rule_protocol.md": "a09800ee1497735521bc76c51af68072bf445f733ba67ed1fd430ec1e1b2e72c"
+  },
+  "actual_run_snapshots": [
+    {
+      "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+      "status": "running",
+      "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+      "processed_rows": 114688,
+      "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+      "notion_url": "https://app.notion.com/p/417c24a261be8141934cf2d1a12a2aa6",
+      "launch": {
+        "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+        "pid": 785837,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.stage3_e5_train_audit",
+          "--city",
+          "chengdu",
+          "--model",
+          "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+          "--output",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1"
+        ],
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "RAYON_NUM_THREADS": "1",
+          "TOKENIZERS_PARALLELISM": "false"
+        },
+        "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+        "started_utc": "2026-11-13T22:24:06.182625+00:00",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+      }
+    },
+    {
+      "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+      "status": "running",
+      "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+      "processed_rows": 139264,
+      "snapshot_utc": "2026-11-13T22:27:02.336122+00:00",
+      "notion_url": "https://app.notion.com/p/417c24a261be81f09548ee76eefe1b21",
+      "launch": {
+        "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+        "pid": 785838,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.stage3_e5_train_audit",
+          "--city",
+          "porto",
+          "--model",
+          "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+          "--output",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1"
+        ],
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "",
+          "OMP_NUM_THREADS": "1",
+          "MKL_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1",
+          "RAYON_NUM_THREADS": "1",
+          "TOKENIZERS_PARALLELISM": "false"
+        },
+        "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
+        "started_utc": "2026-11-13T22:24:06.184479+00:00",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_preparation/stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage3_porto_e5_full_train_rule_cost_seed42_attempt1/worker.log"
+      }
+    }
+  ],
+  "runtime_snapshot": "reports/stage3_e5_runtime_snapshot.json"
+}
