@@ -1,0 +1,220 @@
+{
+  "experiment_id": "htp_chengdu_full_validation_reconstruction_cpu_seed42",
+  "run": {
+    "experiment_id": "htp_chengdu_full_validation_reconstruction_cpu_seed42",
+    "kind": "official_validation_reconstruction_diagnostic",
+    "status": "completed",
+    "phase": "completed",
+    "git_revision": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "seed": 42,
+    "batch_size": 64,
+    "threads": 8,
+    "split": "validation",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": "8"
+    },
+    "started_utc": "2026-11-13T07:56:51.989722+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.validation_reconstruction --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42 --experiment-id htp_chengdu_full_validation_reconstruction_cpu_seed42 --batch-size 64 --threads 8",
+    "city": "chengdu",
+    "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42",
+    "tokenizer_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+    "requested_samples": 26058,
+    "source_training_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+    "source_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+    "rq_checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+    "data_sha256": {
+      "processed_validation_traj.pkl": "994b3478488f669b2a2b1b5b7006ebc85f15f50ee114c04ad850f82fff64534a",
+      "validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+      "z_score.json": "e829ce21f1325abbd40c40548642477d9b5366b54f833ba76a74b604e33c8296",
+      "traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+      "rn/edge_info.csv": "8563096dc9d7a98599c48e95693f59f8e6b4553f7a5e213ffaef0d8dd551f39d",
+      "road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad",
+      "corpus_validation": "a63e02800f0cb02a1ea2e174632cf9a4921b4984f9fc845b46fe241ca193d858"
+    },
+    "config": {
+      "RQ_quant": {
+        "base_vocab_size": 256,
+        "beta": 0.25,
+        "d_model": 64,
+        "decay": 0.99,
+        "n_codebooks": 4,
+        "vocab_multi": [
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "Unet": {
+        "ch_multi": [
+          1,
+          2,
+          2,
+          4
+        ],
+        "coords_in_chs": 2,
+        "hidden_chs": 64,
+        "nheads": 2,
+        "num_res_blocks": 2,
+        "out_chs": 2,
+        "road_dim": 128,
+        "road_layers": 4,
+        "tlayers": 2
+      },
+      "args_settings": {
+        "city": "chengdu",
+        "exp_name": "htp_chengdu_full_seed42",
+        "seed": 42
+      },
+      "batch_size": 512,
+      "city": "chengdu",
+      "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+      "dropout": 0.1,
+      "mbr": {
+        "max_lat": 30.79,
+        "max_lon": 104.21,
+        "min_lat": 30.56,
+        "min_lon": 103.92
+      },
+      "num_roads": 39503,
+      "optimizer": {
+        "lr": 0.0001,
+        "lr_min": 1e-05,
+        "n_epochs": 100,
+        "opt": "AdamW",
+        "sched": "cos",
+        "warmup_epoch": 10,
+        "warmup_lr_init": 1e-06
+      },
+      "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu",
+      "save_per": 1,
+      "start_epoch": 0
+    },
+    "normalization": {
+      "mean_dx": 3.099768584972282e-06,
+      "mean_dy": 2.4912682451276268e-05,
+      "std_dx": 7.46151093906064e-05,
+      "std_dy": 7.737973420323498e-05,
+      "mean_percent_dist": 0.0166683812200564,
+      "std_percent_dist": 0.01914363693822756
+    },
+    "source_sha256": {
+      "src/htp_reproduction/validation_reconstruction.py": "5c7d7aee932550b592f7e944c447bc4ac992c9453f16aef595246dc0d556f8c8",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "src/htp_reproduction/decode.py": "0f6df0c71953426d86c4cc1c150eb3257442e2f504212e2cc818b78f4fc871d7",
+      "src/htp_reproduction/generation_schema.py": "237c184975162af082e3d9a5bfc57825a8fb4dea8ef69f593f2b8a1b2f5960d1",
+      "src/htp_reproduction/oracle_full.py": "56a25dca05de41139876fa8924b5c14a316dc906479d95811c3e421a8f1b40e4",
+      "third_party/htp/stage3_traj_generation.py": "20a3a702e667b1ca0255958af99ef9cce3ef0d827f4cc0c2878d9c469face53d"
+    },
+    "target_predictions_sha256": "fb3a4cb41824ecadfa4e8a8f4c16762193feb3a8d814721bf38aa4272a00218f",
+    "standardized_target_errors": {
+      "percent_mse": 0.21212104328102663,
+      "dxy_mse": 0.6657953017480686,
+      "definition": "Global valid-point MSE; dxy averages both coordinates. No padding. Not mean per-trip training batch loss."
+    },
+    "variants": {
+      "true_percent_true_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 2.1909377686276221e-07,
+        "point_rmse_m": 1.3771244777037875e-05,
+        "point_quantiles_m": {
+          "0.5": 0.0,
+          "0.9": 0.0,
+          "0.95": 0.0,
+          "0.99": 0.0,
+          "1": 0.003077220775429807
+        },
+        "equal_trip_mean_m": 2.1687347388299946e-07,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "pred_percent_pred_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 156.37004148320779,
+        "point_rmse_m": 252.9905351832407,
+        "point_quantiles_m": {
+          "0.5": 93.91412322668207,
+          "0.9": 356.857546733591,
+          "0.95": 509.56588767187935,
+          "0.99": 974.1097739549228,
+          "1": 4134.434705536208
+        },
+        "equal_trip_mean_m": 121.23002902326589,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "pred_percent_true_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 155.85466772346624,
+        "point_rmse_m": 252.94460457075186,
+        "point_quantiles_m": {
+          "0.5": 93.72238654727613,
+          "0.9": 356.99923121000654,
+          "0.95": 509.70254482432574,
+          "0.99": 973.7810361218138,
+          "1": 4131.957304633987
+        },
+        "equal_trip_mean_m": 120.61764495193295,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "true_percent_pred_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 5.938590895105991,
+        "point_rmse_m": 9.130353408463703,
+        "point_quantiles_m": {
+          "0.5": 4.0834688521216265,
+          "0.9": 12.483808177620002,
+          "0.95": 17.168769994929157,
+          "0.99": 31.47627421409679,
+          "1": 403.3242011178052
+        },
+        "equal_trip_mean_m": 6.051136585312189,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      }
+    },
+    "conclusion": "FullVAL frozen-model diagnostic only. True-target substitutions are oracle counterfactuals, not a new predictor or independent longitudinal/lateral decomposition. No training, TEST tuning, LLM generation, Table1 gate or H1-H4 conclusion.",
+    "elapsed_seconds": 444.9802315123379
+  },
+  "analysis_revision": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
+  "output": "artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42",
+  "launch": {
+    "experiment_id": "htp_chengdu_full_validation_reconstruction_cpu_seed42",
+    "git_revision": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
+    "pid": 4042409,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.validation_reconstruction",
+      "--corpus",
+      "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42",
+      "--experiment-id",
+      "htp_chengdu_full_validation_reconstruction_cpu_seed42",
+      "--batch-size",
+      "64",
+      "--threads",
+      "8"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "8",
+      "MKL_NUM_THREADS": "8"
+    },
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_chengdu_full_validation_reconstruction_cpu_seed42.log",
+    "started_utc": "2026-11-13T07:56:46.234234+00:00",
+    "validation_tests": "7 passed in43.99s; tests/test_validation_reconstruction.py tests/test_oracle_full.py tests/test_decode.py"
+  },
+  "launcher_attempts": []
+}

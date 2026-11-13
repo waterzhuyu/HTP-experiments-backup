@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "afcec0d06d301bff49cf203ef54f708bc08f87ae",
+  "git_head": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -25,19 +25,19 @@
     "checked_unix": 1794556198.8700912,
     "target": "htp_porto_full_seed42"
   },
-  "notion_record_count": 174,
+  "notion_record_count": 175,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
     "One idle GPU triggers2stepSFT smoke thenfull2epoch/16142updateSFT; independentdownstream queue verifiesbudget thenCPUmerge,oneGPUfullTESTgenerate,CPUdecode/evaluate. No modelrun yet.",
     "Porto full100epoch RQ waits4idle independently; can overlapChengdu1GPU if5idle.",
-    "Chengdu RQ/fullcorpus/fullTESToracle completed,do not repeat.174uniqueNotion IDs verified.",
+    "Chengdu RQ/fullcorpus/fullTESToracle/fullVAL4variantdiagnosticcompleted;do not repeat.175uniqueNotion IDs verified.",
     "Full2city SFT/generation/Table1 thenformalH1-H4;seed42only.",
     "Investigate reconstruction error onlywithTRAIN/VAL; fullTESToracle diagnostics do not prove generation or hypothesis quality."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T07:50:14.261488+00:00",
+  "snapshot_utc": "2026-11-13T08:10:40.956762+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -87,7 +87,7 @@
   "sft_memory_check": "One-GPU real1.7B smoke awaits one idle card: microbatch2,accum32,global64,2updates,64real rows padded765. FullSFT2epochs on516534TRAIN uses dynamicpadding; actualDeepSpeed GPU fit untested.",
   "training_gpu_hours": 11.921151897694088,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 174,
+  "notion_unique_ids": 175,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -251,8 +251,85 @@
   },
   "continuation_audit": {
     "previous_turn": "progress: fullTESToraclecompleted andarchived,oneGPU SFTimplementedandqueued,Notion174verified",
-    "this_turn": "progress: fullsingleGPUgeneration andCPUdownstreamchain implemented,tested30checks,committedandqueued;livePIDs verified",
+    "this_turn": "progress: fullVAL4variant diagnostic implemented,7tests passed,committed e02da3f,executed26058tripsCPU,archived andNotion175verified. All GPUqueues stilllive and0idle.",
     "resource_condition": "0idleGPU;noexperimentrestarted,nootherjobinterrupted",
     "completion": "ChengduSFT/TESTgeneration,Porto100epochRQ anddownstream,formalH1-H4 remainincomplete"
+  },
+  "validation_reconstruction": {
+    "status": "completed",
+    "git_revision": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42",
+    "samples": 26058,
+    "elapsed_seconds": 444.9802315123379,
+    "gpu_hours": 0,
+    "variants": {
+      "true_percent_true_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 2.1909377686276221e-07,
+        "point_rmse_m": 1.3771244777037875e-05,
+        "point_quantiles_m": {
+          "0.5": 0.0,
+          "0.9": 0.0,
+          "0.95": 0.0,
+          "0.99": 0.0,
+          "1": 0.003077220775429807
+        },
+        "equal_trip_mean_m": 2.1687347388299946e-07,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "pred_percent_pred_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 156.37004148320779,
+        "point_rmse_m": 252.9905351832407,
+        "point_quantiles_m": {
+          "0.5": 93.91412322668207,
+          "0.9": 356.857546733591,
+          "0.95": 509.56588767187935,
+          "0.99": 974.1097739549228,
+          "1": 4134.434705536208
+        },
+        "equal_trip_mean_m": 121.23002902326589,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "pred_percent_true_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 155.85466772346624,
+        "point_rmse_m": 252.94460457075186,
+        "point_quantiles_m": {
+          "0.5": 93.72238654727613,
+          "0.9": 356.99923121000654,
+          "0.95": 509.70254482432574,
+          "0.99": 973.7810361218138,
+          "1": 4131.957304633987
+        },
+        "equal_trip_mean_m": 120.61764495193295,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "true_percent_pred_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 5.938590895105991,
+        "point_rmse_m": 9.130353408463703,
+        "point_quantiles_m": {
+          "0.5": 4.0834688521216265,
+          "0.9": 12.483808177620002,
+          "0.95": 17.168769994929157,
+          "0.99": 31.47627421409679,
+          "1": 403.3242011178052
+        },
+        "equal_trip_mean_m": 6.051136585312189,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      }
+    },
+    "standardized_target_errors": {
+      "percent_mse": 0.21212104328102663,
+      "dxy_mse": 0.6657953017480686,
+      "definition": "Global valid-point MSE; dxy averages both coordinates. No padding. Not mean per-trip training batch loss."
+    },
+    "notion_url": "https://app.notion.com/p/417c24a261be812d99e3cc2d56822b94",
+    "finding": "True-target roundtrip nearzero(max3.08mm); fullprediction156.37m,predpercent/truedxy155.85m,truepercent/preddxy5.94m. Prioritizepercentdiagnosis; notorthogonal decomposition,noTESTtuning,newpredictororH1claim."
   }
 }
