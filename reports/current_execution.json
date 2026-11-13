@@ -417,16 +417,9 @@
   ],
   "periodic_monitor": {
     "id": "4090s-gpu",
-    "name": "4090s GPU 与轨迹实验监控",
-    "kind": "heartbeat",
     "status": "ACTIVE",
     "interval_minutes": 15,
-    "target_thread_id": "01a1d10f-5e99-7d11-8d39-a8997516749f",
-    "recorded_utc": "2026-11-13T08:51:52.071607+00:00",
-    "scope": "Inspect actualGPU/queue/process state,advance authorized experiments and synchronize terminalresults toNotion withoutduplicates;quiet when unchanged.",
-    "queue_poll_seconds": 30,
-    "resource_blocked_does_not_disable_monitor": true,
-    "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
+    "scope": "current seven stage2 queues and original stage3/4 implementation; notify only meaningful changes"
   },
   "execution_status": "stage2_full_tokenizer_and_prefix_export_running_seven_queues_active",
   "porto_training_status": "completed",
@@ -8002,7 +7995,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage2_validation_runtime_snapshot.json",
-  "updated_utc": "2026-11-13T22:16:00.681368+00:00",
+  "updated_utc": "2026-11-13T22:17:27.901882+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -8184,6 +8177,13 @@
       "board_unique_ids": 37,
       "new_run_cards": 1,
       "updated_utc": "2026-11-13T22:16:00.681368+00:00"
+    },
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15,
+      "updated_scope": "seven actual queues; full VAL only; Porto destination verification and CPU preflight complete; 37 unique Notion IDs",
+      "updated_utc": "2026-11-13T22:17:27.901882+00:00"
     }
   },
   "historical_sections_note": "Legacy reproduction and earlier stage2 component snapshots are historical; latest_runtime_snapshot/current live_queue_handles and latest component supersede stale process/status fields."
