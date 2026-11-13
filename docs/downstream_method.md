@@ -14,6 +14,8 @@ Qwen3-1.7B从本机官方结构资产加载BF16；来源HF commit未知，逐文
 
 ## 输出隔离与GPU互斥
 
+CPUAdam环境预检首次因系统CUDA缺少可供链接的libcurand失败（c45af34，0次优化）；c6483f2新增仅位于artifacts的libcurand.so符号链接，指向uv.lock已经安装的nvidia-curand-cu12/libcurand.so.10，并在SFT launcher记录LIBRARY_PATH/LD_LIBRARY_PATH、源文件SHA。未修改系统CUDA、wheel或uv.lock。JIT缓存隔离在artifacts/torch_extensions，MAX_JOBS=2。系统nvcc12.4、torch2.7.1+cu126的版本组合由当前DeepSpeed接受；CPU257维参数连续3次更新与Torch AdamW比较rtol3e-6/atol1e-7通过，CUDA分配0，11.44秒。该环境单测不代替真实四卡ZeRO2训练，也不是研究实验；两次日志和JUnit均保留。
+
 每个SFT experiment使用独立runtime/work/logs/city/exp实体目录，仅将源stage1_config和指定corpus链接进去；不会将整个RQ目录用作可写SFT输出。因此两个smoke/重试或两种配置不会覆盖彼此的adapter、stage2_config或原RQ数据链接。launcher另用workspace内部逐GPU非阻塞flock协调RQ和SFT/生成，锁持有至子进程退出，并在取得锁后再次检查真实显存/利用率。内部锁无法约束其他用户的外部作业，仍不声称机器级独占调度。
 
 真实1.7B GPU smoke预设64条TRAIN、每rank16×4、2次优化、seed42；语料来自2步RQ smoke，使用独立64行CPU转换，不使用先前仅4行语料去冒充64样本有效batch。它验证所见长度的真实硬件链路；全TRAIN最长上下文能否装入显存仍须在完整语料后审核。正式配置保持2epoch全TRAIN，不由smoke替代。

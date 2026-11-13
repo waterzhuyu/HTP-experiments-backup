@@ -1,0 +1,61 @@
+{
+  "check_type": "environment_unit_test_not_scientific_experiment",
+  "check_id": "cpu_adam_preflight",
+  "attempts": [
+    {
+      "revision": "c45af34",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/cpu_adam_preflight.log",
+      "log_sha256": "280cfcbd4284541d72eb791593615a2608518b85a7fe5a08120af26be5524936",
+      "junit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/cpu_adam_junit.xml",
+      "test_summary": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "1",
+        "time": "40.670",
+        "timestamp": "2026-11-13T10:59:42.341324+08:00",
+        "hostname": "sc-null"
+      }
+    },
+    {
+      "revision": "c6483f2",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/cpu_adam_preflight_v2.log",
+      "log_sha256": "efc18059d0c268884869dad535ee9baeae36b98ae50fadb4431dbb6d66868194",
+      "junit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/cpu_adam_v2_junit.xml",
+      "test_summary": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "11.440",
+        "timestamp": "2026-11-13T11:01:40.600098+08:00",
+        "hostname": "sc-null"
+      }
+    }
+  ],
+  "versions": {
+    "torch": "2.7.1",
+    "deepspeed": "0.17.6",
+    "nvidia-curand-cu12": "10.3.7.77",
+    "ninja": "1.13.0"
+  },
+  "system_nvcc": "12.4.131",
+  "compatibility": {
+    "git_revision": "c6483f227cf680161d5059847dd85aa031c682cd",
+    "environment_overrides": {
+      "LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link",
+      "LD_LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib"
+    },
+    "library": {
+      "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib/libcurand.so.10",
+      "source_sha256": "12411c1e921cd3cac4e0d2f58024a3e6bbb7cea584d5cd768ad908ec762c5545",
+      "compiler_link": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link/libcurand.so",
+      "reason": "System CUDA lacks unversioned libcurand. Link to existing uv-locked nvidia-curand-cu12 wheel; do not install or modify packages."
+    }
+  },
+  "scope": "257 CPU FP32 parameters,3 deterministic AdamW steps match PyTorch at rtol3e-6/atol1e-7;0 CUDA tensor bytes allocated. First attempt failed at link before optimization. No real1.7B/ZeRO2 GPU training yet.",
+  "canonical_env_unchanged": true,
+  "uv_lock_sha256": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+}
