@@ -1,0 +1,380 @@
+{
+  "scope": "Direct Notion stages2/3/4 per user on2026-11-14; no independent HTP reproduction or H1 prerequisite",
+  "seed": 42,
+  "full_data": true,
+  "official_partitions": {
+    "chengdu": {
+      "train": 516534,
+      "validation": 26058,
+      "test": 60288
+    },
+    "porto": {
+      "train": 513770,
+      "validation": 24223,
+      "test": 59778
+    }
+  },
+  "old_pilots": "Historical only; no formal result migration",
+  "experiments": [
+    {
+      "order": 1,
+      "key": "e3a",
+      "name": "E3-a",
+      "stage": 2,
+      "baseline": "阶段二内部对照",
+      "planned_method": "HTP原序列格式；原三次stride2降采样（约8点一个latent），不是独立8点切块。复用已完成两城100epoch RQ和全量语料；前缀任务先裁GPS再编码。",
+      "primary_metrics": "HTP八指标；目的地Acc@1/5与距离误差；平均token数/生成时间",
+      "acceptance": "作为E3-b/c同预算对照；不恢复独立阶段0/Table1复现",
+      "dependencies": "先冻结E3三组共同训练/推理预算",
+      "variants": "原格式",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
+        "url": "https://app.notion.com/p/417c24a261be811aae38f4381fc798bd?pvs=204",
+        "name": "E3-a",
+        "experiment_id": "plan_s2_e3a_20261114",
+        "stage": "阶段二｜最小版本"
+      }
+    },
+    {
+      "order": 2,
+      "key": "e3b",
+      "name": "E3-b",
+      "stage": 2,
+      "baseline": "E3-a",
+      "planned_method": "改为交错seg·road ID·p·d；固定8点，但在路段边界截断；韵律编码器使用块间因果注意力。内容road ID、RQ和dx/dy回归保持；各额外变化单列。",
+      "primary_metrics": "生成八指标；前缀泄漏测试；目的地预测；token预算",
+      "acceptance": "作为格式/边界消融；共同预算下报告相对E3-a变化",
+      "dependencies": "阶段二共同分区、预算、road边界和因果mask实现",
+      "variants": "固定8点+路段边界",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81ed-b29a-f46971358e5a",
+        "url": "https://app.notion.com/p/417c24a261be81edb29af46971358e5a?pvs=204",
+        "name": "E3-b",
+        "experiment_id": "plan_s2_e3b_20261114",
+        "stage": "阶段二｜最小版本"
+      }
+    },
+    {
+      "order": 3,
+      "key": "e3c",
+      "name": "E3-c",
+      "stage": 2,
+      "baseline": "E3-a、E3-b",
+      "planned_method": "交错序列；先按路段切，路段内暂不细切；每个韵律token后接按秒对数分桶d（16桶）；块间因果编码，原RQ和dx/dy头保持，无style/蒸馏。",
+      "primary_metrics": "生成八指标；目的地Acc@1/5/距离；平均token数与推理时间",
+      "acceptance": "同token或推理预算下生成平均下降≤5%；裁GPS重编码的目的地任务不低于E3-a",
+      "dependencies": "与E3-a/b成对实现；时长桶边界和同预算口径开跑前冻结",
+      "variants": "按路段+秒级时长",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81c1-bd98-dd75c488d311",
+        "url": "https://app.notion.com/p/417c24a261be81c1bd98dd75c488d311?pvs=204",
+        "name": "E3-c",
+        "experiment_id": "plan_s2_e3c_20261114",
+        "stage": "阶段二｜最小版本"
+      }
+    },
+    {
+      "order": 4,
+      "key": "e5",
+      "name": "E5 切分",
+      "stage": 3,
+      "baseline": "阶段二最好配置：只按路段",
+      "planned_method": "路段内以停车/行驶切换和速度突变作规则细切；记录时间/点索引边界与阈值。仅规则细切明显优于只按路段时再尝试学习式边界。",
+      "primary_metrics": "率失真曲线；码本利用率；token数量",
+      "acceptance": "原文未给数值门槛；正式开跑前冻结主指标和规则优于基线的判据",
+      "dependencies": "阶段二配置固定；TRAIN/VAL规则阈值冻结",
+      "variants": "规则细切；有条件学习式边界",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81e9-b1ca-f54481cf0df4",
+        "url": "https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4?pvs=204",
+        "name": "E5 切分",
+        "experiment_id": "plan_s3_e5_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 5,
+      "key": "residual",
+      "name": "E3′ 残差韵律",
+      "stage": 3,
+      "baseline": "绝对速度+同典型速度条件",
+      "planned_method": "输入为速度÷路段该时段典型速度；decoder仍以相同典型速度作条件。典型统计仅TRAIN：工作日/周末×48半小时、自由流速度、稀疏路段向同等级收缩。",
+      "primary_metrics": "码本熵/利用率；拥堵/停车等韵律任务；重建",
+      "acceptance": "H3：均匀性和韵律任务有增量；无变化/无提升则不支持。数值主门槛开跑前固定",
+      "dependencies": "冻结TRAIN典型速度统计；绝对/相对成对同decoder条件",
+      "variants": "绝对 vs 相对典型偏差",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-817e-98be-da09bab7de39",
+        "url": "https://app.notion.com/p/417c24a261be817e98beda09bab7de39?pvs=204",
+        "name": "E3′ 残差韵律",
+        "experiment_id": "plan_s3_residual_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 6,
+      "key": "quant",
+      "name": "E-quant",
+      "stage": 3,
+      "baseline": "阶段二/已选配置的RQ",
+      "planned_method": "只替换韵律量化器为单码本VQ或FSQ；明确容量、码率、token长度及损失变化。其余编码/解码和数据预算保持配对。",
+      "primary_metrics": "序列长度；码本利用/熵；重建；生成",
+      "acceptance": "原文未给数值门槛；需同码率/预算报告，不把容量差归因于量化类型",
+      "dependencies": "基础配置固定；RQ/VQ/FSQ具体容量和匹配预算冻结",
+      "variants": "RQ / 单码本VQ / FSQ",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81fa-ba3e-f2bda075e8e7",
+        "url": "https://app.notion.com/p/417c24a261be81faba3ef2bda075e8e7?pvs=204",
+        "name": "E-quant",
+        "experiment_id": "plan_s3_quant_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 7,
+      "key": "meaning",
+      "name": "E4 意义",
+      "stage": 3,
+      "baseline": "无监督内容层",
+      "planned_method": "第一层加入START/TrajCL冻结教师自监督蒸馏，再单独加入弱标签头；分别记录蒸馏目标、对齐和权重。flag/call_type一旦用于监督则不能再用同标签评该城市分类。",
+      "primary_metrics": "理解任务；生成质量相对下降",
+      "acceptance": "理解增量，生成下降≤5%；标签用途在开跑前写死",
+      "dependencies": "教师必须遵守冻结分区；弱监督与评测标签隔离",
+      "variants": "无监督 / 教师蒸馏 / 再加弱标签",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8123-aed8-ff7c1ed90582",
+        "url": "https://app.notion.com/p/417c24a261be8123aed8ff7c1ed90582?pvs=204",
+        "name": "E4 意义",
+        "experiment_id": "plan_s3_meaning_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 8,
+      "key": "style",
+      "name": "E-style",
+      "stage": 3,
+      "baseline": "无风格token",
+      "planned_method": "增加32码全局风格token；明确汇聚窗口、条件注入、loss与可训练模块。单独用st预测终点检验路线信息泄漏。",
+      "primary_metrics": "生成多样性；st-only终点预测",
+      "acceptance": "st-only应接近预先定义的随机基准；多样性变化与质量同时报告，具体门槛先冻结",
+      "dependencies": "基础配置固定；style输入和随机基准定义",
+      "variants": "无st / 32码st",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81b0-8575-fc34220fe47d",
+        "url": "https://app.notion.com/p/417c24a261be81b08575fc34220fe47d?pvs=204",
+        "name": "E-style",
+        "experiment_id": "plan_s3_style_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 9,
+      "key": "detail",
+      "name": "E-detail",
+      "stage": 3,
+      "baseline": "HTP dx/dy确定性回归",
+      "planned_method": "路段局部坐标下异方差高斯+AR(1)细节头；小型流匹配头作为上限对照。明确米制纵横向、时间锚点、方差与自相关；可与其它模块独立并行。",
+      "primary_metrics": "横向偏移分布；偏移自相关；PR距离分布/Wasserstein；GPS重建",
+      "acceptance": "原文未给数值门槛；预先固定质量与分布主判据，不把oracle当生成",
+      "dependencies": "局部坐标/时间对齐和生成解码接口固定",
+      "variants": "回归 / Gaussian+AR(1) / flow小头",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8171-ac9b-ef8565f6c170",
+        "url": "https://app.notion.com/p/417c24a261be8171ac9bef8565f6c170?pvs=204",
+        "name": "E-detail",
+        "experiment_id": "plan_s3_detail_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 10,
+      "key": "content",
+      "name": "E2 内容",
+      "stage": 3,
+      "baseline": "原始road ID",
+      "planned_method": "将road ID替换为分因子路段语义ID，并加邻接约束解码。分别记录词表、因子、路网合法性与语义训练来源。",
+      "primary_metrics": "同城生成；词表大小；跨城零样本/合法率",
+      "acceptance": "原文未给数值门槛；主指标与迁移数据资格开跑前冻结",
+      "dependencies": "内容因子/邻接表与数据版本固定；跨城数据事实先核验",
+      "variants": "原ID / 分因子语义ID+邻接约束",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81f6-b628-d06421be5acf",
+        "url": "https://app.notion.com/p/417c24a261be81f6b628d06421be5acf?pvs=204",
+        "name": "E2 内容",
+        "experiment_id": "plan_s3_content_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 11,
+      "key": "poi",
+      "name": "E-POI",
+      "stage": 3,
+      "baseline": "相同配置不加POI",
+      "planned_method": "仅Porto路段特征加入OSM POI；记录OSM快照、类别、500m覆盖和缺失处理，不把TEST标签用于构造。",
+      "primary_metrics": "同城生成；内容层任务；POI覆盖率",
+      "acceptance": "覆盖足够才做POI特征；增量数值门槛开跑前冻结",
+      "dependencies": "Porto OSM标签/POI覆盖审计；其它配置保持",
+      "variants": "无POI / 有POI",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-811c-9519-c787a513fa38",
+        "url": "https://app.notion.com/p/417c24a261be811c9519c787a513fa38?pvs=204",
+        "name": "E-POI",
+        "experiment_id": "plan_s3_poi_20261114",
+        "stage": "阶段三｜逐个加模块"
+      }
+    },
+    {
+      "order": 12,
+      "key": "g",
+      "name": "G-only",
+      "stage": 4,
+      "baseline": "U-only、Joint",
+      "planned_method": "只训练生成任务：给定路线生成、只给起终点生成。使用同一最终Tokenizer与模型，和其它组保持总更新步数相同。",
+      "primary_metrics": "生成八指标；路线合法/终点到达/条件满足；预算",
+      "acceptance": "作为Joint生成侧对照；相同步数与推理预算",
+      "dependencies": "阶段二/三所选Tokenizer冻结；共同模型/预算/采样方案",
+      "variants": "仅生成",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8177-95db-ed5315187327",
+        "url": "https://app.notion.com/p/417c24a261be817795dbed5315187327?pvs=204",
+        "name": "G-only",
+        "experiment_id": "plan_s4_g_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    },
+    {
+      "order": 13,
+      "key": "u",
+      "name": "U-only",
+      "stage": 4,
+      "baseline": "G-only、Joint",
+      "planned_method": "只训练理解任务：目的地、下一路段、出行类型、拥堵、异常停车。前缀先裁GPS并独立匹配；弱标签用途隔离。",
+      "primary_metrics": "Acc@1/5；距离误差；macro-F1等各任务指标",
+      "acceptance": "作为Joint理解侧对照；相同步数，完整允许分区",
+      "dependencies": "五任务标签/输入/分区和共同训练预算固定",
+      "variants": "仅理解",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8142-a21a-e1209f3aed1f",
+        "url": "https://app.notion.com/p/417c24a261be8142a21ae1209f3aed1f?pvs=204",
+        "name": "U-only",
+        "experiment_id": "plan_s4_u_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    },
+    {
+      "order": 14,
+      "key": "joint",
+      "name": "Joint",
+      "stage": 4,
+      "baseline": "G-only、U-only",
+      "planned_method": "同一LLM联合生成和理解，生成:理解样本数1:1起步，再配对2:1与1:2；三组总更新步数相同，保留每任务实际样本曝光与token预算。",
+      "primary_metrics": "生成与理解两侧全部指标；任务干扰；采样预算",
+      "acceptance": "H4：联合训练任一侧下降≤3%，理解优于单任务；不得隐藏不利任务",
+      "dependencies": "G-only/U-only同预算协议；混合采样器与七任务完成",
+      "variants": "1:1 / 2:1 / 1:2",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81be-b32a-d16157c59fe7",
+        "url": "https://app.notion.com/p/417c24a261be81beb32ad16157c59fe7?pvs=204",
+        "name": "Joint",
+        "experiment_id": "plan_s4_joint_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    },
+    {
+      "order": 15,
+      "key": "continuous",
+      "name": "输入连续、输出离散",
+      "stage": 4,
+      "baseline": "相同任务的统一离散输入",
+      "planned_method": "理解任务输入用连续轨迹embedding（BIGCity式），输出仍是本方案离散token；记录投影、mask、初始化，保持任务/模型/步数一致。",
+      "primary_metrics": "理解任务；生成影响；计算预算",
+      "acceptance": "必做对照；明显优于离散输入时重审统一离散词表论点，数值判据先冻结",
+      "dependencies": "阶段四任务输入适配；连续/离散配对",
+      "variants": "连续输入 / 离散输入",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8104-bad6-e158d3cf1663",
+        "url": "https://app.notion.com/p/417c24a261be8104bad6e158d3cf1663?pvs=204",
+        "name": "输入连续、输出离散",
+        "experiment_id": "plan_s4_continuous_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    },
+    {
+      "order": 16,
+      "key": "pretrain",
+      "name": "随机初始化 vs 预训练",
+      "stage": 4,
+      "baseline": "预训练Qwen3-1.7B",
+      "planned_method": "同规模随机初始化Transformer vs 预训练Qwen3-1.7B；匹配结构、Tokenizer、任务、训练步数和可训练参数策略。",
+      "primary_metrics": "生成与理解指标；LLM预训练增量；GPU小时",
+      "acceptance": "必做问题A对照；如无增量保留负结果，不把预算差当预训练效果",
+      "dependencies": "共同架构与训练参数可比性冻结",
+      "variants": "随机同规模 / Qwen预训练",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-81a0-9c68-e76e3790a10b",
+        "url": "https://app.notion.com/p/417c24a261be81a09c68e76e3790a10b?pvs=204",
+        "name": "随机初始化 vs 预训练",
+        "experiment_id": "plan_s4_pretrain_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    },
+    {
+      "order": 17,
+      "key": "tokeninit",
+      "name": "新token初始化",
+      "stage": 4,
+      "baseline": "新token随机初始化",
+      "planned_method": "新增token随机初始化 vs 码本向量投影初始化；匹配新词表、模型、LoRA/新词可训练参数及训练预算；投影训练来源只用允许TRAIN。",
+      "primary_metrics": "生成/理解；收敛；新增token参数更新",
+      "acceptance": "必做问题A对照；初始化之外保持一致，数值门槛先冻结",
+      "dependencies": "词表和码本固定；投影协议与参数核验",
+      "variants": "随机 / 码本投影",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8190-8eb7-de330043cc20",
+        "url": "https://app.notion.com/p/417c24a261be81908eb7de330043cc20?pvs=204",
+        "name": "新token初始化",
+        "experiment_id": "plan_s4_tokeninit_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    },
+    {
+      "order": 18,
+      "key": "shuffle",
+      "name": "条件文本打乱",
+      "stage": 4,
+      "baseline": "真实条件文本",
+      "planned_method": "在冻结模型和同一评测样本上打乱条件文本，保留可复现置换及不打乱对照；明确城市/split内置换、避免自配对规则，不改目标。",
+      "primary_metrics": "生成指标下降；条件满足率；理解关联",
+      "acceptance": "必做问题A对照；报告条件贡献与负结果，置换规则开跑前冻结",
+      "dependencies": "生成模型可用；冻结置换seed42和评测口径",
+      "variants": "真实条件 / 打乱条件",
+      "status": "planned_not_implemented",
+      "notion": {
+        "id": "417c24a2-61be-8100-ab7e-d753c1b6301d",
+        "url": "https://app.notion.com/p/417c24a261be8100ab7ed753c1b6301d?pvs=204",
+        "name": "条件文本打乱",
+        "experiment_id": "plan_s4_shuffle_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    }
+  ]
+}
