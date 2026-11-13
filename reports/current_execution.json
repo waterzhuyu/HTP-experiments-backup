@@ -2,28 +2,28 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "379ca0bcbcd89fd19ee940252dc3beaf2e725693",
+  "git_head": "445eb517295519af75341e33a72b525c2f609772",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "running",
-  "completed_epochs_at_snapshot": 74,
+  "completed_epochs_at_snapshot": 80,
   "last_epoch": {
-    "epoch": 74,
-    "optimizer_steps": 18722,
-    "loss": 0.9250125066918347,
-    "recon_loss": 0.8329416450422272,
-    "quant_loss": 0.09207086231220853,
-    "percent_loss": 0.21818382992398128,
-    "dxy_loss": 0.6147578156630512,
+    "epoch": 80,
+    "optimizer_steps": 20240,
+    "loss": 0.9196164842415233,
+    "recon_loss": 0.823257417488004,
+    "quant_loss": 0.09635906670934598,
+    "percent_loss": 0.21328555116717052,
+    "dxy_loss": 0.6099718664239047,
     "samples_with_ddp_tail_padding": 518144,
-    "epoch_seconds": 144.94671650603414,
-    "lr": 2.5240966060435677e-05
+    "epoch_seconds": 105.92782833427191,
+    "lr": 1.9443024443093935e-05
   },
   "chengdu_launcher_pid": 2240266,
   "porto_queue_pid": 1859251,
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794538549.363563,
+    "checked_unix": 1794539121.4636047,
     "target": "htp_porto_full_seed42"
   },
   "notion_record_count": 169,
@@ -37,12 +37,13 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T02:56:03.421799+00:00",
+  "snapshot_utc": "2026-11-13T03:05:38.102618+00:00",
   "queue_policy": {
     "old_queue_pid": 2520320,
     "new_uv_pid": 1859251,
     "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_full_queue_v2.log",
     "git_revision": "379ca0bcbcd89fd19ee940252dc3beaf2e725693",
     "policy": "When four idle: completed Chengdu full GPU corpus if ready; then2step SFT smoke; thenPorto100epoch. Preserve failures; no other process stopped."
-  }
+  },
+  "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending."
 }
