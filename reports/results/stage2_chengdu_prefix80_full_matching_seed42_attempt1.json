@@ -1,0 +1,107 @@
+{
+  "experiment_id": "stage2_chengdu_prefix80_full_matching_seed42_attempt1",
+  "kind": "stage2_matching_full-prefix",
+  "status": "running",
+  "git_revision": "dede53fa504edd06b5139e97794ec5b69ccc46f0",
+  "seed": 42,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "pid": 421862,
+  "started_utc": "2026-11-13T18:11:07.111399+00:00",
+  "_start": 11182158.719651677,
+  "fmm_source": "19ef34e1f57ff2f2484231aa0d01dfffea986ec1",
+  "image_id": "sha256:9a34272bdf240d33c625350a3e2196f5b63bbbcecf4986fe50db17c9c2fe3c29",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+    "src/htp_reproduction/stage2_match_run.py": "a76111cc56f2d004ab4c401ae5c1926cd7be55b5702d02e6e08a020f3e1db3e2",
+    "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+    "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
+    "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "command": [
+    "uv",
+    "run",
+    "--frozen",
+    "python",
+    "-m",
+    "htp_reproduction.stage2_match_run",
+    "--mode",
+    "full-prefix",
+    "--output",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1",
+    "--city",
+    "chengdu",
+    "--network",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_prefix_matching_engineering_seed42_attempt1/chengdu"
+  ],
+  "city": "chengdu",
+  "view": "prefix80",
+  "batch_size": 2048,
+  "counts": {
+    "train": 516534,
+    "validation": 26058,
+    "test": 60288
+  },
+  "network_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_prefix_matching_engineering_seed42_attempt1/chengdu",
+  "network_manifest_sha256": "dcfad6e178b632546d9c361ed6e75c3553972056f9845e163119c93c4dad15de",
+  "source_sha256": {
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/run.json": "b92018142012b8df034369569ebf2dcf7d3ad9821dcb25740cc47920ad0fd1a9",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/stage1_config.yaml": "007b032078b42eccf95a817072721a73d7e42e2f2da5a1125b753ba99854fd37",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/rqvae/rqvae.pt": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/checkpoint_check.json": "e880287cd8c94cbbcac0e5ad9bbeba0168ba992adf408a7ce08a14312c357c54",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+    "/workspace/guozuyu/htp_data/traj_data/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+    "/workspace/guozuyu/htp_data/traj_data/chengdu/rn/edge_info.csv": "8563096dc9d7a98599c48e95693f59f8e6b4553f7a5e213ffaef0d8dd551f39d",
+    "/workspace/guozuyu/htp_data/traj_data/chengdu/rn/edge_graph.csv": "b72d8941e45256ea363407a60722d6ec4b28f20b1cfd43a9ec873c0976311402"
+  },
+  "splits": {
+    "train": {
+      "status": "running",
+      "samples": 6144,
+      "expected": 516534,
+      "statuses": {
+        "matched": 6141,
+        "unmatched_disconnected": 3
+      },
+      "matched_points": 284399,
+      "mean_matching_error_m": 10.257027540323522,
+      "max_matching_error_m": 296.145,
+      "chunks": [
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1/train/chunk_000000",
+          "rows": 2048,
+          "manifest_sha256": "20d42379b6c1178ded9ad5a899235216daef438f0f1e1def08eadd59534cd1ca"
+        },
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1/train/chunk_000001",
+          "rows": 2048,
+          "manifest_sha256": "0d15b62350b38eab78dfbcb872ee3cfb07af665fe8c9bd2e8b471d4af8177e0c"
+        },
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1/train/chunk_000002",
+          "rows": 2048,
+          "manifest_sha256": "b689038ee6dd7e850ce67bd09d8fb875f06a86a6b59256dfcd964aa471445737"
+        }
+      ]
+    }
+  },
+  "failure_policy": "Keep every failed trip ID in denominator; no fallback to full-trip route or silent filtering",
+  "selected_input": "raw geometry/time only, retain indices [0:floor(4*N/5)], no interpolation or forced endpoint",
+  "parameters": {
+    "candidates": 8,
+    "radius_m": 300.0,
+    "error_m": 50.0,
+    "vmax_mps": 30.0,
+    "factor": 1.5,
+    "reverse_tolerance": 0.0
+  },
+  "limitation": "Preprocessing only; unmatched policy for model inputs remains to be preregistered; no tokenizer encode, GPS decode, destination labels or H2 task metrics",
+  "checked_utc": "2026-11-13T18:13:16.531981+00:00",
+  "elapsed_seconds": 129.42058463208377
+}

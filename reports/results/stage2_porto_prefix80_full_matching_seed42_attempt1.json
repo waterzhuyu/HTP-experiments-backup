@@ -1,0 +1,117 @@
+{
+  "experiment_id": "stage2_porto_prefix80_full_matching_seed42_attempt1",
+  "kind": "stage2_matching_full-prefix",
+  "status": "running",
+  "git_revision": "dede53fa504edd06b5139e97794ec5b69ccc46f0",
+  "seed": 42,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "pid": 421864,
+  "started_utc": "2026-11-13T18:11:07.087438+00:00",
+  "_start": 11182158.695685368,
+  "fmm_source": "19ef34e1f57ff2f2484231aa0d01dfffea986ec1",
+  "image_id": "sha256:9a34272bdf240d33c625350a3e2196f5b63bbbcecf4986fe50db17c9c2fe3c29",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+    "src/htp_reproduction/stage2_match_run.py": "a76111cc56f2d004ab4c401ae5c1926cd7be55b5702d02e6e08a020f3e1db3e2",
+    "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+    "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
+    "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "command": [
+    "uv",
+    "run",
+    "--frozen",
+    "python",
+    "-m",
+    "htp_reproduction.stage2_match_run",
+    "--mode",
+    "full-prefix",
+    "--output",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1",
+    "--city",
+    "porto",
+    "--network",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_prefix_matching_engineering_seed42_attempt1/porto"
+  ],
+  "city": "porto",
+  "view": "prefix80",
+  "batch_size": 2048,
+  "counts": {
+    "train": 513770,
+    "validation": 24223,
+    "test": 59778
+  },
+  "network_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_prefix_matching_engineering_seed42_attempt1/porto",
+  "network_manifest_sha256": "b2ad0006f40a63c453d6c77b2f78cbeb4a9e3d16017e789bc09536d736f0015c",
+  "source_sha256": {
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42/run.json": "a41434894b0cdae49cb47802a03ac27b32808d7cc41bb5ab4f7ecb7c6fd305f6",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/run.json": "c5e0c702e509806d0c22fa8c0e2d0ef870ffbf4810cb2209ffbe99de2eaa8455",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/stage1_config.yaml": "69f00b529ab66f7b7088f6a0c4d787a51e8da518439acb808552d67b0aa50989",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/rqvae/rqvae.pt": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/checkpoint_check.json": "2fa7c99967abc625f15ae2dd9ab3d6d5284436ef223d0e3b8631390db5e75a1f",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/run.json": "4f1bd7a4aa1cd2c4b17464a4da733b4245b7d406a2717ed8e956b1dabdbedf3c",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/train_index.npy": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/validation_index.npy": "167adfdd5bb6cb9200b314a224171c8f2a7181888908ff2663dedbf7c60a0bb1",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+    "/workspace/guozuyu/htp_data/traj_data/porto/traj.parquet": "975b521e929bc248bc5534718a6a043f56d918c546ed6fe5109eb9161bcb45e8",
+    "/workspace/guozuyu/htp_data/traj_data/porto/rn/edge_info.csv": "021ac689cf64afcd8a695af70a8b21a75139db375e9d59ec4ff458537cf0eaf5",
+    "/workspace/guozuyu/htp_data/traj_data/porto/rn/edge_graph.csv": "17e217228dc732ad5805bfe4a82bdcc5e6ae1b78b5ce42ba5fe5d27e40dbcec4"
+  },
+  "splits": {
+    "train": {
+      "status": "running",
+      "samples": 10240,
+      "expected": 513770,
+      "statuses": {
+        "matched": 10187,
+        "unmatched_disconnected": 53
+      },
+      "matched_points": 333061,
+      "mean_matching_error_m": 8.22893095816136,
+      "max_matching_error_m": 272.885,
+      "chunks": [
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1/train/chunk_000000",
+          "rows": 2048,
+          "manifest_sha256": "d4a5c7b1555fc9d9dc88483674edb6cb8e45e5a99e503b3276d959a63fda2a36"
+        },
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1/train/chunk_000001",
+          "rows": 2048,
+          "manifest_sha256": "5b663cb8a1b9cd7678acaef01d3a7168f5ed14802e1e6a57c52e68fd6e4e95a4"
+        },
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1/train/chunk_000002",
+          "rows": 2048,
+          "manifest_sha256": "afd721565d9565c0490c37b042e2f95a6efc66979a684765ffe134109e584f0f"
+        },
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1/train/chunk_000003",
+          "rows": 2048,
+          "manifest_sha256": "0e32dcc471071a76668ef212b6bb557018d04ef12ba5be6fc57f23a5e0b9890b"
+        },
+        {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1/train/chunk_000004",
+          "rows": 2048,
+          "manifest_sha256": "909d629c96127d1d14da3b7133fcd7192cf1a4708566d364875512898b2d25f3"
+        }
+      ]
+    }
+  },
+  "failure_policy": "Keep every failed trip ID in denominator; no fallback to full-trip route or silent filtering",
+  "selected_input": "raw geometry/time only, retain indices [0:floor(4*N/5)], no interpolation or forced endpoint",
+  "parameters": {
+    "candidates": 8,
+    "radius_m": 300.0,
+    "error_m": 50.0,
+    "vmax_mps": 30.0,
+    "factor": 1.5,
+    "reverse_tolerance": 0.0
+  },
+  "limitation": "Preprocessing only; unmatched policy for model inputs remains to be preregistered; no tokenizer encode, GPS decode, destination labels or H2 task metrics",
+  "checked_utc": "2026-11-13T18:13:53.294757+00:00",
+  "elapsed_seconds": 166.2073277719319
+}
