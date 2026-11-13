@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
+  "git_head": "afcec0d06d301bff49cf203ef54f708bc08f87ae",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -22,14 +22,14 @@
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794555656.30129,
+    "checked_unix": 1794556198.8700912,
     "target": "htp_porto_full_seed42"
   },
   "notion_record_count": 174,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "One idle GPU triggers2stepSFT smoke,then full2epochChengduSFT if strict finite/update/normalization/source gate passes. Do not overwrite failed attempts or run on occupied cards.",
+    "One idle GPU triggers2stepSFT smoke thenfull2epoch/16142updateSFT; independentdownstream queue verifiesbudget thenCPUmerge,oneGPUfullTESTgenerate,CPUdecode/evaluate. No modelrun yet.",
     "Porto full100epoch RQ waits4idle independently; can overlapChengdu1GPU if5idle.",
     "Chengdu RQ/fullcorpus/fullTESToracle completed,do not repeat.174uniqueNotion IDs verified.",
     "Full2city SFT/generation/Table1 thenformalH1-H4;seed42only.",
@@ -37,7 +37,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T07:41:16.534558+00:00",
+  "snapshot_utc": "2026-11-13T07:50:14.261488+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -170,9 +170,9 @@
     "status": "waiting_for_one_idle_gpu",
     "idle_gpus": [],
     "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
-    "checked_unix": 1794555656.1620424
+    "checked_unix": 1794556198.6512845
   },
-  "gpu_snapshot": "0, 19044 MiB, 24564 MiB, 94 %\n1, 19024 MiB, 24564 MiB, 100 %\n2, 19028 MiB, 24564 MiB, 62 %\n3, 19310 MiB, 24564 MiB, 100 %\n4, 5460 MiB, 24564 MiB, 65 %\n5, 5456 MiB, 24564 MiB, 65 %\n6, 5460 MiB, 24564 MiB, 69 %\n7, 5460 MiB, 24564 MiB, 67 %\n",
+  "gpu_snapshot": "0, 19044 MiB, 24564 MiB, 100 %\n1, 19024 MiB, 24564 MiB, 82 %\n2, 19028 MiB, 24564 MiB, 50 %\n3, 19310 MiB, 24564 MiB, 100 %\n4, 5460 MiB, 24564 MiB, 0 %\n5, 5456 MiB, 24564 MiB, 0 %\n6, 5460 MiB, 24564 MiB, 0 %\n7, 5460 MiB, 24564 MiB, 0 %\n",
   "single_gpu_validation": {
     "implementation": "d0720c8",
     "queue": "f2197f3",
@@ -210,5 +210,49 @@
     "limitation": "True code/length bits and given route; not LLM generation or Table1 pass. No TEST tuning."
   },
   "historical_blocker_reason": "No four idle GPUs for the next authorized full-reproduction steps. Same resource condition verified in at least three consecutive goal turns; source/component preparation completed while waiting. No other process interrupted, no budget/host change authorized.",
-  "historical_blocker_note": "User resumed2026-11-13 requesting fewer-card work; now one-GPU SFT independent from4GPU PortoRQ. Old blocked state/queue superseded, audit retained."
+  "historical_blocker_note": "User resumed2026-11-13 requesting fewer-card work; now one-GPU SFT independent from4GPU PortoRQ. Old blocked state/queue superseded, audit retained.",
+  "downstream_queue_launch": {
+    "pid": 4033975,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_chengdu_downstream"
+    ],
+    "git_revision": "afcec0d06d301bff49cf203ef54f708bc08f87ae",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/chengdu_downstream_queue_20261113.log",
+    "started_utc": "2026-11-13T07:48:41.183679+00:00"
+  },
+  "downstream_queue": {
+    "status": "waiting_for_full_sft",
+    "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+    "observed_run_status": "not_started",
+    "checked_unix": 1794556211.2492406
+  },
+  "single_gpu_downstream_validation": {
+    "kind": "engineering_validation",
+    "git_revision": "39cb7af5512733ade90a4e3843d6a105215b10f0",
+    "recorded_utc": "2026-11-13T07:48:41.067135+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_launch_downstream.py tests/test_generation_coverage.py tests/test_generation_recovery.py tests/test_generation_schema.py tests/test_downstream_queue.py tests/test_decode.py",
+    "result": "30 passed in35.20s",
+    "scope": "Actual Accelerate CPU loader shards for1/2/4 ranks and3/33/60288 sampleIDs; complete unique coverage and expected tail repeats; source budget guards and existing parser/decode/RNG checks. No real1.7B generation or new scientific result.",
+    "changes": "Generate1/2/4rank support; plannedChengdu1rank/batch16/fullTEST/seed42; CPUmerge/decode64/evaluate; waits verified2epochSFT thenoneidleGPU.",
+    "source_sha256": {
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "src/htp_reproduction/generate.py": "8ef4cd5e6c32a2c55ac5fe27782e0843e103d94e3dedd9e92e8f5d7e8f464ff8",
+      "src/htp_reproduction/launch_downstream.py": "fdcbfee94179000a9556f80497ae4c532ed8795eecd264bcbcb4ec9b6dd2d3cf",
+      "src/htp_reproduction/queue_chengdu_downstream.py": "028b085703e0b5e091508fafe84b5e1713d70c68836593a4266b459de9d6b084",
+      "tests/test_generation_coverage.py": "5ec6b49af6429eaf97a10ef330b08646f1dd78701d6b4694393bd11f37ee3df3",
+      "tests/test_downstream_queue.py": "1f27a2eee5ed07aa4278ee3770c15e167a02fb88fc8add5296d4688ea4e723bb",
+      "configs/generate_chengdu_full_1gpu_seed42.json": "f72ac4b58ed60efc46589ff18ce24c0e9312ba7b8b233237e3c9932ced992c64"
+    }
+  },
+  "continuation_audit": {
+    "previous_turn": "progress: fullTESToraclecompleted andarchived,oneGPU SFTimplementedandqueued,Notion174verified",
+    "this_turn": "progress: fullsingleGPUgeneration andCPUdownstreamchain implemented,tested30checks,committedandqueued;livePIDs verified",
+    "resource_condition": "0idleGPU;noexperimentrestarted,nootherjobinterrupted",
+    "completion": "ChengduSFT/TESTgeneration,Porto100epochRQ anddownstream,formalH1-H4 remainincomplete"
+  }
 }
