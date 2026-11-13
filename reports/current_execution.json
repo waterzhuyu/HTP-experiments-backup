@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Latest user instruction: skip HTP reproduction; directly implement Notion stage2/3/4 table experiments, no stage0/H1 prerequisite.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "9176d233d1776f22e94d50255ea28be7c65d996c",
+  "git_head": "d63ba00b37fe06996a35935fa17ffd59b68a37d6",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -45,14 +45,14 @@
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Full-data road-occurrence alignment and token-count audit; no implicit trip exclusions",
-    "Prefix GPS-view map matching and labels; no full matched route slicing",
-    "Interleaved grammar, duration-to-count/time generation and GPS inverse projection",
-    "Freeze paired training/average-token budgets; full-data seed42 E3 runs and H2 evaluation"
+    "Vectorize block attention packing/scatter to remove per-block GPU synchronization; preserve outputs/gradients",
+    "Profile full-data microbatch and implement guarded new-method tokenizer training with frozen protocol",
+    "Prefix view-local matching/labels, LLM corpus/training/generation integration",
+    "Actual expanded-vocabulary token count and rate-matched comparison design before H2 claims"
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T16:43:32.890983+00:00",
+  "snapshot_utc": "2026-11-13T17:16:51.716050+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -149,19 +149,20 @@
   },
   "chengdu_rq_launcher_pid_historical_exited": 2240266,
   "resource_observation": {
-    "observed_utc": "2026-11-13T16:43:32.890983+00:00",
-    "source": "nvidia-smi live",
+    "observed_utc": "2026-11-13T17:16:51.716050+00:00",
     "rows": [
-      "0, 888, 24",
-      "1, 21254, 100",
-      "2, 17731, 100",
-      "3, 20748, 100",
-      "4, 20343, 100",
-      "5, 23965, 100",
-      "6, 22632, 78",
-      "7, 22721, 100"
+      "0, 1, 0",
+      "1, 19763, 100",
+      "2, 16848, 100",
+      "3, 19743, 99",
+      "4, 19338, 78",
+      "5, 23965, 86",
+      "6, 22632, 92",
+      "7, 22721, 93"
     ],
-    "free_gpu_ids": []
+    "free_gpu_ids": [
+      0
+    ]
   },
   "h1_teacher_source_audit": {
     "status": "source_only_not_executed",
@@ -442,7 +443,7 @@
     "resource_blocked_does_not_disable_monitor": true,
     "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
   },
-  "execution_status": "stage2_E3b_E3c_components_implemented_full_pipeline_pending_no_active_gpu_training",
+  "execution_status": "stage2_full_native_adapter_and_codec_verified_gpu_engineering_passed_formal_training_pending",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 100,
@@ -1349,7 +1350,7 @@
     "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
     "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
     "group_count": 18,
-    "run_count": 0,
+    "run_count": 1,
     "pages": [
       {
         "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
@@ -1483,7 +1484,9 @@
       "stage": "417c24a2-61be-816d-beb1-000ceb300b3f",
       "status": "417c24a2-61be-8124-92ef-000cd2d888d2",
       "results": "417c24a2-61be-819e-a963-000c70a69df6"
-    }
+    },
+    "formal_run_count": 0,
+    "engineering_run_count": 1
   },
   "chengdu_stop_audit": {
     "status": "stopped_after_checkpoint",
@@ -1553,5 +1556,23 @@
     ],
     "new_parameters": 0,
     "notion_status": "E3-b/E3-c 实现中；结论未检验；18 groups/0 actual runs; method and evidence synced"
+  },
+  "stage2_native_and_codec": {
+    "report": "reports/stage2_native_and_codec.json",
+    "full_native_rows": 1200651,
+    "points_verified": 60349011,
+    "dataset_check": "passed",
+    "gpu_engineering": {
+      "experiment_id": "stage2_chengdu_e3c_gpu_engineering_seed42_attempt1",
+      "status": "completed",
+      "git_revision": "d63ba00b37fe06996a35935fa17ffd59b68a37d6",
+      "optimizer_steps": 2,
+      "peak_allocated_mib": 1894.3564453125,
+      "gpu_hours": 0.0014410752415036161,
+      "reload_exact": true,
+      "output": "artifacts/checks/stage2_chengdu_e3c_gpu_engineering_seed42_attempt1"
+    },
+    "notion_run": "https://app.notion.com/p/417c24a261be81799ab1f13b1401b2e2",
+    "formal_H2_result": false
   }
 }
