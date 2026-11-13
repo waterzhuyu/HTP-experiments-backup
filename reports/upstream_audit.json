@@ -32,6 +32,7 @@
   "stage1_batch_discrepancy": "official config512 per rank vs paper256; use official config512",
   "quantizer": "gradient-trained, not EMA; YAML decay unused",
   "stage4_path_mismatch": "official main reads generated_trajs_5e-4_layer1.pkl but generator writes generated_trajs.pkl; wrapper must pass actual paths without changing metrics",
-  "checkpoint_path_mismatch": "stage2_config, stage2_merge_model and generation hard-code inconsistent directories; explicit wrappers will resolve",
-  "prefix_attention": "encoder TransformerSA has key padding mask only, no causal mask; crop raw GPS and rerun encoder before prefix evaluation"
+  "prefix_attention": "encoder TransformerSA has key padding mask only, no causal mask; crop raw GPS and rerun encoder before prefix evaluation",
+  "checkpoint_path_verification": "Both cities stage2_config output_dir agrees with merge input (stage2_oov_ckpt_5e-4); merge output stage2_ckpt/saved_sft_model agrees with generation. Earlier audit statement of checkpoint-directory inconsistency was incorrect and is corrected.",
+  "data_path_mismatch": "Stage1 config ./traj_dataset vs generation/evaluation ../traj_dataset; use explicit isolated artifact paths."
 }
