@@ -1,3 +1,5 @@
+> 最新指令覆盖下文历史状态：按Notion先全量HTP复现，再逐一验证H1–H4。3个连续Joint已收尾，Notion累计161条；Porto Joint residual暂缓。全量复现独立工作区 /workspace/guozuyu/HTP-full-reproduction-20261113。此前跳过复现与小样本优先不再适用；首个seed42继续，额外种子待用户回复。
+
 # 最新交接：H4比例完成，初始化/连续输入/条件干预推进中
 
 覆盖progress_h2/progress_h4旧运行状态。原goal仍active，完整原计划未完成；用户要求跳过HTP、seed42快速验证、不多seed、空闲卡并行、每个完成/失败run同步Notion，不变。勿重复已完成run或把预设配置当结果。
