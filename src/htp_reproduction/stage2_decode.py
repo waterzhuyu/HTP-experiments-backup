@@ -37,7 +37,7 @@ def decode_interleaved(records, model, roads, mbr, normalization, *, variant,
                 or (name.startswith('std_') and normalization[name] <= 0)):
             raise ValueError('Invalid original TRAIN normalization')
     lower = np.array([mbr['min_lon'],mbr['min_lat']], dtype=np.float32)
-    scale = np.array([mbr['max_lon'],mbr['max_lat']], dtype=np.float32) - lower
+    scale = np.array([mbr['max_lon']-mbr['min_lon'],mbr['max_lat']-mbr['min_lat']], dtype=np.float32)
     if not np.isfinite(lower).all() or not np.isfinite(scale).all() or np.any(scale <= 0):
         raise ValueError('Invalid original MBR')
     device = next(model.parameters()).device

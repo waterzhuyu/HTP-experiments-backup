@@ -2,8 +2,8 @@
 
 Only the forward computation changes: block-aware causal encoder, one RQ tuple
 per nonempty block, repeat expansion and block-local decoder. Coordinates remain
-original MBR-normalized lon/lat; targets remain normalized full-route progress
-and Cartesian dx/dy, NOT local-road fractions or new motion features.
+original MBR-normalized lon/lat; targets remain normalized increments of the
+full-route cumulative progress and dx/dy in degrees, NOT local-road fractions.
 """
 import torch
 from torch import nn
