@@ -2,6 +2,8 @@
 
 此步骤加载指定已完成RQ run 的 `rqvae.pt`，CPU map_location 后按指定device执行，冻结所有参数、eval/no_grad、FP32；没有新训练、loss优化或GPS生成。正式run要求source完成100epoch；`smoke_rows>0`只取每个冻结分区顺序前N条，用于端到端工程检查，不作生成质量或正式语义结论。source路径、实际training Git和checkpoint SHA固定。
 
+完整GPU语料launcher在提取前验证RQ终态：100epoch/全部优化步与epoch历史完整，冻结源码/uv.lock/预处理文件SHA未变，rqvae.pt与训练记录SHA相等，所有浮点状态有限，与最终recovery safetensors逐项完全一致（只允许已明确重置的codebook_hit诊断buffer不同）；optimizer步数、scheduler与四rank RNG文件也检查并记录SHA。它验证文件内容与预算，不声称已执行恢复训练。任何验证失败均阻止该launcher提取，失败验证文件保留。
+
 新增只读诊断按每个split全部有效latent位置统计各层counts、used codes、utilization、原始perplexity=exp(-sum p log p)、normalized perplexity=PPL/K、最大code占比和完整tuple种类/最大占比，padding不计入。官方info.ppl实际是每batch的PPL/K，avg_usage又是截至当前batch累计命中率；不能把日志中的小于1的ppl当作原始perplexity，也不能把batch均值当作整个分区的全局分布。完整tuple统计不被第一层code替代。诊断不改变code、checkpoint、文本或训练；非坍缩并不代表H1语义成立。此字段仅出现在加入诊断后的新run中，先前4/64条工程转换未报告该全局统计。
 
 样本仍是整native trip，数据与TRAIN z_score同来源。原始`dataloader_stage2`归一化/长度mask/道路几何不改；VAL用同collator替换dataset为processed_validation，绝不混入TRAIN。调用官方`get_latent_code`（encoder、四层RQ以及decoder重构loss计算），校验输出trip ID按排序后完全等于输入分区的唯一ID。冻结模型不会更新参数，usage buffer是诊断计数，源码checkpoint文件SHA在末尾再次核对。

@@ -15,6 +15,8 @@ def main(args):
     launch=ROOT/'artifacts/launches'/(run['experiment_id']+'.json')
     if launch.exists():record['launch']=json.loads(launch.read_text())
     record['launcher_attempts']=[json.loads(Path(p).read_text()) for p in run.get('launcher_attempts',[])]
+    if (path/'checkpoint_check.json').exists():
+        record['checkpoint_check']=json.loads((path/'checkpoint_check.json').read_text())
     if (path/'epochs.jsonl').exists():
         record['epochs']=[json.loads(s) for s in (path/'epochs.jsonl').read_text().splitlines()]
     text=f"# {name}\n\n状态：{run['status']}。Git：{run['git_revision']}。\n\n"

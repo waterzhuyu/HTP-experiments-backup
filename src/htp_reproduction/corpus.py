@@ -86,6 +86,8 @@ def run(args):
         prepared=json.loads((data/'run.json').read_text())
         r['data_preparation']=prepared
         r['checkpoint_sha256']=sha256(source/'rqvae/rqvae.pt')
+        if r['checkpoint_sha256']!=training['checkpoint_sha256']:
+            raise ValueError('Source RQ checkpoint changed since completed training')
         r['config']=config
         road_emb=torch.load(data/'road_emb_128d.pt',weights_only=True,map_location='cpu')
         model=RQVAE(config=config,road_emb=road_emb)

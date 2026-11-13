@@ -10,6 +10,7 @@ import time
 
 from .common import ROOT, dump_json, revision
 from .gpu_guard import claim_gpus
+from .verify_stage1 import verify
 
 
 def run(args):
@@ -22,6 +23,10 @@ def run(args):
     training=json.loads((source/'run.json').read_text())
     if training['status']!='completed' or training['completed_epochs']!=100:
         raise ValueError('Full corpus requires completed100epoch RQ')
+    check_path=source/'checkpoint_check.json'
+    check=json.loads(check_path.read_text()) if check_path.exists() else verify(source)
+    if check['status']!='passed' or check['checkpoint_sha256']!=training['checkpoint_sha256']:
+        raise ValueError('Terminal RQ artifact verification did not pass')
     with claim_gpus([args.gpu]):
         raw=subprocess.check_output(['nvidia-smi',f'--id={args.gpu}',
             '--query-gpu=memory.used,utilization.gpu','--format=csv,noheader,nounits'],text=True)
