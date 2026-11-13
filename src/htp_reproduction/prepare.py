@@ -26,7 +26,7 @@ def run(args):
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=False)
     source = Path(args.data_root) / args.city
-    record = dict(experiment_id='full_prepare_' + args.city, status='running',
+    record = dict(experiment_id=args.experiment_id, status='running',
         git_revision=rev, city=args.city, split_seed=args.split_seed,
         command=' '.join(sys.argv), source=str(source), output=str(out),
         started_utc=datetime.now(timezone.utc).isoformat(), gpu_hours=0,
@@ -38,9 +38,11 @@ def run(args):
         record['source_sha256'] = {n: sha256(source / n) for n in names}
         official_train = np.load(source / 'train_index.npy')
         test = np.load(source / 'test_index.npy')
-        # Match the official engine and row-index concat semantics exactly.
-        frame = pd.read_parquet(source / 'traj.parquet', engine='fastparquet')
-        rel = pd.read_parquet(source / 'traj_rel_info.parquet', engine='fastparquet')
+        # fastparquet silently returns None for this source's nested geometry.
+        # PyArrow preserves the actual nested arrays; row/index checks remain.
+        frame = pd.read_parquet(source / 'traj.parquet', engine='pyarrow')
+        rel = pd.read_parquet(source / 'traj_rel_info.parquet', engine='pyarrow')
+        record['parquet_engine'] = 'pyarrow (nested-list compatibility fix; upstream fastparquet failed)'
         if len(frame) != len(rel) or not frame.index.equals(rel.index):
             raise ValueError('Trajectory/relative-target row alignment differs')
         if 'traj_id' in rel and not np.array_equal(frame.traj_id.to_numpy(), rel.traj_id.to_numpy()):
@@ -113,5 +115,6 @@ if __name__ == '__main__':
     p.add_argument('--city', choices=['chengdu', 'porto'], required=True)
     p.add_argument('--data-root', default='/workspace/guozuyu/htp_data/traj_data')
     p.add_argument('--output', required=True)
+    p.add_argument('--experiment-id', required=True)
     p.add_argument('--split-seed', type=int, default=20261113)
     run(p.parse_args())
