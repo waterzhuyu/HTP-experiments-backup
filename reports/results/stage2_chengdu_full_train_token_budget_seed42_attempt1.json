@@ -1,9 +1,9 @@
 {
-  "snapshot_utc": "2026-11-13T18:48:20.246565+00:00",
+  "snapshot_utc": "2026-11-13T19:39:01.508915+00:00",
   "run": {
     "experiment_id": "stage2_chengdu_full_train_token_budget_seed42_attempt1",
     "kind": "stage2_full_train_text_budget_audit",
-    "status": "running",
+    "status": "completed",
     "city": "chengdu",
     "git_revision": "aecfc7d70b308401216dcbfca629956856e08d2e",
     "seed": 42,
@@ -77,7 +77,198 @@
     "conditions": "Exact original road/name/start/desired duration/road-length/cadence conditions; common final request and system across all E3",
     "placeholders": "E3-b/c zero RQ values are ephemeral length placeholders only. Every special symbol atomic; never save text or use as model training data",
     "budget_policy": "Report actual answer and complete context token costs. No padding, truncation, repeated outputs or equal max_new_tokens claimed as matched actual budget",
-    "processed_rows": 17408
+    "processed_rows": 516534,
+    "variants": {
+      "E3-a": {
+        "target_tokens": {
+          "mean": 65.07508895832608,
+          "min": 28,
+          "max": 204,
+          "quantiles": {
+            "0.5": 52.0,
+            "0.9": 116.0,
+            "0.95": 132.0,
+            "0.99": 172.0
+          }
+        },
+        "context_tokens": {
+          "mean": 267.3663592328869,
+          "min": 160,
+          "max": 756,
+          "quantiles": {
+            "0.5": 249.0,
+            "0.9": 369.0,
+            "0.95": 411.0,
+            "0.99": 494.0
+          }
+        },
+        "rq_tuples": {
+          "mean": 7.634386119790759,
+          "min": 3,
+          "max": 25,
+          "quantiles": {
+            "0.5": 6.0,
+            "0.9": 14.0,
+            "0.95": 16.0,
+            "0.99": 21.0
+          }
+        },
+        "empty_road_markers": {
+          "mean": 0.0,
+          "min": 0,
+          "max": 0,
+          "quantiles": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0
+          }
+        },
+        "target_ratio_to_e3a": 1.0,
+        "context_ratio_to_e3a": 1.0,
+        "decode_attention_pairs_mean": 16987.86705231408,
+        "above_base_context_capacity": 0
+      },
+      "E3-b": {
+        "target_tokens": {
+          "mean": 163.85855916551475,
+          "min": 37,
+          "max": 821,
+          "quantiles": {
+            "0.5": 140.0,
+            "0.9": 290.0,
+            "0.95": 344.0,
+            "0.99": 450.0
+          }
+        },
+        "context_tokens": {
+          "mean": 366.14982944007556,
+          "min": 172,
+          "max": 1287,
+          "quantiles": {
+            "0.5": 333.0,
+            "0.9": 547.0,
+            "0.95": 625.0,
+            "0.99": 776.0
+          }
+        },
+        "rq_tuples": {
+          "mean": 20.860847495034207,
+          "min": 4,
+          "max": 100,
+          "quantiles": {
+            "0.5": 18.0,
+            "0.9": 37.0,
+            "0.95": 44.0,
+            "0.99": 57.0
+          }
+        },
+        "empty_road_markers": {
+          "mean": 5.531240925089152,
+          "min": 0,
+          "max": 44,
+          "quantiles": {
+            "0.5": 5.0,
+            "0.9": 11.0,
+            "0.95": 14.0,
+            "0.99": 20.0
+          }
+        },
+        "target_ratio_to_e3a": 2.5179920886539144,
+        "context_ratio_to_e3a": 1.369468584195158,
+        "decode_attention_pairs_mean": 54118.467247073764,
+        "above_base_context_capacity": 0
+      },
+      "E3-c": {
+        "target_tokens": {
+          "mean": 159.45581897803436,
+          "min": 37,
+          "max": 816,
+          "quantiles": {
+            "0.5": 137.0,
+            "0.9": 282.0,
+            "0.95": 335.0,
+            "0.99": 440.0
+          }
+        },
+        "context_tokens": {
+          "mean": 361.7470892525952,
+          "min": 170,
+          "max": 1282,
+          "quantiles": {
+            "0.5": 330.0,
+            "0.9": 540.0,
+            "0.95": 616.0,
+            "0.99": 766.0
+          }
+        },
+        "rq_tuples": {
+          "mean": 19.98029945753813,
+          "min": 4,
+          "max": 99,
+          "quantiles": {
+            "0.5": 17.0,
+            "0.9": 35.0,
+            "0.95": 42.0,
+            "0.99": 55.0
+          }
+        },
+        "empty_road_markers": {
+          "mean": 5.531240925089152,
+          "min": 0,
+          "max": 44,
+          "quantiles": {
+            "0.5": 5.0,
+            "0.9": 11.0,
+            "0.95": 14.0,
+            "0.99": 20.0
+          }
+        },
+        "target_ratio_to_e3a": 2.4503357817943128,
+        "context_ratio_to_e3a": 1.353001515562767,
+        "decode_attention_pairs_mean": 52264.588131662196,
+        "above_base_context_capacity": 0
+      }
+    },
+    "common_input_tokens": {
+      "mean": 202.29127027456082,
+      "min": 132,
+      "max": 552,
+      "quantiles": {
+        "0.5": 193.0,
+        "0.9": 261.0,
+        "0.95": 285.0,
+        "0.99": 337.0
+      }
+    },
+    "native_points": {
+      "mean": 57.59294451091313,
+      "min": 20,
+      "max": 200,
+      "quantiles": {
+        "0.5": 48.0,
+        "0.9": 105.0,
+        "0.95": 125.0,
+        "0.99": 165.0
+      }
+    },
+    "actual_budget_matched": false,
+    "formal_hypothesis_result": false,
+    "full_unique_coverage": 516534,
+    "output_sha256": {
+      "shared_vocabulary.json": "91f66f27fa701f8ae0dd51e2fff41cc69a65f34a4a36e35dbe92828381dbf368",
+      "lengths.npz": "26ba9b849203b8253b65813268134aacb55e7084ae7726c33dd1e1289f7edd7b",
+      "tokenizer/tokenizer_config.json": "df9ef359de502681cc43940d9f6de24dc7e23ad1f43801e19be9b2fbf592e42f",
+      "tokenizer/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "tokenizer/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "tokenizer/added_tokens.json": "a9e760c2e0e64b1ce9c6bf7fd1645b4e6b3558095942abafec2367d31bc85fb7",
+      "tokenizer/chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "tokenizer/tokenizer.json": "a237a1de6cc79ea664dc9f1fd0b54f5e6a1208a2a860199196fe16ca82902753",
+      "tokenizer/special_tokens_map.json": "3546447ea80ffbf6055572d00e80b85263a1b0284258fa2f20424c44702222b5"
+    },
+    "limitation": "All full TRAIN lengths, not LLM training/generation or measured GPU inference cost. E3-b/c final real codes must verify these counts after training; no H2 quality conclusion.",
+    "elapsed_seconds": 2234.072589850053,
+    "finished_utc": "2026-11-13T19:23:02.913510+00:00"
   },
   "launch": {
     "experiment_id": "stage2_chengdu_full_train_token_budget_seed42_attempt1",
@@ -129,5 +320,226 @@
     "warnings": 4,
     "seconds": 7.03
   },
-  "formal_hypothesis_result": false
+  "formal_hypothesis_result": false,
+  "terminal_verification": {
+    "kind": "stage2_token_budget_terminal_verification",
+    "status": "passed",
+    "git_revision": "99276b632edf132a26cbd2f58e6f1d395ee45510",
+    "audit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1",
+    "started_utc": "2026-11-13T19:26:29.984689+00:00",
+    "full_unique_train_rows": 516534,
+    "all_columns_checked": 16,
+    "all_row_equations_passed": true,
+    "city": "chengdu",
+    "source_experiment_id": "stage2_chengdu_full_train_token_budget_seed42_attempt1",
+    "source_git_revision": "aecfc7d70b308401216dcbfca629956856e08d2e",
+    "source_run_sha256": "61fa3f0695a3d577d7960f0681c137e0a312c6e7276e3d7c8ae85f930398fd4e",
+    "verified_artifact_sha256": {
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/run.json": "b92018142012b8df034369569ebf2dcf7d3ad9821dcb25740cc47920ad0fd1a9",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/stage1_config.yaml": "007b032078b42eccf95a817072721a73d7e42e2f2da5a1125b753ba99854fd37",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/rqvae/rqvae.pt": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/checkpoint_check.json": "e880287cd8c94cbbcac0e5ad9bbeba0168ba992adf408a7ce08a14312c357c54",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+      "/workspace/guozuyu/htp_data/traj_data/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/processed_train_traj.pkl": "c4aaa10b652a5a3402bb4c791116aa5d5c6bbd01c0e91808f87b21bd3c81b501",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/llm_train_traj.parquet": "89aae0795ecd0d2c876c460b90cd2949773b152339d953b1d23ddaabc94b023e",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_token_budget.py": "85d2b43f9382d6acb14575712fd57a89e8dfb6dd9444f08e16f986b68bd2c4a8",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/shared_vocabulary.json": "91f66f27fa701f8ae0dd51e2fff41cc69a65f34a4a36e35dbe92828381dbf368",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/lengths.npz": "26ba9b849203b8253b65813268134aacb55e7084ae7726c33dd1e1289f7edd7b",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/tokenizer_config.json": "df9ef359de502681cc43940d9f6de24dc7e23ad1f43801e19be9b2fbf592e42f",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/added_tokens.json": "a9e760c2e0e64b1ce9c6bf7fd1645b4e6b3558095942abafec2367d31bc85fb7",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/tokenizer.json": "a237a1de6cc79ea664dc9f1fd0b54f5e6a1208a2a860199196fe16ca82902753",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_text/stage2_chengdu_full_train_token_budget_seed42_attempt1/tokenizer/special_tokens_map.json": "3546447ea80ffbf6055572d00e80b85263a1b0284258fa2f20424c44702222b5",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/run.json": "6f8604d3e07ed3d667a44fe395776c277ab863bb958252c2fb7a1638f1969178",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/offsets.npy": "bb1cdf65669f98b2e3734cf23a9c5828940717dbb143b6c6b5e987e22274e4cb",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/earliest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/latest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/ambiguous.npy": "34b8ee6c5fea7bd7730a7d242be412558f3fbbecd929d9dc673a2c8b8db3e345",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/route_sha256.npy": "493cd625335d2001c9b2c51384b7ce04ecd176e8d2f0d3eb22691a0112f6fb33"
+    },
+    "legacy_unit_tokens": 8,
+    "legacy_overhead": 4,
+    "shared_vocabulary_atomic": true,
+    "variants": {
+      "E3-a": {
+        "target_tokens": {
+          "mean": 65.07508895832608,
+          "min": 28,
+          "max": 204,
+          "quantiles": {
+            "0.5": 52.0,
+            "0.9": 116.0,
+            "0.95": 132.0,
+            "0.99": 172.0
+          }
+        },
+        "context_tokens": {
+          "mean": 267.3663592328869,
+          "min": 160,
+          "max": 756,
+          "quantiles": {
+            "0.5": 249.0,
+            "0.9": 369.0,
+            "0.95": 411.0,
+            "0.99": 494.0
+          }
+        },
+        "rq_tuples": {
+          "mean": 7.634386119790759,
+          "min": 3,
+          "max": 25,
+          "quantiles": {
+            "0.5": 6.0,
+            "0.9": 14.0,
+            "0.95": 16.0,
+            "0.99": 21.0
+          }
+        },
+        "empty_road_markers": {
+          "mean": 0.0,
+          "min": 0,
+          "max": 0,
+          "quantiles": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0
+          }
+        },
+        "target_ratio_to_e3a": 1.0,
+        "context_ratio_to_e3a": 1.0,
+        "decode_attention_pairs_mean": 16987.86705231408,
+        "above_base_context_capacity": 0
+      },
+      "E3-b": {
+        "target_tokens": {
+          "mean": 163.85855916551475,
+          "min": 37,
+          "max": 821,
+          "quantiles": {
+            "0.5": 140.0,
+            "0.9": 290.0,
+            "0.95": 344.0,
+            "0.99": 450.0
+          }
+        },
+        "context_tokens": {
+          "mean": 366.14982944007556,
+          "min": 172,
+          "max": 1287,
+          "quantiles": {
+            "0.5": 333.0,
+            "0.9": 547.0,
+            "0.95": 625.0,
+            "0.99": 776.0
+          }
+        },
+        "rq_tuples": {
+          "mean": 20.860847495034207,
+          "min": 4,
+          "max": 100,
+          "quantiles": {
+            "0.5": 18.0,
+            "0.9": 37.0,
+            "0.95": 44.0,
+            "0.99": 57.0
+          }
+        },
+        "empty_road_markers": {
+          "mean": 5.531240925089152,
+          "min": 0,
+          "max": 44,
+          "quantiles": {
+            "0.5": 5.0,
+            "0.9": 11.0,
+            "0.95": 14.0,
+            "0.99": 20.0
+          }
+        },
+        "target_ratio_to_e3a": 2.5179920886539144,
+        "context_ratio_to_e3a": 1.369468584195158,
+        "decode_attention_pairs_mean": 54118.467247073764,
+        "above_base_context_capacity": 0
+      },
+      "E3-c": {
+        "target_tokens": {
+          "mean": 159.45581897803436,
+          "min": 37,
+          "max": 816,
+          "quantiles": {
+            "0.5": 137.0,
+            "0.9": 282.0,
+            "0.95": 335.0,
+            "0.99": 440.0
+          }
+        },
+        "context_tokens": {
+          "mean": 361.7470892525952,
+          "min": 170,
+          "max": 1282,
+          "quantiles": {
+            "0.5": 330.0,
+            "0.9": 540.0,
+            "0.95": 616.0,
+            "0.99": 766.0
+          }
+        },
+        "rq_tuples": {
+          "mean": 19.98029945753813,
+          "min": 4,
+          "max": 99,
+          "quantiles": {
+            "0.5": 17.0,
+            "0.9": 35.0,
+            "0.95": 42.0,
+            "0.99": 55.0
+          }
+        },
+        "empty_road_markers": {
+          "mean": 5.531240925089152,
+          "min": 0,
+          "max": 44,
+          "quantiles": {
+            "0.5": 5.0,
+            "0.9": 11.0,
+            "0.95": 14.0,
+            "0.99": 20.0
+          }
+        },
+        "target_ratio_to_e3a": 2.4503357817943128,
+        "context_ratio_to_e3a": 1.353001515562767,
+        "decode_attention_pairs_mean": 52264.588131662196,
+        "above_base_context_capacity": 0
+      }
+    },
+    "gpu_hours": 0,
+    "formal_hypothesis_result": false,
+    "limitation": "Full artifact/count verification only; no real b/c codes, new LLM inference, matched compute budget or H2 quality result.",
+    "elapsed_seconds": 18.908753879368305,
+    "finished_utc": "2026-11-13T19:26:48.893328+00:00"
+  },
+  "notion_status": "已完成",
+  "conclusion": "仅工程验证",
+  "actual_budget_matched": false
 }

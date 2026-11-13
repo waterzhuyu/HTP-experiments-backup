@@ -1,3 +1,11 @@
+## 2026-11-14 完整转换结束、终态逐条核验
+
+生产转换completed，完整三split={'train': 513770, 'validation': 24223, 'test': 59778}，总计597771条，用时774.792秒。源worker已退出，未重跑转换。逐条终态核验当前running；检查原答案、实际文本token重编码、明确监督边界及TRAIN与成本审计按ID交叉对齐。
+
+核验Git `b93fe41084bb8ca0aa874c34d72d24369b96e7df`；命令 `uv run --frozen python -m htp_reproduction.verify_stage2_task_corpus --corpus /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_porto_e3a_given_route_full_corpus_seed42_attempt1 --budget-verification /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_token_budget_terminal_verification_attempt1.json --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_task_corpus_terminal_verification_attempt1.json`；日志 `artifacts/queues/stage2_porto_task_corpus_terminal_verification_attempt1/worker.log`；输出 `artifacts/checks/stage2_porto_task_corpus_terminal_verification_attempt1.json`。方法与12项差异表见 `docs/stage2_terminal_data_verification_protocol.md`。这是CPU数据核验，不是SFT/生成或H2质量结论。
+
+以下为生产转换方法与历史记录。
+
 # stage2_porto_e3a_given_route_full_corpus_seed42_attempt1
 
 Snapshot: 2026-11-13T19:16:20.981025+00:00; status=running; Git `7f7b2ea15339d891be35b246f31091358b521503`; full three frozen splits; seed42; CPU / 0 GPU hours.

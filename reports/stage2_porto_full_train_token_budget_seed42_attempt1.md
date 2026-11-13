@@ -1,3 +1,17 @@
+## 2026-11-14 终态成本结果与核验
+
+完整TRAIN 513770，CPU 2760.036秒，0 GPU小时；终态验证passed，Git b93fe41084bb8ca0aa874c34d72d24369b96e7df。
+
+| 序列 | target均值 | context均值 | target/a |
+|---|---:|---:|---:|
+| E3-a | 50.372875 | 319.379796 | 1.000000 |
+| E3-b | 236.102783 | 505.109705 | 4.687102 |
+| E3-c | 235.080020 | 504.086942 | 4.666798 |
+
+验证报告：`artifacts/checks/stage2_porto_token_budget_terminal_verification_attempt1.json`；完整方法/12项差异表：`docs/stage2_terminal_data_verification_protocol.md`。
+全部ID/逐行公式/统计/source-output-native SHA与词表原子性通过。实际预算不同，无LLM生成、GPS解码或H2质量结论。同推理预算路径须真实模型VAL测量和预先固定公平协议。
+
+以下为启动时方法与历史记录。
 # stage2_porto_full_train_token_budget_seed42_attempt1
 
 Snapshot: 2026-11-13T18:48:20.246565+00:00
