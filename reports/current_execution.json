@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "f30087f7a91422489a5aeed27cf5e43a6738384e",
+  "git_head": "c59738f9e02a618ac8ef8ab251b37a8df5c47e21",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -50,7 +50,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T12:23:49.934713+00:00",
+  "snapshot_utc": "2026-11-13T12:37:59.295102+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -183,56 +183,56 @@
     "status": "waiting_for_one_idle_gpu",
     "idle_gpus": [],
     "target": "htp_chengdu_full_sft_1gpu_seed42",
-    "checked_unix": 1794572627.4008236
+    "checked_unix": 1794573471.1609302
   },
   "gpu_snapshot": [
     [
       0,
       15964,
       24564,
-      0
+      54
     ],
     [
       1,
       15064,
       24564,
-      12
+      54
     ],
     [
       2,
       14332,
       24564,
-      14
+      61
     ],
     [
       3,
       15090,
       24564,
-      13
+      64
     ],
     [
       4,
-      4780,
+      5460,
       24564,
-      71
+      70
     ],
     [
       5,
-      4776,
-      24564,
-      73
-    ],
-    [
-      6,
-      4780,
+      5456,
       24564,
       69
     ],
     [
-      7,
-      4780,
+      6,
+      5460,
       24564,
-      73
+      68
+    ],
+    [
+      7,
+      5460,
+      24564,
+      68
     ]
   ],
   "single_gpu_validation": {
@@ -291,7 +291,7 @@
     "status": "waiting_for_full_sft",
     "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
     "observed_run_status": "not_started",
-    "checked_unix": 1794572622.002711
+    "checked_unix": 1794573462.0298455
   },
   "single_gpu_downstream_validation": {
     "kind": "engineering_validation",
@@ -312,10 +312,10 @@
     }
   },
   "continuation_audit": {
-    "previous_goal_turn": "progress: real singleGPU smoke archived176; Porto continuation queue deployed",
-    "this_turn": "progress: verified source-loading component f30087f,45syntheticfile/arraychecks; formalH1notstarted",
-    "resource_condition": "PortoRQactualworkers live; zeroidleGPU",
-    "completion": "Two-city fullSFT/generation/Table1 andH1-H4 incomplete"
+    "previous_goal_turn": "progress: H1 source loader f30087f/45checks;Notion synchronized",
+    "this_turn": "progress: verified originaltype labels andmatchedCPU linear/MLP c59738f,74tests; no actualH1run",
+    "resource_condition": "PortoRQworkers live; noidleGPU; queuedfullSFT unchanged",
+    "completion": "Two-cityfullSFT/generation/Table1 andformalH1-H4 remainincomplete"
   },
   "validation_reconstruction": {
     "status": "completed",
@@ -458,10 +458,10 @@
   "historical_resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
   "porto_after_rq_queue": {
     "status": "waiting_for_full_rq",
-    "checked_unix": 1794572623.7405863,
+    "checked_unix": 1794573463.7769203,
     "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
     "observed_status": "running",
-    "completed_epochs": 55
+    "completed_epochs": 61
   },
   "porto_after_rq_launch": {
     "pid": 55669,
@@ -518,19 +518,19 @@
   "porto_training": {
     "status": "running",
     "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
-    "completed_epochs": 55,
-    "optimizer_steps": 13805,
+    "completed_epochs": 61,
+    "optimizer_steps": 15311,
     "last_epoch": {
-      "epoch": 55,
-      "optimizer_steps": 13805,
-      "loss": 0.667829521742475,
-      "recon_loss": 0.5977918096035125,
-      "quant_loss": 0.07003771141913545,
-      "percent_loss": 0.11564122769699628,
-      "dxy_loss": 0.4821505819361998,
+      "epoch": 61,
+      "optimizer_steps": 15311,
+      "loss": 0.6576264124823756,
+      "recon_loss": 0.5853996210957904,
+      "quant_loss": 0.07222679014729551,
+      "percent_loss": 0.111069248803702,
+      "dxy_loss": 0.47433037236629727,
       "samples_with_ddp_tail_padding": 514048,
-      "epoch_seconds": 140.45674965530634,
-      "lr": 4.9360004489606314e-05
+      "epoch_seconds": 141.12475166097283,
+      "lr": 4.109423525312738e-05
     },
     "training_dataset_rows": 513770,
     "seed": 42,
@@ -779,6 +779,64 @@
       "Labels/probes",
       "Prefix andodd-even reencoding,causalmapmatching",
       "START/TrajCLtraining andfrozenfeaturebaselines"
+    ]
+  },
+  "h1_classification_component": {
+    "kind": "engineering_component_validation",
+    "component": "h1_original_type_labels_and_linear_mlp",
+    "status": "passed",
+    "git_revision": "c59738f9e02a618ac8ef8ab251b37a8df5c47e21",
+    "recorded_utc": "2026-11-13T12:37:59.295102+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_labels.py tests/test_h1_probes.py tests/test_h1_sources.py tests/test_h1_features.py",
+    "result": "74 passed in 5.79s",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "config": {
+      "seed": 42,
+      "epochs": 50,
+      "batch_size": 1024,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "hidden": 128,
+      "max_grad_norm": 1.0
+    },
+    "method": "docs/h1_classification_components.md",
+    "scope": "Synthetic-only linear/XOR and8trip actual-format file chain; no actualH1 feature/probe/quality result, no launcher. Real experiment board unchanged176.",
+    "initial_unit_failure": {
+      "result": "1 failed,64passed in5.49s",
+      "test": "test_linear_probe_learns_and_test_does_not_modify_fitted_state",
+      "reason": "Incorrect assumption: OOD change to TRAIN-constant feature need not retain perfectaccuracy.",
+      "correction": "Same-support points test separability; retain OODprediction toverify noTEST-based normalization/weightupdate. Modelalgorithm unchanged."
+    },
+    "schema_inspection": {
+      "chengdu": {
+        "rows": 602880,
+        "column": "flag",
+        "arrow_type": "int64"
+      },
+      "porto": {
+        "rows": 597771,
+        "column": "call_type",
+        "arrow_type": "int64"
+      },
+      "scope": "Read-only Arrow schema metadata, no real label/probe metrics."
+    },
+    "source_sha256": {
+      "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+      "src/htp_reproduction/h1_labels.py": "333de9c56b3d7e924aeb339c32719e8ae1d455f157116b8e07014d514b68e181",
+      "src/htp_reproduction/h1_sources.py": "b0033661b14d84fff9ea75d440a63ded73596fcf8cbe398da312a89311de389e",
+      "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+      "tests/test_h1_probes.py": "a1ab5941fbe6653e42e85b278c666ea20b83d4df72b03942e87eeaaf0830f8f0",
+      "tests/test_h1_labels.py": "110f29f551cffaf07ba56fb69168cc998d91c794203ff39ce1a66e2caf0ab6ff",
+      "configs/h1_classification_probe_seed42.json": "0ba28599d00dac4fc18a39dbf674f61c57f46b1b3d757ab1c7a9de4598815d49",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+    },
+    "remaining": [
+      "Two-citystage0 andTable1review plusformalrunner/archival",
+      "Real fullpopulation feature/label integration andallprobe runs",
+      "Congestion/abnormalstop rulelabels andTRAIN statistics/VALfrozen thresholds",
+      "Prefix/nextroad/destination/retrieval views andcausalmapmatching",
+      "START/TrajCLpretraining andallH1controls/decision"
     ]
   }
 }

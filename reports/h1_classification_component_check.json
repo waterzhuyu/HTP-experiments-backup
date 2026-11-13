@@ -1,0 +1,58 @@
+{
+  "kind": "engineering_component_validation",
+  "component": "h1_original_type_labels_and_linear_mlp",
+  "status": "passed",
+  "git_revision": "c59738f9e02a618ac8ef8ab251b37a8df5c47e21",
+  "recorded_utc": "2026-11-13T12:37:59.295102+00:00",
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_labels.py tests/test_h1_probes.py tests/test_h1_sources.py tests/test_h1_features.py",
+  "result": "74 passed in 5.79s",
+  "device": "cpu",
+  "gpu_hours": 0,
+  "config": {
+    "seed": 42,
+    "epochs": 50,
+    "batch_size": 1024,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "hidden": 128,
+    "max_grad_norm": 1.0
+  },
+  "method": "docs/h1_classification_components.md",
+  "scope": "Synthetic-only linear/XOR and8trip actual-format file chain; no actualH1 feature/probe/quality result, no launcher. Real experiment board unchanged176.",
+  "initial_unit_failure": {
+    "result": "1 failed,64passed in5.49s",
+    "test": "test_linear_probe_learns_and_test_does_not_modify_fitted_state",
+    "reason": "Incorrect assumption: OOD change to TRAIN-constant feature need not retain perfectaccuracy.",
+    "correction": "Same-support points test separability; retain OODprediction toverify noTEST-based normalization/weightupdate. Modelalgorithm unchanged."
+  },
+  "schema_inspection": {
+    "chengdu": {
+      "rows": 602880,
+      "column": "flag",
+      "arrow_type": "int64"
+    },
+    "porto": {
+      "rows": 597771,
+      "column": "call_type",
+      "arrow_type": "int64"
+    },
+    "scope": "Read-only Arrow schema metadata, no real label/probe metrics."
+  },
+  "source_sha256": {
+    "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+    "src/htp_reproduction/h1_labels.py": "333de9c56b3d7e924aeb339c32719e8ae1d455f157116b8e07014d514b68e181",
+    "src/htp_reproduction/h1_sources.py": "b0033661b14d84fff9ea75d440a63ded73596fcf8cbe398da312a89311de389e",
+    "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+    "tests/test_h1_probes.py": "a1ab5941fbe6653e42e85b278c666ea20b83d4df72b03942e87eeaaf0830f8f0",
+    "tests/test_h1_labels.py": "110f29f551cffaf07ba56fb69168cc998d91c794203ff39ce1a66e2caf0ab6ff",
+    "configs/h1_classification_probe_seed42.json": "0ba28599d00dac4fc18a39dbf674f61c57f46b1b3d757ab1c7a9de4598815d49",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "remaining": [
+    "Two-citystage0 andTable1review plusformalrunner/archival",
+    "Real fullpopulation feature/label integration andallprobe runs",
+    "Congestion/abnormalstop rulelabels andTRAIN statistics/VALfrozen thresholds",
+    "Prefix/nextroad/destination/retrieval views andcausalmapmatching",
+    "START/TrajCLpretraining andallH1controls/decision"
+  ]
+}
