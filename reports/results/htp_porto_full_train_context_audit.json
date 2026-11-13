@@ -1,0 +1,77 @@
+{
+  "experiment_id": "htp_porto_full_train_context_audit",
+  "run": {
+    "experiment_id": "htp_porto_full_train_context_audit",
+    "kind": "official_training_context_audit",
+    "status": "completed",
+    "git_revision": "cbdf631b8836340bfc8190678cd0d6298962543d",
+    "city": "porto",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_porto_full_train_context_audit",
+    "data": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto",
+    "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+    "started_utc": "2026-11-13T03:13:48.862829+00:00",
+    "timezone": [
+      "CST",
+      "CST"
+    ],
+    "tz_env": null,
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "TOKENIZERS_PARALLELISM": "true",
+      "RAYON_NUM_THREADS": "4"
+    },
+    "seed_policy": "No random sampling or model initialization; full frozen TRAIN, split_seed20261113.",
+    "command": "uv run --frozen python -m htp_reproduction.context_audit --city porto --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_porto_full_train_context_audit --experiment-id htp_porto_full_train_context_audit",
+    "scope": "All allowed TRAIN context lengths only. Placeholder code0 values are never encoded, fitted, generated, decoded, or saved as SFT corpus.",
+    "all_train_gps_time_lengths_match": true,
+    "samples": 513770,
+    "vocabulary_size": 162698,
+    "special_tokens": 11029,
+    "all_special_tokens_atomic": true,
+    "train_index_sha256": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+    "source_sha256": {
+      "third_party/htp/stage2_main.py": "138f9158c664ef6c66b7c466156416a740a0b6a75afdab5c6f8f6575e5e15fdd",
+      "third_party/htp/preprocess_stage3_data4llm.py": "a265bc0951a1268baad67191fbe22ea3196e25d44163303233d2bedc4f0114e0",
+      "src/htp_reproduction/context_audit.py": "9c4f931dcd45b6d5e2bf0f1ed49a829d451f82f2cef55e146faca81206ca7153"
+    },
+    "base_tokenizer_files_sha256": {
+      "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+      "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+    },
+    "processed_rows": 493568,
+    "context_quantiles": {
+      "0": 181.0,
+      "0.5": 317.0,
+      "0.9": 414.0,
+      "0.95": 453.0,
+      "0.99": 561.0,
+      "1": 876.0
+    },
+    "context_mean": 328.37979640695255,
+    "target_mean": 50.37287502189696,
+    "max_target": 204,
+    "all_train_rows_audited": 513770,
+    "length_array_sha256": "c0bdd5ac833a71147de8ab83975130072367aade640eab470e9f2e251d266719",
+    "fp32_logits_only_gib_at_max_context": {
+      "1": 0.5309412181377411,
+      "2": 1.0618824362754822,
+      "4": 2.1237648725509644,
+      "8": 4.247529745101929,
+      "16": 8.495059490203857
+    },
+    "memory_note": "Single FP32 logits tensor only, not peak training memory. Excludes gradients, activations, model, ZeRO buffers and optimizer. Actual GPU fit must be tested.",
+    "conclusion": "Full TRAIN text-length audit; exact length follows native point count and atomic special tokens, not checkpoint values. No quality or Table1/H1-H4 result.",
+    "elapsed_seconds": 325.97097054310143
+  },
+  "analysis_revision": "0769ed7b20e1df9f93df9d42f70a06d809d90073",
+  "output": "artifacts/checks/htp_porto_full_train_context_audit",
+  "launcher_attempts": []
+}
