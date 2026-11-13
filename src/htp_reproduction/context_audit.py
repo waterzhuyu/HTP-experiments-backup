@@ -11,6 +11,7 @@ import traceback
 
 import numpy as np
 import pandas as pd
+import torch
 from transformers import AutoTokenizer
 import yaml
 
@@ -60,6 +61,10 @@ def run(args):
         rows=rows.drop(columns='geometry');r['all_train_gps_time_lengths_match']=True
         config=yaml.safe_load((UPSTREAM/f'config/{args.city}/stage1_config.yaml').read_text())
         roads=pd.read_csv(data/'rn/edge_info.csv')
+        # Official stage1_main fills this runtime field from the road graph;
+        # it is intentionally absent from the source YAML.
+        config['num_roads']=int(torch.load(data/'road_emb_128d.pt',map_location='cpu',weights_only=True).shape[0])
+        if config['num_roads']!=len(roads):raise ValueError('Road embedding and graph sizes differ')
         tokenizer=AutoTokenizer.from_pretrained(base);tokenizer.pad_token=tokenizer.eos_token
         special=get_special_tokens(config);added=tokenizer.add_special_tokens({'additional_special_tokens':special})
         if added!=len(special):raise ValueError('Special vocabulary does not match fresh official base')
