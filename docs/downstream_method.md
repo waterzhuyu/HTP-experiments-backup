@@ -10,7 +10,11 @@ SFT直接调用未改的 `stage2_main.main` 与其formatter/collator。右paddin
 
 Qwen3-1.7B从本机官方结构资产加载BF16；来源HF commit未知，逐文件SHA固定。旧基座冻结，LoRA r16/alpha32/dropout0.05训练q/k/v/o/gate/up/down七类投影；新增特殊词用PEFT trainable_token_indices训练embed_tokens对应行，模型保持输入/输出weight tying。token顺序为4个边界、8个长度、a32/b64/c128/d256、全部道路词；具体词表按city配置。调用原始resize_token_embeddings，当前Transformers默认mean-resizing；不能称为全部新行独立随机初始化（基座embedding含预留padding行）。小结构测试证明新词行更新、旧行固定、共享输出和adapter重载/merge成立，真实1.7B GPU行为须另行实测。
 
-默认每卡16、4卡、accum1、有效batch64，2epoch；AdamW lr5e-4/wd1e-4，linear、warmup0.05、clip1；BF16、非reentrant gradient checkpoint、ZeRO2 CPU optimizer offload。默认按epoch保存、无early stopping、无VAL自动选checkpoint；最终adapter用于生成。若显存迫使microbatch改为16的约数，明确记录accum=16/microbatch并先验证实际归一化；不能把这样的硬件适配称作原配置完全相同。smoke使用显式max_steps与独立输出，不覆盖正式训练。模型、adapter、语料、源文件和uv.lock SHA固定；恢复须新attempt ID且控制字段一致。四卡launcher启动前要求每卡显存≤100MiB且util≤1%，不终止现存进程；各attempt保存精确argv/env/退出码。这个瞬时检查不等于集群调度器的独占预留。
+官方默认每卡16、4卡、accum1、有效batch64，2epoch；AdamW lr5e-4/wd1e-4，linear、warmup0.05、clip1；BF16、非reentrant gradient checkpoint、ZeRO2 CPU optimizer offload。用户随后明确允许先推进少卡实验：SFT现支持1/2/4卡，microbatch为16的约数，accum=64/(world_size×microbatch)，完整优化步有效batch固定64、完整TRAIN仍2epoch。当前单卡配置microbatch2、accum32；world/RNG/归约顺序及dropout抽样与四卡不同，不能声称逐位等价。完整epoch尾组可能不足64，按实际监督token归一化。单卡正式配置每500步保存（最多3个恢复checkpoint），而官方按epoch保存；只改变恢复频率，不选TEST checkpoint，无early stopping，最终adapter用于生成。
+
+单卡用torchrun nproc_per_node1显式设置分布式环境，2/4卡仍用Accelerate；不改vendor、模型结构或uv.lock。当前Transformers4.57.6默认average_tokens_across_devices=true；Trainer向支持的模型传入整个累积组的num_items_in_batch，多卡求监督token总数，并为DeepSpeed关闭额外GAS loss缩放。实际Trainer若不接受该loss参数或有效batch不等64即中止。CPU微型Qwen3+PEFT（含可训练新词）测试覆盖不等长样本、mask及最后不足一个累积组的尾批：batch4×accum1与batch1×accum4连续3步、同10条样本，所有可训参数差<2e-6。加runtime/launcher/memory专项共19项通过（11.16秒）；这不代替真实1.7B/DeepSpeed GPU验证。
+
+smoke使用显式max_steps与独立输出，不覆盖正式训练。模型、adapter、语料、源文件和uv.lock SHA固定；恢复须新attempt ID且world等控制字段一致。launcher对所请求的每张卡要求显存≤100MiB且util≤1%，不终止现存进程；各attempt保存精确argv/env/退出码。这个瞬时检查不等于集群调度器的独占预留。
 
 ## 输出隔离与GPU互斥
 
@@ -18,11 +22,11 @@ CPUAdam环境预检首次因系统CUDA缺少可供链接的libcurand失败（c45
 
 每个SFT experiment使用独立runtime/work/logs/city/exp实体目录，仅将源stage1_config和指定corpus链接进去；不会将整个RQ目录用作可写SFT输出。因此两个smoke/重试或两种配置不会覆盖彼此的adapter、stage2_config或原RQ数据链接。launcher另用workspace内部逐GPU非阻塞flock协调RQ和SFT/生成，锁持有至子进程退出，并在取得锁后再次检查真实显存/利用率。内部锁无法约束其他用户的外部作业，仍不声称机器级独占调度。
 
-真实1.7B GPU smoke预设64条TRAIN、每rank16×4、2次优化、seed42；语料来自2步RQ smoke，使用独立64行CPU转换，不使用先前仅4行语料去冒充64样本有效batch。它验证所见长度的真实硬件链路；全TRAIN最长上下文能否装入显存仍须在完整语料后审核。正式配置保持2epoch全TRAIN，不由smoke替代。
+真实1.7B GPU smoke预设64条TRAIN、2次优化、seed42；原四卡16×4配置保留但尚未执行，当前排队的是独立单卡配置microbatch2×accum32。语料来自2步RQ smoke，使用独立64行CPU转换，不使用先前仅4行语料去冒充64样本有效batch。它验证硬件链路，不是正式质量结果。正式SFT使用100epoch RQ对应完整TRAIN，2epoch，不由smoke替代。
 
 该smoke启动前另读取已完成的全TRAIN上下文审计，将每批右padding到已审计最大长度；新增padding的attention_mask=0、labels=-100，不截断、不增加监督token，不改变原64条目标。run.json保存最大长度、审计SHA和TRAIN索引一致校验。此为最大张量形状的硬件检查，不能称为真实最长64条语义训练；是否满足24GiB仍以实测为准。正式SFT禁止此固定padding选项，继续使用原collator的batch内动态padding。
 
-Porto队列在4卡空闲时优先完成已就绪的短步骤：若Chengdu100epoch已完成而full corpus尚不存在，先用1张空闲GPU提取全分区FP32语料；之后执行上述2步SFT smoke，再启动Porto100epoch。若其他4卡先空闲，则在Chengdu仍训练时完成SFT smoke并并行启动Porto。已产生终态目录的失败保留，不自动重跑或覆盖；失败需另建明确新尝试。队列状态/每个真实命令/退出码分别保存，父队列并不将短步骤失败说成HTP质量失败。
+Chengdu完整corpus已经完成。用户少卡指令后改为两个独立队列：single_sft等待1张空闲卡，先执行上述2步最大长度765的smoke；只有终态成功、global_step2、有效batch64、loss有限、新词参数确实更新、loss归一化符合预期且源码SHA未变时，才启动单卡完整SFT。Porto队列独立等待4卡执行原100epoch RQ；资源足够时可与单卡SFT并行。各launcher仍共用逐卡flock并重新查真实显存，避免两个队列重复占卡。失败或未知已存在目录保留、停止依赖步骤等待检查，不自动覆盖重跑；父队列不把工程失败说成HTP质量失败。
 
 ## 合并与预测
 
@@ -58,5 +62,5 @@ Porto队列在4卡空闲时优先完成已就绪的短步骤：若Chengdu100epoc
 | 初始化与冻结模块 | Qwen3基座冻结、LoRA+新token行可训 | 原调用；base/adapter SHA与共享权重验证 | 环境明确锁定 |
 | reconstruction/VQ loss | SFT仅答案CE；其他步骤无优化 | 相同，无RQ再训练 | 否 |
 | 新增loss与权重 | 无 | 无 | 否 |
-| 训练数据与超参数 | 官方TRAIN、2epoch、16×4 | 留出验证后完整TRAIN；默认相同；smoke单列 | 分区/环境差异已登记 |
+| 训练数据与超参数 | 官方TRAIN、2epoch、16×4 | 留出验证后完整TRAIN；当前单卡2×accum32，仍global64/2epoch；smoke单列 | 分区/环境/world/累积与保存频率差异已登记 |
 | 评估对齐与指标 | 原八分布指标，重复去重 | 保留原函数，增加无效/覆盖率/原始预测/物理诊断 | 增审计，不替换原指标 |
