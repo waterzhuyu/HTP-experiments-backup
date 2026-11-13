@@ -1,0 +1,11 @@
+{
+  "kind": "engineering_component_validation",
+  "git_revision": "3813d2b98438c7bb5a48134f90dee048f001c496",
+  "recorded_utc": "2026-11-13T12:12:54.177582+00:00",
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_porto_pipeline.py tests/test_downstream_queue.py tests/test_single_sft_queue.py tests/test_gpu_guard.py tests/test_runtime.py tests/test_launch_downstream.py",
+  "result": "47 passed in 0.66s",
+  "scope": "Synthetic CPU checks: distinct city budgets/paths; RQ launcher/budget gates; source subset exact parquet IDs/text/SHA; partial/failed attempts not relaunched; GPU idle thresholds; existing runtime/launcher locks. No new real GPU experiment or formal hypothesis result.",
+  "environment": "Existing frozen uv.lock unchanged; CUDA_VISIBLE_DEVICES empty.",
+  "method": "docs/porto_after_rq_queue.md",
+  "preparation_note": "First test invocation found no file because rsync created a nested mirror path; no tests ran. Corrected destination and removed 11 byte-identical accidental copies, then all47 tests passed."
+}
