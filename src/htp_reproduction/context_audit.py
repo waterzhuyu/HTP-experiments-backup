@@ -44,6 +44,7 @@ def run(args):
     r=dict(experiment_id=args.experiment_id,kind='official_training_context_audit',status='running',
         git_revision=rev,city=args.city,device='cpu',gpu_hours=0,output=str(out),data=str(data),base_model=str(base),
         started_utc=datetime.now(timezone.utc).isoformat(),timezone=list(time.tzname),tz_env=os.environ.get('TZ'),
+        environment={k:os.environ.get(k) for k in ['CUDA_VISIBLE_DEVICES','OMP_NUM_THREADS','MKL_NUM_THREADS','TOKENIZERS_PARALLELISM','RAYON_NUM_THREADS']},
         seed_policy='No random sampling or model initialization; full frozen TRAIN, split_seed20261113.',
         command=shlex.join(['uv','run','--frozen','python','-m',__spec__.name,*sys.argv[1:]]),
         scope='All allowed TRAIN context lengths only. Placeholder code0 values are never encoded, fitted, generated, decoded, or saved as SFT corpus.')
