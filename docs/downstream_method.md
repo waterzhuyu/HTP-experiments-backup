@@ -20,6 +20,8 @@ CPUAdam环境预检首次因系统CUDA缺少可供链接的libcurand失败（c45
 
 真实1.7B GPU smoke预设64条TRAIN、每rank16×4、2次优化、seed42；语料来自2步RQ smoke，使用独立64行CPU转换，不使用先前仅4行语料去冒充64样本有效batch。它验证所见长度的真实硬件链路；全TRAIN最长上下文能否装入显存仍须在完整语料后审核。正式配置保持2epoch全TRAIN，不由smoke替代。
 
+该smoke启动前另读取已完成的全TRAIN上下文审计，将每批右padding到已审计最大长度；新增padding的attention_mask=0、labels=-100，不截断、不增加监督token，不改变原64条目标。run.json保存最大长度、审计SHA和TRAIN索引一致校验。此为最大张量形状的硬件检查，不能称为真实最长64条语义训练；是否满足24GiB仍以实测为准。正式SFT禁止此固定padding选项，继续使用原collator的batch内动态padding。
+
 Porto队列在4卡空闲时优先完成已就绪的短步骤：若Chengdu100epoch已完成而full corpus尚不存在，先用1张空闲GPU提取全分区FP32语料；之后执行上述2步SFT smoke，再启动Porto100epoch。若其他4卡先空闲，则在Chengdu仍训练时完成SFT smoke并并行启动Porto。已产生终态目录的失败保留，不自动重跑或覆盖；失败需另建明确新尝试。队列状态/每个真实命令/退出码分别保存，父队列并不将短步骤失败说成HTP质量失败。
 
 ## 合并与预测

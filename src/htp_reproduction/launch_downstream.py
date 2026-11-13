@@ -16,7 +16,7 @@ from .cuda_link import prepare_cuda_link
 
 ALLOWED = {
     'sft': {'tokenizer_run','corpus','experiment_id','model','microbatch','smoke_steps',
-            'checkpoint_steps','seed','resume','attempt_id'},
+            'checkpoint_steps','seed','resume','attempt_id','memory_audit'},
     'generate': {'model_run','output','experiment_id','batch_size','limit','seed','resume'},
 }
 MODULES = {'sft':'train_stage2', 'generate':'generate'}

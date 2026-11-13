@@ -15,6 +15,7 @@ from transformers import TrainerCallback, set_seed
 
 from .common import ROOT, UPSTREAM, dump_json, load_upstream, revision, sha256
 from .runtime import prepare_runtime
+from .memory_check import TrainingMaximumPadder
 
 
 def run(args):
@@ -22,6 +23,7 @@ def run(args):
     rank=int(os.environ.get('RANK','0'));world=int(os.environ.get('WORLD_SIZE','1'))
     if world!=args.expected_world_size:raise ValueError('Unexpected SFT world size')
     if args.microbatch<1 or 16%args.microbatch:raise ValueError('Microbatch must divide16')
+    if args.memory_audit and not args.smoke_steps:raise ValueError('Fixed maximum padding is an engineering-smoke check only')
     if args.resume and not args.attempt_id:raise ValueError('Resume requires a new explicit attempt ID')
     if args.attempt_id and not args.attempt_id.replace('_','').replace('-','').isalnum():
         raise ValueError('Invalid attempt ID')
@@ -42,6 +44,7 @@ def run(args):
         world_size=world,smoke_steps=args.smoke_steps,microbatch=args.microbatch,
         effective_batch=args.microbatch*(16//args.microbatch)*world,
         checkpoint_steps=args.checkpoint_steps,cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
+        memory_audit=str(Path(args.memory_audit).resolve()) if args.memory_audit else None,memory_padding=None,
         command=shlex.join(['uv','run','--frozen','python','-m',__spec__.name,*sys.argv[1:]]),
         started_utc=datetime.now(timezone.utc).isoformat(),output=str(out))
     if rank==0:
@@ -49,7 +52,15 @@ def run(args):
         out.mkdir(parents=True,exist_ok=bool(args.resume))
         record['source_sha256']={str(p.relative_to(ROOT)):sha256(p) for p in
             [ROOT/'uv.lock',ROOT/'src/htp_reproduction/train_stage2.py',ROOT/'src/htp_reproduction/runtime.py',
+             ROOT/'src/htp_reproduction/memory_check.py',
              UPSTREAM/'stage2_main.py',UPSTREAM/'config/ds_config.json']}
+        if args.memory_audit:
+            audit_path=Path(args.memory_audit)/'run.json';audit=json.loads(audit_path.read_text())
+            if audit['status']!='completed' or audit['city']!=cr['city']:raise ValueError('Context audit not ready or wrong city')
+            index=Path(cr['config']['data_dir'])/cr['city']/'train_index.npy'
+            if sha256(index)!=audit['train_index_sha256']:raise ValueError('Context audit TRAIN split differs')
+            record['memory_padding']=dict(length=int(audit['context_quantiles']['1']),audit_sha256=sha256(audit_path),
+                method='Pad every engineering-smoke batch to fullTRAIN maximum; added attention_mask0/labels-100. No truncation or extra loss targets.')
         record['base_model_files_sha256']={p.name:sha256(p) for p in Path(args.model).iterdir()
             if p.is_file() and p.suffix in ['.json','.safetensors','.model']}
         record['corpus_parquet_sha256']={split:sha256(corpus/f'llm_{split}_traj.parquet')
@@ -61,6 +72,7 @@ def run(args):
             for key in ['seed','tokenizer_run','corpus','base_model','world_size','smoke_steps','microbatch',
                         'source_sha256','base_model_files_sha256','corpus_parquet_sha256']:
                 if old[key]!=record[key]:raise ValueError('Resume control changed: '+key)
+            if old.get('memory_padding')!=record['memory_padding']:raise ValueError('Resume memory-padding controls changed')
             record['git_revision']=old['git_revision']
             record['resume_history']=old.get('resume_history',[])+[dict(revision=rev,checkpoint=args.resume)]
             resolved=json.loads((runtime/'ready.json').read_text())
@@ -93,6 +105,8 @@ def run(args):
     class RecordedTrainer(original_trainer):
         def __init__(self,*a,**kw):
             kw['callbacks']=list(kw.get('callbacks') or [])+[Progress()]
+            if record['memory_padding']:
+                kw['data_collator']=TrainingMaximumPadder(kw['data_collator'],record['memory_padding']['length'])
             super().__init__(*a,**kw)
             if len(self.train_dataset)!=cr['splits']['train']['samples']:
                 raise ValueError('SFT training dataset size changed')
@@ -154,4 +168,5 @@ if __name__=='__main__':
     p.add_argument('--checkpoint-steps',type=int,default=0);p.add_argument('--seed',type=int,default=42)
     p.add_argument('--expected-world-size',type=int,default=4);p.add_argument('--resume')
     p.add_argument('--attempt-id')
+    p.add_argument('--memory-audit')
     run(p.parse_args())
