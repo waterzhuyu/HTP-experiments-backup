@@ -1,8 +1,8 @@
 {
-  "goal_status": "blocked",
+  "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "f158318273cb2add6c187bb2765ca314930c9138",
+  "git_head": "90239b796fcfbba11021b56af8a5b0fe8776b174",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -40,17 +40,17 @@
     ],
     "checked_unix": 1794564669.945138
   },
-  "notion_record_count": 175,
+  "notion_record_count": 176,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Monitor livePorto100epochRQ tocompletion/failure; do not restart. Verify finalcheckpoint/budget/sourcehashes thenaddterminalNotionrecord andpreparefullcorpus.",
-    "Chengdu1GPU SFTqueue waitsoneidleGPU thenengineeringcheck/full2epochs; downstream CPUmerge/1GPUfullTEST/CPUdecode/evaluate remainsqueued.",
-    "Preserve all completedChengdu experiments and175Notion records; formalH1-H4aftertwo-citystage0; seed42only."
+    "Monitor live Porto100epochRQ without restart; committed afterRQ queue owns checkpoint/corpus/SFT/fullTEST continuation.",
+    "Chengdu engineering singleGPU check passed; wait1idle for full516534TRAIN2epoch SFT, then existing downstreamqueue.",
+    "Archive each terminal experiment by unique ID; full single seed42; formalH1-H4 after stage0."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T11:50:17.208413+00:00",
+  "snapshot_utc": "2026-11-13T12:15:34.355686+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -97,10 +97,10 @@
   },
   "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending.",
   "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
-  "sft_memory_check": "One-GPU real1.7B smoke awaits one idle card: microbatch2,accum32,global64,2updates,64real rows padded765. FullSFT2epochs on516534TRAIN uses dynamicpadding; actualDeepSpeed GPU fit untested.",
+  "sft_memory_check": "Passed real Qwen3-1.7B: GPU4,64TRAIN2updates,pad765,8248.98MiB allocated,finite loss/newtokenupdate,adapter verified. FullSFT not yet started.",
   "training_gpu_hours": 11.921151897694088,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 175,
+  "notion_unique_ids": 176,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -182,57 +182,57 @@
   "single_sft_queue": {
     "status": "waiting_for_one_idle_gpu",
     "idle_gpus": [],
-    "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
-    "checked_unix": 1794570608.1011446
+    "target": "htp_chengdu_full_sft_1gpu_seed42",
+    "checked_unix": 1794572115.1431742
   },
   "gpu_snapshot": [
     [
       0,
-      19044,
+      15964,
       24564,
-      100
+      0
     ],
     [
       1,
-      19024,
+      15064,
       24564,
-      100
+      0
     ],
     [
       2,
-      19028,
+      13652,
       24564,
-      100
+      0
     ],
     [
       3,
-      19310,
+      15090,
       24564,
-      100
+      0
     ],
     [
       4,
-      5460,
+      4780,
       24564,
-      88
+      67
     ],
     [
       5,
-      5456,
+      4776,
       24564,
-      91
+      72
     ],
     [
       6,
-      5460,
+      4780,
       24564,
-      89
+      96
     ],
     [
       7,
-      5460,
+      4780,
       24564,
-      86
+      67
     ]
   ],
   "single_gpu_validation": {
@@ -291,7 +291,7 @@
     "status": "waiting_for_full_sft",
     "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
     "observed_run_status": "not_started",
-    "checked_unix": 1794570611.9369295
+    "checked_unix": 1794572111.9855866
   },
   "single_gpu_downstream_validation": {
     "kind": "engineering_validation",
@@ -312,10 +312,9 @@
     }
   },
   "continuation_audit": {
-    "previous_turn": "progress: fullTESToraclecompleted andarchived,oneGPU SFTimplementedandqueued,Notion174verified",
-    "this_turn": "progress: fullVAL4variant diagnostic implemented,7tests passed,committed e02da3f,executed26058tripsCPU,archived andNotion175verified. All GPUqueues stilllive and0idle.",
-    "resource_condition": "0idleGPU;noexperimentrestarted,nootherjobinterrupted",
-    "completion": "ChengduSFT/TESTgeneration,Porto100epochRQ anddownstream,formalH1-H4 remainincomplete"
+    "progress": "Chengdu real1.7B singleGPU smoke passed andNotion176; Porto postRQ lifecycle implemented3813d2b,47CPUchecks,queue90239b7 live.",
+    "resource_condition": "0idle;PortoRQ running",
+    "completion": "FullSFT/generation/Table1 bothcities andformalH1-H4 remainincomplete"
   },
   "validation_reconstruction": {
     "status": "completed",
@@ -455,5 +454,317 @@
     4167402
   ],
   "goal_status_note": "Clientgoalflag mayremainblocked fromearlier resourceaudit; actualexecution hasadvanced andPortoRQ isrunning. Heartbeat remainsACTIVE; do not infer experimentsstopped fromgoalflag.",
-  "historical_resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease."
+  "historical_resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
+  "porto_after_rq_queue": {
+    "status": "waiting_for_full_rq",
+    "checked_unix": 1794572113.7142954,
+    "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+    "observed_status": "running",
+    "completed_epochs": 51
+  },
+  "porto_after_rq_launch": {
+    "pid": 55669,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_porto_after_rq"
+    ],
+    "git_revision": "90239b796fcfbba11021b56af8a5b0fe8776b174",
+    "implementation_revision": "3813d2b",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_after_rq_queue_20261113.log",
+    "started_utc": "2026-11-13T12:13:13.645193+00:00",
+    "scope": "Wait live full100epoch Porto RQ; no active training restarted. Single-GPU/CPU stages afterward; inner Porto downstream same process."
+  },
+  "chengdu_sft_smoke": {
+    "experiment_id": "htp_chengdu_sft_smoke64_1gpu_seed42",
+    "status": "completed",
+    "git_revision": "d2c3651daa76c42adb9b7afa386b0ea3aaa6cbfd",
+    "global_step": 2,
+    "train_rows": 64,
+    "effective_batch": 64,
+    "peak_memory_mib_per_rank": [
+      8248.98046875
+    ],
+    "train_result": {
+      "train_runtime": 51.8737,
+      "train_samples_per_second": 2.468,
+      "train_steps_per_second": 0.039,
+      "total_flos": 886422194094080.0,
+      "train_loss": 18.392744064331055,
+      "epoch": 2.0
+    },
+    "new_token_sample_max_update": {
+      "base_model.model.model.embed_tokens.token_adapter.trainable_tokens_delta.default": 0.00054931640625
+    },
+    "adapter_sha256": "60a092701c93c9dc8cb1533e21536b121e443b6f4ec56f4608f4f94440d4001e",
+    "elapsed_seconds": 140.16101592034101,
+    "gpu_hours": 0.038933615533428056,
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_sft_smoke64_1gpu_seed42",
+    "notion_url": "https://app.notion.com/p/417c24a261be816d9381f41b369dd5d4",
+    "artifact_check": {
+      "status": "passed",
+      "adapter_files": 11,
+      "finite_adapter_tensors": 396,
+      "source_files": 6,
+      "engineering_gate": true,
+      "scope": "Real1.7B2update smoke only; no full SFT or generation conclusion."
+    },
+    "scope": "Engineering2updates/64TRAIN only, not complete fullSFT or generation"
+  },
+  "porto_training": {
+    "status": "running",
+    "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+    "completed_epochs": 51,
+    "optimizer_steps": 12801,
+    "last_epoch": {
+      "epoch": 51,
+      "optimizer_steps": 12801,
+      "loss": 0.677527962512229,
+      "recon_loss": 0.6085513898457189,
+      "quant_loss": 0.06897657353104467,
+      "percent_loss": 0.11960533409717074,
+      "dxy_loss": 0.4889460558375989,
+      "samples_with_ddp_tail_padding": 514048,
+      "epoch_seconds": 138.90231548249722,
+      "lr": 5.5e-05
+    },
+    "training_dataset_rows": 513770,
+    "seed": 42,
+    "world_size": 4
+  },
+  "verified_processes": [
+    {
+      "pid": 55669,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_after_rq"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 55672,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_porto_after_rq"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4020707,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_single_sft"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4020708,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4020713,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_single_sft"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4020714,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_porto"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4033975,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_chengdu_downstream"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4033978,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_chengdu_downstream"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4167044,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "accelerate",
+        "launch",
+        "--multi_gpu",
+        "--num_processes",
+        "4",
+        "--num_machines",
+        "1",
+        "--mixed_precision",
+        "bf16",
+        "--main_process_port",
+        "29672",
+        "--num_cpu_threads_per_process",
+        "4",
+        "-m",
+        "htp_reproduction.train_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "4",
+        "--data-dir",
+        "artifacts/data_v2"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4167047,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/accelerate",
+        "launch",
+        "--multi_gpu",
+        "--num_processes",
+        "4",
+        "--num_machines",
+        "1",
+        "--mixed_precision",
+        "bf16",
+        "--main_process_port",
+        "29672",
+        "--num_cpu_threads_per_process",
+        "4",
+        "-m",
+        "htp_reproduction.train_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "4",
+        "--data-dir",
+        "artifacts/data_v2"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4167399,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "-u",
+        "-m",
+        "htp_reproduction.train_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "4",
+        "--data-dir",
+        "artifacts/data_v2"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4167400,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "-u",
+        "-m",
+        "htp_reproduction.train_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "4",
+        "--data-dir",
+        "artifacts/data_v2"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4167401,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "-u",
+        "-m",
+        "htp_reproduction.train_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "4",
+        "--data-dir",
+        "artifacts/data_v2"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4167402,
+      "command": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "-u",
+        "-m",
+        "htp_reproduction.train_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "4",
+        "--data-dir",
+        "artifacts/data_v2"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    }
+  ]
 }
