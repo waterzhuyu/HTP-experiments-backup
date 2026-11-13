@@ -1,7 +1,7 @@
 {
   "experiment_id": "stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
   "kind": "stage2_full_task_corpus",
-  "status": "running",
+  "status": "completed",
   "city": "porto",
   "variant": "E3-a",
   "task": "destination",
@@ -72,12 +72,163 @@
   "loss_boundary": "Mask complete assistant prefix; supervise only actual answer+EOS. Right padding added later by TaskCollator.",
   "target_access": "Independent road ID only; no endpoint coordinates in prompt/token examples",
   "decoder": "Not executed",
+  "full_unique_coverage": 597771,
+  "formal_hypothesis_result": false,
+  "actual_budget_matched": false,
+  "limitation": "Complete real task corpus only, no new SFT/generation/GPS decode. Token costs are not matched actual inference budgets or H2 results.",
+  "elapsed_seconds": 475.92311741784215,
+  "finished_utc": "2026-11-13T21:56:17.490858+00:00",
   "splits": {
     "train": {
-      "status": "running",
+      "status": "completed",
       "expected": 513770,
-      "samples": 246784
+      "samples": 513770,
+      "full_unique_coverage": true,
+      "status_counts": {
+        "matched": 510902,
+        "unmatched_disconnected": 2868
+      },
+      "token_lengths": {
+        "prefix": {
+          "mean": 135.4495922299862,
+          "min": 59,
+          "max": 371,
+          "quantiles": {
+            "0.5": 131.0,
+            "0.9": 169.0,
+            "0.95": 183.0,
+            "0.99": 214.0
+          }
+        },
+        "target": {
+          "mean": 2.0,
+          "min": 2,
+          "max": 2,
+          "quantiles": {
+            "0.5": 2.0,
+            "0.9": 2.0,
+            "0.95": 2.0,
+            "0.99": 2.0
+          }
+        },
+        "context": {
+          "mean": 137.4495922299862,
+          "min": 61,
+          "max": 373,
+          "quantiles": {
+            "0.5": 133.0,
+            "0.9": 171.0,
+            "0.95": 185.0,
+            "0.99": 216.0
+          }
+        }
+      },
+      "shards": 502
+    },
+    "validation": {
+      "status": "completed",
+      "expected": 24223,
+      "samples": 24223,
+      "full_unique_coverage": true,
+      "status_counts": {
+        "matched": 24090,
+        "unmatched_disconnected": 133
+      },
+      "token_lengths": {
+        "prefix": {
+          "mean": 133.85439458366017,
+          "min": 59,
+          "max": 310,
+          "quantiles": {
+            "0.5": 130.0,
+            "0.9": 167.0,
+            "0.95": 180.0,
+            "0.99": 211.0
+          }
+        },
+        "target": {
+          "mean": 2.0,
+          "min": 2,
+          "max": 2,
+          "quantiles": {
+            "0.5": 2.0,
+            "0.9": 2.0,
+            "0.95": 2.0,
+            "0.99": 2.0
+          }
+        },
+        "context": {
+          "mean": 135.85439458366017,
+          "min": 61,
+          "max": 312,
+          "quantiles": {
+            "0.5": 132.0,
+            "0.9": 169.0,
+            "0.95": 182.0,
+            "0.99": 213.0
+          }
+        }
+      },
+      "shards": 24
+    },
+    "test": {
+      "status": "completed",
+      "expected": 59778,
+      "samples": 59778,
+      "full_unique_coverage": true,
+      "status_counts": {
+        "matched": 59457,
+        "unmatched_disconnected": 321
+      },
+      "token_lengths": {
+        "prefix": {
+          "mean": 135.67257184917528,
+          "min": 59,
+          "max": 337,
+          "quantiles": {
+            "0.5": 131.0,
+            "0.9": 170.0,
+            "0.95": 183.0,
+            "0.99": 215.0
+          }
+        },
+        "target": {
+          "mean": 2.0,
+          "min": 2,
+          "max": 2,
+          "quantiles": {
+            "0.5": 2.0,
+            "0.9": 2.0,
+            "0.95": 2.0,
+            "0.99": 2.0
+          }
+        },
+        "context": {
+          "mean": 137.67257184917528,
+          "min": 61,
+          "max": 339,
+          "quantiles": {
+            "0.5": 133.0,
+            "0.9": 172.0,
+            "0.95": 185.0,
+            "0.99": 217.0
+          }
+        }
+      },
+      "shards": 59
     }
   },
-  "snapshot_note": "Running data preparation snapshot; no completed task verification, full SFT, or H2 claim"
+  "producer_artifact_check": {
+    "experiment_id": "stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+    "status": "producer_complete_artifact_check_passed_independent_verification_running",
+    "checked_utc": "2026-11-13T21:58:17.695757+00:00",
+    "source_run_sha256": "3773db0ccfe2fb4c2c9e70f7d9e7623aeb21973c24e802305dc43188af464d0f",
+    "output_files_verified": 593,
+    "source_files_verified": 340,
+    "full_rows": 597771,
+    "elapsed_seconds": 1.6017980016767979,
+    "scope": "Complete immutable producer manifest, all output/source/code SHA, shard and status counts; does not replace independent per-row text/token verification",
+    "terminal_verifier_pid": 731296
+  },
+  "independent_terminal_verification": "running; uv731293/worker731296; not passed yet"
 }

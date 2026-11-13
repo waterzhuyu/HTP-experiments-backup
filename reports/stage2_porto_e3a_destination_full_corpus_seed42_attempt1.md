@@ -1,3 +1,7 @@
+## Producer completed; independent verification running (2026-11-14 05:58 +08)
+
+All597771 rows produced across513770/24223/59778. Verified593 output files and340 source fingerprints plus code fingerprints,1.602s; immutable run SHA3773db0ccfe2fb4c2c9e70f7d9e7623aeb21973c24e802305dc43188af464d0f. This artifact check does not replace independent row/text/token verification. Existing CPU queue automatically started verifier uv731293/worker731296; actual argv confirmed. Board record remains running until that terminal check passes, no SFT yet. TRAIN mean prefix135.449592, target exactly2, max context373; matching failures2868/133/321 retained. Not destination accuracy or H2. Report: `reports/stage2_porto_destination_corpus_producer_check.json`.
+
 # stage2_porto_e3a_destination_full_corpus_seed42_attempt1
 
 状态 running；CPU任务队列自动于 2026-11-14 05:48:16 +08 启动，uv723918/worker723921 已以真实 argv 和产物核验。05:51 快照 TRAIN246784/513770，整项尚未完成。完整 Porto TRAIN/VAL/TEST=513770/24223/59778，单 seed42；这是数据转换，不是 SFT、目的地准确率或 H2 结论。

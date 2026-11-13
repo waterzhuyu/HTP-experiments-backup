@@ -7870,7 +7870,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage2_remaining_sft_runtime_snapshot.json",
-  "updated_utc": "2026-11-13T21:56:10.827037+00:00",
+  "updated_utc": "2026-11-13T21:59:31.584376+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -7951,13 +7951,25 @@
         "417c24a261be81fa869be553ee0f4268"
       ],
       "board_unique_ids": 36,
-      "new_run_cards": 1
+      "new_run_cards": 1,
+      "updated_utc": "2026-11-13T21:59:31.584376+00:00"
+    },
+    "board_check": "reports/stage2_remaining_sft_board_check.json",
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15,
+      "updated_scope": "six queues, Porto producer complete and independent verifier running"
     }
   },
   "stage2_task_corpus_latest": {
-    "porto_e3a_destination": "running: full TRAIN completed, VAL/TEST conversion continues",
-    "launcher_pid": 723918,
-    "worker_pid": 723921,
+    "porto_e3a_destination": "producer completed all3splits; independent per-row verification running",
+    "producer_launcher_pid_historical_exited": 723918,
+    "producer_worker_pid_historical_exited": 723921,
+    "verifier_launcher_pid": 731293,
+    "verifier_worker_pid": 731296,
+    "producer_check": "reports/stage2_porto_destination_corpus_producer_check.json",
+    "terminal_output": "artifacts/checks/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1.json",
     "notion_url": "https://app.notion.com/p/417c24a261be81fa869be553ee0f4268"
   }
 }
