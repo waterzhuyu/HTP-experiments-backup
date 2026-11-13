@@ -1,3 +1,7 @@
+## 当前终态：独立全量核验通过
+
+2026-11-13T22:05:54.658734UTC，完整597771条（513770/24223/59778）逐行文本、token边界及完整唯一ID均通过；耗时541.709451秒。939个源/产物文件SHA复核一致。终态SHA d73b3fa46241a5e037932ba77ca628dc690359aaefc471c73d4bd778948ef9c7；run SHA 3773db0ccfe2fb4c2c9e70f7d9e7623aeb21973c24e802305dc43188af464d0f。真实verifier已退出，原日志保留。只证明语料工程完整，没有LLM/H2结果；下方为历史记录。
+
 ## Producer completed; independent verification running (2026-11-14 05:58 +08)
 
 All597771 rows produced across513770/24223/59778. Verified593 output files and340 source fingerprints plus code fingerprints,1.602s; immutable run SHA3773db0ccfe2fb4c2c9e70f7d9e7623aeb21973c24e802305dc43188af464d0f. This artifact check does not replace independent row/text/token verification. Existing CPU queue automatically started verifier uv731293/worker731296; actual argv confirmed. Board record remains running until that terminal check passes, no SFT yet. TRAIN mean prefix135.449592, target exactly2, max context373; matching failures2868/133/321 retained. Not destination accuracy or H2. Report: `reports/stage2_porto_destination_corpus_producer_check.json`.

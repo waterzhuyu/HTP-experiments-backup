@@ -1,0 +1,82 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "Complete VAL inference, GPS decode and task evaluation scheduling",
+  "status": "implemented_tested_deployed_waiting_own_complete_sft",
+  "git_revision": "3aeb03c7f311de4652aec0947ba7b92e7eb3e4b9",
+  "updated_utc": "2026-11-13T22:16:00.681368+00:00",
+  "protocol": "docs/stage2_validation_pipeline.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_queue_stage2_validation.py tests/test_queue_stage2_remaining_sft.py",
+    "passed": 58,
+    "seconds": 6.25
+  },
+  "queue": {
+    "experiment_id": "queue_stage2_validation_20261114_attempt1",
+    "pid": 739057,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_stage2_validation",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_validation_20261114_attempt1/runtime"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "TOKENIZERS_PARALLELISM": "false"
+    },
+    "git_revision": "3aeb03c7f311de4652aec0947ba7b92e7eb3e4b9",
+    "started_utc": "2026-11-13T22:05:47.308566+00:00",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_validation_20261114_attempt1/worker.log"
+  },
+  "queue_worker_pid": 739061,
+  "real_queue_argv_and_state_verified": true,
+  "combinations": 12,
+  "stages": 30,
+  "split": "validation",
+  "test_dispatch_allowed": false,
+  "interval_seconds": 30,
+  "max_owned_cpu_downstream_workers": 1,
+  "full_data": true,
+  "seed": 42,
+  "new_inference_runs_started": 0,
+  "formal_hypothesis_result": false,
+  "actual_budget_matched": false,
+  "new_experiment_cards_for_queue_or_tests": 0,
+  "new_actual_run_cards": 1,
+  "new_card": "stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+  "runtime_snapshot": "reports/stage2_validation_runtime_snapshot.json",
+  "board_check": "reports/stage2_validation_board_check.json",
+  "source_code_sha256": {
+    "src/htp_reproduction/queue_stage2_validation.py": "9e6569aa89fe0b3a704f9fe74f924c1150ce71a16fc52eeee23e178e22eabf66",
+    "tests/test_queue_stage2_validation.py": "7998d5a2e6ed3da8c050a8e7e4ec8d5217bc1b6eae65e1c896f3298244369657",
+    "docs/stage2_validation_pipeline.md": "270d870c3746b21549912d82d7ad10d8aea640f24d2a1c957a667a95c4c9a082"
+  },
+  "limitations": [
+    "No idle GPU; no new real engineering/full SFT or inference yet.",
+    "Initial full VAL will measure actual costs; fair comparison protocol and formal TEST remain unfinished.",
+    "Stage3 modules and complete Stage4 seven-task mixture/OD still require implementation."
+  ],
+  "next_actions": [
+    "Continue existing full-data tokenizer/export and ready idle-GPU engineering/SFT queues without duplication.",
+    "Use own passed complete SFT to automatically run complete VAL; preregister fair measured budget before TEST.",
+    "Implement original stage3/4 extensions separately from pinned running modules."
+  ],
+  "notion_sync": {
+    "pages": [
+      "417c24a261be811aae38f4381fc798bd",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "416c24a261be813ca2b2d65a55087051",
+      "417c24a261be81fa869be553ee0f4268",
+      "417c24a261be81dcb25eebe1b47d7eb2"
+    ],
+    "board_unique_ids": 37,
+    "new_run_cards": 1,
+    "updated_utc": "2026-11-13T22:16:00.681368+00:00"
+  }
+}

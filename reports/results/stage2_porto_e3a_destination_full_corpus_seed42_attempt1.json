@@ -230,5 +230,32 @@
     "scope": "Complete immutable producer manifest, all output/source/code SHA, shard and status counts; does not replace independent per-row text/token verification",
     "terminal_verifier_pid": 731296
   },
-  "independent_terminal_verification": "running; uv731293/worker731296; not passed yet"
+  "independent_terminal_verification": "passed all3splits; full per-row text/token reconstruction",
+  "terminal_check": {
+    "status": "passed",
+    "checked_utc": "2026-11-13T22:06:53.139844+00:00",
+    "source_terminal_check_sha256": "d73b3fa46241a5e037932ba77ca628dc690359aaefc471c73d4bd778948ef9c7",
+    "source_corpus_run_sha256": "3773db0ccfe2fb4c2c9e70f7d9e7623aeb21973c24e802305dc43188af464d0f",
+    "verified_artifact_files": 939,
+    "seconds": 1.542439492419362,
+    "full_rows": 597771,
+    "splits": {
+      "train": {
+        "rows": 513770,
+        "complete_unique_ids": true,
+        "all_text_and_token_boundaries_verified": true
+      },
+      "validation": {
+        "rows": 24223,
+        "complete_unique_ids": true,
+        "all_text_and_token_boundaries_verified": true
+      },
+      "test": {
+        "rows": 59778,
+        "complete_unique_ids": true,
+        "all_text_and_token_boundaries_verified": true
+      }
+    },
+    "independent_verifier_elapsed_seconds": 541.7094511967152
+  }
 }

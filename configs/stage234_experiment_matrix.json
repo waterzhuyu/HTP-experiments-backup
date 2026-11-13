@@ -35,7 +35,7 @@
         "experiment_id": "plan_s2_e3a_20261114",
         "stage": "阶段二｜最小版本"
       },
-      "latest_shared_preparation": "Both prefix matching and Porto real prefix export complete; Porto destination task producer complete with independent verifier running; Chengdu prefix export running; six queues active, no H2",
+      "latest_shared_preparation": "Both prefix matching and Porto real prefix export/destination corpus independent verification/CPU preflight complete; Chengdu prefix export live; seven queues active, no H2",
       "latest_generation_pipeline": {
         "raw_inference_git": "335bd85f95de0f3840e68012b292b654b6cca91b",
         "gps_decode_git": "24d0520d07a3123a91a078fad556b39e1c009183",
@@ -61,6 +61,15 @@
         "status": "waiting_own_dependencies_and_idle_gpu",
         "full_data": true,
         "seed": 42
+      },
+      "validation_pipeline": {
+        "git_revision": "3aeb03c7f311de4652aec0947ba7b92e7eb3e4b9",
+        "queue": "queue_stage2_validation_20261114_attempt1",
+        "protocol": "docs/stage2_validation_pipeline.md",
+        "status": "waiting_own_full_sft_and_terminal",
+        "split": "validation",
+        "test_dispatch_allowed": false,
+        "actual_run_count": 0
       }
     },
     {
@@ -97,7 +106,7 @@
         "vector_profile_report": "reports/stage2_chengdu_vector_profile_seed42_attempt2.md",
         "queue": "artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime/state.json"
       },
-      "latest_shared_preparation": "Both prefix matching and Porto real prefix export complete; Porto destination task producer complete with independent verifier running; Chengdu prefix export running; six queues active, no H2",
+      "latest_shared_preparation": "Both prefix matching and Porto real prefix export/destination corpus independent verification/CPU preflight complete; Chengdu prefix export live; seven queues active, no H2",
       "latest_generation_pipeline": {
         "raw_inference_git": "335bd85f95de0f3840e68012b292b654b6cca91b",
         "gps_decode_git": "24d0520d07a3123a91a078fad556b39e1c009183",
@@ -123,6 +132,15 @@
         "status": "waiting_own_dependencies_and_idle_gpu",
         "full_data": true,
         "seed": 42
+      },
+      "validation_pipeline": {
+        "git_revision": "3aeb03c7f311de4652aec0947ba7b92e7eb3e4b9",
+        "queue": "queue_stage2_validation_20261114_attempt1",
+        "protocol": "docs/stage2_validation_pipeline.md",
+        "status": "waiting_own_full_sft_and_terminal",
+        "split": "validation",
+        "test_dispatch_allowed": false,
+        "actual_run_count": 0
       }
     },
     {
@@ -160,7 +178,7 @@
         "queue": "artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime/state.json"
       },
       "active_run": "stage2_chengdu_e3c_full_tokenizer_seed42_attempt1",
-      "latest_shared_preparation": "Both prefix matching and Porto real prefix export complete; Porto destination task producer complete with independent verifier running; Chengdu prefix export running; six queues active, no H2",
+      "latest_shared_preparation": "Both prefix matching and Porto real prefix export/destination corpus independent verification/CPU preflight complete; Chengdu prefix export live; seven queues active, no H2",
       "latest_generation_pipeline": {
         "raw_inference_git": "335bd85f95de0f3840e68012b292b654b6cca91b",
         "gps_decode_git": "24d0520d07a3123a91a078fad556b39e1c009183",
@@ -186,6 +204,15 @@
         "status": "waiting_own_dependencies_and_idle_gpu",
         "full_data": true,
         "seed": 42
+      },
+      "validation_pipeline": {
+        "git_revision": "3aeb03c7f311de4652aec0947ba7b92e7eb3e4b9",
+        "queue": "queue_stage2_validation_20261114_attempt1",
+        "protocol": "docs/stage2_validation_pipeline.md",
+        "status": "waiting_own_full_sft_and_terminal",
+        "split": "validation",
+        "test_dispatch_allowed": false,
+        "actual_run_count": 0
       }
     },
     {
