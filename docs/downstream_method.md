@@ -30,6 +30,8 @@ Chengdu完整corpus已经完成。用户少卡指令后改为两个独立队列�
 
 ## 合并与预测
 
+Porto衔接见`porto_after_rq_queue.md`：完整TRAIN513770、VAL24223、TEST59778；单卡SFT同为micro2/accum32/global64、2epoch，完整更新数16056；工程检查最大padding876，来源100epoch RQ的完整语料前64条（Chengdu工程语料来自两步RQ，来源差异单列）。正式SFT只消费完整语料，后续生成batch16/limit0，CPU解码batch64。通用下游队列以city参数选择独立路径、预算与端口，默认Chengdu行为保持。
+
 合并按原始base+特殊词扩容+PeftModel加载+merge_and_unload，CPU BF16，所有模块eval。adapter所有文件与base所有已审计文件SHA校验。合并前后用不含真实轨迹的固定合成token串检查实际模型logits差异，并报告BF16舍入偏差；保存后重载logits要求rtol=atol=1e-5、共享权重保持。合并不训练、不选择TEST输出。
 
 生成直接使用原始TestDataset/TestCollator，左padding、不截断。每rank16、seed42；原始4rank，现支持1/2/4rank，Chengdu计划用1rank完成全部60288条TEST，limit=0。BF16 model，官方max_new_tokens256、temperature0.7，继承base generation_config的do_sample=true/top_k20/top_p0.95及EOS/pad设置。不加grammar constraint、强制闭合或失败重采样。完整TEST的每个唯一trip必须被尝试；多卡Accelerate默认even_batches可能重复尾部trip，按官方rank gather顺序取第一个有效输出，并报告重复/无效slot、有效唯一覆盖率、截断、缺失t_end和意外道路变动。单卡无跨rank尾部补齐；world改变随机数分配和批次顺序，因此不声称单卡与四卡逐条采样结果相同。seed与采样分布参数不变，不缩小TEST。

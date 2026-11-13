@@ -11,28 +11,31 @@ import time
 from .common import ROOT, dump_json, revision
 
 
-SFT=ROOT/'artifacts/sft/htp_chengdu_full_sft_1gpu_seed42'
-MERGE=ROOT/'artifacts/merged/htp_chengdu_full_merge_1gpu_seed42'
-GEN=ROOT/'artifacts/generated/htp_chengdu_full_generation_1gpu_seed42'
-DECODE=ROOT/'artifacts/decoded/htp_chengdu_full_decode_1gpu_seed42'
-EVAL=ROOT/'artifacts/evaluated/htp_chengdu_full_evaluation_1gpu_seed42'
-GEN_CONFIG='configs/generate_chengdu_full_1gpu_seed42.json'
+TRAIN_ROWS={'chengdu':516534,'porto':513770}
 
 
-def validate_full_sft(r):
+def layout(city):
+    if city not in TRAIN_ROWS:raise ValueError('Unsupported city')
+    return {kind:ROOT/'artifacts'/folder/f'htp_{city}_full_{label}_1gpu_seed42'
+        for kind,folder,label in [('sft','sft','sft'),('merge','merged','merge'),
+            ('generate','generated','generation'),('decode','decoded','decode'),
+            ('evaluate','evaluated','evaluation')]}
+
+
+def validate_full_sft(r,city='chengdu'):
     """A completed smoke or early/truncated fit must never feed formal TEST."""
     if r.get('status')!='completed' or r.get('launcher_exit_code')!=0:
         raise ValueError('SFT child/launcher has not completed successfully')
-    if r.get('kind')!='official_full_sft' or r.get('city')!='chengdu':
+    if city not in TRAIN_ROWS or r.get('kind')!='official_full_sft' or r.get('city')!=city:
         raise ValueError('Wrong source task/city')
     if r.get('smoke_steps')!=0 or r.get('seed')!=42 or r.get('world_size')!=1:
         raise ValueError('Requires the planned full single-GPU seed42 SFT')
-    if r.get('train_rows')!=516534 or r.get('effective_batch')!=64:
+    if r.get('train_rows')!=TRAIN_ROWS[city] or r.get('effective_batch')!=64:
         raise ValueError('Full TRAIN count or batch budget changed')
     a=r.get('resolved_training_arguments',{})
     if a.get('num_train_epochs')!=2 or a.get('max_steps')!=-1:
         raise ValueError('Full two-epoch budget was overridden')
-    if r.get('global_step')!=2*math.ceil(516534/64) or not math.isclose(r.get('epoch',0),2,abs_tol=1e-6):
+    if r.get('global_step')!=2*math.ceil(TRAIN_ROWS[city]/64) or not math.isclose(r.get('epoch',0),2,abs_tol=1e-6):
         raise ValueError('Full two-epoch SFT has not executed every update')
     if r.get('corpus_run',{}).get('smoke_rows')!=0:
         raise ValueError('Source corpus is an engineering subset')
@@ -41,35 +44,37 @@ def validate_full_sft(r):
         raise ValueError('Training loss must be finite and positive')
 
 
-def steps():
+def steps(city='chengdu'):
+    paths=layout(city)
     def cpu(module,out,source_flag,source,extra=()):
         return dict(module=module,out=out,command=['uv','run','--frozen','python','-m',
             'htp_reproduction.'+module,source_flag,str(source),'--output',str(out),
             '--experiment-id',out.name,*extra])
-    return [cpu('merge',MERGE,'--sft-run',SFT),
-        dict(module='generate',out=GEN,command=None),
-        cpu('decode',DECODE,'--generation-run',GEN,('--device','cpu','--batch-size','64')),
-        cpu('evaluate',EVAL,'--decode-run',DECODE)]
+    return [cpu('merge',paths['merge'],'--sft-run',paths['sft']),
+        dict(module='generate',out=paths['generate'],command=None),
+        cpu('decode',paths['decode'],'--generation-run',paths['generate'],('--device','cpu','--batch-size','64')),
+        cpu('evaluate',paths['evaluate'],'--decode-run',paths['decode'])]
 
 
-def main():
-    state=ROOT/'artifacts/queues/chengdu_downstream.json';state.parent.mkdir(parents=True,exist_ok=True)
-    lock=(state.parent/'chengdu_downstream.lock').open('w')
+def main(city='chengdu'):
+    paths=layout(city);sft=paths['sft'];gen_config=f'configs/generate_{city}_full_1gpu_seed42.json'
+    state=ROOT/f'artifacts/queues/{city}_downstream.json';state.parent.mkdir(parents=True,exist_ok=True)
+    lock=(state.parent/f'{city}_downstream.lock').open('w')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     while True:
-        path=SFT/'run.json'
+        path=sft/'run.json'
         r=json.loads(path.read_text()) if path.exists() else None
         if r and r.get('status')=='failed':
-            dump_json(state,dict(status='sft_failed_needs_review',source=str(SFT)));return
+            dump_json(state,dict(status='sft_failed_needs_review',source=str(sft)));return
         if r and r.get('status')=='completed' and 'launcher_exit_code' in r:
-            try:validate_full_sft(r)
+            try:validate_full_sft(r,city)
             except ValueError as exc:
                 dump_json(state,dict(status='sft_budget_gate_failed',error=str(exc)));return
             break
-        dump_json(state,dict(status='waiting_for_full_sft',source=str(SFT),
+        dump_json(state,dict(status='waiting_for_full_sft',source=str(sft),
             observed_run_status=r.get('status') if r else 'not_started',checked_unix=time.time()))
         time.sleep(30)
-    for step in steps():
+    for step in steps(city):
         out=step['out'];run=out/'run.json';module=step['module']
         while True:
             if run.exists():
@@ -90,8 +95,8 @@ def main():
                     dump_json(state,dict(status='waiting_for_one_idle_gpu',target=out.name,checked_unix=time.time()))
                     time.sleep(30);continue
                 command=['uv','run','--frozen','python','-m','htp_reproduction.launch_downstream',
-                    '--stage','generate','--config',GEN_CONFIG,'--gpus',str(idle[0]),
-                    '--attempt','initial1gpu','--port','29685']
+                    '--stage','generate','--config',gen_config,'--gpus',str(idle[0]),
+                    '--attempt','initial1gpu','--port',str(29685 if city=='chengdu' else 29695)]
                 dump_json(state,dict(status='launching_generation',target=out.name,gpu=idle[0],command=command))
                 result=subprocess.run(command,cwd=ROOT)
                 if not out.exists():
@@ -124,8 +129,11 @@ def main():
                 r.update(status='failed',launcher_exit_code=result.returncode,launcher_error='See '+str(log))
                 dump_json(run,r)
         dump_json(state,dict(status='stage_completed',stage=module,output=str(out),checked_unix=time.time()))
-    dump_json(state,dict(status='completed',evaluation=str(EVAL),
-        scope='Chengdu downstream executions finished; inspect coverage and paper gates. Porto and H1-H4 still required.'))
+    dump_json(state,dict(status='completed',evaluation=str(paths['evaluate']),
+        scope=f'{city} downstream executions finished; inspect coverage and paper gates. Other city and H1-H4 still require separate evidence.'))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser();p.add_argument('--city',choices=list(TRAIN_ROWS),default='chengdu')
+    main(p.parse_args().city)

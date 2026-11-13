@@ -21,6 +21,8 @@ def main(args):
         record['observations']=json.loads((path/'observations.json').read_text())
     if (path/'context_check.json').exists():
         record['context_check']=json.loads((path/'context_check.json').read_text())
+    if (path/'artifact_check.json').exists():
+        record['artifact_check']=json.loads((path/'artifact_check.json').read_text())
     if (path/'epochs.jsonl').exists():
         record['epochs']=[json.loads(s) for s in (path/'epochs.jsonl').read_text().splitlines()]
     text=f"# {name}\n\n状态：{run['status']}。Git：{run['git_revision']}。\n\n"
@@ -74,7 +76,9 @@ TRAIN按冻结顺序前4096条（512×4×2），shuffle seed42，1epoch/每rank2
 | 评估对齐与指标 | 全TEST最终八指标 | 仅finite/update/显存/保存一致；未执行正式评测 | 是 |
 
 '''
-    if run.get('kind')=='official_frozen_corpus':
+    if run.get('kind')=='official_frozen_corpus_subset':
+        text+=(ROOT/'docs/corpus_subset_method.md').read_text()+'\n\n'
+    elif run.get('kind')=='official_frozen_corpus':
         text+=(ROOT/'docs/corpus_method.md').read_text()+'\n\n'
     elif run.get('kind')=='official_oracle_codec_smoke':
         text+=(ROOT/'docs/oracle_smoke_method.md').read_text()+'\n\n'
