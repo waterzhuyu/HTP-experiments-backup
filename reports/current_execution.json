@@ -40,7 +40,7 @@
     "exit_code": 0,
     "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42"
   },
-  "notion_record_count": 39,
+  "notion_record_count": 40,
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
@@ -101,7 +101,7 @@
   "sft_memory_check": "Historical real1.7B two-step checks passed. InitialPorto fullSFT resourceOOM; Chengdu fullSFT user-cancelled aftercheckpoint500. Old queues disabled; no reproduction retry.",
   "training_gpu_hours": 0.08704548845636761,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 39,
+  "notion_unique_ids": 40,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -1210,7 +1210,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-13T22:38:34.046500+00:00",
+  "notion_synced_utc": "2026-11-13T22:41:38.102844+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -7837,14 +7837,9 @@
   },
   "stage2_encoding_latest": {
     "experiment_id": "stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
-    "status": "running",
-    "splits": {
-      "train": {
-        "status": "running",
-        "expected": 516534,
-        "samples": 395264
-      }
-    }
+    "status": "completed",
+    "full_unique_coverage": 602880,
+    "terminal_report": "reports/stage2_chengdu_encoding_terminal_check.json"
   },
   "stage2_generation_metrics_component": {
     "component": "Full new generated trajectory quality evaluation",
@@ -7995,7 +7990,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage3_e5_io_runtime_snapshot.json",
-  "updated_utc": "2026-11-13T22:38:34.046500+00:00",
+  "updated_utc": "2026-11-13T22:41:38.102844+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -8095,7 +8090,17 @@
     "verifier_worker_pid_historical_exited": 731296,
     "terminal_check": "reports/stage2_porto_destination_task_terminal_check.json",
     "preflight_record": "reports/results/stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1.json",
-    "preflight_notion": "https://app.notion.com/p/417c24a261be81dcb25eebe1b47d7eb2"
+    "preflight_notion": "https://app.notion.com/p/417c24a261be81dcb25eebe1b47d7eb2",
+    "chengdu_e3a_destination": {
+      "chengdu_prefix_encoding": "completed;296chunks/16source+codeSHA;414failures retained",
+      "terminal_report": "reports/stage2_chengdu_encoding_terminal_check.json",
+      "destination_corpus_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+      "destination_corpus_status": "running",
+      "notion_url": "https://app.notion.com/p/417c24a261be815bb14bc89f5bcf15ff",
+      "uv_pid": 797250,
+      "worker_pid": 797253,
+      "production_git": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747"
+    }
   },
   "stage2_validation_component": {
     "kind": "implementation_component_not_experiment",
@@ -8373,10 +8378,10 @@
       "tests/test_verify_stage3_e5_cost.py"
     ],
     "notion_sync": {
-      "board_unique_ids": 39,
-      "run_count": 21,
+      "board_unique_ids": 40,
+      "run_count": 22,
       "run_status_counts": {
-        "已完成": 18,
+        "已完成": 19,
         "失败": 1,
         "运行中": 2
       },
@@ -8828,7 +8833,17 @@
       }
     ],
     "runtime_snapshot": "reports/stage3_e5_io_runtime_snapshot.json",
-    "board_check": "reports/stage3_e5_io_board_check.json"
+    "board_check": "reports/stage3_e5_io_board_check.json",
+    "additional_stage2_progress": {
+      "chengdu_prefix_encoding": "completed;296chunks/16source+codeSHA;414failures retained",
+      "terminal_report": "reports/stage2_chengdu_encoding_terminal_check.json",
+      "destination_corpus_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+      "destination_corpus_status": "running",
+      "notion_url": "https://app.notion.com/p/417c24a261be815bb14bc89f5bcf15ff",
+      "uv_pid": 797250,
+      "worker_pid": 797253,
+      "production_git": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747"
+    }
   },
   "stage3_e5_cost_results": [
     {

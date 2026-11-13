@@ -1,3 +1,7 @@
+## 后续阶段变化
+
+Chengdu前缀全602880条已完成并通过296chunk/source/code SHA核验；既有CPU队列接续完整目的地语料（ID stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1，https://app.notion.com/p/417c24a261be815bb14bc89f5bcf15ff），生产Git5dd8ac4，uv797250/worker797253。看板更新为18组+22运行=40唯一ID：19工程/数据完成、1工程失败、2运行。
+
 # E5编码/生成接口与全量TRAIN成本终态
 
 接口Git140d1c1：73测试6.42秒；终态验证Git5dd8ac4：15测试0.46秒。两城完整TRAIN成本审计已完成并passed，各36文件SHA与完整ID/数组/统计认证，原逐点边界未独立重放。

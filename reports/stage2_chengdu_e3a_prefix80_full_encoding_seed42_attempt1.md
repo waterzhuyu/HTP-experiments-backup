@@ -1,3 +1,7 @@
+## 当前终态：全602880条完成
+
+2026-11-13T22:36:57.898183UTC完成，耗时3686.754524s。TRAIN516534/VAL26058/TEST60288，成功516183/26039/60244，失败351/19/44保留。296chunk/16来源和代码SHA核验passed1.573844s。run SHA5601ddc065fee6d71d9af19def30067c39d93101ee1f0b605d038f6c781f9f87；本层未独立重放code/text，后续真实任务builder和verifier负责。原进程已退出，CPU队列自动接续Chengdu目的地语料uv797250/worker797253，非SFT/H2。下方为历史。
+
 # stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1
 
 状态 running；既有 CPU 编码队列于 2026-11-14 05:35:25 +08 自动启动，launcher712845（实际 worker另存 runtime snapshot）。首个真实 chunk SHA已核验；05:38 快照 TRAIN14336/516534，尚未完整结束。数据准备/真实编码，不是 LLM生成或 H2 结论。完整 Chengdu 三分区516534/26058/60288，单seed42，前缀匹配414条失败全部保留。
