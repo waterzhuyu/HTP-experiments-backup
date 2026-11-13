@@ -40,7 +40,7 @@
     "exit_code": 0,
     "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42"
   },
-  "notion_record_count": 40,
+  "notion_record_count": 41,
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
@@ -101,7 +101,7 @@
   "sft_memory_check": "Historical real1.7B two-step checks passed. InitialPorto fullSFT resourceOOM; Chengdu fullSFT user-cancelled aftercheckpoint500. Old queues disabled; no reproduction retry.",
   "training_gpu_hours": 0.08704548845636761,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 40,
+  "notion_unique_ids": 41,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -1209,7 +1209,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-13T22:41:38.102844+00:00",
+  "notion_synced_utc": "2026-11-13T23:00:31.726Z",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -1591,7 +1591,7 @@
     "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
     "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
     "group_count": 18,
-    "run_count": 9,
+    "run_count": 23,
     "pages": [
       {
         "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
@@ -1727,7 +1727,7 @@
       "results": "417c24a2-61be-819e-a963-000c70a69df6"
     },
     "formal_run_count": 1,
-    "engineering_run_count": 8,
+    "engineering_run_count": 22,
     "run_pages": [
       {
         "experiment_id": "stage2_chengdu_e3c_gpu_engineering_seed42_attempt1",
@@ -1773,12 +1773,122 @@
         "experiment_id": "stage2_porto_full_destination_labels_seed42_attempt1",
         "id": "417c24a2-61be-81d9-bb66-c2af2f8e58bb",
         "url": "https://app.notion.com/p/417c24a261be81d9bb66c2af2f8e58bb"
+      },
+      {
+        "experiment_id": "stage2_chengdu_full_train_token_budget_seed42_attempt1",
+        "id": "417c24a2-61be-8122-8c59-ce779c4fc874",
+        "url": "https://app.notion.com/p/417c24a261be81228c59ce779c4fc874"
+      },
+      {
+        "experiment_id": "stage2_porto_full_train_token_budget_seed42_attempt1",
+        "id": "417c24a2-61be-8117-bf43-cb599d458f05",
+        "url": "https://app.notion.com/p/417c24a261be8117bf43cb599d458f05"
+      },
+      {
+        "experiment_id": "stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1",
+        "id": "417c24a2-61be-8178-91d7-e4451c457916",
+        "url": "https://app.notion.com/p/417c24a261be817891d7e4451c457916"
+      },
+      {
+        "experiment_id": "stage2_porto_e3a_given_route_full_corpus_seed42_attempt1",
+        "id": "417c24a2-61be-81db-9fa1-c48e11dd9cdf",
+        "url": "https://app.notion.com/p/417c24a261be81db9fa1c48e11dd9cdf"
+      },
+      {
+        "experiment_id": "stage2_chengdu_e3a_given_route_sft_cpu_preflight_seed42_attempt1",
+        "id": "417c24a2-61be-81cf-9942-fe8e1efc080b",
+        "url": "https://app.notion.com/p/417c24a261be81cf9942fe8e1efc080b?pvs=204"
+      },
+      {
+        "experiment_id": "stage2_porto_e3a_given_route_sft_cpu_preflight_seed42_attempt1",
+        "id": "417c24a2-61be-8100-83b5-db03b4004647",
+        "url": "https://app.notion.com/p/417c24a261be810083b5db03b4004647?pvs=204"
+      },
+      {
+        "experiment_id": "stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+        "id": "417c24a2-61be-81ef-867b-d6b905e7ed5a",
+        "url": "https://app.notion.com/p/417c24a261be81ef867bd6b905e7ed5a"
+      },
+      {
+        "experiment_id": "stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+        "id": "417c24a2-61be-8190-a1e2-ee43c78fafec",
+        "url": "https://app.notion.com/p/417c24a261be8190a1e2ee43c78fafec"
+      },
+      {
+        "experiment_id": "stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+        "id": "417c24a2-61be-81fa-869b-e553ee0f4268",
+        "url": "https://app.notion.com/p/417c24a261be81fa869be553ee0f4268"
+      },
+      {
+        "experiment_id": "stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+        "id": "417c24a2-61be-81dc-b25e-ebe1b47d7eb2",
+        "url": "https://app.notion.com/p/417c24a261be81dcb25eebe1b47d7eb2"
+      },
+      {
+        "experiment_id": "stage3_chengdu_e5_full_train_rule_cost_seed42_attempt1",
+        "id": "417c24a261be8141934cf2d1a12a2aa6",
+        "url": "https://app.notion.com/p/417c24a261be8141934cf2d1a12a2aa6"
+      },
+      {
+        "experiment_id": "stage3_porto_e5_full_train_rule_cost_seed42_attempt1",
+        "id": "417c24a261be81f09548ee76eefe1b21",
+        "url": "https://app.notion.com/p/417c24a261be81f09548ee76eefe1b21"
+      },
+      {
+        "experiment_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+        "id": "417c24a261be815bb14bc89f5bcf15ff",
+        "url": "https://app.notion.com/p/417c24a261be815bb14bc89f5bcf15ff"
+      },
+      {
+        "experiment_id": "stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+        "id": "417c24a261be81dba27ac7dfac7f8bd2",
+        "url": "https://app.notion.com/p/417c24a261be81dba27ac7dfac7f8bd2"
       }
     ],
     "completed_formal_run_count": 0,
     "running_formal_run_count": 1,
-    "verified_utc": "2026-11-13T18:31:13.122890+00:00",
-    "preprocessing_run_count": 4
+    "verified_utc": "2026-11-13T18:48:20.246565+00:00",
+    "preprocessing_run_count": 6,
+    "cost_diagnostic_run_count": 2,
+    "task_corpus_run_count": 4,
+    "unique_ids": 41,
+    "formal_h2_conclusions": 0,
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "last_verified_utc": "2026-11-13T23:00:31.726Z",
+    "latest_sft_verification_component": {
+      "updated_utc": "2026-11-13T20:27:43.001635+00:00",
+      "report": "reports/stage2_sft_verification_component.json",
+      "new_run_cards": 0,
+      "board_check": "reports/stage2_sft_verification_board_check.json"
+    },
+    "latest_inference_component": {
+      "report": "reports/stage2_inference_component.json",
+      "git": "335bd85f95de0f3840e68012b292b654b6cca91b",
+      "updated_utc": "2026-11-13T20:48:46.972319+00:00",
+      "new_run_cards": 0
+    },
+    "latest_gps_decode_component": {
+      "report": "reports/stage2_gps_decode_component.json",
+      "git": "24d0520d07a3123a91a078fad556b39e1c009183",
+      "updated_utc": "2026-11-13T21:09:36.311283+00:00",
+      "new_run_cards": 1
+    },
+    "latest_generation_metrics_component": {
+      "report": "reports/stage2_generation_metrics_component.json",
+      "git": "f4955ceab85f46469fcc55e06e0074e392f988ee",
+      "updated_utc": "2026-11-13T21:25:02.358741+00:00",
+      "new_run_cards": 0
+    },
+    "latest_task_pipeline_component": "reports/stage2_task_pipeline_component.json",
+    "latest_remaining_sft_component": "reports/stage2_remaining_sft_component.json",
+    "latest_validation_component": "reports/stage2_validation_component.json",
+    "latest_stage3_e5_component": "reports/stage3_e5_component.json",
+    "latest_stage3_e5_io_component": "reports/stage3_e5_io_component.json",
+    "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json"
   },
   "chengdu_stop_audit": {
     "status": "stopped_after_checkpoint",
@@ -2465,7 +2575,7 @@
     "actual_budget_matched": false,
     "formal_hypothesis_result": false
   },
-  "stage2_latest_runtime_snapshot": "reports/stage2_validation_runtime_snapshot.json",
+  "stage2_latest_runtime_snapshot": "reports/stage3_e5_training_runtime_snapshot.json",
   "stage2_encoding_component": {
     "kind": "stage2_final_model_and_encoding_component",
     "status": "implemented_queue_waiting",
@@ -8195,7 +8305,7 @@
     "kind": "implementation_component_not_experiment",
     "component": "Stage3 E5 causal rule segmentation, unchanged-target collator, multiple duration-tuple grammar and full TRAIN cost audit",
     "git_revision": "d21086db888f02fe402ae1b6bdaddda40282e036",
-    "status": "implemented_tested_full_train_preparations_running",
+    "status": "implemented_tested_full_train_cost_preparations_completed",
     "updated_utc": "2026-11-13T22:27:01.336Z",
     "protocol": "docs/stage3_e5_rule_protocol.md",
     "config": "configs/stage3_e5_rules.json",
@@ -8333,7 +8443,8 @@
       "interval_minutes": 15,
       "scope": "seven Stage2 queues plus two live full-TRAIN E5 CPU audits; 39 Notion IDs; no formal E5/learned-boundary release",
       "updated_utc": "2026-11-13T22:28:19.171689+00:00"
-    }
+    },
+    "current_followup": "I/O140d1c1 and full-training worker648502f implemented; no formal E5 training released; see latest component."
   },
   "stage3_e5_io_component": {
     "kind": "implementation_component_not_experiment",
@@ -9295,5 +9406,72 @@
     "preflight_report": "reports/results/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1.json",
     "gpu_engineering": "waiting_idle_gpu",
     "full_sft": "not_started"
+  },
+  "stage3_e5_training_component": {
+    "kind": "implementation_component_not_experiment",
+    "component": "E5 full-population training worker",
+    "status": "implemented_tested_no_actual_e5_training",
+    "git_revision": "648502fb077f7fdbfc595657d1915990cf64e9f1",
+    "updated_utc": "2026-11-13T23:00:31.726Z",
+    "protocol": "docs/stage3_e5_training_protocol.md",
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_training.py tests/test_stage3_e5.py",
+      "passed": 40,
+      "seconds": 6.44,
+      "warnings": "2 upstream nested_tensor configuration warnings"
+    },
+    "source_files": [
+      "src/htp_reproduction/stage3_e5_training.py",
+      "tests/test_stage3_e5_training.py",
+      "docs/stage3_e5_training_protocol.md"
+    ],
+    "actual_e5_gpu_training_runs": 0,
+    "formal_e5_result": false,
+    "actual_budget_matched": false,
+    "learned_boundaries_released": false,
+    "limitations": [
+      "No CLI or automatic E5 launcher; authentic Stage2 selection and paired protocol release integration pending.",
+      "Current worker holds E3-c architecture fixed; a different Stage2 winner requires adaptation.",
+      "CPU engineering update/coverage tests do not certify CUDA BF16 full100epoch execution or terminal checkpoint replay.",
+      "Full E5 model authentication, export/task/SFT/evaluation integration and all remaining stage3/4 experiments still required."
+    ],
+    "runtime_snapshot": "reports/stage3_e5_training_runtime_snapshot.json",
+    "notion_sync": {
+      "board_unique_ids": 41,
+      "group_count": 18,
+      "run_count": 23,
+      "run_status_counts": {
+        "已完成": 21,
+        "失败": 1,
+        "运行中": 1
+      },
+      "new_run_card": "https://app.notion.com/p/417c24a261be81dba27ac7dfac7f8bd2",
+      "pages": [
+        "417c24a261be81e9b1caf54481cf0df4",
+        "417c24a261be815bb14bc89f5bcf15ff",
+        "417c24a261be811aae38f4381fc798bd",
+        "416c24a261be813ca2b2d65a55087051",
+        "416c24a261be81eb8db1d3ff0bfde406"
+      ]
+    },
+    "additional_stage2_progress": {
+      "destination_corpus_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+      "full_unique_rows": 602880,
+      "independent_terminal_status": "passed",
+      "preflight_id": "stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+      "preflight_status": "completed",
+      "preflight_seconds": 27.868111992254853
+    },
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15,
+      "scope": "seven Stage2 queues; both cities E3-a two tasks CPU ready; E5 worker implemented but not scientifically released; 41 Notion IDs"
+    },
+    "source_code_sha256": {
+      "src/htp_reproduction/stage3_e5_training.py": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
+      "tests/test_stage3_e5_training.py": "720fbc908eae743cf83e7864fb70165b47accc67bb8a91d4eb803b225890712e",
+      "docs/stage3_e5_training_protocol.md": "bbe120a220bb6086585080fe11137f20872144cf6dbe82b475cfee8b1a609302"
+    }
   }
 }
