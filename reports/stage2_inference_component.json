@@ -1,0 +1,344 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "status": "implemented_tested_waiting_complete_sft",
+  "git_revision": "335bd85f95de0f3840e68012b292b654b6cca91b",
+  "updated_utc": "2026-11-13T20:46:02.265581+00:00",
+  "protocol": "docs/stage2_inference_protocol.md",
+  "tests": {
+    "command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_inference_core.py tests/test_stage2_inference_inputs.py tests/test_stage2_destination_evaluate.py tests/test_stage2_destination.py",
+    "passed": 26,
+    "seconds": 6.14
+  },
+  "raw_model_inference_runs_started": 0,
+  "new_run_cards": 0,
+  "formal_hypothesis_result": false,
+  "actual_budget_matched": false,
+  "real_existing_train_audit_integration": {
+    "cap": 1024,
+    "full_train_maxima": {
+      "chengdu": [
+        204,
+        821,
+        816
+      ],
+      "porto": [
+        204,
+        751,
+        751
+      ]
+    },
+    "passed": true,
+    "no_new_audit_experiment": true
+  },
+  "runtime": {
+    "checked_utc": "2026-11-13T20:46:02.265581+00:00",
+    "queues": {
+      "queue_stage2_tokenizers_20261114_attempt1": {
+        "status": "waiting",
+        "checked_utc": "2026-11-13T20:45:57.545553+00:00",
+        "queue_pid": 401499,
+        "launches": []
+      },
+      "queue_stage2_encoding_20261114_attempt1": {
+        "status": "waiting",
+        "checked_utc": "2026-11-13T20:45:51.068954+00:00",
+        "queue_pid": 506986,
+        "launches": []
+      },
+      "queue_stage2_sft_20261114_attempt1": {
+        "status": "waiting",
+        "checked_utc": "2026-11-13T20:45:45.687933+00:00",
+        "queue_pid": 613579,
+        "launches": []
+      },
+      "queue_stage2_sft_verification_20261114_attempt1": {
+        "status": "waiting",
+        "checked_utc": "2026-11-13T20:45:53.947221+00:00",
+        "queue_pid": 640257,
+        "launches": []
+      }
+    },
+    "matching": {
+      "chengdu": {
+        "status": "running",
+        "splits": {
+          "train": {
+            "status": "running",
+            "samples": 456704,
+            "expected": 516534,
+            "statuses": {
+              "matched": 456394,
+              "unmatched_disconnected": 310
+            },
+            "matched_points": 20862614,
+            "mean_matching_error_m": 10.005485972790826,
+            "max_matching_error_m": 299.827
+          }
+        }
+      },
+      "porto": {
+        "status": "running",
+        "splits": {
+          "train": {
+            "status": "completed",
+            "samples": 513770,
+            "expected": 513770,
+            "statuses": {
+              "matched": 510902,
+              "unmatched_disconnected": 2868
+            },
+            "matched_points": 17284555,
+            "mean_matching_error_m": 7.954785316781226,
+            "max_matching_error_m": 299.919,
+            "unique_full_coverage": true
+          },
+          "validation": {
+            "status": "completed",
+            "samples": 24223,
+            "expected": 24223,
+            "statuses": {
+              "matched": 24090,
+              "unmatched_disconnected": 133
+            },
+            "matched_points": 805810,
+            "mean_matching_error_m": 7.898954029966781,
+            "max_matching_error_m": 298.716,
+            "unique_full_coverage": true
+          },
+          "test": {
+            "status": "running",
+            "samples": 8192,
+            "expected": 59778,
+            "statuses": {
+              "matched": 8153,
+              "unmatched_disconnected": 39
+            },
+            "matched_points": 261261,
+            "mean_matching_error_m": 7.990959006551367,
+            "max_matching_error_m": 280.761
+          }
+        }
+      }
+    },
+    "source_integrity": [
+      {
+        "id": "queue_stage2_tokenizers_20261114_attempt1",
+        "all_equal": true
+      },
+      {
+        "id": "queue_stage2_encoding_20261114_attempt1",
+        "all_equal": true
+      },
+      {
+        "id": "queue_stage2_sft_20261114_attempt1",
+        "all_equal": true
+      },
+      {
+        "id": "queue_stage2_sft_verification_20261114_attempt1",
+        "all_equal": true
+      },
+      {
+        "id": "stage2_chengdu_prefix80_full_matching_seed42_attempt1",
+        "all_equal": true
+      },
+      {
+        "id": "stage2_porto_prefix80_full_matching_seed42_attempt1",
+        "all_equal": true
+      },
+      {
+        "id": "stage2_chengdu_e3c_full_tokenizer_seed42_attempt1",
+        "all_equal": true
+      }
+    ],
+    "verified_processes": [
+      {
+        "pid": 398399,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      },
+      {
+        "pid": 421862,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_match_run --mode full-prefix --city chengdu --network /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_prefix_matching_engineering_seed42_attempt1/chengdu --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1 ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      },
+      {
+        "pid": 421864,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_match_run --mode full-prefix --city porto --network /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_prefix_matching_engineering_seed42_attempt1/porto --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1 ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      },
+      {
+        "pid": 401499,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_tokenizers --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      },
+      {
+        "pid": 506986,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_encoding --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_encoding_20261114_attempt1/runtime ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      },
+      {
+        "pid": 613579,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_sft --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_sft_20261114_attempt1/runtime ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      },
+      {
+        "pid": 640257,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_sft_verification --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_sft_verification_20261114_attempt1/runtime ",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+      }
+    ],
+    "training": {
+      "experiment_id": "stage2_chengdu_e3c_full_tokenizer_seed42_attempt1",
+      "status": "running",
+      "completed_epochs": 6,
+      "optimizer_steps": 1610,
+      "last_epoch": {
+        "epoch": 6,
+        "optimizer_steps": 1518,
+        "exact_unique_trips": 516534,
+        "microbatches": 9080,
+        "epoch_seconds": 1702.703572049737,
+        "lr": 5.0499999999999994e-05,
+        "loss": 1.5950902102159874,
+        "recon_loss": 1.589403880860996,
+        "quant_loss": 0.0056863278329415765
+      }
+    },
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 11878,
+        "utilization_percent": 19,
+        "idle": false
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 19763,
+        "utilization_percent": 93,
+        "idle": false
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 16850,
+        "utilization_percent": 100,
+        "idle": false
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 19743,
+        "utilization_percent": 90,
+        "idle": false
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 19338,
+        "utilization_percent": 77,
+        "idle": false
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 23965,
+        "utilization_percent": 100,
+        "idle": false
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 22632,
+        "utilization_percent": 79,
+        "idle": false
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 22721,
+        "utilization_percent": 100,
+        "idle": false
+      }
+    ],
+    "idle_gpu_count": 0
+  },
+  "porto_phase_check": {
+    "checked_utc": "2026-11-13T20:44:48.924508+00:00",
+    "experiment_id": "stage2_porto_prefix80_full_matching_seed42_attempt1",
+    "status": "running",
+    "verified_completed_splits": {
+      "train": {
+        "rows": 513770,
+        "matched": 510902,
+        "failed": 2868,
+        "chunks": 251,
+        "files_sha_verified": 1255,
+        "all_sha_equal": true,
+        "seconds": 5.404366925358772,
+        "scope": "All completed split chunk manifests, input CSV and output CSV/log/JSONL fingerprints plus exact aggregate rows/matches; no matching rerun, no new model/metric experiment"
+      },
+      "validation": {
+        "rows": 24223,
+        "matched": 24090,
+        "failed": 133,
+        "chunks": 12,
+        "files_sha_verified": 60,
+        "all_sha_equal": true,
+        "seconds": 0.23775249533355236,
+        "scope": "All completed split chunk manifests, input CSV and output CSV/log/JSONL fingerprints plus exact aggregate rows/matches; no matching rerun, no new model/metric experiment"
+      }
+    },
+    "latest_splits": {
+      "train": {
+        "status": "completed",
+        "samples": 513770,
+        "expected": 513770,
+        "statuses": {
+          "matched": 510902,
+          "unmatched_disconnected": 2868
+        },
+        "matched_points": 17284555,
+        "mean_matching_error_m": 7.954785316781226,
+        "max_matching_error_m": 299.919,
+        "unique_full_coverage": true
+      },
+      "validation": {
+        "status": "completed",
+        "samples": 24223,
+        "expected": 24223,
+        "statuses": {
+          "matched": 24090,
+          "unmatched_disconnected": 133
+        },
+        "matched_points": 805810,
+        "mean_matching_error_m": 7.898954029966781,
+        "max_matching_error_m": 298.716,
+        "unique_full_coverage": true
+      },
+      "test": {
+        "status": "running",
+        "samples": 4096,
+        "expected": 59778,
+        "statuses": {
+          "matched": 4076,
+          "unmatched_disconnected": 20
+        },
+        "matched_points": 133194,
+        "mean_matching_error_m": 8.274656973082594,
+        "max_matching_error_m": 280.761
+      }
+    }
+  },
+  "next_steps": [
+    "Continue full SFT prerequisites; exact passed terminal check then full VAL once on an independently idle GPU.",
+    "No new inference queue deployed; monitor must inspect real jobs/attempts before any launch.",
+    "Connect actual raw generated outputs to GPS decoding and full metric evaluation.",
+    "Destination needs its own real prefix corpus/full SFT before prediction/evaluation.",
+    "Predeclare fair actual inference budget using real full VAL before formal TEST comparison."
+  ],
+  "notion_sync": {
+    "updated_utc": "2026-11-13T20:48:46.972319+00:00",
+    "pages": [
+      "417c24a261be811aae38f4381fc798bd",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "416c24a261be813ca2b2d65a55087051",
+      "417c24a261be81a893efe424690c58b1"
+    ],
+    "new_run_cards": 0,
+    "automation": "4090s-gpu ACTIVE every15min; new complete VAL inference commands and current prefix phases saved"
+  }
+}

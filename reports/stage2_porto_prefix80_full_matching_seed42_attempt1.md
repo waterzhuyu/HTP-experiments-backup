@@ -1,3 +1,11 @@
+## 最新阶段核验（2026-11-13T20:48:46.972319+00:00）
+
+完整TRAIN513770及VAL24223已结束，251+12个chunk的1315个manifest/inputCSV/outputCSV/log/JSONL SHA与汇总行数全部一致。TRAIN匹配510902/失败2868，VAL匹配24090/失败133，全部失败保留。核验见 `reports/stage2_porto_prefix_phase_check.json`；TEST仍运行，整个实验不能标已完成。worker421864真实argv已核验。原始匹配不重跑，不新增实验ID。
+
+下游已固定统一 `<match_failed>` 前缀，并将失败保留在目的地全样本分母；原启动快照的“策略未定”是历史描述。当前尚无真实目的地SFT或预测指标。Notion原卡同步完成。
+
+以下保留原启动快照与完整方法。
+
 # stage2_porto_prefix80_full_matching_seed42_attempt1
 
 状态：running；CPU worker 421864；计划处理完整三分区，共597771条。当前快照 `{"train": {"status": "running", "samples": 2048, "expected": 513770, "statuses": {"matched": 2036, "unmatched_disconnected": 12}, "matched_points": 66638, "mean_matching_error_m": 8.314763938560471, "max_matching_error_m": 272.885}}`。失败匹配不丢样本，尚无模型任务指标或H2结论。源run.json持续更新，本报告为启动快照。

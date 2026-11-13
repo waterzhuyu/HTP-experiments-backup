@@ -1,0 +1,67 @@
+{
+  "checked_utc": "2026-11-13T20:44:48.924508+00:00",
+  "experiment_id": "stage2_porto_prefix80_full_matching_seed42_attempt1",
+  "status": "running",
+  "verified_completed_splits": {
+    "train": {
+      "rows": 513770,
+      "matched": 510902,
+      "failed": 2868,
+      "chunks": 251,
+      "files_sha_verified": 1255,
+      "all_sha_equal": true,
+      "seconds": 5.404366925358772,
+      "scope": "All completed split chunk manifests, input CSV and output CSV/log/JSONL fingerprints plus exact aggregate rows/matches; no matching rerun, no new model/metric experiment"
+    },
+    "validation": {
+      "rows": 24223,
+      "matched": 24090,
+      "failed": 133,
+      "chunks": 12,
+      "files_sha_verified": 60,
+      "all_sha_equal": true,
+      "seconds": 0.23775249533355236,
+      "scope": "All completed split chunk manifests, input CSV and output CSV/log/JSONL fingerprints plus exact aggregate rows/matches; no matching rerun, no new model/metric experiment"
+    }
+  },
+  "latest_splits": {
+    "train": {
+      "status": "completed",
+      "samples": 513770,
+      "expected": 513770,
+      "statuses": {
+        "matched": 510902,
+        "unmatched_disconnected": 2868
+      },
+      "matched_points": 17284555,
+      "mean_matching_error_m": 7.954785316781226,
+      "max_matching_error_m": 299.919,
+      "unique_full_coverage": true
+    },
+    "validation": {
+      "status": "completed",
+      "samples": 24223,
+      "expected": 24223,
+      "statuses": {
+        "matched": 24090,
+        "unmatched_disconnected": 133
+      },
+      "matched_points": 805810,
+      "mean_matching_error_m": 7.898954029966781,
+      "max_matching_error_m": 298.716,
+      "unique_full_coverage": true
+    },
+    "test": {
+      "status": "running",
+      "samples": 4096,
+      "expected": 59778,
+      "statuses": {
+        "matched": 4076,
+        "unmatched_disconnected": 20
+      },
+      "matched_points": 133194,
+      "mean_matching_error_m": 8.274656973082594,
+      "max_matching_error_m": 280.761
+    }
+  }
+}
