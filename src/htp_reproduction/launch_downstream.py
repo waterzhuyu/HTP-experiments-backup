@@ -11,6 +11,7 @@ import time
 
 from .common import ROOT, dump_json, revision, sha256
 from .gpu_guard import claim_gpus
+from .cuda_link import prepare_cuda_link
 
 
 ALLOWED = {
@@ -59,10 +60,14 @@ def launch_claimed(args):
         raise RuntimeError('Requested GPUs not idle: '+str({g:state.get(g) for g in gpus}))
     overrides=dict(CUDA_VISIBLE_DEVICES=args.gpus,OMP_NUM_THREADS='4',MKL_NUM_THREADS='4',TOKENIZERS_PARALLELISM='false',
                    MAX_JOBS='2',TORCH_EXTENSIONS_DIR=str(ROOT/'artifacts/torch_extensions'))
+    cuda_link=None
+    if args.stage=='sft':
+        compiler_env,cuda_link=prepare_cuda_link();overrides.update(compiler_env)
     metadata=dict(experiment_id=config['experiment_id'],stage=args.stage,attempt=args.attempt,
         git_revision=rev,command=shlex.join(command),environment=overrides,config=config,
         config_path=str(config_path),config_sha256=sha256(config_path),idle_preflight=state,
-        started_utc=datetime.now(timezone.utc).isoformat(),log=str(log),output=str(out),status='running')
+        started_utc=datetime.now(timezone.utc).isoformat(),log=str(log),output=str(out),status='running',
+        cuda_link_compatibility=cuda_link)
     dump_json(meta_path,metadata);log.parent.mkdir(parents=True,exist_ok=True);started=time.monotonic()
     with log.open('x') as f:
         result=subprocess.run(command,cwd=ROOT,env=dict(os.environ,**overrides),stdout=f,stderr=subprocess.STDOUT)
