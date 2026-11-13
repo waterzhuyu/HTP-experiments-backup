@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Latest user instruction: skip HTP reproduction; directly implement Notion stage2/3/4 table experiments, no stage0/H1 prerequisite.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+  "git_head": "648502fb077f7fdbfc595657d1915990cf64e9f1",
   "training_run_revision": "83ecaeb305a7e41c688956775a059730ea76c19e",
   "training_status": "running_stage2_chengdu_e3c_full_tokenizer",
   "completed_epochs_at_snapshot": 10,
@@ -205,14 +205,14 @@
     "checked_unix": 1794578986.7538414
   },
   "gpu_snapshot": [
-    "0, 11880, 22",
-    "1, 19763, 88",
-    "2, 16850, 81",
-    "3, 19743, 100",
-    "4, 19338, 80",
-    "5, 23965, 90",
-    "6, 22632, 78",
-    "7, 22721, 88"
+    "0, 11880, 24",
+    "1, 19763, 100",
+    "2, 16850, 99",
+    "3, 19743, 89",
+    "4, 19338, 98",
+    "5, 23965, 88",
+    "6, 22632, 92",
+    "7, 22721, 100"
   ],
   "single_gpu_validation": {
     "implementation": "d0720c8",
@@ -291,9 +291,9 @@
     }
   },
   "continuation_audit": {
-    "previous_turn": "progress: Porto4completions andbothSFTstarts archived",
-    "this_turn": "progress: H1viewcode23d810d/107checks; observedPortoOOM, verifiedmissingworkers/nocheckpoint, failureNotion181, isolatedretrycode7d55629/30checks",
-    "remaining": "PortofullSFT retry, two-cityfullTEST/Table1, thenformalH1-H4; no goalcompletionclaim"
+    "previous_turn": "progress: completed E5 I/O/cost evidence and mirror verified; goal remains incomplete",
+    "this_turn": "progress: E5 full-population worker648502f/40tests; Chengdu full destination independent verification and CPU preflight completed, artifacts verified and new Notion run recorded",
+    "remaining": "Stage2 full tokenizers/SFT/VAL and fair-budget TEST; formal stage3 modules and full seven-task stage4. No goal completion claim."
   },
   "validation_reconstruction": {
     "status": "completed",
@@ -412,16 +412,15 @@
   "gpu_snapshot_columns": [
     "index",
     "memory_used_mib",
-    "memory_total_mib",
     "utilization_pct"
   ],
   "periodic_monitor": {
     "id": "4090s-gpu",
     "status": "ACTIVE",
     "interval_minutes": 15,
-    "scope": "seven Stage2 queues; E5 preparation terminal passed; Chengdu prefix complete/destination corpus live; 40 Notion IDs"
+    "scope": "seven Stage2 queues; both cities E3-a two tasks CPU ready; E5 worker implemented but not scientifically released; 41 Notion IDs"
   },
-  "execution_status": "stage2_full_tokenizer_and_prefix_export_running_seven_queues_active",
+  "execution_status": "stage2_full_tokenizer_running_all_e3a_cpu_inputs_ready_seven_queues_active",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 100,
@@ -7989,7 +7988,7 @@
       "automation": "4090s-gpu ACTIVE every15min updated for five queues, complete matching, both exports, remaining GPU scheduling"
     }
   },
-  "latest_runtime_snapshot": "reports/stage3_e5_io_runtime_snapshot.json",
+  "latest_runtime_snapshot": "reports/stage3_e5_training_runtime_snapshot.json",
   "updated_utc": "2026-11-13T22:43:58.365765+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
@@ -9283,5 +9282,18 @@
         }
       }
     }
-  ]
+  ],
+  "last_checked_utc": "2026-11-13T22:56:11.665370+00:00",
+  "optimizer_steps": 2765,
+  "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json",
+  "chengdu_destination_status": {
+    "corpus": "completed",
+    "independent_verification": "passed",
+    "cpu_preflight": "completed",
+    "full_rows": 602880,
+    "report": "reports/stage2_chengdu_destination_task_terminal_check.json",
+    "preflight_report": "reports/results/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1.json",
+    "gpu_engineering": "waiting_idle_gpu",
+    "full_sft": "not_started"
+  }
 }

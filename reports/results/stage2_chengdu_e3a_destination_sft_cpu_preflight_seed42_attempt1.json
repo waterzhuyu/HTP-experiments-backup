@@ -1,0 +1,180 @@
+{
+  "experiment_id": "stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+  "kind": "stage2_sft_cpu_preflight",
+  "status": "completed",
+  "mode": "preflight",
+  "city": "chengdu",
+  "variant": "E3-a",
+  "task": "destination",
+  "seed": 42,
+  "gpu": null,
+  "git_revision": "648502fb077f7fdbfc595657d1915990cf64e9f1",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_sft_run.py": "e96a7830a312d67e08cfd87b6ddf4b41092c7b7b0458de4f1005945680129a7f",
+    "src/htp_reproduction/stage2_sft_core.py": "e13e3244bddd7766b83c0b7c1a239e8b0823e236d478c66888ceed6c9e155e02",
+    "src/htp_reproduction/stage2_sft_data.py": "dbff3bd716620bde2428210b85b45ba336c2a5746e9840010d98146f6be44abc",
+    "src/htp_reproduction/stage2_task_source.py": "dd9386174d298f24b0805bdc78e36c81a7ba8788b22fc69a9844213c4b534296",
+    "src/htp_reproduction/stage2_task_corpus.py": "ce06f0a7e2aadf6b78db3654c33ebb5b2b758da1f6a8b20a0725d00c9e0210ef",
+    "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+    "src/htp_reproduction/stage2_encoded_source.py": "f8792a5c48eaffca6332e34e97a8b7a3748de742143682232a8565435b5fab1d",
+    "src/htp_reproduction/stage2_destination_labels.py": "c67e3b732febd5d86bbceae4967c0bd2d23fd77b6bd23ec6b71976391e02924d",
+    "src/htp_reproduction/stage2_destination.py": "efa83ea1fe68a612550c39ba867c955873a5ee8d693c4891e324ef553bab8eed",
+    "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+    "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+    "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+    "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+    "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "src/htp_reproduction/gpu_guard.py": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
+    "src/htp_reproduction/stage2_gpu_check.py": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "started_utc": "2026-11-13T22:55:29.537949+00:00",
+  "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+  "verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+  "command": [
+    "uv",
+    "run",
+    "--frozen",
+    "python",
+    "-m",
+    "htp_reproduction.stage2_sft_run",
+    "--city",
+    "chengdu",
+    "--variant",
+    "E3-a",
+    "--task",
+    "destination",
+    "--mode",
+    "preflight",
+    "--corpus",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+    "--verification",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+    "--output",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1"
+  ],
+  "full_resume_cli": "Not implemented; save/replay verified in engineering, no automatic full-run restart",
+  "config": {
+    "seed": 42,
+    "epochs": 2,
+    "microbatch": 2,
+    "effective_batch": 64,
+    "gradient_accumulation": 32,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "max_grad_norm": 1,
+    "warmup_ratio": 0.05,
+    "scheduler": "linear",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "base_dtype": "bfloat16",
+    "trainable_dtype": "float32",
+    "gradient_checkpointing": "nonreentrant",
+    "resize_mean_resizing": true,
+    "loss": "sum answer+EOS cross entropy / actual supervised tokens across one update",
+    "shuffle": "torch CPU randperm seed42+zero-based epoch; retain incomplete last update"
+  },
+  "budget": {
+    "samples": 516534,
+    "epochs": 2,
+    "updates_per_epoch": 8071,
+    "total_updates": 16142,
+    "final_update_samples": 54,
+    "full_samples_over_training": 1033068
+  },
+  "source_task_run_sha256": "c5c9eb7940f3a812e5e5d9873dd7bba753e2382dc7cd52367bd9f22ea40ed5e1",
+  "source_task_git": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+  "terminal_verification_sha256": "3e1d2e5fd9a410157a4888088ec8a8d6589044c81b299f61c150a8308e78fb76",
+  "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+  "base_model_files_sha256": {
+    "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
+    "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+  },
+  "full_train_rows": 516534,
+  "task_counts": {
+    "train": 516534,
+    "validation": 26058,
+    "test": 60288
+  },
+  "vocabulary": {
+    "base_size": 151669,
+    "added_token_count": 40024,
+    "vocabulary_size": 191693,
+    "legacy_added_tokens": 39995,
+    "shared_extension_tokens": 29,
+    "first_added_id": 151669,
+    "last_added_id": 191692,
+    "all_symbols_atomic": true
+  },
+  "unused_splits": "VAL/TEST authenticated as immutable data provenance only; no loss, tuning or generation here",
+  "actual_budget_matched": false,
+  "formal_hypothesis_result": false,
+  "reader_shard_boundary_positions_checked": 1010,
+  "complete_epoch_samplers": [
+    {
+      "epoch": 1,
+      "rows": 516534,
+      "updates": 8071,
+      "tail": 54,
+      "index_sha256": "b7177d2159c690912ae9ec9f12a6d518c7cd7de8f0b3432f35116f09f2bef572"
+    },
+    {
+      "epoch": 2,
+      "rows": 516534,
+      "updates": 8071,
+      "tail": 54,
+      "index_sha256": "6f5c9696d6796c6b060be146347b9a16e6f9256590d65729e25cc4e6c33eef14"
+    }
+  ],
+  "engineering_groups": [
+    {
+      "samples": 64,
+      "index_sha256": "621c4a74a361de757f9ebf1dd0a28abc800c5dd674e74b0fb2c8a73cc314afe0",
+      "max_context": 356,
+      "max_target": 2
+    },
+    {
+      "samples": 64,
+      "index_sha256": "7a4644928f3a08db905254fd7e5e53ef19a46d932a2ecd372b45462413a82619",
+      "max_context": 247,
+      "max_target": 2
+    }
+  ],
+  "compact_cached_arrow_bytes": 299039192,
+  "gpu_hours": 0,
+  "limitation": "CPU authentication and reader/collator/sampler checks only; no 1.7B model loaded, GPU check, SFT or quality result.",
+  "elapsed_seconds": 27.868111992254853,
+  "finished_utc": "2026-11-13T22:55:57.404080+00:00",
+  "artifact_check": {
+    "checked_utc": "2026-11-13T22:57:05.335925+00:00",
+    "run_sha256": "7b6430fccaf4feb36d9a56fb0e03186613aec21d1f2eb2e1abed8fdd4c00109e",
+    "verified_source_files": 952,
+    "all_source_and_code_sha_equal": true,
+    "seconds": 1.7071184534579515,
+    "no_actual_llm_load_or_forward": true
+  },
+  "notion_url": "https://app.notion.com/p/417c24a261be81dba27ac7dfac7f8bd2"
+}

@@ -1,3 +1,13 @@
+### 完整语料及独立终态已完成
+
+<date start="2026-11-14" start-time="06:57" time-zone="Asia/Shanghai" />核验：producer于06:45完成，耗时503.293825秒；完整TRAIN516534/VAL26058/TEST60288、505/26/59个Parquet分片，414匹配失败全部保留。598输出与343源SHA复查通过，run SHA `c5c9eb7940f3a812e5e5d9873dd7bba753e2382dc7cd52367bd9f22ea40ed5e1`。
+
+独立逐行核验于06:55:20完成，562.558548秒，完整602880唯一ID、全部text/token监督边界重放通过；947个源/产物SHA终态复查1.767352秒。核验Git `4edef80223a1b9b1797127f9fec5452d8fc5b0db`，terminal SHA `3e1d2e5fd9a410157a4888088ec8a8d6589044c81b299f61c150a8308e78fb76`。核验记录 `reports/stage2_chengdu_destination_task_terminal_check.json`。producer与核验worker均已退出。
+
+TRAIN/VAL/TEST mean prefix tokens为133.408182/132.904943/133.443339；target全部2；max context356/337/341。这些是确定性数据统计，不是目的地Acc或H2。既有队列已自动完成后续CPU预检27.868112秒；没有实际SFT/LLM forward，待空闲GPU。以下旧running段落为历史启动记录。
+
+
+
 ## 当前运行
 <date start="2026-11-14" start-time="06:37" time-zone="Asia/Shanghai" />既有CPU任务队列自动启动，uv797250/worker797253真实argv及run.json确认。实验ID `stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1`，生产Git `5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747`，语料构建实现7f7b2ea，CPU1线程/无CUDA，seed42。完整Chengdu TRAIN516534/VAL26058/TEST60288。当前running，不是SFT/目的地准确率/H2结果。
 

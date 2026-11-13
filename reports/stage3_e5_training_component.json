@@ -1,0 +1,67 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 full-population training worker",
+  "status": "implemented_tested_no_actual_e5_training",
+  "git_revision": "648502fb077f7fdbfc595657d1915990cf64e9f1",
+  "updated_utc": "2026-11-13T23:00:31.726Z",
+  "protocol": "docs/stage3_e5_training_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_training.py tests/test_stage3_e5.py",
+    "passed": 40,
+    "seconds": 6.44,
+    "warnings": "2 upstream nested_tensor configuration warnings"
+  },
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_training.py",
+    "tests/test_stage3_e5_training.py",
+    "docs/stage3_e5_training_protocol.md"
+  ],
+  "actual_e5_gpu_training_runs": 0,
+  "formal_e5_result": false,
+  "actual_budget_matched": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "No CLI or automatic E5 launcher; authentic Stage2 selection and paired protocol release integration pending.",
+    "Current worker holds E3-c architecture fixed; a different Stage2 winner requires adaptation.",
+    "CPU engineering update/coverage tests do not certify CUDA BF16 full100epoch execution or terminal checkpoint replay.",
+    "Full E5 model authentication, export/task/SFT/evaluation integration and all remaining stage3/4 experiments still required."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_training_runtime_snapshot.json",
+  "notion_sync": {
+    "board_unique_ids": 41,
+    "group_count": 18,
+    "run_count": 23,
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "new_run_card": "https://app.notion.com/p/417c24a261be81dba27ac7dfac7f8bd2",
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "417c24a261be815bb14bc89f5bcf15ff",
+      "417c24a261be811aae38f4381fc798bd",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406"
+    ]
+  },
+  "additional_stage2_progress": {
+    "destination_corpus_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+    "full_unique_rows": 602880,
+    "independent_terminal_status": "passed",
+    "preflight_id": "stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+    "preflight_status": "completed",
+    "preflight_seconds": 27.868111992254853
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven Stage2 queues; both cities E3-a two tasks CPU ready; E5 worker implemented but not scientifically released; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_training.py": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
+    "tests/test_stage3_e5_training.py": "720fbc908eae743cf83e7864fb70165b47accc67bb8a91d4eb803b225890712e",
+    "docs/stage3_e5_training_protocol.md": "bbe120a220bb6086585080fe11137f20872144cf6dbe82b475cfee8b1a609302"
+  }
+}
