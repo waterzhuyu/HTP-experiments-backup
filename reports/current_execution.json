@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Latest user instruction: skip HTP reproduction; directly implement Notion stage2/3/4 table experiments, no stage0/H1 prerequisite.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "ff017d61009db1e0aaa37c497e3f6649eba5f6f9",
+  "git_head": "9176d233d1776f22e94d50255ea28be7c65d996c",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -45,13 +45,14 @@
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Implement stage2 E3-b/E3-c; reuse existingRQ/corpus for E3-a paired reference only",
-    "Freeze exact method/budget/config before full seed42 runs; no silent pilot/multiseed",
-    "Proceed stage3 table modules then stage4 G/U/Joint and mandatorycontrols; record actualruns onnewboard"
+    "Full-data road-occurrence alignment and token-count audit; no implicit trip exclusions",
+    "Prefix GPS-view map matching and labels; no full matched route slicing",
+    "Interleaved grammar, duration-to-count/time generation and GPS inverse projection",
+    "Freeze paired training/average-token budgets; full-data seed42 E3 runs and H2 evaluation"
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T16:26:00.594322+00:00",
+  "snapshot_utc": "2026-11-13T16:43:32.890983+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -148,82 +149,19 @@
   },
   "chengdu_rq_launcher_pid_historical_exited": 2240266,
   "resource_observation": {
-    "observed_at_utc": "2026-11-13T15:17:21.694175+00:00",
-    "observation": "Both full SFT launches passed idle 1MiB/0util preflight. External PID169662 began 22:29:01 Asia/Shanghai after Porto launch22:26:56 on GPU2. Shared-device timings are not isolated throughput. No external process stopped or busy-card job launched by this task.",
-    "compute_processes": [
-      {
-        "gpu_uuid": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46",
-        "pid": 152125,
-        "memory_mib": 19376
-      },
-      {
-        "gpu_uuid": "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10",
-        "pid": 169661,
-        "memory_mib": 16028
-      },
-      {
-        "gpu_uuid": "GPU-9b8aea02-3dec-b8fc-177b-2ad84c437536",
-        "pid": 167450,
-        "memory_mib": 9720
-      },
-      {
-        "gpu_uuid": "GPU-9b8aea02-3dec-b8fc-177b-2ad84c437536",
-        "pid": 169662,
-        "memory_mib": 14016
-      },
-      {
-        "gpu_uuid": "GPU-594cd02c-f195-cade-06ca-289083137b58",
-        "pid": 169663,
-        "memory_mib": 14478
-      },
-      {
-        "gpu_uuid": "GPU-594cd02c-f195-cade-06ca-289083137b58",
-        "pid": 210851,
-        "memory_mib": 3316
-      },
-      {
-        "gpu_uuid": "GPU-bef93edb-6d77-cf0f-8176-5a752d6b0665",
-        "pid": 46169,
-        "memory_mib": 5444
-      },
-      {
-        "gpu_uuid": "GPU-bef93edb-6d77-cf0f-8176-5a752d6b0665",
-        "pid": 138584,
-        "memory_mib": 18154
-      },
-      {
-        "gpu_uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
-        "pid": 46170,
-        "memory_mib": 5440
-      },
-      {
-        "gpu_uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
-        "pid": 138585,
-        "memory_mib": 18538
-      },
-      {
-        "gpu_uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
-        "pid": 46171,
-        "memory_mib": 5444
-      },
-      {
-        "gpu_uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
-        "pid": 138586,
-        "memory_mib": 18570
-      },
-      {
-        "gpu_uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
-        "pid": 46172,
-        "memory_mib": 5444
-      },
-      {
-        "gpu_uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
-        "pid": 138587,
-        "memory_mib": 18590
-      }
+    "observed_utc": "2026-11-13T16:43:32.890983+00:00",
+    "source": "nvidia-smi live",
+    "rows": [
+      "0, 888, 24",
+      "1, 21254, 100",
+      "2, 17731, 100",
+      "3, 20748, 100",
+      "4, 20343, 100",
+      "5, 23965, 100",
+      "6, 22632, 78",
+      "7, 22721, 100"
     ],
-    "foreign_gpu2_process_start": "169662 Fri Nov 13 22:29:01 2026 python",
-    "latest_failure": "Porto initialSFT exitedOOM after externalGPU2allocation; failedstate/workerabsence/nocheckpoint verified. Retry1 onlyonidleGPU."
+    "free_gpu_ids": []
   },
   "h1_teacher_source_audit": {
     "status": "source_only_not_executed",
@@ -504,7 +442,7 @@
     "resource_blocked_does_not_disable_monitor": true,
     "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
   },
-  "execution_status": "direct_stages_2_3_4_implementation_no_active_gpu_training",
+  "execution_status": "stage2_E3b_E3c_components_implemented_full_pipeline_pending_no_active_gpu_training",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 100,
@@ -1595,5 +1533,24 @@
     "algorithm_modified": false,
     "gpu_used": false,
     "network_readiness": "Direct DockerHub DNS failed; public base manifest/layers verified locally and copied as archive; Docker build completed using isolated packages. Host uv unchanged."
+  },
+  "stage2_causal_block_component": {
+    "status": "passed",
+    "git_revision": "9176d233d1776f22e94d50255ea28be7c65d996c",
+    "method": "docs/stage2_causal_blocks.md",
+    "formal_experiment": false,
+    "remaining": [
+      "Full-data road-occurrence alignment and token-count audit; no implicit trip exclusions",
+      "Prefix GPS-view map matching and labels; no full matched route slicing",
+      "Interleaved grammar, duration-to-count/time generation and GPS inverse projection",
+      "Freeze paired training/average-token budgets; full-data seed42 E3 runs and H2 evaluation"
+    ],
+    "report": "reports/stage2_causal_blocks_component_check.json",
+    "tests_passed": 104,
+    "real_checkpoint_check_passed": [
+      "chengdu",
+      "porto"
+    ],
+    "new_parameters": 0
   }
 }

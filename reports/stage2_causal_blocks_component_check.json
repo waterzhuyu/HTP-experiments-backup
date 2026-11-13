@@ -1,0 +1,180 @@
+{
+  "kind": "engineering_component_validation",
+  "component": "stage2_E3b_E3c_causal_blocks_original_RQ_decoder",
+  "status": "passed",
+  "recorded_utc": "2026-11-13T16:43:32.890983+00:00",
+  "git_revision": "9176d233d1776f22e94d50255ea28be7c65d996c",
+  "seed": 42,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "formal_experiment": false,
+  "method": "docs/stage2_causal_blocks.md",
+  "source_sha256": {
+    "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+    "src/htp_reproduction/stage2_encoder.py": "6a5e9288d43adb10e190269bd60fe851889b80003c036fd394f008cf14b30ca7",
+    "src/htp_reproduction/stage2_rqvae.py": "10f475b14154c77a531824b1bdcf47fe65edc41464775b2caf99030ab30efa72",
+    "src/htp_reproduction/stage2_component_check.py": "e992229083c172aa43a02ab1b3e81295b1489155b0d44dd87c346ba368a0edc9",
+    "tests/test_stage2_blocks.py": "259fa52f7c8ae66866422da7a6940591f2e9ae6bb801fad184eb2f22eb6275b4",
+    "tests/test_stage2_rqvae.py": "e18827ae1474cb7c56adc8658c73117127f706daa0fc6461ae6cd3fa0f11d5d1",
+    "docs/stage2_causal_blocks.md": "941afd0d980196f1cc1887080c8962720c4fa8d1326ea97702d2a0e6a80d10ed",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "initial_failure": {
+    "git_revision": "eb9e2fcc51019d90195f503c493fb87b29782427",
+    "status": "failed_component_test",
+    "tests": "tests/test_stage2_blocks.py tests/test_stage2_rqvae.py",
+    "result": "39 passed, 1 failed, 9 upstream warnings in4.76s",
+    "failed_test": "test_decoder_batch_padding_does_not_modify_valid_predictions",
+    "max_abs_difference": 0.19825048744678497,
+    "cause": "Upsample2x crops only odd batch maximum; short odd rows retain a repeated invalid endpoint before convolution.",
+    "fix": "Mask each row to its reconstructed valid length before upsampling convolution; upstream left unchanged.",
+    "original_console_record": "Preserved in chat tool result chunk9f3635; this JSON is a summary, not a replacement raw log."
+  },
+  "tests": {
+    "git_revision": "630e3c301766b4bdafe607419e69a4c7a8eeb62e",
+    "passed": 104,
+    "new_component_tests": 40,
+    "elapsed_seconds": 27.09,
+    "warnings": 66,
+    "warning_type": "Upstream SiLU disables nested Transformer optimization",
+    "command": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 CUDA_VISIBLE_DEVICES='' uv run --frozen pytest -q tests/test_stage2_blocks.py tests/test_stage2_rqvae.py tests/test_h1_views.py tests/test_h1_view_sources.py tests/test_decode.py --junitxml=artifacts/checks/stage2_blocks_attempt2/tests.xml",
+    "artifacts": {
+      "artifacts/checks/stage2_blocks_attempt2/tests.xml": "0ccdbf18fa3fd6480760d2bd61751816db9ff94c81dea516fe0396b383ba25fe",
+      "artifacts/checks/stage2_blocks_attempt2/tests.log": "6d5a8f2c8ea1543955d8d5370e6efd42b74ed8a4ddd1d82f60ca7367e078330e"
+    }
+  },
+  "real_checkpoint_check": {
+    "kind": "stage2_real_checkpoint_synthetic_component_check",
+    "status": "passed",
+    "git_revision": "9176d233d1776f22e94d50255ea28be7c65d996c",
+    "command": "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_component_check.py --output artifacts/checks/stage2_real_checkpoint_attempt1",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "seed": 42,
+    "started_utc": "2026-11-13T16:41:33.109545+00:00",
+    "synthetic_data": true,
+    "formal_experiment": false,
+    "cities": {
+      "chengdu": {
+        "status": "passed",
+        "checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+        "source_training_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+        "counts": {
+          "train": 516534,
+          "validation": 26058,
+          "test": 60288
+        },
+        "state_tensors": 620,
+        "trainable_parameter_schema_unchanged": true,
+        "original_parameter_count": 13856517,
+        "added_parameters": 0,
+        "synthetic_observations": 29,
+        "nonempty_blocks": 3,
+        "future_code_changes_in_closed_blocks": 0,
+        "prefix_code_changes_in_closed_blocks": 0,
+        "prefix_latent_max_abs_difference": 3.248453140258789e-06,
+        "finite_reconstruction": true,
+        "exact_code_replay": true,
+        "rng_unchanged": true,
+        "model_state_unchanged": true,
+        "raw_geometry_or_time_read": false,
+        "raw_metadata_columns": [
+          "traj_id",
+          "user_id"
+        ],
+        "source_sha256": {
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/run.json": "b92018142012b8df034369569ebf2dcf7d3ad9821dcb25740cc47920ad0fd1a9",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/stage1_config.yaml": "007b032078b42eccf95a817072721a73d7e42e2f2da5a1125b753ba99854fd37",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/rqvae/rqvae.pt": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/checkpoint_check.json": "e880287cd8c94cbbcac0e5ad9bbeba0168ba992adf408a7ce08a14312c357c54",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+          "/workspace/guozuyu/htp_data/traj_data/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+          "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad"
+        }
+      },
+      "porto": {
+        "status": "passed",
+        "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+        "source_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+        "counts": {
+          "train": 513770,
+          "validation": 24223,
+          "test": 59778
+        },
+        "state_tensors": 620,
+        "trainable_parameter_schema_unchanged": true,
+        "original_parameter_count": 10148869,
+        "added_parameters": 0,
+        "synthetic_observations": 29,
+        "nonempty_blocks": 3,
+        "future_code_changes_in_closed_blocks": 0,
+        "prefix_code_changes_in_closed_blocks": 0,
+        "prefix_latent_max_abs_difference": 1.4118850231170654e-06,
+        "finite_reconstruction": true,
+        "exact_code_replay": true,
+        "rng_unchanged": true,
+        "model_state_unchanged": true,
+        "raw_geometry_or_time_read": false,
+        "raw_metadata_columns": [
+          "traj_id",
+          "user_id"
+        ],
+        "source_sha256": {
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42/run.json": "a41434894b0cdae49cb47802a03ac27b32808d7cc41bb5ab4f7ecb7c6fd305f6",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/run.json": "c5e0c702e509806d0c22fa8c0e2d0ef870ffbf4810cb2209ffbe99de2eaa8455",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/stage1_config.yaml": "69f00b529ab66f7b7088f6a0c4d787a51e8da518439acb808552d67b0aa50989",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/rqvae/rqvae.pt": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/checkpoint_check.json": "2fa7c99967abc625f15ae2dd9ab3d6d5284436ef223d0e3b8631390db5e75a1f",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/run.json": "4f1bd7a4aa1cd2c4b17464a4da733b4245b7d406a2717ed8e956b1dabdbedf3c",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/train_index.npy": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/validation_index.npy": "167adfdd5bb6cb9200b314a224171c8f2a7181888908ff2663dedbf7c60a0bb1",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+          "/workspace/guozuyu/htp_data/traj_data/porto/traj.parquet": "975b521e929bc248bc5534718a6a043f56d918c546ed6fe5109eb9161bcb45e8",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+          "/workspace/guozuyu/htp_data/traj_data/porto/road_emb_128d.pt": "07fc645d4a696b7e1352fe85fd807408e9b5f4dc9ea5144ae9bdbda37e9c63d8"
+        }
+      }
+    },
+    "scope": "Original full-data RQ weights; synthetic observations/roads/targets only. No full dataset training, raw GPS read, map matching, LLM generation or H2 result.",
+    "source_sha256": {
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "src/htp_reproduction/stage2_encoder.py": "6a5e9288d43adb10e190269bd60fe851889b80003c036fd394f008cf14b30ca7",
+      "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+      "src/htp_reproduction/stage2_rqvae.py": "10f475b14154c77a531824b1bdcf47fe65edc41464775b2caf99030ab30efa72",
+      "src/htp_reproduction/stage2_component_check.py": "e992229083c172aa43a02ab1b3e81295b1489155b0d44dd87c346ba368a0edc9"
+    },
+    "elapsed_seconds": 4.194880066439509
+  },
+  "real_check_command": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage2_component_check --output artifacts/checks/stage2_real_checkpoint_attempt1",
+  "completed_components": [
+    "E3-b <=8-point road-truncated blocks; E3-c one block per road occurrence; empty roads retained",
+    "Original encoder block-local convolutions and same-weight block-causal attention; zero new parameters",
+    "Original four-layer RQ, route-conditioned decoder and progress/dxy heads; corrected per-block padding",
+    "Original-target reconstruction loss, optimizer backward fixture and exact token replay"
+  ],
+  "remaining": [
+    "Full-data road-occurrence alignment and token-count audit; no implicit trip exclusions",
+    "Prefix GPS-view map matching and labels; no full matched route slicing",
+    "Interleaved grammar, duration-to-count/time generation and GPS inverse projection",
+    "Freeze paired training/average-token budgets; full-data seed42 E3 runs and H2 evaluation"
+  ],
+  "result_count": 0,
+  "new_board": "https://app.notion.com/p/8d739fde69a041eca9f50761c1646b5a",
+  "limitations": [
+    "Synthetic component inputs only; no dataset quality metric or H2 conclusion",
+    "Real weights checked, not trained or altered",
+    "True block counts used for reconstruction only; no LLM generation",
+    "Original E3-a and third_party files unchanged; pipeline/attention/pooling/decoder changes must not be attributed only to format"
+  ]
+}
