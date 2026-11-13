@@ -44,10 +44,10 @@
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
-    "Let existing seven queues advance on exact own prerequisites and genuinely idle GPU; no reproduction restart or duplicate runs.",
-    "Run complete VAL through deployed inference/decode/evaluation queue after own complete SFT passed; no TEST dispatch.",
-    "Predeclare fair measured token/inference budget based on full VAL before formal TEST comparison.",
-    "Implement original stage3 modules and stage4 full task mixture/controls independently from pinned modules."
+    "Verify complete E5 full TRAIN preparations and update existing unique-ID cards; no quality inference from cost audit.",
+    "Continue seven existing Stage2 queues; own full SFT then full VAL only.",
+    "Complete E5 token-only generation support and paired fair-rate protocol without modifying pinned running sources.",
+    "Implement remaining original Stage3 modules and Stage4 full tasks/controls; preserve full frozen data/seed42."
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Full frozen datasets, single seed42 for original Notion stage2/3/4; old independent reproduction cancelled.",
@@ -419,7 +419,7 @@
     "id": "4090s-gpu",
     "status": "ACTIVE",
     "interval_minutes": 15,
-    "scope": "current seven stage2 queues and original stage3/4 implementation; notify only meaningful changes"
+    "scope": "seven Stage2 queues and full-TRAIN E5 preparation workers; then remaining original Stage3/4 work; meaningful changes only"
   },
   "execution_status": "stage2_full_tokenizer_and_prefix_export_running_seven_queues_active",
   "porto_training_status": "completed",
@@ -8384,6 +8384,13 @@
         }
       }
     ],
-    "runtime_snapshot": "reports/stage3_e5_runtime_snapshot.json"
+    "runtime_snapshot": "reports/stage3_e5_runtime_snapshot.json",
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15,
+      "scope": "seven Stage2 queues plus two live full-TRAIN E5 CPU audits; 39 Notion IDs; no formal E5/learned-boundary release",
+      "updated_utc": "2026-11-13T22:28:19.171689+00:00"
+    }
   }
 }
