@@ -27,19 +27,28 @@ def build_command(stage, config, gpus, port):
     if unknown:raise ValueError('Unknown configuration keys: '+str(sorted(unknown)))
     if not re.fullmatch(r'[A-Za-z0-9_-]+',config.get('experiment_id','')):
         raise ValueError('Invalid experiment ID')
-    if len(gpus)!=4 or len(set(gpus))!=4:raise ValueError('Official downstream protocol requires four distinct GPUs')
+    world=len(gpus)
+    allowed=(1,2,4) if stage=='sft' else (4,)
+    if world not in allowed or len(set(gpus))!=world:
+        raise ValueError('SFT requires1/2/4 distinct GPUs; current generation protocol requires4')
     required={'experiment_id','tokenizer_run','corpus'} if stage=='sft' else {'experiment_id','model_run','output'}
     if not required<=set(config):raise ValueError('Missing required configuration keys')
-    command=['uv','run','--frozen','accelerate','launch','--multi_gpu','--num_processes','4',
-        '--num_machines','1','--mixed_precision','bf16','--main_process_port',str(port),
-        '--num_cpu_threads_per_process','4','-m','htp_reproduction.'+MODULES[stage]]
+    if world==1:
+        # torchrun supplies RANK/WORLD_SIZE/MASTER variables even for one GPU,
+        # allowing Trainer's DeepSpeed initialization without an MPI fallback.
+        command=['uv','run','--frozen','torchrun','--nnodes','1','--nproc_per_node','1',
+            '--master_addr','127.0.0.1','--master_port',str(port),'-m','htp_reproduction.'+MODULES[stage]]
+    else:
+        command=['uv','run','--frozen','accelerate','launch','--multi_gpu','--num_processes',str(world),
+            '--num_machines','1','--mixed_precision','bf16','--main_process_port',str(port),
+            '--num_cpu_threads_per_process','4','-m','htp_reproduction.'+MODULES[stage]]
     for key,value in config.items():
         flag='--'+key.replace('_','-')
         if isinstance(value,bool):
             if stage!='generate' or key!='resume':raise ValueError('Unexpected boolean argument: '+key)
             if value:command.append(flag)
         elif value is not None:command.extend([flag,str(value)])
-    return command+['--expected-world-size','4']
+    return command+['--expected-world-size',str(world)]
 
 
 def launch_claimed(args):

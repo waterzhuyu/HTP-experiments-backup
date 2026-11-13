@@ -14,7 +14,7 @@ import torch.distributed as dist
 from transformers import TrainerCallback, set_seed
 
 from .common import ROOT, UPSTREAM, dump_json, load_upstream, revision, sha256
-from .runtime import prepare_runtime
+from .runtime import prepare_runtime, sft_batch_plan
 from .memory_check import TrainingMaximumPadder
 
 
@@ -22,7 +22,7 @@ def run(args):
     rev=revision();started=time.monotonic()
     rank=int(os.environ.get('RANK','0'));world=int(os.environ.get('WORLD_SIZE','1'))
     if world!=args.expected_world_size:raise ValueError('Unexpected SFT world size')
-    if args.microbatch<1 or 16%args.microbatch:raise ValueError('Microbatch must divide16')
+    batch_plan=sft_batch_plan(world,args.microbatch)
     if args.memory_audit and not args.smoke_steps:raise ValueError('Fixed maximum padding is an engineering-smoke check only')
     if args.resume and not args.attempt_id:raise ValueError('Resume requires a new explicit attempt ID')
     if args.attempt_id and not args.attempt_id.replace('_','').replace('-','').isalnum():
@@ -42,7 +42,7 @@ def run(args):
         git_revision=rev,seed=args.seed,city=cr['city'],tokenizer_run=str(source),
         corpus=str(corpus),corpus_run=cr,base_model=str(Path(args.model).resolve()),
         world_size=world,smoke_steps=args.smoke_steps,microbatch=args.microbatch,
-        effective_batch=args.microbatch*(16//args.microbatch)*world,
+        effective_batch=batch_plan['effective_batch'],batch_plan=batch_plan,
         checkpoint_steps=args.checkpoint_steps,cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
         memory_audit=str(Path(args.memory_audit).resolve()) if args.memory_audit else None,memory_padding=None,
         command=shlex.join(['uv','run','--frozen','python','-m',__spec__.name,*sys.argv[1:]]),
@@ -77,7 +77,7 @@ def run(args):
             record['resume_history']=old.get('resume_history',[])+[dict(revision=rev,checkpoint=args.resume)]
             resolved=json.loads((runtime/'ready.json').read_text())
         else:
-            resolved=prepare_runtime(runtime,source,corpus,args.microbatch,args.smoke_steps,args.checkpoint_steps)
+            resolved=prepare_runtime(runtime,source,corpus,args.microbatch,args.smoke_steps,args.checkpoint_steps,world_size=world)
         record['runtime']=resolved
         record['upstream_sft_sha256']=sha256(UPSTREAM/'stage2_main.py')
         dump_json(out/'run.json',record)
@@ -111,6 +111,15 @@ def run(args):
             if len(self.train_dataset)!=cr['splits']['train']['samples']:
                 raise ValueError('SFT training dataset size changed')
             if self.args.world_size!=world:raise ValueError('HF actual world size mismatch')
+            if self.args.per_device_train_batch_size*self.args.gradient_accumulation_steps*world!=64:
+                raise ValueError('SFT effective batch must remain64')
+            if self.args.gradient_accumulation_steps>1 and not self.model_accepts_loss_kwargs:
+                raise ValueError('Accumulated SFT requires model num_items_in_batch loss normalization')
+            if not self.args.average_tokens_across_devices:
+                raise ValueError('SFT requires global supervised-token normalization')
+            record['loss_normalization']=dict(model_accepts_loss_kwargs=self.model_accepts_loss_kwargs,
+                average_tokens_across_devices=self.args.average_tokens_across_devices,
+                rule='HF4.57.6 num_items_in_batch over accumulation group, cross-rank token sum; Trainer disables extra DeepSpeed GAS loss scaling.')
             record['trainable_parameters']=sum(p.numel() for p in self.model.parameters() if p.requires_grad)
             self.token_initial={k:p.detach().flatten()[:8192].cpu().clone()
                 for k,p in self.model.named_parameters() if 'trainable_tokens_delta' in k}

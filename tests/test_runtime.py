@@ -1,7 +1,7 @@
 from pathlib import Path
 import pytest
 import yaml
-from htp_reproduction.runtime import prepare_runtime, link_once
+from htp_reproduction.runtime import prepare_runtime, link_once, sft_batch_plan
 
 
 def test_official_paths_resolve_to_intended_artifacts(tmp_path):
@@ -26,3 +26,11 @@ def test_official_paths_resolve_to_intended_artifacts(tmp_path):
     assert not (second_dir/'saved_adapter_marker').exists()
     link_once(source/'data',corpus)
     with pytest.raises(FileExistsError):link_once(source/'data',data)
+
+
+@pytest.mark.parametrize('world',[1,2,4])
+@pytest.mark.parametrize('microbatch',[1,2,4,8,16])
+def test_all_supported_sft_hardware_plans_preserve_global64(world,microbatch):
+    plan=sft_batch_plan(world,microbatch)
+    assert world*microbatch*plan['gradient_accumulation_steps']==64
+    assert plan['effective_batch']==64
