@@ -44,10 +44,10 @@
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
-    "Verify complete E5 full TRAIN preparations and update existing unique-ID cards; no quality inference from cost audit.",
-    "Continue seven existing Stage2 queues; own full SFT then full VAL only.",
-    "Complete E5 token-only generation support and paired fair-rate protocol without modifying pinned running sources.",
-    "Implement remaining original Stage3 modules and Stage4 full tasks/controls; preserve full frozen data/seed42."
+    "Existing task queue completes Chengdu full destination corpus, independent all-row terminal then CPU preflight; no duplicate launch.",
+    "Continue existing complete tokenizer/idle-GPU SFT and own full VAL queues; no legacy reproduction restart.",
+    "Use completed E5 TRAIN cost range to predeclare fair paired rate-distortion protocol after Stage2 configuration selection; no learned-boundary release yet.",
+    "Implement E5 provenance/full training pipeline and remaining original Stage3/4 modules/tasks/controls."
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Full frozen datasets, single seed42 for original Notion stage2/3/4; old independent reproduction cancelled.",
@@ -419,7 +419,7 @@
     "id": "4090s-gpu",
     "status": "ACTIVE",
     "interval_minutes": 15,
-    "scope": "seven Stage2 queues and full-TRAIN E5 preparation workers; then remaining original Stage3/4 work; meaningful changes only"
+    "scope": "seven Stage2 queues; E5 preparation terminal passed; Chengdu prefix complete/destination corpus live; 40 Notion IDs"
   },
   "execution_status": "stage2_full_tokenizer_and_prefix_export_running_seven_queues_active",
   "porto_training_status": "completed",
@@ -7990,7 +7990,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage3_e5_io_runtime_snapshot.json",
-  "updated_utc": "2026-11-13T22:41:38.102844+00:00",
+  "updated_utc": "2026-11-13T22:43:58.365765+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -8843,6 +8843,13 @@
       "uv_pid": 797250,
       "worker_pid": 797253,
       "production_git": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747"
+    },
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15,
+      "updated_utc": "2026-11-13T22:43:58.365765+00:00",
+      "scope": "seven Stage2 queues; E5 preparation terminal passed; Chengdu prefix complete/destination corpus live; 40 Notion IDs"
     }
   },
   "stage3_e5_cost_results": [
