@@ -19,6 +19,8 @@ def main(args):
         record['checkpoint_check']=json.loads((path/'checkpoint_check.json').read_text())
     if (path/'observations.json').exists():
         record['observations']=json.loads((path/'observations.json').read_text())
+    if (path/'context_check.json').exists():
+        record['context_check']=json.loads((path/'context_check.json').read_text())
     if (path/'epochs.jsonl').exists():
         record['epochs']=[json.loads(s) for s in (path/'epochs.jsonl').read_text().splitlines()]
     text=f"# {name}\n\n状态：{run['status']}。Git：{run['git_revision']}。\n\n"
