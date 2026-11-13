@@ -1,0 +1,18 @@
+{
+  "kind": "unit_component_check",
+  "component": "h1_full_trip_features",
+  "status": "passed",
+  "git_revision": "ad7d2ef5c0c2f6e39eb40aa6e4204532e41e20a3",
+  "recorded_utc": "2026-11-13T05:25:30.184466+00:00",
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_features.py",
+  "observed_stdout": "18 passed in 5.12s",
+  "passed": 18,
+  "device": "cpu",
+  "gpu_hours": 0,
+  "scope": "Synthetic2trip fixtures only; no real checkpoint/corpus extraction or formalH1 probe.",
+  "method": "docs/h1_full_trip_features.md",
+  "sha256": {
+    "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+    "tests/test_h1_features.py": "868608313558324231383ce919f11281b7d3740795ed6f72a9350927b24422b9"
+  }
+}
