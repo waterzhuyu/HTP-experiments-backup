@@ -29,7 +29,7 @@
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Goalblocked afterthree resumedturns with0idleGPUs. Preserve livequeues; onresume inspectexistingprocesses/runrecords before anylaunch,then synchronize eachterminalresult toNotion.",
+    "ACTIVE heartbeat4090s-gpu checks every15min,including while goalresourceblocked. Remotequeues check every30s. Inspect actualprocesses before launches; synchronize everyterminalrun toNotion.",
     "One idle GPU triggers2stepSFT smoke thenfull2epoch/16142updateSFT; independentdownstream queue verifiesbudget thenCPUmerge,oneGPUfullTESTgenerate,CPUdecode/evaluate. No modelrun yet.",
     "Porto full100epoch RQ waits4idle independently; can overlapChengdu1GPU if5idle.",
     "Chengdu RQ/fullcorpus/fullTESToracle/fullVAL4variantdiagnosticcompleted;do not repeat.175uniqueNotion IDs verified.",
@@ -405,5 +405,18 @@
     "memory_used_mib",
     "memory_total_mib",
     "utilization_percent"
-  ]
+  ],
+  "periodic_monitor": {
+    "id": "4090s-gpu",
+    "name": "4090s GPU 与轨迹实验监控",
+    "kind": "heartbeat",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "target_thread_id": "01a1d10f-5e99-7d11-8d39-a8997516749f",
+    "recorded_utc": "2026-11-13T08:51:52.071607+00:00",
+    "scope": "Inspect actualGPU/queue/process state,advance authorized experiments and synchronize terminalresults toNotion withoutduplicates;quiet when unchanged.",
+    "queue_poll_seconds": 30,
+    "resource_blocked_does_not_disable_monitor": true,
+    "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
+  }
 }
