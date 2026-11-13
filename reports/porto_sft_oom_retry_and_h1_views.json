@@ -1,0 +1,675 @@
+{
+  "snapshot_utc": "2026-11-13T15:42:33.287470+00:00",
+  "git_revision": "f200427290bf7c5ba20ce76142bee5678a6fad7e",
+  "event": "porto_sft_oom_archived_retry1_deployed_and_h1_view_component_checked",
+  "gpu_snapshot": [
+    [
+      0,
+      19390,
+      24564,
+      43
+    ],
+    [
+      1,
+      18993,
+      24564,
+      91
+    ],
+    [
+      2,
+      16848,
+      24564,
+      78
+    ],
+    [
+      3,
+      17371,
+      24564,
+      92
+    ],
+    [
+      4,
+      19338,
+      24564,
+      78
+    ],
+    [
+      5,
+      21431,
+      24564,
+      89
+    ],
+    [
+      6,
+      22632,
+      24564,
+      100
+    ],
+    [
+      7,
+      21949,
+      24564,
+      100
+    ]
+  ],
+  "idle_gpus": [],
+  "verified_processes": [
+    {
+      "pid": 152080,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.launch_downstream",
+        "--stage",
+        "sft",
+        "--config",
+        "configs/sft_chengdu_full_1gpu_seed42.json",
+        "--gpus",
+        "0",
+        "--attempt",
+        "initial1gpu",
+        "--port",
+        "29684"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 152083,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.launch_downstream",
+        "--stage",
+        "sft",
+        "--config",
+        "configs/sft_chengdu_full_1gpu_seed42.json",
+        "--gpus",
+        "0",
+        "--attempt",
+        "initial1gpu",
+        "--port",
+        "29684"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 152093,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "torchrun",
+        "--nnodes",
+        "1",
+        "--nproc_per_node",
+        "1",
+        "--master_addr",
+        "127.0.0.1",
+        "--master_port",
+        "29684",
+        "-m",
+        "htp_reproduction.train_stage2",
+        "--experiment-id",
+        "htp_chengdu_full_sft_1gpu_seed42",
+        "--tokenizer-run",
+        "artifacts/runs/chengdu/htp_chengdu_full_seed42",
+        "--corpus",
+        "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+        "--model",
+        "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+        "--microbatch",
+        "2",
+        "--smoke-steps",
+        "0",
+        "--checkpoint-steps",
+        "500",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 152096,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/torchrun",
+        "--nnodes",
+        "1",
+        "--nproc_per_node",
+        "1",
+        "--master_addr",
+        "127.0.0.1",
+        "--master_port",
+        "29684",
+        "-m",
+        "htp_reproduction.train_stage2",
+        "--experiment-id",
+        "htp_chengdu_full_sft_1gpu_seed42",
+        "--tokenizer-run",
+        "artifacts/runs/chengdu/htp_chengdu_full_seed42",
+        "--corpus",
+        "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+        "--model",
+        "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+        "--microbatch",
+        "2",
+        "--smoke-steps",
+        "0",
+        "--checkpoint-steps",
+        "500",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 152125,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python",
+        "-u",
+        "-m",
+        "htp_reproduction.train_stage2",
+        "--experiment-id",
+        "htp_chengdu_full_sft_1gpu_seed42",
+        "--tokenizer-run",
+        "artifacts/runs/chengdu/htp_chengdu_full_seed42",
+        "--corpus",
+        "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+        "--model",
+        "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+        "--microbatch",
+        "2",
+        "--smoke-steps",
+        "0",
+        "--checkpoint-steps",
+        "500",
+        "--seed",
+        "42",
+        "--expected-world-size",
+        "1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runtime/htp_chengdu_full_sft_1gpu_seed42/work"
+    },
+    {
+      "pid": 234321,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 234324,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4020707,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_single_sft"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4020713,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_single_sft"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4033975,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_chengdu_downstream"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 4033978,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_chengdu_downstream"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    }
+  ],
+  "queues": {
+    "single_sft": {
+      "status": "launching",
+      "target": "htp_chengdu_full_sft_1gpu_seed42",
+      "gpu": 0,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.launch_downstream",
+        "--stage",
+        "sft",
+        "--config",
+        "configs/sft_chengdu_full_1gpu_seed42.json",
+        "--gpus",
+        "0",
+        "--attempt",
+        "initial1gpu",
+        "--port",
+        "29684"
+      ],
+      "checked_unix": 1794578986.7538414
+    },
+    "porto_full": {
+      "status": "finished",
+      "gpus": "0,1,2,3",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.launch_stage1",
+        "--city",
+        "porto",
+        "--exp-name",
+        "htp_porto_full_seed42",
+        "--gpus",
+        "0,1,2,3",
+        "--port",
+        "29672"
+      ],
+      "exit_code": 0,
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42"
+    },
+    "chengdu_downstream": {
+      "status": "waiting_for_full_sft",
+      "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+      "observed_run_status": "running",
+      "checked_unix": 1794584532.5880818
+    },
+    "porto_after_rq": {
+      "status": "needs_review",
+      "checked_unix": 1794583590.4667907,
+      "error": "Traceback (most recent call last):\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/queue_porto_after_rq.py\", line 153, in main\n    try:queue.run()\n        ^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/queue_porto_after_rq.py\", line 137, in run\n    result=self.gpu(name,out,['uv','run','--frozen','python','-m','htp_reproduction.launch_downstream',\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/queue_porto_after_rq.py\", line 89, in gpu\n    raise ValueError(f'Existing/unknown GPU run needs review: {out}')\nValueError: Existing/unknown GPU run needs review: /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42\n"
+    },
+    "porto_sft_retry1": {
+      "status": "waiting_for_one_idle_gpu",
+      "checked_unix": 1794584540.676283,
+      "target": "htp_porto_full_sft_1gpu_seed42_retry1",
+      "idle_gpus": []
+    }
+  },
+  "full_sft": {
+    "chengdu": {
+      "experiment_id": "htp_chengdu_full_sft_1gpu_seed42",
+      "status": "running",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "started_utc": "2026-11-13T14:09:51.367811+00:00",
+      "global_step": 340,
+      "max_steps": 16142,
+      "epoch": 0.04212694614488107,
+      "last_log": {
+        "loss": 2.2574,
+        "grad_norm": 0.3406704068183899,
+        "learning_rate": 0.00020977722772277227,
+        "epoch": 0.04212694614488107
+      },
+      "train_rows": 516534,
+      "seed": 42,
+      "effective_batch": 64,
+      "microbatch": 2,
+      "batch_plan": {
+        "world_size": 1,
+        "microbatch": 2,
+        "gradient_accumulation_steps": 32,
+        "effective_batch": 64,
+        "original_world_size": 4,
+        "original_microbatch": 16,
+        "interpretation": "Keep64 examples per full optimizer update and2epochs; hardware/RNG/reduction order differ, not bitwise reproduction."
+      },
+      "cuda_visible_devices": "0",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+      "worker_pids": [
+        152125
+      ],
+      "launch": {
+        "experiment_id": "htp_chengdu_full_sft_1gpu_seed42",
+        "stage": "sft",
+        "attempt": "initial1gpu",
+        "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "command": "uv run --frozen torchrun --nnodes 1 --nproc_per_node 1 --master_addr 127.0.0.1 --master_port 29684 -m htp_reproduction.train_stage2 --experiment-id htp_chengdu_full_sft_1gpu_seed42 --tokenizer-run artifacts/runs/chengdu/htp_chengdu_full_seed42 --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --model /workspace/guozuyu/htp_models/Qwen3-1.7B --microbatch 2 --smoke-steps 0 --checkpoint-steps 500 --seed 42 --expected-world-size 1",
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "0",
+          "OMP_NUM_THREADS": "4",
+          "MKL_NUM_THREADS": "4",
+          "TOKENIZERS_PARALLELISM": "false",
+          "MAX_JOBS": "2",
+          "TORCH_EXTENSIONS_DIR": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/torch_extensions",
+          "LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link",
+          "LD_LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib"
+        },
+        "config": {
+          "experiment_id": "htp_chengdu_full_sft_1gpu_seed42",
+          "tokenizer_run": "artifacts/runs/chengdu/htp_chengdu_full_seed42",
+          "corpus": "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+          "model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+          "microbatch": 2,
+          "smoke_steps": 0,
+          "checkpoint_steps": 500,
+          "seed": 42
+        },
+        "config_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/sft_chengdu_full_1gpu_seed42.json",
+        "config_sha256": "70922a5019a6ca9013f9ade72c9e8d825a2bfe5199a8a5de3423eebbf2be7e92",
+        "idle_preflight": {
+          "0": [
+            1,
+            0
+          ],
+          "1": [
+            1,
+            0
+          ],
+          "2": [
+            1,
+            0
+          ],
+          "3": [
+            1,
+            0
+          ],
+          "4": [
+            22663,
+            98
+          ],
+          "5": [
+            23999,
+            99
+          ],
+          "6": [
+            23615,
+            98
+          ],
+          "7": [
+            24055,
+            99
+          ]
+        },
+        "started_utc": "2026-11-13T14:09:47.122376+00:00",
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_chengdu_full_sft_1gpu_seed42__initial1gpu.log",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+        "status": "running",
+        "cuda_link_compatibility": {
+          "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib/libcurand.so.10",
+          "source_sha256": "12411c1e921cd3cac4e0d2f58024a3e6bbb7cea584d5cd768ad908ec762c5545",
+          "compiler_link": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link/libcurand.so",
+          "reason": "System CUDA lacks unversioned libcurand. Link to existing uv-locked nvidia-curand-cu12 wheel; do not install or modify packages."
+        }
+      },
+      "source_hashes_current": true,
+      "elapsed_seconds": 5299.280636949465,
+      "gpu_hours": null
+    },
+    "porto": {
+      "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+      "status": "failed",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "started_utc": "2026-11-13T14:27:01.136691+00:00",
+      "global_step": 210,
+      "max_steps": 16056,
+      "epoch": 0.02615956556435759,
+      "last_log": {
+        "loss": 2.5711,
+        "grad_norm": 0.40998902916908264,
+        "learning_rate": 0.00013013698630136986,
+        "epoch": 0.02615956556435759
+      },
+      "train_rows": 513770,
+      "seed": 42,
+      "effective_batch": 64,
+      "microbatch": 2,
+      "batch_plan": {
+        "world_size": 1,
+        "microbatch": 2,
+        "gradient_accumulation_steps": 32,
+        "effective_batch": 64,
+        "original_world_size": 4,
+        "original_microbatch": 16,
+        "interpretation": "Keep64 examples per full optimizer update and2epochs; hardware/RNG/reduction order differ, not bitwise reproduction."
+      },
+      "cuda_visible_devices": "2",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42",
+      "worker_pids": [],
+      "launch": {
+        "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+        "stage": "sft",
+        "attempt": "initial1gpu",
+        "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "command": "uv run --frozen torchrun --nnodes 1 --nproc_per_node 1 --master_addr 127.0.0.1 --master_port 29694 -m htp_reproduction.train_stage2 --experiment-id htp_porto_full_sft_1gpu_seed42 --tokenizer-run artifacts/runs/porto/htp_porto_full_seed42 --corpus artifacts/corpus/htp_porto_full_corpus_seed42 --model /workspace/guozuyu/htp_models/Qwen3-1.7B --microbatch 2 --smoke-steps 0 --checkpoint-steps 500 --seed 42 --expected-world-size 1",
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "2",
+          "OMP_NUM_THREADS": "4",
+          "MKL_NUM_THREADS": "4",
+          "TOKENIZERS_PARALLELISM": "false",
+          "MAX_JOBS": "2",
+          "TORCH_EXTENSIONS_DIR": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/torch_extensions",
+          "LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link",
+          "LD_LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib"
+        },
+        "config": {
+          "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+          "tokenizer_run": "artifacts/runs/porto/htp_porto_full_seed42",
+          "corpus": "artifacts/corpus/htp_porto_full_corpus_seed42",
+          "model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+          "microbatch": 2,
+          "smoke_steps": 0,
+          "checkpoint_steps": 500,
+          "seed": 42
+        },
+        "config_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/sft_porto_full_1gpu_seed42.json",
+        "config_sha256": "f10ccff957beed93857211ca02b04189b5ba9bc8ea614b2377d901553b98f68e",
+        "idle_preflight": {
+          "0": [
+            15332,
+            31
+          ],
+          "1": [
+            1,
+            100
+          ],
+          "2": [
+            1,
+            0
+          ],
+          "3": [
+            1,
+            0
+          ],
+          "4": [
+            22663,
+            100
+          ],
+          "5": [
+            23999,
+            98
+          ],
+          "6": [
+            23833,
+            100
+          ],
+          "7": [
+            24055,
+            95
+          ]
+        },
+        "started_utc": "2026-11-13T14:26:56.949252+00:00",
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_porto_full_sft_1gpu_seed42__initial1gpu.log",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42",
+        "status": "failed",
+        "cuda_link_compatibility": {
+          "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib/libcurand.so.10",
+          "source_sha256": "12411c1e921cd3cac4e0d2f58024a3e6bbb7cea584d5cd768ad908ec762c5545",
+          "compiler_link": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link/libcurand.so",
+          "reason": "System CUDA lacks unversioned libcurand. Link to existing uv-locked nvidia-curand-cu12 wheel; do not install or modify packages."
+        },
+        "exit_code": 1,
+        "elapsed_seconds": 3573.478280896321
+      },
+      "source_hashes_current": true,
+      "elapsed_seconds": 3565.9010109342635,
+      "gpu_hours": 0.990528058592851,
+      "notion_url": "https://app.notion.com/p/417c24a261be81a3bcf5dc74153816e4",
+      "failure_audit": {
+        "status": "passed",
+        "kind": "failure_evidence_audit",
+        "checked_utc": "2026-11-13T15:33:10.402532+00:00",
+        "failure_class": "cuda_oom_after_external_gpu_allocation",
+        "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+        "training_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "last_persisted_global_step": 210,
+        "last_progress_bar_step": 218,
+        "required_updates": 16056,
+        "source_hashes_unchanged": true,
+        "physical_gpu": 2,
+        "logical_gpu": 0,
+        "external_pid_in_error": 169662,
+        "external_memory_gib_in_error": 14.86,
+        "requested_mib": 642,
+        "free_mib_at_error": 406.31,
+        "checkpoint_directories": [],
+        "adapter_files": [],
+        "sha256": {
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42/run.json": "91c897dcc4e9a1f9dc9eef2d61cd643d0336a326090676461fd3adc1e35d7cb5",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42/steps.jsonl": "e9273514513290e0672e4e9109f798d9971199bee7a757d865266c29f5c52916",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/launches/htp_porto_full_sft_1gpu_seed42__initial1gpu.json": "1fdaa423e5f92afdc2885fe11e7df4bba26e472e2de38810d2da7602eddea2d0",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_porto_full_sft_1gpu_seed42__initial1gpu.log": "91dc9179ff5cbf704ded644c497a435c30006abe379523fd7fb0e5d317c18630"
+        },
+        "limitation": "Passed means failure evidence verified, not experiment passed. No resumable checkpoint before save500; independent retry must start from original base with full budget."
+      }
+    }
+  },
+  "porto_retry1": {
+    "status": "waiting_for_one_idle_gpu",
+    "module": "queue_porto_sft_retry1",
+    "experiment_id": "htp_porto_full_sft_1gpu_seed42_retry1",
+    "validation": {
+      "kind": "scheduler_engineering_check",
+      "status": "passed",
+      "git_revision": "7d5562928f2b97439869ca164fb851971db6054a",
+      "implementation_revision": "9f724e4e4fe4c88c2c39b052dd60edb86ebaa428",
+      "recorded_utc": "2026-11-13T15:39:49.267330+00:00",
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_porto_sft_retry1.py tests/test_launch_downstream.py tests/test_downstream_queue.py tests/test_gpu_guard.py --junitxml=artifacts/checks/porto_sft_retry1_final.xml",
+      "result": "30 passed in0.09s",
+      "real_preflight": "passed: exact failed run/launcher/log/steps SHA, unchanged6SFTsources, no old live worker/queue, no checkpoint oradapter, fullRQ/corpus/smoke ready",
+      "initial_preflight_issue": "9f724e4 refused unrelated /proc/1/cwd permission. Fixed7d55629 to inspect cwd only after matching relevant argv; inaccessible own matching work still blocks. This was read-only scheduler preflight, no new training launched.",
+      "gpu_hours": 0,
+      "scope": "One reviewed fullbudget retry, no automatic repeated retries; no experiment result",
+      "source_sha256": {
+        "src/htp_reproduction/queue_porto_sft_retry1.py": "300922405cdd1450037bab641bbbc6fff9e393935e43aca9b72e757f444d4faf",
+        "tests/test_porto_sft_retry1.py": "6b24ac7d171853ecb1b21383b77de11bb3dfd168af2afa3e4e0c260069f07eb2",
+        "configs/sft_porto_full_1gpu_seed42_retry1.json": "fbee4692024c9d53ad08acee4193491936b4f466b879dcb3ff013fb5920b2fcc",
+        "configs/generate_porto_full_1gpu_seed42_retry1.json": "67bfc89c81ee871d3cbee925172eee1f4363949be1b8172693245a6f3821de42"
+      }
+    },
+    "policy": "Wait one idle card; same fullTRAIN/2epoch/global64/seed42; frombase because no savedcheckpoint; new outputs forwholechain; preserve old failure.",
+    "state": {
+      "status": "waiting_for_one_idle_gpu",
+      "checked_unix": 1794584540.676283,
+      "target": "htp_porto_full_sft_1gpu_seed42_retry1",
+      "idle_gpus": []
+    },
+    "launch": {
+      "pid": 234321,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "git_revision": "f200427290bf7c5ba20ce76142bee5678a6fad7e",
+      "started_utc": "2026-11-13T15:39:49.691034+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_sft_retry1_queue_20261113.log",
+      "scope": "One reviewed independent retry after originalOOM; no original output overwritten; fullbudget unchanged"
+    }
+  },
+  "h1_view_component": {
+    "kind": "unit_component_check",
+    "component": "h1_gps_views_and_pattern_reencoding",
+    "status": "passed",
+    "git_revision": "23d810d63298a9f0dc9f22104b2cf2a22e619a4b",
+    "recorded_utc": "2026-11-13T15:29:05.783959+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_views.py tests/test_h1_features.py tests/test_h1_sources.py tests/test_h1_labels.py tests/test_h1_probes.py --junitxml=artifacts/checks/h1_views_component_committed.xml",
+    "result": "107 passed,13 upstream SiLU/nested-tensor optimization warnings in10.55s",
+    "passed": 107,
+    "view_tests": 33,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "seed": 42,
+    "initial_check": {
+      "result": "33 passed,13 warnings in9.11s",
+      "log": "artifacts/checks/h1_views_component_initial.log",
+      "junit": "artifacts/checks/h1_views_component_initial.xml"
+    },
+    "committed_check": {
+      "log": "artifacts/checks/h1_views_component_committed.log",
+      "junit": "artifacts/checks/h1_views_component_committed.xml"
+    },
+    "method": "docs/h1_gps_views.md",
+    "scope": "Synthetic GPS and randomly initialized exact upstream RQVAE only; no real GPS/checkpoint loading, feature extraction, probe or formal H1 run. No new board experiment.",
+    "verification": [
+      "Exact cropped/parity indices with no endpoint repair and original selected times",
+      "FP32 collator inputs and all4codes/3lengthbits equal full upstream encode for same variable-length batch",
+      "Fixed-length held-out suffix GPS/time mutation leaves prefix P identical; full global encoder negative control changes",
+      "Even P invariant to odd-point changes; timestamps excluded from encoder",
+      "Forbidden route/decoder/full-cache path; complete tail batch; model/RNG/grad state unchanged; codebookhit restoration even on exception"
+    ],
+    "limitations": [
+      "Source/checkpoint authentication and full split view loader still needed",
+      "View-local map matching and R/R+P not implemented; no no-leakage claim for full task",
+      "Destination/next-road labels, retrieval, rhythm labels, teachers and formal runner remain",
+      "Two-city stage0/Table1 still incomplete; formal H1-H4 not started"
+    ],
+    "source_sha256": {
+      "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+      "tests/test_h1_views.py": "40c6305a8045676d9dc4c95250f5bd584a42abcc6d7e6ee8d42b833f8dc8fce5",
+      "docs/h1_gps_views.md": "a3dc0de47c9b24ca73b766acabe64e3d537b3938dd6d7d6ef465f3d73f270107",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+      "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+      "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+      "third_party/htp/dataloader_stage2.py": "85ac6ce4d4ab56a9389c5e73e6e7e7c14a6165949d793586b5cbcce981102a95"
+    }
+  },
+  "notion_record_count": 181,
+  "notion_unique_ids": 181,
+  "notion_synced_utc": "2026-11-13T15:42:33.287470+00:00",
+  "limitations": "Two-citystage0 andformalH1-H4 incomplete; 107H1componenttests are synthetic only."
+}

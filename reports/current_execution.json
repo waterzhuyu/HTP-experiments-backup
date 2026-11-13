@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "7d5562928f2b97439869ca164fb851971db6054a",
+  "git_head": "f200427290bf7c5ba20ce76142bee5678a6fad7e",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -45,13 +45,13 @@
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "Deploy verified queue_porto_sft_retry1; waitidle1GPU for independentfullSFT andnewdownstream outputs. Do not restart old afterRQ queue.",
+    "Existing verified queue_porto_sft_retry1 waits1idleGPU for independentfullSFT thennewdownstream outputs. Do not restart old afterRQ queue.",
     "Continue live ChengdufullSFT without changes; existingChengdu downstream owns remainingsteps.",
     "FormalH1-H4 after stage0; H1view components are preparation only."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T15:39:49.267330+00:00",
+  "snapshot_utc": "2026-11-13T15:42:33.287470+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -222,7 +222,8 @@
         "memory_mib": 18590
       }
     ],
-    "foreign_gpu2_process_start": "169662 Fri Nov 13 22:29:01 2026 python"
+    "foreign_gpu2_process_start": "169662 Fri Nov 13 22:29:01 2026 python",
+    "latest_failure": "Porto initialSFT exitedOOM after externalGPU2allocation; failedstate/workerabsence/nocheckpoint verified. Retry1 onlyonidleGPU."
   },
   "h1_teacher_source_audit": {
     "status": "source_only_not_executed",
@@ -280,43 +281,43 @@
       0,
       19390,
       24564,
-      33
+      43
     ],
     [
       1,
       18993,
       24564,
-      89
+      91
     ],
     [
       2,
       16848,
       24564,
-      91
+      78
     ],
     [
       3,
       17371,
       24564,
-      90
+      92
     ],
     [
       4,
       19338,
       24564,
-      100
+      78
     ],
     [
       5,
       21431,
       24564,
-      100
+      89
     ],
     [
       6,
       22632,
       24564,
-      96
+      100
     ],
     [
       7,
@@ -485,6 +486,27 @@
   },
   "live_queue_handles": [
     {
+      "pid": 234321,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 234324,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
       "pid": 4020707,
       "argv": [
         "uv",
@@ -546,7 +568,7 @@
     "resource_blocked_does_not_disable_monitor": true,
     "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
   },
-  "execution_status": "chengdu_full_sft_running_porto_retry_prepared",
+  "execution_status": "chengdu_full_sft_running_porto_retry_waiting_idle_gpu",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 100,
@@ -565,7 +587,7 @@
   },
   "porto_launcher_pid": null,
   "porto_worker_pids": [],
-  "goal_status_note": "Active goal: ChengdufullSFTlive; Porto initialSFTfailed withOOM after externalallocation, reviewed retry being deployed. Heartbeat remainsACTIVE.",
+  "goal_status_note": "Active: ChengduSFTadvancing; initialPortoSFTfailedandarchived; reviewed independentretryqueueconfirmedlivewaitingidle1GPU. HeartbeatACTIVE15min.",
   "historical_resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
   "porto_after_rq_queue": {
     "status": "needs_review",
@@ -792,6 +814,27 @@
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runtime/htp_chengdu_full_sft_1gpu_seed42/work"
     },
     {
+      "pid": 234321,
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
+      "pid": 234324,
+      "argv": [
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
+    },
+    {
       "pid": 4020707,
       "argv": [
         "uv",
@@ -932,14 +975,14 @@
       "status": "running",
       "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
       "started_utc": "2026-11-13T14:09:51.367811+00:00",
-      "global_step": 330,
+      "global_step": 340,
       "max_steps": 16142,
-      "epoch": 0.04088791831709045,
+      "epoch": 0.04212694614488107,
       "last_log": {
-        "loss": 2.2603,
-        "grad_norm": 0.432146817445755,
-        "learning_rate": 0.00020358910891089108,
-        "epoch": 0.04088791831709045
+        "loss": 2.2574,
+        "grad_norm": 0.3406704068183899,
+        "learning_rate": 0.00020977722772277227,
+        "epoch": 0.04212694614488107
       },
       "train_rows": 516534,
       "seed": 42,
@@ -1243,7 +1286,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-13T15:19:00.209144+00:00",
+  "notion_synced_utc": "2026-11-13T15:42:33.287470+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -1295,7 +1338,7 @@
     }
   },
   "porto_sft_retry1": {
-    "status": "prepared_not_launched",
+    "status": "waiting_for_one_idle_gpu",
     "module": "queue_porto_sft_retry1",
     "experiment_id": "htp_porto_full_sft_1gpu_seed42_retry1",
     "validation": {
@@ -1317,6 +1360,27 @@
         "configs/generate_porto_full_1gpu_seed42_retry1.json": "67bfc89c81ee871d3cbee925172eee1f4363949be1b8172693245a6f3821de42"
       }
     },
-    "policy": "Wait one idle card; same fullTRAIN/2epoch/global64/seed42; frombase because no savedcheckpoint; new outputs forwholechain; preserve old failure."
+    "policy": "Wait one idle card; same fullTRAIN/2epoch/global64/seed42; frombase because no savedcheckpoint; new outputs forwholechain; preserve old failure.",
+    "state": {
+      "status": "waiting_for_one_idle_gpu",
+      "checked_unix": 1794584540.676283,
+      "target": "htp_porto_full_sft_1gpu_seed42_retry1",
+      "idle_gpus": []
+    },
+    "launch": {
+      "pid": 234321,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "git_revision": "f200427290bf7c5ba20ce76142bee5678a6fad7e",
+      "started_utc": "2026-11-13T15:39:49.691034+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_sft_retry1_queue_20261113.log",
+      "scope": "One reviewed independent retry after originalOOM; no original output overwritten; fullbudget unchanged"
+    }
   }
 }
