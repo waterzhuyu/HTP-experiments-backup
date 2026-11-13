@@ -1,0 +1,153 @@
+{
+  "experiment_id": "htp_porto_corpus64_fullrq_cpu_seed42",
+  "run": {
+    "experiment_id": "htp_porto_corpus64_fullrq_cpu_seed42",
+    "kind": "official_frozen_corpus_subset",
+    "status": "completed",
+    "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+    "source_corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_corpus64_fullrq_cpu_seed42",
+    "smoke_rows": 64,
+    "seed": 42,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "started_utc": "2026-11-13T14:25:22.633419+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.subset_corpus --source /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_corpus64_fullrq_cpu_seed42 --experiment-id htp_porto_corpus64_fullrq_cpu_seed42 --rows 64",
+    "scope": "First sorted trip IDs per split for engineering only; copy already frozen desc/answer, no new encoding or LLM fitting.",
+    "city": "porto",
+    "source_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+    "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+    "source_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+    "source_corpus_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+    "source_corpus_record_sha256": "a41434894b0cdae49cb47802a03ac27b32808d7cc41bb5ab4f7ecb7c6fd305f6",
+    "config": {
+      "RQ_quant": {
+        "base_vocab_size": 256,
+        "beta": 0.25,
+        "d_model": 64,
+        "decay": 0.99,
+        "n_codebooks": 4,
+        "vocab_multi": [
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "Unet": {
+        "ch_multi": [
+          1,
+          2,
+          2,
+          4
+        ],
+        "coords_in_chs": 2,
+        "hidden_chs": 64,
+        "nheads": 2,
+        "num_res_blocks": 2,
+        "out_chs": 2,
+        "road_dim": 128,
+        "road_layers": 4,
+        "tlayers": 2
+      },
+      "args_settings": {
+        "city": "porto",
+        "exp_name": "htp_porto_full_seed42",
+        "seed": 42
+      },
+      "batch_size": 512,
+      "city": "porto",
+      "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+      "dropout": 0.1,
+      "mbr": {
+        "max_lat": 41.19,
+        "max_lon": -8.55,
+        "min_lat": 41.13,
+        "min_lon": -8.69
+      },
+      "num_roads": 10537,
+      "optimizer": {
+        "lr": 0.0001,
+        "lr_min": 1e-05,
+        "n_epochs": 100,
+        "opt": "AdamW",
+        "sched": "cos",
+        "warmup_epoch": 10,
+        "warmup_lr_init": 1e-06
+      },
+      "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto",
+      "save_per": 1,
+      "start_epoch": 0
+    },
+    "splits": {
+      "train": {
+        "samples": 64,
+        "parquet_sha256": "cd0b1fd7d2d098261a9491f11065f3796d6d16c79cec452089c8284f33231f2b",
+        "source_parquet_sha256": "6116c386a1a65663b36200d1d19e852615534a7c0d5402e87f016712a3ee1d0e",
+        "selection": "First64 sorted native tripIDs"
+      },
+      "validation": {
+        "samples": 64,
+        "parquet_sha256": "966054159cb8034009881ce99983f5e9780a3fe3808b6ea28b4422f0d9341b12",
+        "source_parquet_sha256": "f605798bbe7dd8af4f2530be1efa3fe15ee87cd41c5671baea8278ad2299061a",
+        "selection": "First64 sorted native tripIDs"
+      },
+      "test": {
+        "samples": 64,
+        "parquet_sha256": "a196bdc007f4be78eff72ea06b2087803bfa559a8673245df67b4462a76a1478",
+        "source_parquet_sha256": "fc852d767958943d179a701f53ef83e42e692efdf5d95e061c4aea362e78a4bc",
+        "selection": "First64 sorted native tripIDs"
+      }
+    },
+    "conclusion": "Engineering corpus slice only. Full official SFT must use original complete corpus; no scientific metric or generation claim.",
+    "elapsed_seconds": 3.9338072407990694
+  },
+  "analysis_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+  "output": "artifacts/corpus/htp_porto_corpus64_fullrq_cpu_seed42",
+  "launch": {
+    "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.subset_corpus",
+      "--source",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_corpus64_fullrq_cpu_seed42",
+      "--experiment-id",
+      "htp_porto_corpus64_fullrq_cpu_seed42",
+      "--rows",
+      "64"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "RAYON_NUM_THREADS": "4",
+      "TOKENIZERS_PARALLELISM": "false"
+    },
+    "status": "completed",
+    "started_utc": "2026-11-13T14:25:22.192147+00:00",
+    "result": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_corpus64_fullrq_cpu_seed42/run.json",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_porto_corpus64_fullrq_cpu_seed42.log",
+    "exit_code": 0,
+    "elapsed_seconds": 4.550045296549797
+  },
+  "launcher_attempts": [],
+  "artifact_check": {
+    "status": "passed",
+    "analysis_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+    "checked_utc": "2026-11-13T15:03:49.497154+00:00",
+    "full_split_populations": {
+      "train": 513770,
+      "validation": 24223,
+      "test": 59778
+    },
+    "scope": "Each3split64row parquet exactly equals originalfullcorpus prefix including alltext andIDs."
+  },
+  "notion_url": "https://app.notion.com/p/417c24a261be81f98a85d82c5c250aaa",
+  "notion_synced_utc": "2026-11-13T15:17:21.694175+00:00"
+}
