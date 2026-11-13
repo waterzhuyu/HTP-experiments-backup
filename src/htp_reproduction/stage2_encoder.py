@@ -35,55 +35,81 @@ def _pack(x, lengths, block_ids):
         raise ValueError('Expected x[B,T,2], int64 lengths[B], block_ids[B,T] on one device')
     if torch.any(lengths < 1) or torch.any(lengths > x.shape[1]):
         raise ValueError('Invalid valid point lengths')
-    pieces, owners, slots, starts, sizes = [], [], [], [], []
-    for owner, size in enumerate(lengths.tolist()):
-        valid = x[owner, :size]
-        ids = block_ids[owner, :size]
-        if not torch.isfinite(valid).all():
-            raise ValueError('Nonfinite observed coordinates')
-        change = ids[1:] - ids[:-1]
-        if ids[0] != 0 or torch.any((change != 0) & (change != 1)):
-            raise ValueError('Block IDs must start at zero and increase by zero or one')
-        cuts = [0] + (torch.nonzero(change, as_tuple=False).flatten() + 1).tolist() + [size]
-        for slot, (a, b) in enumerate(zip(cuts[:-1], cuts[1:], strict=True)):
-            pieces.append(valid[a:b])
-            owners.append(owner)
-            slots.append(slot)
-            starts.append(a)
-            sizes.append(b - a)
-    packed = nn.utils.rnn.pad_sequence(pieces, batch_first=True)
-    tensors = [torch.tensor(v, dtype=torch.long, device=x.device) for v in (sizes, owners, slots, starts)]
-    return packed, *tensors
+    valid = _mask(lengths, x.shape[1])
+    if not torch.isfinite(x[valid]).all():
+        raise ValueError('Nonfinite observed coordinates')
+    change = block_ids[:, 1:] - block_ids[:, :-1]
+    if (torch.any(block_ids[:, 0] != 0)
+            or torch.any(valid[:, 1:] & (change != 0) & (change != 1))):
+        raise ValueError('Block IDs must start at zero and increase by zero or one')
+
+    # Row-major nonzero preserves trip order and each trip's block order. Never
+    # visit padding: callers may store arbitrary IDs and NaNs beyond lengths.
+    starts_mask = valid & torch.cat((torch.ones_like(valid[:, :1]), change != 0), dim=1)
+    owners, starts = torch.nonzero(starts_mask, as_tuple=True)
+    slots = block_ids[owners, starts]
+    next_start = torch.cat((starts[1:], lengths[-1:]))
+    same_owner = torch.cat((owners[1:] == owners[:-1], owners.new_zeros(1, dtype=torch.bool)))
+    sizes = torch.where(same_owner, next_start, lengths[owners]) - starts
+    block_counts = block_ids.gather(1, (lengths - 1)[:, None]).squeeze(1) + 1
+    block_offsets = block_counts.cumsum(0) - block_counts
+    point_owners, point_columns = torch.nonzero(valid, as_tuple=True)
+    block_rows = block_offsets[point_owners] + block_ids[point_owners, point_columns]
+    packed = x.new_zeros((owners.numel(), int(sizes.max()), x.shape[-1]))
+    packed[block_rows, point_columns - starts[block_rows]] = x[point_owners, point_columns]
+    return packed, sizes, owners, slots, starts
 
 
-def _causal_attention(layer, h, lengths, owners, slots):
-    """Use the exact original TransformerSA weights and both residual additions.
+@dataclass
+class AttentionLayout:
+    block_rows: torch.Tensor
+    block_columns: torch.Tensor
+    trip_rows: torch.Tensor
+    trip_columns: torch.Tensor
+    allowed: torch.Tensor
 
-    Attention is bidirectional within a block and causal across blocks. Packing
-    each trip independently prevents cross-trip information flow. Padded queries
-    have a valid key to avoid all-masked softmax, then are discarded.
+
+def _attention_layout(lengths, owners, slots, width):
+    """Pack valid block positions into trips once per encoder resolution.
+
+    Input metadata is produced by _pack: owners are consecutive trip indices,
+    grouped in trip order; slots are consecutive block indices within each trip.
+    Only a constant number of scalar shape reads is required, not one per block.
     """
-    sequences, block_labels, groups = [], [], []
-    for owner in range(int(owners[-1]) + 1):
-        group = torch.nonzero(owners == owner, as_tuple=False).flatten().tolist()
-        groups.append(group)
-        sequences.append(torch.cat([h[j, :, :int(lengths[j])].T for j in group]))
-        block_labels.append(torch.cat([slots[j].expand(int(lengths[j])) for j in group]))
-    seq = nn.utils.rnn.pad_sequence(sequences, batch_first=True)
-    labels = nn.utils.rnn.pad_sequence(block_labels, batch_first=True, padding_value=-1)
+    trip_lengths = lengths.new_zeros(int(owners[-1]) + 1)
+    trip_lengths.index_add_(0, owners, lengths)
+    trip_offsets = trip_lengths.cumsum(0) - trip_lengths
+    block_offsets = lengths.cumsum(0) - lengths - trip_offsets[owners]
+    block_rows, block_columns = torch.nonzero(_mask(lengths, width), as_tuple=True)
+    trip_rows = owners[block_rows]
+    trip_columns = block_offsets[block_rows] + block_columns
+    labels = lengths.new_full((trip_lengths.numel(), int(trip_lengths.max())), -1)
+    labels[trip_rows, trip_columns] = slots[block_rows]
     valid = labels >= 0
     allowed = (labels[:, None, :] <= labels[:, :, None]) & valid[:, None, :]
+    # Padded queries still need a valid key to avoid all-masked softmax. They
+    # are discarded when gathering valid block positions back from out.
     allowed = allowed | (~valid[:, :, None] & valid[:, None, :])
-    attn = layer.self_attn(seq, seq, seq, allowed[:, None])
+    return AttentionLayout(block_rows, block_columns, trip_rows, trip_columns, allowed)
+
+
+def _causal_attention(layer, h, lengths, owners, slots, layout=None):
+    """Exact original TransformerSA weights and residuals, batched copy indices.
+
+    Attention is bidirectional within a block and causal across blocks, with
+    independent trips. Reuse the layout for layers at the same resolution.
+    """
+    if layout is None:
+        layout = _attention_layout(lengths, owners, slots, h.shape[-1])
+    br, bc, tr, tc = (layout.block_rows, layout.block_columns,
+                      layout.trip_rows, layout.trip_columns)
+    seq = h.new_zeros((*layout.allowed.shape[:2], h.shape[1]))
+    seq[tr, tc] = h[br, :, bc]
+    attn = layer.self_attn(seq, seq, seq, layout.allowed[:, None])
     out = layer.norm1(seq + layer.dropout1(attn))
     out = layer.norm2(out + layer.dropout2(layer.feed_forward(out))) + seq
     restored = torch.zeros_like(h)
-    for owner, group in enumerate(groups):
-        cursor = 0
-        for j in group:
-            size = int(lengths[j])
-            restored[j, :, :size] = out[owner, cursor:cursor + size].T
-            cursor += size
+    restored[br, :, bc] = out[tr, tc]
     return restored
 
 
@@ -110,9 +136,10 @@ def encode_blocks(base, x, lengths, block_ids):
     h = base.conv_in(x).transpose(1, 2).contiguous() * padding
     bits = [(lens % 2).bool()]
     for level in range(base.num_resolution):
+        attention_layout = _attention_layout(lens, owners, slots, h.shape[-1])
         for i in range(base.num_res_blocks):
             h = base.down[level].block[i](h, padding)
-            h = _causal_attention(base.down[level].attn[i], h, lens, owners, slots)
+            h = _causal_attention(base.down[level].attn[i], h, lens, owners, slots, attention_layout)
         h, lens, padding = base.down[level].downsample(h, lens)
         if level != base.num_resolution - 1:
             bits.append((lens % 2).bool())
