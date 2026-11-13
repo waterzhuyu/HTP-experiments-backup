@@ -1,0 +1,318 @@
+{
+  "observed_utc": "2026-11-13T11:50:17.208413+00:00",
+  "run": {
+    "experiment_id": "htp_porto_full_seed42",
+    "status": "running",
+    "city": "porto",
+    "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+    "upstream_revision": "66b5f0ccb4b685d5a75729c5ae7e1e8b81b68d75",
+    "started_utc": "2026-11-13T10:12:01.266629+00:00",
+    "seed": 42,
+    "command": "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/train_stage1.py --city porto --exp-name htp_porto_full_seed42 --seed 42 --expected-world-size 4 --data-dir artifacts/data_v2",
+    "cuda_visible_devices": "0,1,2,3",
+    "world_size": 4,
+    "smoke_steps": 0,
+    "scope": "full Notion stage0 RQ-VAE",
+    "torch_version": "2.7.1+cu126",
+    "cuda_version": "12.6",
+    "precision": "bf16 autocast, FP32 parameters",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "data_preparation": {
+      "experiment_id": "full_prepare_porto_v2",
+      "status": "completed",
+      "git_revision": "c153edd91fde4b1ffa6ce37e29a252e9386998be",
+      "city": "porto",
+      "split_seed": 20261113,
+      "command": "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/prepare.py --city porto --output artifacts/data_v2/porto --experiment-id full_prepare_porto_v2",
+      "source": "/workspace/guozuyu/htp_data/traj_data/porto",
+      "output": "artifacts/data_v2/porto",
+      "started_utc": "2026-11-13T00:33:32.515297+00:00",
+      "gpu_hours": 0,
+      "scope": "Full official TRAIN minus 5% user groups; full official TEST. No subsampling.",
+      "source_sha256": {
+        "traj.parquet": "975b521e929bc248bc5534718a6a043f56d918c546ed6fe5109eb9161bcb45e8",
+        "traj_rel_info.parquet": "bb6f744c75887c358b5005dc9687381d145333ebbe80ec9ac91b2f343f47b44a",
+        "train_index.npy": "3c833f86cef5ab822d7b67fd8b127e8fa63d46a7ee16876632add0bdd7dabe47",
+        "test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+        "rn/edge_info.csv": "021ac689cf64afcd8a695af70a8b21a75139db375e9d59ec4ff458537cf0eaf5",
+        "rn/edge_graph.csv": "17e217228dc732ad5805bfe4a82bdcc5e6ae1b78b5ce42ba5fe5d27e40dbcec4",
+        "road_emb_128d.pt": "07fc645d4a696b7e1352fe85fd807408e9b5f4dc9ea5144ae9bdbda37e9c63d8",
+        "z_score.json": "bc0f46d2386075eb730b41b23abd940c7ad3fec07d7a3efa34d17c6a3b3ed53e"
+      },
+      "parquet_engine": "pyarrow (nested-list compatibility fix; upstream fastparquet failed)",
+      "counts": {
+        "train": 513770,
+        "validation": 24223,
+        "test": 59778
+      },
+      "official_train_count": 537993,
+      "held_out_user_count": 22,
+      "users": {
+        "train": 417,
+        "validation": 22,
+        "test": 438
+      },
+      "train_validation_user_overlap": 0,
+      "train_test_user_overlap": 416,
+      "validation_fraction_of_official_train": 0.04502474939265009,
+      "split_caveat": "Official TEST is trip-random and may share users/roads with TRAIN; no held-out-user/road test claim. Validation users are disjoint.",
+      "road_counts": {
+        "train": 9864,
+        "validation": 7856,
+        "test": 8622
+      },
+      "lengths": {
+        "train": {
+          "points_min": 20,
+          "points_max": 198,
+          "points_mean": 42.89518072289157,
+          "route_min": 10,
+          "route_max": 128
+        },
+        "validation": {
+          "points_min": 20,
+          "points_max": 159,
+          "points_mean": 42.430582504231516,
+          "route_min": 10,
+          "route_max": 128
+        },
+        "test": {
+          "points_min": 20,
+          "points_max": 171,
+          "points_mean": 43.00061895680685,
+          "route_min": 10,
+          "route_max": 128
+        }
+      },
+      "output_sha256": {
+        "processed_train_traj.pkl": "662c6780a7a49b86a63071a7879702ed45b6423fbe265a414b78a790b201b0c5",
+        "train_index.npy": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+        "processed_validation_traj.pkl": "18887b02980ab21051b833fea621f8bbd0537c7cc2bfb0f3c7c971f3e0d8504d",
+        "validation_index.npy": "167adfdd5bb6cb9200b314a224171c8f2a7181888908ff2663dedbf7c60a0bb1",
+        "processed_test_traj.pkl": "08f62bc566f640a3c44fdfbc7d54e3d7f58a0a75430b1863b21af1f4e88eef18",
+        "test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+        "z_score.json": "dd680ae137f9e141a8a24b232d903ef90e265beb5f98b343bd0fa7018e2fd12f"
+      },
+      "normalization": {
+        "mean_dx": 3.656755127872294e-06,
+        "mean_dy": 4.5033012106115625e-06,
+        "std_dx": 7.048326651864434e-05,
+        "std_dy": 8.792879693029853e-05,
+        "mean_percent_dist": 0.022872673448197493,
+        "std_percent_dist": 0.019933930945183566
+      },
+      "train_validation_road_overlap": 7838,
+      "train_test_road_overlap": 8589,
+      "elapsed_seconds": 296.9570182040334
+    },
+    "resolved_config": {
+      "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+      "city": "porto",
+      "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto",
+      "save_per": 1,
+      "start_epoch": 0,
+      "mbr": {
+        "min_lon": -8.69,
+        "min_lat": 41.13,
+        "max_lon": -8.55,
+        "max_lat": 41.19
+      },
+      "batch_size": 512,
+      "optimizer": {
+        "opt": "AdamW",
+        "lr": 0.0001,
+        "sched": "cos",
+        "n_epochs": 100,
+        "warmup_epoch": 10,
+        "warmup_lr_init": 1e-06,
+        "lr_min": 1e-05
+      },
+      "dropout": 0.1,
+      "Unet": {
+        "coords_in_chs": 2,
+        "ch_multi": [
+          1,
+          2,
+          2,
+          4
+        ],
+        "hidden_chs": 64,
+        "num_res_blocks": 2,
+        "out_chs": 2,
+        "nheads": 2,
+        "tlayers": 2,
+        "road_dim": 128,
+        "road_layers": 4
+      },
+      "RQ_quant": {
+        "n_codebooks": 4,
+        "base_vocab_size": 256,
+        "vocab_multi": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "d_model": 64,
+        "decay": 0.99,
+        "beta": 0.25
+      },
+      "num_roads": 10537,
+      "args_settings": {
+        "seed": 42,
+        "city": "porto",
+        "exp_name": "htp_porto_full_seed42"
+      }
+    },
+    "per_rank_batch": 512,
+    "effective_batch": 2048,
+    "resume_controls": {
+      "config": {
+        "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+        "city": "porto",
+        "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto",
+        "save_per": 1,
+        "start_epoch": 0,
+        "mbr": {
+          "min_lon": -8.69,
+          "min_lat": 41.13,
+          "max_lon": -8.55,
+          "max_lat": 41.19
+        },
+        "batch_size": 512,
+        "optimizer": {
+          "opt": "AdamW",
+          "lr": 0.0001,
+          "sched": "cos",
+          "n_epochs": 100,
+          "warmup_epoch": 10,
+          "warmup_lr_init": 1e-06,
+          "lr_min": 1e-05
+        },
+        "dropout": 0.1,
+        "Unet": {
+          "coords_in_chs": 2,
+          "ch_multi": [
+            1,
+            2,
+            2,
+            4
+          ],
+          "hidden_chs": 64,
+          "num_res_blocks": 2,
+          "out_chs": 2,
+          "nheads": 2,
+          "tlayers": 2,
+          "road_dim": 128,
+          "road_layers": 4
+        },
+        "RQ_quant": {
+          "n_codebooks": 4,
+          "base_vocab_size": 256,
+          "vocab_multi": [
+            8,
+            4,
+            2,
+            1
+          ],
+          "d_model": 64,
+          "decay": 0.99,
+          "beta": 0.25
+        }
+      },
+      "seed": 42,
+      "world_size": 4,
+      "smoke_steps": 0
+    },
+    "source_sha256": {
+      "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+      "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+      "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+      "third_party/htp/dataloader_stage1.py": "5a408b78c7df6e7f8d09a4530a08b659dcebe610aef18a64253a889ddab49460",
+      "third_party/htp/stage1_trainer.py": "dc8f3e548b72a4b537bf4d63ccd301d0772659763b451b085d8876869ec76434",
+      "third_party/htp/utils.py": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
+      "src/htp_reproduction/train_stage1.py": "426a70ac12042fb1c90734b7c6770ac4e433da55963ab0eb3ff8f8cd4cd4c1ef",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/processed_train_traj.pkl": "662c6780a7a49b86a63071a7879702ed45b6423fbe265a414b78a790b201b0c5",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/train_index.npy": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/processed_validation_traj.pkl": "18887b02980ab21051b833fea621f8bbd0537c7cc2bfb0f3c7c971f3e0d8504d",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/validation_index.npy": "167adfdd5bb6cb9200b314a224171c8f2a7181888908ff2663dedbf7c60a0bb1",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/processed_test_traj.pkl": "08f62bc566f640a3c44fdfbc7d54e3d7f58a0a75430b1863b21af1f4e88eef18",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/z_score.json": "dd680ae137f9e141a8a24b232d903ef90e265beb5f98b343bd0fa7018e2fd12f"
+    },
+    "training_dataset_rows": 513770,
+    "model_parameters": 10148869,
+    "completed_epochs": 41,
+    "optimizer_steps": 10291,
+    "last_epoch": {
+      "epoch": 41,
+      "optimizer_steps": 10291,
+      "loss": 0.7112163885299903,
+      "recon_loss": 0.6440571214692051,
+      "quant_loss": 0.06715926678992244,
+      "percent_loss": 0.13465875513347023,
+      "dxy_loss": 0.5093983670332992,
+      "samples_with_ddp_tail_padding": 514048,
+      "epoch_seconds": 140.65462871827185,
+      "lr": 6.890576474687264e-05
+    },
+    "resume_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/recovery/epoch_041"
+  },
+  "launch": {
+    "experiment_id": "htp_porto_full_seed42",
+    "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+    "command": "uv run --frozen accelerate launch --multi_gpu --num_processes 4 --num_machines 1 --mixed_precision bf16 --main_process_port 29672 --num_cpu_threads_per_process 4 -m htp_reproduction.train_stage1 --city porto --exp-name htp_porto_full_seed42 --seed 42 --expected-world-size 4 --data-dir artifacts/data_v2",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "0,1,2,3",
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "TOKENIZERS_PARALLELISM": "false"
+    },
+    "started_utc": "2026-11-13T10:11:11.501632+00:00",
+    "idle_preflight": {
+      "0": [
+        1,
+        0
+      ],
+      "1": [
+        1,
+        0
+      ],
+      "2": [
+        1,
+        0
+      ],
+      "3": [
+        1,
+        0
+      ],
+      "4": [
+        5460,
+        79
+      ],
+      "5": [
+        5456,
+        70
+      ],
+      "6": [
+        5460,
+        90
+      ],
+      "7": [
+        5460,
+        97
+      ]
+    },
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_porto_full_seed42.log"
+  },
+  "verified_worker_pids": [
+    4167399,
+    4167400,
+    4167401,
+    4167402
+  ],
+  "scope": "Running fullRQ snapshot only; no terminal verification/LLM generation/Table1 claims."
+}

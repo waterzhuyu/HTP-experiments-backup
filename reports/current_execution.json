@@ -2,7 +2,7 @@
   "goal_status": "blocked",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "cf60421ffff4eebdcde8596762ef65441699c76d",
+  "git_head": "f158318273cb2add6c187bb2765ca314930c9138",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -20,25 +20,37 @@
   },
   "porto_queue_pid": 4020708,
   "porto_queue": {
-    "status": "waiting_for_four_idle_gpus",
-    "idle_gpus": [],
-    "checked_unix": 1794557495.2884135,
-    "target": "htp_porto_full_seed42"
+    "status": "launching",
+    "gpus": "0,1,2,3",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.launch_stage1",
+      "--city",
+      "porto",
+      "--exp-name",
+      "htp_porto_full_seed42",
+      "--gpus",
+      "0,1,2,3",
+      "--port",
+      "29672"
+    ],
+    "checked_unix": 1794564669.945138
   },
   "notion_record_count": 175,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
-    "ACTIVE heartbeat4090s-gpu checks every15min,including while goalresourceblocked. Remotequeues check every30s. Inspect actualprocesses before launches; synchronize everyterminalrun toNotion.",
-    "One idle GPU triggers2stepSFT smoke thenfull2epoch/16142updateSFT; independentdownstream queue verifiesbudget thenCPUmerge,oneGPUfullTESTgenerate,CPUdecode/evaluate. No modelrun yet.",
-    "Porto full100epoch RQ waits4idle independently; can overlapChengdu1GPU if5idle.",
-    "Chengdu RQ/fullcorpus/fullTESToracle/fullVAL4variantdiagnosticcompleted;do not repeat.175uniqueNotion IDs verified.",
-    "Full2city SFT/generation/Table1 thenformalH1-H4;seed42only.",
-    "Investigate reconstruction error onlywithTRAIN/VAL; fullTESToracle diagnostics do not prove generation or hypothesis quality."
+    "Monitor livePorto100epochRQ tocompletion/failure; do not restart. Verify finalcheckpoint/budget/sourcehashes thenaddterminalNotionrecord andpreparefullcorpus.",
+    "Chengdu1GPU SFTqueue waitsoneidleGPU thenengineeringcheck/full2epochs; downstream CPUmerge/1GPUfullTEST/CPUdecode/evaluate remainsqueued.",
+    "Preserve all completedChengdu experiments and175Notion records; formalH1-H4aftertwo-citystage0; seed42only."
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T08:11:42.243585+00:00",
+  "snapshot_utc": "2026-11-13T11:50:17.208413+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -171,7 +183,7 @@
     "status": "waiting_for_one_idle_gpu",
     "idle_gpus": [],
     "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
-    "checked_unix": 1794557494.989881
+    "checked_unix": 1794570608.1011446
   },
   "gpu_snapshot": [
     [
@@ -279,7 +291,7 @@
     "status": "waiting_for_full_sft",
     "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
     "observed_run_status": "not_started",
-    "checked_unix": 1794557501.2903922
+    "checked_unix": 1794570611.9369295
   },
   "single_gpu_downstream_validation": {
     "kind": "engineering_validation",
@@ -382,7 +394,6 @@
     "notion_url": "https://app.notion.com/p/417c24a261be812d99e3cc2d56822b94",
     "finding": "True-target roundtrip nearzero(max3.08mm); fullprediction156.37m,predpercent/truedxy155.85m,truepercent/preddxy5.94m. Prioritizepercentdiagnosis; notorthogonal decomposition,noTESTtuning,newpredictororH1claim."
   },
-  "resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
   "live_queue_handles": [
     {
       "pid": 4020707,
@@ -418,5 +429,31 @@
     "queue_poll_seconds": 30,
     "resource_blocked_does_not_disable_monitor": true,
     "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
-  }
+  },
+  "execution_status": "running_porto_full_rq",
+  "porto_training_status": "running",
+  "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+  "porto_completed_epochs": 41,
+  "porto_optimizer_steps": 10291,
+  "porto_last_epoch": {
+    "epoch": 41,
+    "optimizer_steps": 10291,
+    "loss": 0.7112163885299903,
+    "recon_loss": 0.6440571214692051,
+    "quant_loss": 0.06715926678992244,
+    "percent_loss": 0.13465875513347023,
+    "dxy_loss": 0.5093983670332992,
+    "samples_with_ddp_tail_padding": 514048,
+    "epoch_seconds": 140.65462871827185,
+    "lr": 6.890576474687264e-05
+  },
+  "porto_launcher_pid": 4167017,
+  "porto_worker_pids": [
+    4167399,
+    4167400,
+    4167401,
+    4167402
+  ],
+  "goal_status_note": "Clientgoalflag mayremainblocked fromearlier resourceaudit; actualexecution hasadvanced andPortoRQ isrunning. Heartbeat remainsACTIVE; do not infer experimentsstopped fromgoalflag.",
+  "historical_resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease."
 }
