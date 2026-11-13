@@ -18,6 +18,8 @@ Qwen3-1.7B从本机官方结构资产加载BF16；来源HF commit未知，逐文
 
 真实1.7B GPU smoke预设64条TRAIN、每rank16×4、2次优化、seed42；语料来自2步RQ smoke，使用独立64行CPU转换，不使用先前仅4行语料去冒充64样本有效batch。它验证所见长度的真实硬件链路；全TRAIN最长上下文能否装入显存仍须在完整语料后审核。正式配置保持2epoch全TRAIN，不由smoke替代。
 
+Porto队列在4卡空闲时优先完成已就绪的短步骤：若Chengdu100epoch已完成而full corpus尚不存在，先用1张空闲GPU提取全分区FP32语料；之后执行上述2步SFT smoke，再启动Porto100epoch。若其他4卡先空闲，则在Chengdu仍训练时完成SFT smoke并并行启动Porto。已产生终态目录的失败保留，不自动重跑或覆盖；失败需另建明确新尝试。队列状态/每个真实命令/退出码分别保存，父队列并不将短步骤失败说成HTP质量失败。
+
 ## 合并与预测
 
 合并按原始base+特殊词扩容+PeftModel加载+merge_and_unload，CPU BF16，所有模块eval。adapter所有文件与base所有已审计文件SHA校验。合并前后用不含真实轨迹的固定合成token串检查实际模型logits差异，并报告BF16舍入偏差；保存后重载logits要求rtol=atol=1e-5、共享权重保持。合并不训练、不选择TEST输出。
