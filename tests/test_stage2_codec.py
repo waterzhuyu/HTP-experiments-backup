@@ -6,7 +6,7 @@ import yaml
 
 from htp_reproduction.common import UPSTREAM, load_upstream
 from htp_reproduction.stage2_codec import (RhythmToken, SegmentTokens, blocks_to_segments,
-    generated_support, parse_segments, serialize_segments)
+    generated_support, merge_empty_predecessors, parse_segments, serialize_segments)
 from htp_reproduction.stage2_decode import decode_interleaved
 from htp_reproduction.stage2_rqvae import Stage2BlockRQVAE
 from htp_reproduction.stage2_segments import duration_representative, road_blocks
@@ -53,6 +53,21 @@ def test_given_route_is_exact_and_optional_road_packets_preserve_all_ids():
     text = serialize_segments(packet,variant='E3-c',num_roads=3)
     assert parse_segments(text,variant='E3-c',num_roads=3,given_route=[0,2,0]) == packet
     with pytest.raises(ValueError): parse_segments(text,variant='E3-c',num_roads=3,given_route=[0,2])
+
+
+def test_d4_empty_predecessor_packets_keep_route_codes_lengths_and_generated_support():
+    u=RhythmToken((1,2,3,4),5)
+    segments=(SegmentTokens((0,),()),SegmentTokens((1,),()),SegmentTokens((2,),(u,)),
+        SegmentTokens((0,),()),SegmentTokens((1,),(u,)),SegmentTokens((2,),()))
+    packed=merge_empty_predecessors(segments)
+    assert [x.roads for x in packed]==[(0,1,2),(0,1),(2,)]
+    assert [x.units for x in packed]==[(u,),(u,),()]
+    a=generated_support(segments,variant='E3-c',num_roads=3,cadence_seconds=15,start_time_s=0,max_points=100)
+    b=generated_support(packed,variant='E3-c',num_roads=3,cadence_seconds=15,start_time_s=0,max_points=100)
+    for key in ['roads','codes','point_lengths','timestamps_s']:
+        np.testing.assert_array_equal(a[key],b[key])
+    text=serialize_segments(packed,variant='E3-c',num_roads=3)
+    assert parse_segments(text,variant='E3-c',num_roads=3)==packed
 
 
 def test_generated_seconds_only_determine_counts_and_time_endpoints():

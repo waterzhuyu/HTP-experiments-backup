@@ -136,6 +136,24 @@ def blocks_to_segments(blocks, codes, *, variant, num_roads):
     return tuple(groups)
 
 
+def merge_empty_predecessors(segments):
+    """Optional D4 road packets: attach empty predecessors to next live segment.
+
+    No road is removed, no nonempty rhythm block is merged, and a final empty
+    suffix stays explicitly empty. This is a data/serialization policy, not a
+    claim that the resulting RQ token rate matches E3-a.
+    """
+    pending, result = [], []
+    for segment in segments:
+        pending.extend(segment.roads)
+        if segment.units:
+            result.append(SegmentTokens(tuple(pending),segment.units))
+            pending=[]
+    if pending:
+        result.append(SegmentTokens(tuple(pending),()))
+    return tuple(result)
+
+
 def generated_support(segments, *, variant, num_roads, cadence_seconds, start_time_s, max_points):
     """Generate counts and time anchors from emitted tokens only.
 
