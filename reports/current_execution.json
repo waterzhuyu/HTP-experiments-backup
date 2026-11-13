@@ -103,7 +103,7 @@
   "sft_memory_check": "Historical real1.7B two-step checks passed. InitialPorto fullSFT resourceOOM; Chengdu fullSFT user-cancelled aftercheckpoint500. Old queues disabled; no reproduction retry.",
   "training_gpu_hours": 0.08704548845636761,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 34,
+  "notion_unique_ids": 35,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -7703,18 +7703,21 @@
     }
   },
   "stage2_prefix_matching_latest": {
-    "porto": "completed verified all3splits",
-    "chengdu": "TRAIN and VAL completed verified; TEST running",
+    "chengdu": "completed verified all3splits; 414 failures retained",
+    "porto": "completed verified all3splits; 3322 failures retained",
     "checks": [
-      "reports/stage2_porto_prefix_terminal_check.json",
-      "reports/stage2_chengdu_prefix_phase_check.json"
+      "reports/stage2_chengdu_prefix_terminal_check.json",
+      "reports/stage2_porto_prefix_terminal_check.json"
     ]
   },
   "stage2_encoding_latest": {
+    "chengdu_e3a_prefix80": "running",
     "porto_e3a_prefix80": "running",
-    "launcher_pid": 679371,
-    "worker_pid": 679374,
-    "notion_url": "https://app.notion.com/p/417c24a261be81ef867bd6b905e7ed5a"
+    "chengdu_launcher_pid": 712845,
+    "chengdu_worker_pid": 712848,
+    "porto_launcher_pid": 679371,
+    "porto_worker_pid": 679374,
+    "chengdu_notion_url": "https://app.notion.com/p/417c24a261be8190a1e2ee43c78fafec"
   },
   "stage2_generation_metrics_component": {
     "component": "Full new generated trajectory quality evaluation",
@@ -7781,5 +7784,89 @@
       "status": "ACTIVE",
       "interval_minutes": 15
     }
-  }
+  },
+  "stage2_task_pipeline_component": {
+    "kind": "implementation_component_not_experiment",
+    "component": "Full real task corpus verification and CPU preflight scheduling",
+    "status": "implemented_tested_deployed_waiting_exports",
+    "git_revision": "7b04ff76e96d5d16bc141e87092b3b1ecb824b76",
+    "updated_utc": "2026-11-13T21:40:36.127534+00:00",
+    "protocol": "docs/stage2_task_pipeline.md",
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES=\"\" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_queue_stage2_tasks.py tests/test_stage2_task_corpus.py tests/test_stage2_sft_data.py",
+      "passed": 25,
+      "seconds": 7.4
+    },
+    "queue": {
+      "experiment_id": "queue_stage2_tasks_20261114_attempt1",
+      "pid": 713021,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_stage2_tasks",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tasks_20261114_attempt1/runtime"
+      ],
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "git_revision": "7b04ff76e96d5d16bc141e87092b3b1ecb824b76",
+      "started_utc": "2026-11-13T21:35:43.304004+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tasks_20261114_attempt1/worker.log"
+    },
+    "queue_worker_pid": 713025,
+    "queue_real_argv_verified": true,
+    "remaining_combinations": 10,
+    "stages": 30,
+    "max_cpu_workers": 1,
+    "interval_seconds": 30,
+    "seed": 42,
+    "full_data": true,
+    "no_gpu_allocation": true,
+    "no_automatic_retries": true,
+    "formal_hypothesis_result": false,
+    "actual_budget_matched": false,
+    "new_run_cards": 1,
+    "new_card_reason": "Existing encoding queue automatically launched real Chengdu E3-a full prefix80 export; queue and tests are not experiment cards",
+    "runtime_snapshot": "reports/stage2_task_pipeline_runtime_snapshot.json",
+    "limitations": [
+      "No actual destination task corpus has completed or started yet; waits for complete real export.",
+      "GPU engineering/full SFT/terminal queues currently cover E3-a given_route only; remaining 10 combinations need their own scheduling.",
+      "No new complete SFT, real LLM inference, GPS generation evaluation, or formal H2 results.",
+      "Equal actual inference budget still requires full VAL measurement and predeclared fair protocol."
+    ],
+    "next_actions": [
+      "Connect remaining ten combinations to existing tested GPU engineering/full SFT and CPU terminal verifier.",
+      "Verify complete real exports and update unique run cards; let deployed queues take over.",
+      "Proceed original phase3/4 without overriding full-data seed42 scope."
+    ],
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15
+    },
+    "notion_sync": {
+      "updated_utc": "2026-11-13T21:41:54.152559+00:00",
+      "pages": [
+        "417c24a261be811aae38f4381fc798bd",
+        "416c24a261be81eb8db1d3ff0bfde406",
+        "416c24a261be813ca2b2d65a55087051",
+        "417c24a261be8123ac02d1eb4110abf4",
+        "417c24a261be8190a1e2ee43c78fafec"
+      ],
+      "board_unique_ids": 35,
+      "board_check": "reports/stage2_task_pipeline_board_check.json",
+      "automation": "4090s-gpu ACTIVE every15min updated for five queues, complete matching, both exports, remaining GPU scheduling"
+    }
+  },
+  "latest_runtime_snapshot": "reports/stage2_task_pipeline_runtime_snapshot.json",
+  "updated_utc": "2026-11-13T21:40:36.127534+00:00"
 }

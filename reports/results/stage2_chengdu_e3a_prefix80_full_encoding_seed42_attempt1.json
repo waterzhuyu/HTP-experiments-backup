@@ -1,0 +1,155 @@
+{
+  "experiment_id": "stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+  "kind": "stage2_full_encoded_corpus",
+  "status": "running",
+  "city": "chengdu",
+  "variant": "E3-a",
+  "view": "prefix80",
+  "seed": 42,
+  "git_revision": "7b04ff76e96d5d16bc141e87092b3b1ecb824b76",
+  "device": "cpu",
+  "cpu_threads": 1,
+  "started_utc": "2026-11-13T21:35:31.143704+00:00",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage2_encode_run.py": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
+    "src/htp_reproduction/stage2_model_source.py": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
+    "src/htp_reproduction/stage2_native_encode.py": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
+    "src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
+    "src/htp_reproduction/stage2_prefix.py": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
+    "src/htp_reproduction/stage2_encoder.py": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
+    "src/htp_reproduction/stage2_rqvae.py": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
+    "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+    "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+    "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+    "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+    "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+    "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
+    "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+    "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "src/htp_reproduction/gpu_guard.py": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
+    "src/htp_reproduction/stage2_gpu_check.py": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "command": [
+    "uv",
+    "run",
+    "--frozen",
+    "python",
+    "-m",
+    "htp_reproduction.stage2_encode_run",
+    "--city",
+    "chengdu",
+    "--variant",
+    "E3-a",
+    "--view",
+    "prefix80",
+    "--tokenizer",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+    "--cpu-threads",
+    "1",
+    "--output",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+    "--matching",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1"
+  ],
+  "counts": {
+    "train": 516534,
+    "validation": 26058,
+    "test": 60288
+  },
+  "num_roads": 39503,
+  "resolved_model_config": {
+    "RQ_quant": {
+      "base_vocab_size": 256,
+      "beta": 0.25,
+      "d_model": 64,
+      "decay": 0.99,
+      "n_codebooks": 4,
+      "vocab_multi": [
+        8,
+        4,
+        2,
+        1
+      ]
+    },
+    "Unet": {
+      "ch_multi": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "coords_in_chs": 2,
+      "hidden_chs": 64,
+      "nheads": 2,
+      "num_res_blocks": 2,
+      "out_chs": 2,
+      "road_dim": 128,
+      "road_layers": 4,
+      "tlayers": 2
+    },
+    "args_settings": {
+      "city": "chengdu",
+      "exp_name": "htp_chengdu_full_seed42",
+      "seed": 42
+    },
+    "batch_size": 512,
+    "city": "chengdu",
+    "data_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2",
+    "dropout": 0.1,
+    "mbr": {
+      "max_lat": 30.79,
+      "max_lon": 104.21,
+      "min_lat": 30.56,
+      "min_lon": 103.92
+    },
+    "num_roads": 39503,
+    "optimizer": {
+      "lr": 0.0001,
+      "lr_min": 1e-05,
+      "n_epochs": 100,
+      "opt": "AdamW",
+      "sched": "cos",
+      "warmup_epoch": 10,
+      "warmup_lr_init": 1e-06
+    },
+    "save_dir": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu",
+    "save_per": 1,
+    "start_epoch": 0
+  },
+  "model_provenance": {
+    "variant": "E3-a",
+    "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+    "git_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+    "checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+    "initialization": "Reused authenticated original complete 100epoch RQ model"
+  },
+  "precision": "Frozen FP32, autocast disabled",
+  "encoder_batch_policy": "Original order, max16 trips, full-trip attention pairs<=2000000, packed block positions<=32768",
+  "encoder_inputs": "Selected normalized GPS, valid lengths, occurrence-derived block IDs only; no decoder/labels",
+  "decoder": "Not executed",
+  "training": "None; model entirely frozen; original Qwen tokenizer/LLM not loaded",
+  "no_future_inputs": true,
+  "reuse_note": "E3-a full native corpus must be reused, not rerun",
+  "splits": {
+    "train": {
+      "status": "running",
+      "expected": 516534,
+      "summary": {
+        "samples": 14336,
+        "encoded": 14326,
+        "missing_match_input": 10,
+        "selected_points": 678861,
+        "rq_tuples": 90590,
+        "status_counts": {
+          "matched": 14326,
+          "unmatched_disconnected": 10
+        }
+      },
+      "chunks_written": 7
+    }
+  },
+  "first_chunk_sha_verified": true,
+  "snapshot_note": "Running snapshot; no complete encoding or H2 claim"
+}

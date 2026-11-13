@@ -1,7 +1,7 @@
 {
   "experiment_id": "stage2_chengdu_prefix80_full_matching_seed42_attempt1",
   "kind": "stage2_matching_full-prefix",
-  "status": "running",
+  "status": "completed",
   "git_revision": "dede53fa504edd06b5139e97794ec5b69ccc46f0",
   "seed": 42,
   "device": "cpu",
@@ -1508,5 +1508,84 @@
   },
   "limitation": "Preprocessing only; unmatched policy for model inputs remains to be preregistered; no tokenizer encode, GPS decode, destination labels or H2 task metrics",
   "checked_utc": "2026-11-13T21:22:39.716607+00:00",
-  "elapsed_seconds": 11492.605206390843
+  "elapsed_seconds": 12223.52581643872,
+  "finished_utc": "2026-11-13T21:34:50.637217+00:00",
+  "terminal_verification": {
+    "experiment_id": "stage2_chengdu_prefix80_full_matching_seed42_attempt1",
+    "status": "passed",
+    "checked_utc": "2026-11-13T21:36:54.986432+00:00",
+    "source_run_sha256": "540942302f469362f6158559265348ef31137d130ec64302c31b97e76bc6c3f0",
+    "verified_splits": {
+      "train": {
+        "rows": 516534,
+        "matched": 516183,
+        "failed": 351,
+        "chunks": 253,
+        "files_sha_verified": 1265,
+        "all_sha_equal": true
+      },
+      "validation": {
+        "rows": 26058,
+        "matched": 26039,
+        "failed": 19,
+        "chunks": 13,
+        "files_sha_verified": 65,
+        "all_sha_equal": true
+      },
+      "test": {
+        "rows": 60288,
+        "matched": 60244,
+        "failed": 44,
+        "chunks": 30,
+        "files_sha_verified": 150,
+        "all_sha_equal": true
+      }
+    },
+    "source_files_verified": 12,
+    "elapsed_seconds": 8.534144382923841,
+    "scope": "All completed split chunk manifests/input CSV/output CSV/log/JSONL SHA and aggregate rows/matches; producer full-ID coverage authenticated by immutable terminal manifest, not independently replayed here; no matching rerun",
+    "current_failure_input_policy": "All 414 failures retained as <match_failed> in downstream inputs and full metric denominator",
+    "finished_utc": "2026-11-13T21:34:50.637217+00:00"
+  },
+  "latest_splits": {
+    "train": {
+      "status": "completed",
+      "samples": 516534,
+      "expected": 516534,
+      "statuses": {
+        "matched": 516183,
+        "unmatched_disconnected": 351
+      },
+      "matched_points": 23570662,
+      "mean_matching_error_m": 9.989831382963759,
+      "max_matching_error_m": 299.827,
+      "unique_full_coverage": true
+    },
+    "validation": {
+      "status": "completed",
+      "samples": 26058,
+      "expected": 26058,
+      "statuses": {
+        "matched": 26039,
+        "unmatched_disconnected": 19
+      },
+      "matched_points": 1179053,
+      "mean_matching_error_m": 9.986871503271006,
+      "max_matching_error_m": 298.474,
+      "unique_full_coverage": true
+    },
+    "test": {
+      "status": "completed",
+      "samples": 60288,
+      "expected": 60288,
+      "statuses": {
+        "matched": 60244,
+        "unmatched_disconnected": 44
+      },
+      "matched_points": 2753460,
+      "mean_matching_error_m": 9.957251762816771,
+      "max_matching_error_m": 299.647,
+      "unique_full_coverage": true
+    }
+  }
 }

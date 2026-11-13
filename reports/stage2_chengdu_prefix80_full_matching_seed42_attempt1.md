@@ -1,3 +1,7 @@
+## Completed and terminal-checked 2026-11-14 05:37 +08
+
+All TRAIN/VAL/TEST 516534/26058/60288 complete; failed 351/19/44, all 414 retained. Verified 296 chunks/1480 files and 12 source fingerprints, 8.534s. Unique full trip IDs authenticated from producer manifest, not independently replayed here. Data preparation only; no LLM or H2 result. Existing CPU queue automatically started real prefix encoding. Details: `reports/stage2_chengdu_prefix_terminal_check.json`.
+
 ## 最新阶段：完整TRAIN与VAL结束（2026-11-14 05:23 +08）
 
 完整VAL26058完成，成功26039、失败19保留；13chunk/65文件SHA及聚合计数通过。此前TRAIN516534/253chunk/1265文件已核验；两阶段累计1330文件。TEST正在继续，整个实验未完成。报告 `reports/stage2_chengdu_prefix_phase_check.json`；非LLM/H2结果。下方是历史快照。
