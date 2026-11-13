@@ -1,0 +1,21 @@
+from pathlib import Path
+import pytest
+import yaml
+from htp_reproduction.runtime import prepare_runtime, link_once
+
+
+def test_official_paths_resolve_to_intended_artifacts(tmp_path):
+    source=tmp_path/'rq'/'example';source.mkdir(parents=True)
+    data=tmp_path/'data';data.mkdir();corpus=tmp_path/'corpus';corpus.mkdir()
+    (source/'stage1_config.yaml').write_text(yaml.safe_dump(dict(city='chengdu',
+        data_dir=str(data),args_settings=dict(exp_name='example'))))
+    result=prepare_runtime(tmp_path/'runtime',source,corpus,microbatch=4)
+    work=Path(result['work'])
+    assert (work/'logs/chengdu/example/data').resolve()==corpus
+    assert (work/'../traj_dataset').resolve()==data
+    config=result['stage2_config']['training_args']
+    assert config['per_device_train_batch_size']*config['gradient_accumulation_steps']==16
+    assert config['num_train_epochs']==2
+    assert config['output_dir']=='stage2_oov_ckpt_5e-4'
+    link_once(source/'data',corpus)
+    with pytest.raises(FileExistsError):link_once(source/'data',data)
