@@ -1,0 +1,47 @@
+{
+  "experiment_id": "full_prepare_chengdu_v1_failure",
+  "run": {
+    "experiment_id": "full_prepare_chengdu",
+    "status": "failed",
+    "git_revision": "b592e9cbcb88f5eaca9a8734b3e84d893246671d",
+    "city": "chengdu",
+    "split_seed": 20261113,
+    "command": "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/prepare.py --city chengdu --output artifacts/data/chengdu",
+    "source": "/workspace/guozuyu/htp_data/traj_data/chengdu",
+    "output": "artifacts/data/chengdu",
+    "started_utc": "2026-11-13T00:30:41.964613+00:00",
+    "gpu_hours": 0,
+    "scope": "Full official TRAIN minus 5% user groups; full official TEST. No subsampling.",
+    "source_sha256": {
+      "traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+      "traj_rel_info.parquet": "004bbfc41d1e5dfe6d90b616973d818c92b5877881a9618afac6dbcd9cdde714",
+      "train_index.npy": "fa665ad3172973ffe9c31c4cd65cc577fd9e0d5a4373e0afc49f479018fc38e4",
+      "test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+      "rn/edge_info.csv": "8563096dc9d7a98599c48e95693f59f8e6b4553f7a5e213ffaef0d8dd551f39d",
+      "rn/edge_graph.csv": "b72d8941e45256ea363407a60722d6ec4b28f20b1cfd43a9ec873c0976311402",
+      "road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad",
+      "z_score.json": "826ebc4875f7432beb8c09e7b261792e951465fdc992476c6d7b023ee6813714"
+    },
+    "counts": {
+      "train": 516534,
+      "validation": 26058,
+      "test": 60288
+    },
+    "official_train_count": 542592,
+    "held_out_user_count": 672,
+    "users": {
+      "train": 12760,
+      "validation": 672,
+      "test": 11894
+    },
+    "train_validation_user_overlap": 0,
+    "train_test_user_overlap": 11292,
+    "validation_fraction_of_official_train": 0.04802503538570418,
+    "split_caveat": "Official TEST is trip-random and may share users/roads with TRAIN; no held-out-user/road test claim. Validation users are disjoint.",
+    "road_counts": {},
+    "error": "Traceback (most recent call last):\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/prepare.py\", line 74, in run\n    lengths = data.geometry.map(len).to_numpy()\n              ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/pandas/core/series.py\", line 4700, in map\n    new_values = self._map_values(arg, na_action=na_action)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/pandas/core/base.py\", line 921, in _map_values\n    return algorithms.map_array(arr, mapper, na_action=na_action, convert=convert)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/pandas/core/algorithms.py\", line 1743, in map_array\n    return lib.map_infer(values, mapper, convert=convert)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"lib.pyx\", line 2972, in pandas._libs.lib.map_infer\nTypeError: object of type 'NoneType' has no len()\n",
+    "elapsed_seconds": 43.79616511799395
+  },
+  "analysis_revision": "73c4a93ed8207e743a12c12a9ff2b3dee5011533",
+  "output": "artifacts/data/chengdu"
+}
