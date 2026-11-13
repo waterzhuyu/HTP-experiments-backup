@@ -1,0 +1,636 @@
+{
+  "snapshot_utc": "2026-11-13T19:16:20.981025+00:00",
+  "run": {
+    "experiment_id": "stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1",
+    "kind": "stage2_full_task_corpus",
+    "status": "running",
+    "city": "chengdu",
+    "variant": "E3-a",
+    "task": "given_route",
+    "seed": 42,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "git_revision": "7f7b2ea15339d891be35b246f31091358b521503",
+    "started_utc": "2026-11-13T19:14:05.309863+00:00",
+    "source_code_sha256": {
+      "src/htp_reproduction/stage2_task_corpus.py": "ce06f0a7e2aadf6b78db3654c33ebb5b2b758da1f6a8b20a0725d00c9e0210ef",
+      "src/htp_reproduction/stage2_encoded_source.py": "f8792a5c48eaffca6332e34e97a8b7a3748de742143682232a8565435b5fab1d",
+      "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+      "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+      "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+      "src/htp_reproduction/stage2_destination_labels.py": "c67e3b732febd5d86bbceae4967c0bd2d23fd77b6bd23ec6b71976391e02924d",
+      "src/htp_reproduction/stage2_destination.py": "efa83ea1fe68a612550c39ba867c955873a5ee8d693c4891e324ef553bab8eed",
+      "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+      "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+      "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+      "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+    },
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.stage2_task_corpus",
+      "--city",
+      "chengdu",
+      "--variant",
+      "E3-a",
+      "--task",
+      "given_route",
+      "--model",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1"
+    ],
+    "counts": {
+      "train": 516534,
+      "validation": 26058,
+      "test": 60288
+    },
+    "num_roads": 39503,
+    "source_sha256": {
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/run.json": "b92018142012b8df034369569ebf2dcf7d3ad9821dcb25740cc47920ad0fd1a9",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/stage1_config.yaml": "007b032078b42eccf95a817072721a73d7e42e2f2da5a1125b753ba99854fd37",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/rqvae/rqvae.pt": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/checkpoint_check.json": "e880287cd8c94cbbcac0e5ad9bbeba0168ba992adf408a7ce08a14312c357c54",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+      "/workspace/guozuyu/htp_data/traj_data/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B/config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/llm_train_traj.parquet": "89aae0795ecd0d2c876c460b90cd2949773b152339d953b1d23ddaabc94b023e"
+    },
+    "source_corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42",
+    "encoded_artifact": null,
+    "tokenizer_base": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+    "context_capacity": 40960,
+    "vocabulary": {
+      "base_size": 151669,
+      "added_token_count": 40024,
+      "vocabulary_size": 191693,
+      "legacy_added_tokens": 39995,
+      "shared_extension_tokens": 29,
+      "first_added_id": 151669,
+      "last_added_id": 191692,
+      "all_symbols_atomic": true
+    },
+    "batch_size": 1024,
+    "training": "None; tokenizer-only CPU preparation, no optimizer or LLM weights",
+    "view": "full_native",
+    "loss_boundary": "Mask complete assistant prefix; supervise only actual answer+EOS. Right padding added later by TaskCollator.",
+    "target_access": "Actual original or new full-native RQ token answer",
+    "decoder": "Not executed",
+    "splits": {
+      "train": {
+        "status": "running",
+        "expected": 516534,
+        "samples": 99328,
+        "shards": [
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000000.parquet",
+            "rows": 1024,
+            "sha256": "08a0094ab7cdb2c6a14a3eeda43a5b4f55dd8776485c0875057fcf7336dded4a"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000001.parquet",
+            "rows": 1024,
+            "sha256": "977d6ee10e3a4aafeebcb0a026c8c0ddef0e11668f2a083c827932edb1675065"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000002.parquet",
+            "rows": 1024,
+            "sha256": "122267afe0988918c059d40d2d2911dfe4d166405225b69c3a1afe0a7c84cf12"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000003.parquet",
+            "rows": 1024,
+            "sha256": "2b138e4fae72e636e01ccd1d6b6c0a098b68e4343551561f8af04fb8be3c7bed"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000004.parquet",
+            "rows": 1024,
+            "sha256": "626c6f1681e6e8b92c0e0c1a7a2639385daf385ee13fe5eeada24390e1481b2a"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000005.parquet",
+            "rows": 1024,
+            "sha256": "f75bbe0e25a4a8bb12de6787ef9272da5cfb189afce4b959816775c73c6fc53b"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000006.parquet",
+            "rows": 1024,
+            "sha256": "a4a5374c950409d1ede855ee1ce995fc59b43910c8ce4c90800d1a67ddee7017"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000007.parquet",
+            "rows": 1024,
+            "sha256": "3294284e5f00fbda994403426e2960e6c1a14520c59022f8b923c313adecb35d"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000008.parquet",
+            "rows": 1024,
+            "sha256": "789df21f8b1d4d2b02e399c4591003021bcf71bf5c89c6fc28d7a9ffb6d79089"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000009.parquet",
+            "rows": 1024,
+            "sha256": "f7c6f86995b2403f36062ccb9addae72ecab1b0c59ffb3871fc8d44e0c333182"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000010.parquet",
+            "rows": 1024,
+            "sha256": "95a71e51fb82625bd914258ac5864918c19fecf61592720110a089cc428f5432"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000011.parquet",
+            "rows": 1024,
+            "sha256": "de344745aa59caaf48314e3b153bda8c3767e2d8cb3e4072663202631b1b1933"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000012.parquet",
+            "rows": 1024,
+            "sha256": "944492f212f4edd9e66af90a29bfd68413e606e93113bd6e29d7aeb080e71b92"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000013.parquet",
+            "rows": 1024,
+            "sha256": "1015fcffade15b4fbee257df018bc0429a2c1115675a55ad86caed0b93b829e2"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000014.parquet",
+            "rows": 1024,
+            "sha256": "74f468b1567cfa77cbd4b526650c3505b1ce62333f2cd602ef5ebd58b2e69264"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000015.parquet",
+            "rows": 1024,
+            "sha256": "1685bc92600732385cd17ee5844169f73b148e28cb277047d27acca9b0fc5fcd"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000016.parquet",
+            "rows": 1024,
+            "sha256": "11612fc11583941f1ea23c0ee06f67650ddbe23955b7d85411944d869a2c4832"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000017.parquet",
+            "rows": 1024,
+            "sha256": "d7511ef6c877376c45514e7b7d50228aa1c611ef987c16703d109798991bf33e"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000018.parquet",
+            "rows": 1024,
+            "sha256": "0b9247ff5589b94ef4aa077fe05b79e04008c951268727d8748d371d75758374"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000019.parquet",
+            "rows": 1024,
+            "sha256": "121a4b632fee3d83f0910dcb48da924257733e5eb21c424560f245de9eebb3d1"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000020.parquet",
+            "rows": 1024,
+            "sha256": "5585649fd3f7b24a3d9f24772315821dc33331fd79635827980ee29dbbc42ed6"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000021.parquet",
+            "rows": 1024,
+            "sha256": "d58b98fa3fe7184353e3fce4557eac418b409d16b9da8b3bc3e2b402174067d9"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000022.parquet",
+            "rows": 1024,
+            "sha256": "92a8492b4b5daec6834ca3ade1f45a228df3ec5f0c690ec98b5ab26162241ff0"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000023.parquet",
+            "rows": 1024,
+            "sha256": "e6f3f9e33c84c34f5ff872c92efee909c5751516adb404781ff29f30fc0318cb"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000024.parquet",
+            "rows": 1024,
+            "sha256": "9d34d84d7da7306fb289f7df2a703e45ce0ce88d626ce00a97ba55a960d4371b"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000025.parquet",
+            "rows": 1024,
+            "sha256": "36c85b462cf8cf00256019741962833dfc63c8ffb55e4f2a4c1c5fdd5776cd5e"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000026.parquet",
+            "rows": 1024,
+            "sha256": "9593ac4be5807f71a81add5fa8bc3ddc8ad5eaa9238a6c1a8023d881e76d2cf3"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000027.parquet",
+            "rows": 1024,
+            "sha256": "0312d48cbbd7627e733e15cedfd37fce88fcebf742fd46da63d2de9ec7e31054"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000028.parquet",
+            "rows": 1024,
+            "sha256": "66094a8928fb9ab0e2b8fc86ea2d3ee3f3cf622e43d8f608c8f883d91ebb2717"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000029.parquet",
+            "rows": 1024,
+            "sha256": "9821643f907de88bc2adf41c137f6213a81cc63c3a4a2c060f7051c04dae560c"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000030.parquet",
+            "rows": 1024,
+            "sha256": "ed6e36f87abf9c930e80cabee2af6dec66d6de7c9754efd8a18e138b3e240cfe"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000031.parquet",
+            "rows": 1024,
+            "sha256": "7cbe6086b7c006890fd73a6e6858310acd376bc93938c8ffe8a9cf3291938bff"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000032.parquet",
+            "rows": 1024,
+            "sha256": "06592beacbf44b3ca16d3fe039cb5dc008faff4297e00808d1744dad93c924c1"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000033.parquet",
+            "rows": 1024,
+            "sha256": "217b67899b9a557b3409577dc3354d32d1c08210d1d1eed9a12aed49806e85b3"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000034.parquet",
+            "rows": 1024,
+            "sha256": "e5f6e878f865b1ec1a561519c196b726aeb5c1d6bf5603c3c90741164d4b2999"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000035.parquet",
+            "rows": 1024,
+            "sha256": "fa2c67fd987bc6312c6e3c941649e417d7ec3529cc737ed6fed8e5c940b7774a"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000036.parquet",
+            "rows": 1024,
+            "sha256": "64a9ffdf317c1f44b7c7af7685614fc0dd78ae3ceea5c44816a08886f4af8664"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000037.parquet",
+            "rows": 1024,
+            "sha256": "7e32cbb6eb3d39a39c82335d2362273f9eeda259cfc9b84b1836b0fddb04ec8b"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000038.parquet",
+            "rows": 1024,
+            "sha256": "71dc4ed09ed956d5ac92b6f1c63ae67674ecf8734db432bd125e86edd8a8f340"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000039.parquet",
+            "rows": 1024,
+            "sha256": "8bf7ac07af0a9ea2f5a3b7f0d77c8d5f6ffb77f899cb89065aba0730f9ed11f5"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000040.parquet",
+            "rows": 1024,
+            "sha256": "a19e3b6de14b92e89fe75ef1e4a0d0535e55966bb9e55debdba1b7452b2acda1"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000041.parquet",
+            "rows": 1024,
+            "sha256": "50d9dfc9b233dfebf397691991cb17edfd0bcb87f06f4c9e5e5d244a40d4bb7b"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000042.parquet",
+            "rows": 1024,
+            "sha256": "2e2b0ef253ffc2ea23666ddb31ad3e3376cff1c9ecf71846b3e095107b625238"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000043.parquet",
+            "rows": 1024,
+            "sha256": "26d0d01624529b9cdd771e8c0f551cb24f6353e4a7e87a30574b8e8a248a590f"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000044.parquet",
+            "rows": 1024,
+            "sha256": "165f80376a8b99b50404d3f830c4a1ca831ea811f765b8692b073786ca6c6e19"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000045.parquet",
+            "rows": 1024,
+            "sha256": "e06a21b4460c5f5e65e12e98a63355a1d70a0521da595cf7fef50c783528749f"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000046.parquet",
+            "rows": 1024,
+            "sha256": "caa02909aa26ee2aa5037c274736f9fad054956b408dad5bf2e4c11b37c63c23"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000047.parquet",
+            "rows": 1024,
+            "sha256": "1c3aef8ea1a3c37a540699be2b2b82f16e6c7ca9c00f53a0f9beb6646c4d170a"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000048.parquet",
+            "rows": 1024,
+            "sha256": "63ed377c60972b9db201e3be4ce8fd182e354db33335f2a1054cf7f9ab1790d6"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000049.parquet",
+            "rows": 1024,
+            "sha256": "46bf56de9529318d998c54066c891c0c01fd054039053af7ade49835687a36c3"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000050.parquet",
+            "rows": 1024,
+            "sha256": "8f51cf77962d010d3669afe0bb0a9c0bb6f65b4bd5f2d36d8159f5519f7e4d2f"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000051.parquet",
+            "rows": 1024,
+            "sha256": "e793e1f75fc260ab4067fc2a0ad9b94e4448ccd6175844c7e300d2097621e03a"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000052.parquet",
+            "rows": 1024,
+            "sha256": "4a5902fb5c47bd296f7beb4250d53f76dfe22af13d7bf0c381cc4112226d0593"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000053.parquet",
+            "rows": 1024,
+            "sha256": "790bab49536775df83721b8c0c8d2a36635a4001a7a271fe9fdd6b4a8d66a2d0"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000054.parquet",
+            "rows": 1024,
+            "sha256": "8332a5d2edaf32dec02db47c3501c38f70b2e8594e6b90e5447459e4e50be89e"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000055.parquet",
+            "rows": 1024,
+            "sha256": "f13f3ee0aeacd5fde49047dce3db8f313ccf9fb03d5970806bff1b30b3af0daf"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000056.parquet",
+            "rows": 1024,
+            "sha256": "a0fbdcda3fffffa5e6aa8b927e3865aebf038d5aa633e642ea2c90e5014c671c"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000057.parquet",
+            "rows": 1024,
+            "sha256": "6b81a07519c5b034feff162660935f28763551f8795f639282bd6f30f6e38d08"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000058.parquet",
+            "rows": 1024,
+            "sha256": "9fa76904d4aaaee23b00e8907bb666764efb220d3f323c1b608a8a6bf70fd7eb"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000059.parquet",
+            "rows": 1024,
+            "sha256": "b26aba382c845ade9cc4a96b42a6eb7c83342adeea13b25c2b27428b309e4ffb"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000060.parquet",
+            "rows": 1024,
+            "sha256": "66ded5f5c4798f07c4a99e919753f7d6c40388997d7d0a531fcc2bc7db2d0816"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000061.parquet",
+            "rows": 1024,
+            "sha256": "b31d9a5fbee6e3761091a2a2798bf05c900bcb2cf4796eff57b6743a79846350"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000062.parquet",
+            "rows": 1024,
+            "sha256": "67ab20026296e6406857ea068a02e14fdc1e1343675014e87607de15dbc9a2c2"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000063.parquet",
+            "rows": 1024,
+            "sha256": "4e2e4e4a235346f32a6f2349e15896941463f946590a533a426f2bfe14928a50"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000064.parquet",
+            "rows": 1024,
+            "sha256": "94308500a7299d70576d84078c08e70575dc30b974ea3897c258a2c8f0218d72"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000065.parquet",
+            "rows": 1024,
+            "sha256": "3a02bba32daa82489e46bfdc6abc777e45869d7643f52edc60dc79a23c4faf2e"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000066.parquet",
+            "rows": 1024,
+            "sha256": "3674d8135320039e5aad1886c56f061205c76ee49823209fdb95ddfabc1b205e"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000067.parquet",
+            "rows": 1024,
+            "sha256": "5499f54f1627ac7aadc1397242cf61c67e9a59cfa8e99c07ffe3ba5764a38470"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000068.parquet",
+            "rows": 1024,
+            "sha256": "4f0a0dee5fb11b8404fc38133fdfa1cfc5820b9b1c1f369743221b3f1940f0bb"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000069.parquet",
+            "rows": 1024,
+            "sha256": "389dc83aafb9cd5fc2561669df60104bfe4ecb5fdafadc6df2ad791f1a9089a4"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000070.parquet",
+            "rows": 1024,
+            "sha256": "10c1402e15e623973c5f778e19470e4835eebe40309610b7cf40ff0d4dac34f9"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000071.parquet",
+            "rows": 1024,
+            "sha256": "3f6c992c4880dcf9a68fc1870bcd58accd6d8ca683ccb3eeec6b133887b83ac2"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000072.parquet",
+            "rows": 1024,
+            "sha256": "0d253b82949d911bd7052ef1f3e64b9cf82e6f7f2aea0f17266689b8197ea290"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000073.parquet",
+            "rows": 1024,
+            "sha256": "e61a39191d02498e36cfbf2b30f1b1cd7c0afd5e2ccf368d74ff8fb5790bab68"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000074.parquet",
+            "rows": 1024,
+            "sha256": "b578b6821c18046318351500f491d106262c437f201e9be8a7875b4f7b6f335f"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000075.parquet",
+            "rows": 1024,
+            "sha256": "a086db54eac21c78c95fa4a43678ac359d4b71694a0d3aa11a3dbc5bd1ae6f10"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000076.parquet",
+            "rows": 1024,
+            "sha256": "49f4fa04aad340dd4962df3e6f1b1a79f6d5a8cf29e0077a961e532207b1f4ca"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000077.parquet",
+            "rows": 1024,
+            "sha256": "133caa02d6922a54df4c4acc72b6f3f3ddd9891e8cd6b648a9f9f5b6618c5f19"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000078.parquet",
+            "rows": 1024,
+            "sha256": "793262a86a2d3feefe3a3cba426b80b6c84f51db1f3c74b573e8b30dcade254b"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000079.parquet",
+            "rows": 1024,
+            "sha256": "b38a425736060cadbc4cd48079b54c64b576ccf86fa47ab3125725c7496035ae"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000080.parquet",
+            "rows": 1024,
+            "sha256": "e95e1a1e94a263bb066cf37ad53c1a58808c8c97e76b02062ea93df4789869ae"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000081.parquet",
+            "rows": 1024,
+            "sha256": "62fe78d6e23b25e329318c9c81feade7fdce43d8e45b475904968f1bb7f417ad"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000082.parquet",
+            "rows": 1024,
+            "sha256": "2d5ec7d28c8029a669b489ace621d215e5a07cbe167dca6a46a0c602aacdfb44"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000083.parquet",
+            "rows": 1024,
+            "sha256": "62dfebdb121721e44b7519f7ea5ac461870c7998f611c3ed4eb643ff564462d8"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000084.parquet",
+            "rows": 1024,
+            "sha256": "d439180083de16d0f9355a62e94f707e79610ba399132645021c8825ea4ad084"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000085.parquet",
+            "rows": 1024,
+            "sha256": "0715fd0789d9231eed16d8a80c5aaa7d89947942572e0e52c89af00797b8603c"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000086.parquet",
+            "rows": 1024,
+            "sha256": "90987fac1a87548cc54b7b7c4f4afb1e98395f833d04e6e27f81309a0744e278"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000087.parquet",
+            "rows": 1024,
+            "sha256": "7e33a573c4c0168a109f356c1a6c443e3fdceba3ef87f81c4f323e5d287c9329"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000088.parquet",
+            "rows": 1024,
+            "sha256": "d91fb31ee529a3b95865614ff714cd7a57c1875846ea157ad7bcb4f83cd1400f"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000089.parquet",
+            "rows": 1024,
+            "sha256": "9914d34819a21047e498e173f7acdc4dfcb8ae093e8b0d4fcec4201a2c77eea4"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000090.parquet",
+            "rows": 1024,
+            "sha256": "3e22cd23275a840c86dcb7e4d01657f95396a5cd8ad9d2db721dbe61a0cb8aba"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000091.parquet",
+            "rows": 1024,
+            "sha256": "529fbc4f1ca56f54e53d818d3fd402f9df45c35ee22181b778deae1664964308"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000092.parquet",
+            "rows": 1024,
+            "sha256": "6007d144e3108d7260013e9f44dc351a85ba9b5301ae47b5dcc3bbb089efe64a"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000093.parquet",
+            "rows": 1024,
+            "sha256": "ac310b7c8a80ed7d25b4de51ee9e555b2b69b6b1f67186d3f72f8b15c37c96f4"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000094.parquet",
+            "rows": 1024,
+            "sha256": "82b05ad7f44302b965ed84e064400c2b7cef7bd3f47c03bb865d7949c00b3c7c"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000095.parquet",
+            "rows": 1024,
+            "sha256": "688b43a285540df491a04c7da5a546adbd452559fe085b322ad9f3e9bb23f3c0"
+          },
+          {
+            "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/train/chunk_000096.parquet",
+            "rows": 1024,
+            "sha256": "164ec4f9a853ea38c6740e24fbb60eefcf3902629c22dc3581407cc840c41935"
+          }
+        ]
+      }
+    }
+  },
+  "launch": {
+    "experiment_id": "stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.stage2_task_corpus",
+      "--city",
+      "chengdu",
+      "--variant",
+      "E3-a",
+      "--task",
+      "given_route",
+      "--model",
+      "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1"
+    ],
+    "uv_pid": 520715,
+    "git_revision": "7f7b2ea15339d891be35b246f31091358b521503",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1/worker.log",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "started_utc": "2026-11-13T19:14:00.459701+00:00",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "TOKENIZERS_PARALLELISM": "false"
+    }
+  },
+  "verified_process_commands": [
+    "520715       1       02:20 uv run --frozen python -m htp_reproduction.stage2_task_corpus --city chengdu --variant E3-a --task given_route --model /workspace/guozuyu/htp_models/Qwen3-1.7B --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1",
+    "520722  520715       02:20 /workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_task_corpus --city chengdu --variant E3-a --task given_route --model /workspace/guozuyu/htp_models/Qwen3-1.7B --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_given_route_full_corpus_seed42_attempt1"
+  ],
+  "notion_page": "https://app.notion.com/p/417c24a261be817891d7e4451c457916",
+  "tests": {
+    "combined_passed": 44,
+    "combined_seconds": 7.36,
+    "city_guard_subset_passed": 9,
+    "subset_seconds": 6.67
+  },
+  "formal_hypothesis_result": false,
+  "output_access": "All prompt/answer/token parquet and arrays remain remote; small reports mirrored"
+}
