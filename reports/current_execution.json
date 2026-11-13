@@ -2,22 +2,11 @@
   "goal_status": "active",
   "priority": "Latest user instruction: skip HTP reproduction; directly implement Notion stage2/3/4 table experiments, no stage0/H1 prerequisite.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "d63ba00b37fe06996a35935fa17ffd59b68a37d6",
-  "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
-  "training_status": "completed",
-  "completed_epochs_at_snapshot": 100,
-  "last_epoch": {
-    "epoch": 100,
-    "optimizer_steps": 25300,
-    "loss": 0.9088239025457103,
-    "recon_loss": 0.8047165623295448,
-    "quant_loss": 0.10410734048120589,
-    "percent_loss": 0.20477465303106743,
-    "dxy_loss": 0.5999419086653254,
-    "samples_with_ddp_tail_padding": 518144,
-    "epoch_seconds": 105.3823869843036,
-    "lr": 1.002220478354208e-05
-  },
+  "git_head": "b8dcb3fc77147e9efdfd980d253f2426a6f6f921",
+  "training_run_revision": "83ecaeb305a7e41c688956775a059730ea76c19e",
+  "training_status": "running_stage2_chengdu_e3c_full_tokenizer",
+  "completed_epochs_at_snapshot": 0,
+  "last_epoch": null,
   "porto_queue_pid": null,
   "porto_queue": {
     "status": "finished",
@@ -41,18 +30,18 @@
     "exit_code": 0,
     "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42"
   },
-  "notion_record_count": 181,
-  "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
-  "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
+  "notion_record_count": 22,
+  "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
+  "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
-    "Vectorize block attention packing/scatter to remove per-block GPU synchronization; preserve outputs/gradients",
-    "Profile full-data microbatch and implement guarded new-method tokenizer training with frozen protocol",
-    "Prefix view-local matching/labels, LLM corpus/training/generation integration",
-    "Actual expanded-vocabulary token count and rate-matched comparison design before H2 claims"
+    "Monitor full Chengdu E3-c tokenizer100epoch and remaining3 tokenizer queue; verify unique full-TRAIN coverage, checkpoints and live argv",
+    "Implement prefix view-local matching and labels while full tokenizer runs; reuse completed FMM CPU image",
+    "Implement interleaved LLM corpus/training/generation and actual expanded-token/inference-budget comparison",
+    "Full VAL/TEST tokenizer evaluation after complete checkpoints; no H2 conclusion from training or engineering alone"
   ],
-  "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
+  "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T17:16:51.716050+00:00",
+  "snapshot_utc": "2026-11-13T17:50:14.955840+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -100,9 +89,9 @@
   "cpu_adam_environment_check": "Completed CPUAdam and real1.7B engineering checks retained; reproduction SFT now user-cancelled. No further stage0 scheduling.",
   "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
   "sft_memory_check": "Historical real1.7B two-step checks passed. InitialPorto fullSFT resourceOOM; Chengdu fullSFT user-cancelled aftercheckpoint500. Old queues disabled; no reproduction retry.",
-  "training_gpu_hours": 11.921151897694088,
+  "training_gpu_hours": 0.08704548845636761,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 181,
+  "notion_unique_ids": 22,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -149,20 +138,10 @@
   },
   "chengdu_rq_launcher_pid_historical_exited": 2240266,
   "resource_observation": {
-    "observed_utc": "2026-11-13T17:16:51.716050+00:00",
-    "rows": [
-      "0, 1, 0",
-      "1, 19763, 100",
-      "2, 16848, 100",
-      "3, 19743, 99",
-      "4, 19338, 78",
-      "5, 23965, 86",
-      "6, 22632, 92",
-      "7, 22721, 93"
-    ],
-    "free_gpu_ids": [
-      0
-    ]
+    "utc": "2026-11-13T17:50:14.955840+00:00",
+    "free_gpus": [],
+    "gpu0": "this task Stage2 training",
+    "other_gpus": "busy external tasks"
   },
   "h1_teacher_source_audit": {
     "status": "source_only_not_executed",
@@ -216,54 +195,14 @@
     "checked_unix": 1794578986.7538414
   },
   "gpu_snapshot": [
-    [
-      0,
-      1906,
-      24564,
-      16
-    ],
-    [
-      1,
-      18993,
-      24564,
-      99
-    ],
-    [
-      2,
-      16848,
-      24564,
-      87
-    ],
-    [
-      3,
-      18973,
-      24564,
-      100
-    ],
-    [
-      4,
-      19338,
-      24564,
-      100
-    ],
-    [
-      5,
-      23195,
-      24564,
-      86
-    ],
-    [
-      6,
-      22632,
-      24564,
-      100
-    ],
-    [
-      7,
-      21951,
-      24564,
-      89
-    ]
+    "0, 10128, 20",
+    "1, 19763, 88",
+    "2, 16848, 100",
+    "3, 19743, 90",
+    "4, 19338, 83",
+    "5, 23965, 100",
+    "6, 22632, 87",
+    "7, 22721, 87"
   ],
   "single_gpu_validation": {
     "implementation": "d0720c8",
@@ -423,7 +362,24 @@
     "notion_url": "https://app.notion.com/p/417c24a261be812d99e3cc2d56822b94",
     "finding": "True-target roundtrip nearzero(max3.08mm); fullprediction156.37m,predpercent/truedxy155.85m,truepercent/preddxy5.94m. Prioritizepercentdiagnosis; notorthogonal decomposition,noTESTtuning,newpredictororH1claim."
   },
-  "live_queue_handles": [],
+  "live_queue_handles": [
+    {
+      "name": "queue_stage2_tokenizers_20261114_attempt1",
+      "uv_pid": 401495,
+      "worker_pid": 401499,
+      "status": "waiting",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_stage2_tokenizers",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime"
+      ]
+    }
+  ],
   "gpu_snapshot_columns": [
     "index",
     "memory_used_mib",
@@ -443,7 +399,7 @@
     "resource_blocked_does_not_disable_monitor": true,
     "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
   },
-  "execution_status": "stage2_full_native_adapter_and_codec_verified_gpu_engineering_passed_formal_training_pending",
+  "execution_status": "stage2_full_tokenizer_training_active_others_waiting_for_idle_gpus",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 100,
@@ -545,17 +501,10 @@
     "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f"
   },
   "verified_processes": {
-    "152080": "absent_or_not_original_process",
-    "152083": "absent_or_not_original_process",
-    "152093": "absent_or_not_original_process",
-    "152096": "absent_or_not_original_process",
-    "152125": "absent_or_not_original_process",
-    "234321": "absent_or_not_original_process",
-    "234324": "absent_or_not_original_process",
-    "4020707": "absent_or_not_original_process",
-    "4020713": "absent_or_not_original_process",
-    "4033975": "absent_or_not_original_process",
-    "4033978": "absent_or_not_original_process"
+    "398396": "uv run --frozen python -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+    "398399": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+    "401495": "uv run --frozen python -m htp_reproduction.queue_stage2_tokenizers --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime ",
+    "401499": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_tokenizers --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime "
   },
   "h1_source_component": {
     "kind": "engineering_component_validation",
@@ -968,7 +917,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-13T16:45:01.181676+00:00",
+  "notion_synced_utc": "2026-11-13T17:50:14.955840+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -1574,5 +1523,87 @@
     },
     "notion_run": "https://app.notion.com/p/417c24a261be81799ab1f13b1401b2e2",
     "formal_H2_result": false
+  },
+  "notion_historical_record_count": 181,
+  "stage2_training": {
+    "run_id": "stage2_chengdu_e3c_full_tokenizer_seed42_attempt1",
+    "run_path": "artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1/run.json",
+    "notion": "https://app.notion.com/p/417c24a261be819da057ef713fe09ca5",
+    "git_revision": "83ecaeb305a7e41c688956775a059730ea76c19e",
+    "status": "running",
+    "progress": {
+      "epoch": 1,
+      "optimizer_steps": 45,
+      "rank_batches_processed": 180,
+      "rank_batches_in_epoch": 1009,
+      "unique_trips_in_epoch": 92160,
+      "microbatches_in_epoch": 1620,
+      "gradient_norm": 1.8280669450759888,
+      "lr": 1e-06,
+      "loss": 1.987458474934101,
+      "recon_loss": 1.9720900809477087,
+      "quant_loss": 0.015368386220121419,
+      "points": 117982,
+      "blocks": 40991,
+      "trips": 2048
+    },
+    "peak_allocated_mib": 4509.56640625,
+    "full_train_rows": 516534,
+    "epochs": 100,
+    "effective_batch": 2048,
+    "seed": 42,
+    "initializer": "Original RQVAE constructor seed42; original Node2Vec road embeddings; no RQ warm start",
+    "capacity_preflight": {
+      "rows": 516534,
+      "all_trips_fit_individually": true,
+      "maximum_single_trip_costs": {
+        "padded_points": 2967,
+        "cross_pairs": 231768,
+        "self_pairs": 229276,
+        "road_pairs": 19321
+      }
+    },
+    "method": "docs/stage2_full_tokenizer_training.md"
+  },
+  "stage2_tokenizer_queue": {
+    "state_path": "artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime/state.json",
+    "launch": {
+      "pid": 401495,
+      "git_revision": "b8dcb3fc77147e9efdfd980d253f2426a6f6f921",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_stage2_tokenizers",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime"
+      ],
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/worker.log",
+      "started_utc": "2026-11-13T17:47:02.411178+00:00"
+    },
+    "worker_pid": 401499,
+    "pending": [
+      "stage2_chengdu_e3b_full_tokenizer_seed42_attempt1",
+      "stage2_porto_e3c_full_tokenizer_seed42_attempt1",
+      "stage2_porto_e3b_full_tokenizer_seed42_attempt1"
+    ],
+    "status": "waiting",
+    "poll_seconds": 30
+  },
+  "stage2_vectorization": {
+    "reference_git": "d63ba00b37fe06996a35935fa17ffd59b68a37d6",
+    "implementation_git": "f1467a5",
+    "failed_attempt": "stage2_chengdu_vector_profile_seed42_attempt1",
+    "successful_attempt": "stage2_chengdu_vector_profile_seed42_attempt2",
+    "code_and_gradients_exact": true,
+    "gradient_tensors": 613,
+    "engineering_only": true,
+    "speedup": {
+      "E3-b": 9.410516394220686,
+      "E3-c": 9.22989027407051
+    }
   }
 }

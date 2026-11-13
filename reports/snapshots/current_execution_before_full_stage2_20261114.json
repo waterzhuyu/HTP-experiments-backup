@@ -1,0 +1,1578 @@
+{
+  "goal_status": "active",
+  "priority": "Latest user instruction: skip HTP reproduction; directly implement Notion stage2/3/4 table experiments, no stage0/H1 prerequisite.",
+  "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+  "git_head": "d63ba00b37fe06996a35935fa17ffd59b68a37d6",
+  "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+  "training_status": "completed",
+  "completed_epochs_at_snapshot": 100,
+  "last_epoch": {
+    "epoch": 100,
+    "optimizer_steps": 25300,
+    "loss": 0.9088239025457103,
+    "recon_loss": 0.8047165623295448,
+    "quant_loss": 0.10410734048120589,
+    "percent_loss": 0.20477465303106743,
+    "dxy_loss": 0.5999419086653254,
+    "samples_with_ddp_tail_padding": 518144,
+    "epoch_seconds": 105.3823869843036,
+    "lr": 1.002220478354208e-05
+  },
+  "porto_queue_pid": null,
+  "porto_queue": {
+    "status": "finished",
+    "gpus": "0,1,2,3",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.launch_stage1",
+      "--city",
+      "porto",
+      "--exp-name",
+      "htp_porto_full_seed42",
+      "--gpus",
+      "0,1,2,3",
+      "--port",
+      "29672"
+    ],
+    "exit_code": 0,
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42"
+  },
+  "notion_record_count": 181,
+  "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
+  "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
+  "next_steps": [
+    "Vectorize block attention packing/scatter to remove per-block GPU synchronization; preserve outputs/gradients",
+    "Profile full-data microbatch and implement guarded new-method tokenizer training with frozen protocol",
+    "Prefix view-local matching/labels, LLM corpus/training/generation integration",
+    "Actual expanded-vocabulary token count and rate-matched comparison design before H2 claims"
+  ],
+  "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
+  "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
+  "snapshot_utc": "2026-11-13T17:16:51.716050+00:00",
+  "queue_policy": {
+    "started_utc": "2026-11-13T07:32:53.550357+00:00",
+    "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
+    "old_waiting_queue": {
+      "uv_pid": 1859251,
+      "python_pid": 1859274,
+      "state": {
+        "status": "waiting_for_four_idle_gpus",
+        "idle_gpus": [],
+        "checked_unix": 1794555145.541198,
+        "target": "htp_porto_full_seed42"
+      },
+      "action": "Terminated only idle queue to load revised policy; no experiment process interrupted."
+    },
+    "queues": [
+      {
+        "module": "queue_single_sft",
+        "pid": 4020707,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.queue_single_sft"
+        ],
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/single_sft_queue_20261113.log"
+      },
+      {
+        "module": "queue_porto",
+        "pid": 4020708,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.queue_porto"
+        ],
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_full_queue_v3.log"
+      }
+    ],
+    "policy": "singleSFT waits1idle: smoke2updates thenfull2epochs/global64; PortoRQ independent4idle; shared perGPUlocks; no co-location on busy cards."
+  },
+  "cpu_adam_environment_check": "Completed CPUAdam and real1.7B engineering checks retained; reproduction SFT now user-cancelled. No further stage0 scheduling.",
+  "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
+  "sft_memory_check": "Historical real1.7B two-step checks passed. InitialPorto fullSFT resourceOOM; Chengdu fullSFT user-cancelled aftercheckpoint500. Old queues disabled; no reproduction retry.",
+  "training_gpu_hours": 11.921151897694088,
+  "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
+  "notion_unique_ids": 181,
+  "full_corpus_status": "completed",
+  "full_corpus_run": "htp_chengdu_full_corpus_seed42",
+  "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+  "full_corpus_counts": {
+    "train": 516534,
+    "validation": 26058,
+    "test": 60288
+  },
+  "full_corpus_gpu_hours": 0.276657151487242,
+  "full_corpus_context_check": {
+    "status": "passed",
+    "analysis_revision": "d8f4b0e1962597af0dfc96ee7318a55cc8b5fff0",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42",
+    "audit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit",
+    "started_utc": "2026-11-13T03:59:18.300199+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.verify_corpus_context --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --audit artifacts/checks/htp_chengdu_full_train_context_audit --output artifacts/corpus/htp_chengdu_full_corpus_seed42/context_check.json",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "RAYON_NUM_THREADS": "4",
+      "TOKENIZERS_PARALLELISM": "true"
+    },
+    "scope": "All real TRAIN contexts and answer lengths, aligned by trip ID; no model fitting, generation, or VAL/TEST-based decisions.",
+    "city": "chengdu",
+    "samples": 516534,
+    "context_mismatches": 0,
+    "target_mismatches": 0,
+    "max_context": 765,
+    "vocabulary_size": 191664,
+    "corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+    "audit_revision": "cbdf631b8836340bfc8190678cd0d6298962543d",
+    "source_sha256": {
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/llm_train_traj.parquet": "89aae0795ecd0d2c876c460b90cd2949773b152339d953b1d23ddaabc94b023e",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit/context_lengths.npz": "d96e3807707f8863ad3ea22c6439f48d6fe3a11c1720261e086fc9fbd3c646d8",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_full_train_context_audit/run.json": "4f9067441816d6c48f6f4f6447da1534211ed070454d5edf2cf22680448b9937",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/verify_corpus_context.py": "ef25b2745e505ec5424e3b915ede1e838acc2657da93be1f6a6a2b1bb590ce99"
+    },
+    "conclusion": "Every real TRAIN context and answer length equals the audit after trip-ID alignment. This validates lengths only, not GPU fit or model quality.",
+    "elapsed_seconds": 134.4453946892172
+  },
+  "chengdu_rq_launcher_pid_historical_exited": 2240266,
+  "resource_observation": {
+    "observed_utc": "2026-11-13T17:16:51.716050+00:00",
+    "rows": [
+      "0, 1, 0",
+      "1, 19763, 100",
+      "2, 16848, 100",
+      "3, 19743, 99",
+      "4, 19338, 78",
+      "5, 23965, 86",
+      "6, 22632, 92",
+      "7, 22721, 93"
+    ],
+    "free_gpu_ids": [
+      0
+    ]
+  },
+  "h1_teacher_source_audit": {
+    "status": "source_only_not_executed",
+    "commit": "19bb87e",
+    "report": "reports/h1_teacher_sources.json",
+    "method": "docs/h1_teacher_source_audit.md",
+    "finding": "START default vocabulary merges train/eval/test; TrajCL default train cap200000 and independent positional splits. Explicit frozen-split adapters and isolated uv environments required before teachers. No teacher training/probe/weights verified."
+  },
+  "h1_feature_component": {
+    "kind": "unit_component_check",
+    "component": "h1_full_trip_features",
+    "status": "passed",
+    "git_revision": "ad7d2ef5c0c2f6e39eb40aa6e4204532e41e20a3",
+    "recorded_utc": "2026-11-13T05:25:30.184466+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_features.py",
+    "observed_stdout": "18 passed in 5.12s",
+    "passed": 18,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "scope": "Synthetic2trip fixtures only; no real checkpoint/corpus extraction or formalH1 probe.",
+    "method": "docs/h1_full_trip_features.md",
+    "sha256": {
+      "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+      "tests/test_h1_features.py": "868608313558324231383ce919f11281b7d3740795ed6f72a9350927b24422b9"
+    }
+  },
+  "resource_blocker_report": "reports/resource_blocked_after_single_gpu_20261113.json",
+  "single_sft_queue_pid": null,
+  "single_sft_queue": {
+    "status": "cancelled_by_user_scope_change",
+    "target": "htp_chengdu_full_sft_1gpu_seed42",
+    "gpu": 0,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.launch_downstream",
+      "--stage",
+      "sft",
+      "--config",
+      "configs/sft_chengdu_full_1gpu_seed42.json",
+      "--gpus",
+      "0",
+      "--attempt",
+      "initial1gpu",
+      "--port",
+      "29684"
+    ],
+    "checked_unix": 1794578986.7538414
+  },
+  "gpu_snapshot": [
+    [
+      0,
+      1906,
+      24564,
+      16
+    ],
+    [
+      1,
+      18993,
+      24564,
+      99
+    ],
+    [
+      2,
+      16848,
+      24564,
+      87
+    ],
+    [
+      3,
+      18973,
+      24564,
+      100
+    ],
+    [
+      4,
+      19338,
+      24564,
+      100
+    ],
+    [
+      5,
+      23195,
+      24564,
+      86
+    ],
+    [
+      6,
+      22632,
+      24564,
+      100
+    ],
+    [
+      7,
+      21951,
+      24564,
+      89
+    ]
+  ],
+  "single_gpu_validation": {
+    "implementation": "d0720c8",
+    "queue": "f2197f3",
+    "method": "16f13ae",
+    "tests": "19 passed in11.16s (runtime,launcher,accumulation,memory);2 queue/GPU guard tests passed in0.08s.",
+    "scope": "Tiny CPU Qwen3+PEFT variable lengths/partial tail: accumulated vs fullbatch trainable weights maxdiff<2e-6,all10sampleIDs consumed. No actual1.7B/DeepSpeed GPU result yet.",
+    "new_configs": [
+      "configs/sft_chengdu_smoke64_1gpu_seed42.json",
+      "configs/sft_chengdu_full_1gpu_seed42.json"
+    ]
+  },
+  "full_oracle": {
+    "status": "completed",
+    "git_revision": "c591368a7bb018bcf3c6108071d4a1fd52a15a97",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/oracle/htp_chengdu_full_oracle_cpu_seed42",
+    "samples": 60288,
+    "paired_reconstruction": {
+      "samples": 60288,
+      "points": 3475397,
+      "point_mean_m": 155.04725022922128,
+      "point_rmse_m": 252.79852975588898,
+      "point_quantiles_m": {
+        "0.5": 93.50303206629495,
+        "0.9": 351.1902082176723,
+        "0.95": 502.3273336003618,
+        "0.99": 967.8146903299612,
+        "1": 5879.721420800942
+      },
+      "equal_trip_mean_m": 119.76623084154963,
+      "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+    },
+    "gpu_hours": 0,
+    "elapsed_seconds": 704.706904867664,
+    "notion_url": "https://app.notion.com/p/417c24a261be818ea08fe56c00f2de99",
+    "limitation": "True code/length bits and given route; not LLM generation or Table1 pass. No TEST tuning."
+  },
+  "historical_blocker_reason": "No four idle GPUs for the next authorized full-reproduction steps. Same resource condition verified in at least three consecutive goal turns; source/component preparation completed while waiting. No other process interrupted, no budget/host change authorized.",
+  "historical_blocker_note": "User resumed2026-11-13 requesting fewer-card work; now one-GPU SFT independent from4GPU PortoRQ. Old blocked state/queue superseded, audit retained.",
+  "downstream_queue_launch": {
+    "pid": 4033975,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_chengdu_downstream"
+    ],
+    "git_revision": "afcec0d06d301bff49cf203ef54f708bc08f87ae",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/chengdu_downstream_queue_20261113.log",
+    "started_utc": "2026-11-13T07:48:41.183679+00:00"
+  },
+  "downstream_queue": {
+    "status": "cancelled_by_user_scope_change",
+    "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+    "observed_run_status": "running",
+    "checked_unix": 1794585582.649305
+  },
+  "single_gpu_downstream_validation": {
+    "kind": "engineering_validation",
+    "git_revision": "39cb7af5512733ade90a4e3843d6a105215b10f0",
+    "recorded_utc": "2026-11-13T07:48:41.067135+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_launch_downstream.py tests/test_generation_coverage.py tests/test_generation_recovery.py tests/test_generation_schema.py tests/test_downstream_queue.py tests/test_decode.py",
+    "result": "30 passed in35.20s",
+    "scope": "Actual Accelerate CPU loader shards for1/2/4 ranks and3/33/60288 sampleIDs; complete unique coverage and expected tail repeats; source budget guards and existing parser/decode/RNG checks. No real1.7B generation or new scientific result.",
+    "changes": "Generate1/2/4rank support; plannedChengdu1rank/batch16/fullTEST/seed42; CPUmerge/decode64/evaluate; waits verified2epochSFT thenoneidleGPU.",
+    "source_sha256": {
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "src/htp_reproduction/generate.py": "8ef4cd5e6c32a2c55ac5fe27782e0843e103d94e3dedd9e92e8f5d7e8f464ff8",
+      "src/htp_reproduction/launch_downstream.py": "fdcbfee94179000a9556f80497ae4c532ed8795eecd264bcbcb4ec9b6dd2d3cf",
+      "src/htp_reproduction/queue_chengdu_downstream.py": "028b085703e0b5e091508fafe84b5e1713d70c68836593a4266b459de9d6b084",
+      "tests/test_generation_coverage.py": "5ec6b49af6429eaf97a10ef330b08646f1dd78701d6b4694393bd11f37ee3df3",
+      "tests/test_downstream_queue.py": "1f27a2eee5ed07aa4278ee3770c15e167a02fb88fc8add5296d4688ea4e723bb",
+      "configs/generate_chengdu_full_1gpu_seed42.json": "f72ac4b58ed60efc46589ff18ce24c0e9312ba7b8b233237e3c9932ced992c64"
+    }
+  },
+  "continuation_audit": {
+    "previous_turn": "progress: Porto4completions andbothSFTstarts archived",
+    "this_turn": "progress: H1viewcode23d810d/107checks; observedPortoOOM, verifiedmissingworkers/nocheckpoint, failureNotion181, isolatedretrycode7d55629/30checks",
+    "remaining": "PortofullSFT retry, two-cityfullTEST/Table1, thenformalH1-H4; no goalcompletionclaim"
+  },
+  "validation_reconstruction": {
+    "status": "completed",
+    "git_revision": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/htp_chengdu_full_validation_reconstruction_cpu_seed42",
+    "samples": 26058,
+    "elapsed_seconds": 444.9802315123379,
+    "gpu_hours": 0,
+    "variants": {
+      "true_percent_true_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 2.1909377686276221e-07,
+        "point_rmse_m": 1.3771244777037875e-05,
+        "point_quantiles_m": {
+          "0.5": 0.0,
+          "0.9": 0.0,
+          "0.95": 0.0,
+          "0.99": 0.0,
+          "1": 0.003077220775429807
+        },
+        "equal_trip_mean_m": 2.1687347388299946e-07,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "pred_percent_pred_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 156.37004148320779,
+        "point_rmse_m": 252.9905351832407,
+        "point_quantiles_m": {
+          "0.5": 93.91412322668207,
+          "0.9": 356.857546733591,
+          "0.95": 509.56588767187935,
+          "0.99": 974.1097739549228,
+          "1": 4134.434705536208
+        },
+        "equal_trip_mean_m": 121.23002902326589,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "pred_percent_true_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 155.85466772346624,
+        "point_rmse_m": 252.94460457075186,
+        "point_quantiles_m": {
+          "0.5": 93.72238654727613,
+          "0.9": 356.99923121000654,
+          "0.95": 509.70254482432574,
+          "0.99": 973.7810361218138,
+          "1": 4131.957304633987
+        },
+        "equal_trip_mean_m": 120.61764495193295,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      },
+      "true_percent_pred_dxy": {
+        "samples": 26058,
+        "points": 1488356,
+        "point_mean_m": 5.938590895105991,
+        "point_rmse_m": 9.130353408463703,
+        "point_quantiles_m": {
+          "0.5": 4.0834688521216265,
+          "0.9": 12.483808177620002,
+          "0.95": 17.168769994929157,
+          "0.99": 31.47627421409679,
+          "1": 403.3242011178052
+        },
+        "equal_trip_mean_m": 6.051136585312189,
+        "definition": "Unrounded lon/lat, paired by trip ID then native point index; haversine sphere radius6371000m. No time warping or realignment. Not longitudinal/lateral errors."
+      }
+    },
+    "standardized_target_errors": {
+      "percent_mse": 0.21212104328102663,
+      "dxy_mse": 0.6657953017480686,
+      "definition": "Global valid-point MSE; dxy averages both coordinates. No padding. Not mean per-trip training batch loss."
+    },
+    "notion_url": "https://app.notion.com/p/417c24a261be812d99e3cc2d56822b94",
+    "finding": "True-target roundtrip nearzero(max3.08mm); fullprediction156.37m,predpercent/truedxy155.85m,truepercent/preddxy5.94m. Prioritizepercentdiagnosis; notorthogonal decomposition,noTESTtuning,newpredictororH1claim."
+  },
+  "live_queue_handles": [],
+  "gpu_snapshot_columns": [
+    "index",
+    "memory_used_mib",
+    "memory_total_mib",
+    "utilization_pct"
+  ],
+  "periodic_monitor": {
+    "id": "4090s-gpu",
+    "name": "4090s GPU 与轨迹实验监控",
+    "kind": "heartbeat",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "target_thread_id": "01a1d10f-5e99-7d11-8d39-a8997516749f",
+    "recorded_utc": "2026-11-13T08:51:52.071607+00:00",
+    "scope": "Inspect actualGPU/queue/process state,advance authorized experiments and synchronize terminalresults toNotion withoutduplicates;quiet when unchanged.",
+    "queue_poll_seconds": 30,
+    "resource_blocked_does_not_disable_monitor": true,
+    "stop_condition": "Complete fullgoal or explicituserstop; persistent0idleGPUs alone doesnot disable monitor."
+  },
+  "execution_status": "stage2_full_native_adapter_and_codec_verified_gpu_engineering_passed_formal_training_pending",
+  "porto_training_status": "completed",
+  "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+  "porto_completed_epochs": 100,
+  "porto_optimizer_steps": 25100,
+  "porto_last_epoch": {
+    "epoch": 100,
+    "optimizer_steps": 25100,
+    "loss": 0.6310827691716502,
+    "recon_loss": 0.5434277430473571,
+    "quant_loss": 0.08765502608718863,
+    "percent_loss": 0.09430903223050068,
+    "dxy_loss": 0.4491187108168564,
+    "samples_with_ddp_tail_padding": 514048,
+    "epoch_seconds": 129.39901472069323,
+    "lr": 1.002220478354208e-05
+  },
+  "porto_launcher_pid": null,
+  "porto_worker_pids": [],
+  "goal_status_note": "Active: ChengduSFTadvancing; initialPortoSFTfailedandarchived; reviewed independentretryqueueconfirmedlivewaitingidle1GPU. HeartbeatACTIVE15min.",
+  "historical_resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
+  "porto_after_rq_queue": {
+    "status": "needs_review",
+    "checked_unix": 1794583590.4667907,
+    "error": "Traceback (most recent call last):\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/queue_porto_after_rq.py\", line 153, in main\n    try:queue.run()\n        ^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/queue_porto_after_rq.py\", line 137, in run\n    result=self.gpu(name,out,['uv','run','--frozen','python','-m','htp_reproduction.launch_downstream',\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/queue_porto_after_rq.py\", line 89, in gpu\n    raise ValueError(f'Existing/unknown GPU run needs review: {out}')\nValueError: Existing/unknown GPU run needs review: /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42\n"
+  },
+  "porto_after_rq_launch": {
+    "pid": 55669,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_porto_after_rq"
+    ],
+    "git_revision": "90239b796fcfbba11021b56af8a5b0fe8776b174",
+    "implementation_revision": "3813d2b",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_after_rq_queue_20261113.log",
+    "started_utc": "2026-11-13T12:13:13.645193+00:00",
+    "scope": "Wait live full100epoch Porto RQ; no active training restarted. Single-GPU/CPU stages afterward; inner Porto downstream same process."
+  },
+  "chengdu_sft_smoke": {
+    "experiment_id": "htp_chengdu_sft_smoke64_1gpu_seed42",
+    "status": "completed",
+    "git_revision": "d2c3651daa76c42adb9b7afa386b0ea3aaa6cbfd",
+    "global_step": 2,
+    "train_rows": 64,
+    "effective_batch": 64,
+    "peak_memory_mib_per_rank": [
+      8248.98046875
+    ],
+    "train_result": {
+      "train_runtime": 51.8737,
+      "train_samples_per_second": 2.468,
+      "train_steps_per_second": 0.039,
+      "total_flos": 886422194094080.0,
+      "train_loss": 18.392744064331055,
+      "epoch": 2.0
+    },
+    "new_token_sample_max_update": {
+      "base_model.model.model.embed_tokens.token_adapter.trainable_tokens_delta.default": 0.00054931640625
+    },
+    "adapter_sha256": "60a092701c93c9dc8cb1533e21536b121e443b6f4ec56f4608f4f94440d4001e",
+    "elapsed_seconds": 140.16101592034101,
+    "gpu_hours": 0.038933615533428056,
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_sft_smoke64_1gpu_seed42",
+    "notion_url": "https://app.notion.com/p/417c24a261be816d9381f41b369dd5d4",
+    "artifact_check": {
+      "status": "passed",
+      "adapter_files": 11,
+      "finite_adapter_tensors": 396,
+      "source_files": 6,
+      "engineering_gate": true,
+      "scope": "Real1.7B2update smoke only; no full SFT or generation conclusion."
+    },
+    "scope": "Engineering2updates/64TRAIN only, not complete fullSFT or generation"
+  },
+  "porto_training": {
+    "status": "completed",
+    "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+    "completed_epochs": 100,
+    "optimizer_steps": 25100,
+    "last_epoch": {
+      "epoch": 100,
+      "optimizer_steps": 25100,
+      "loss": 0.6310827691716502,
+      "recon_loss": 0.5434277430473571,
+      "quant_loss": 0.08765502608718863,
+      "percent_loss": 0.09430903223050068,
+      "dxy_loss": 0.4491187108168564,
+      "samples_with_ddp_tail_padding": 514048,
+      "epoch_seconds": 129.39901472069323,
+      "lr": 1.002220478354208e-05
+    },
+    "training_dataset_rows": 513770,
+    "seed": 42,
+    "world_size": 4,
+    "gpu_hours": 15.827179125830945,
+    "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f"
+  },
+  "verified_processes": {
+    "152080": "absent_or_not_original_process",
+    "152083": "absent_or_not_original_process",
+    "152093": "absent_or_not_original_process",
+    "152096": "absent_or_not_original_process",
+    "152125": "absent_or_not_original_process",
+    "234321": "absent_or_not_original_process",
+    "234324": "absent_or_not_original_process",
+    "4020707": "absent_or_not_original_process",
+    "4020713": "absent_or_not_original_process",
+    "4033975": "absent_or_not_original_process",
+    "4033978": "absent_or_not_original_process"
+  },
+  "h1_source_component": {
+    "kind": "engineering_component_validation",
+    "component": "h1_verified_full_native_source_loader",
+    "status": "passed",
+    "git_revision": "f30087f7a91422489a5aeed27cf5e43a6738384e",
+    "recorded_utc": "2026-11-13T12:23:49.934713+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_sources.py tests/test_h1_features.py",
+    "result": "45 passed in 2.78s",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "method": "docs/h1_source_loading.md",
+    "scope": "Synthetic8trip file fixture plus original18pooling tests; no real checkpoint/feature extraction/probe or H1 result. No experiment launcher. FormalH1 aftertwo-citystage0.",
+    "source_sha256": {
+      "src/htp_reproduction/h1_sources.py": "b0033661b14d84fff9ea75d440a63ded73596fcf8cbe398da312a89311de389e",
+      "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+      "tests/test_h1_sources.py": "75b3d46053164c1eaa11559e092788e0d271c1b8ba16d56affd783da97bd2efe",
+      "tests/test_h1_features.py": "868608313558324231383ce919f11281b7d3740795ed6f72a9350927b24422b9",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+    },
+    "remaining": [
+      "Formalrunner withtwo-citystage0completion/Table1reviewevidence",
+      "Real full-population artifact integration/features",
+      "Labels/probes",
+      "Prefix andodd-even reencoding,causalmapmatching",
+      "START/TrajCLtraining andfrozenfeaturebaselines"
+    ]
+  },
+  "h1_classification_component": {
+    "kind": "engineering_component_validation",
+    "component": "h1_original_type_labels_and_linear_mlp",
+    "status": "passed",
+    "git_revision": "c59738f9e02a618ac8ef8ab251b37a8df5c47e21",
+    "recorded_utc": "2026-11-13T12:37:59.295102+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_labels.py tests/test_h1_probes.py tests/test_h1_sources.py tests/test_h1_features.py",
+    "result": "74 passed in 5.79s",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "config": {
+      "seed": 42,
+      "epochs": 50,
+      "batch_size": 1024,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "hidden": 128,
+      "max_grad_norm": 1.0
+    },
+    "method": "docs/h1_classification_components.md",
+    "scope": "Synthetic-only linear/XOR and8trip actual-format file chain; no actualH1 feature/probe/quality result, no launcher. Real experiment board unchanged176.",
+    "initial_unit_failure": {
+      "result": "1 failed,64passed in5.49s",
+      "test": "test_linear_probe_learns_and_test_does_not_modify_fitted_state",
+      "reason": "Incorrect assumption: OOD change to TRAIN-constant feature need not retain perfectaccuracy.",
+      "correction": "Same-support points test separability; retain OODprediction toverify noTEST-based normalization/weightupdate. Modelalgorithm unchanged."
+    },
+    "schema_inspection": {
+      "chengdu": {
+        "rows": 602880,
+        "column": "flag",
+        "arrow_type": "int64"
+      },
+      "porto": {
+        "rows": 597771,
+        "column": "call_type",
+        "arrow_type": "int64"
+      },
+      "scope": "Read-only Arrow schema metadata, no real label/probe metrics."
+    },
+    "source_sha256": {
+      "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
+      "src/htp_reproduction/h1_labels.py": "333de9c56b3d7e924aeb339c32719e8ae1d455f157116b8e07014d514b68e181",
+      "src/htp_reproduction/h1_sources.py": "b0033661b14d84fff9ea75d440a63ded73596fcf8cbe398da312a89311de389e",
+      "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+      "tests/test_h1_probes.py": "a1ab5941fbe6653e42e85b278c666ea20b83d4df72b03942e87eeaaf0830f8f0",
+      "tests/test_h1_labels.py": "110f29f551cffaf07ba56fb69168cc998d91c794203ff39ce1a66e2caf0ab6ff",
+      "configs/h1_classification_probe_seed42.json": "0ba28599d00dac4fc18a39dbf674f61c57f46b1b3d757ab1c7a9de4598815d49",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+    },
+    "remaining": [
+      "Two-citystage0 andTable1review plusformalrunner/archival",
+      "Real fullpopulation feature/label integration andallprobe runs",
+      "Congestion/abnormalstop rulelabels andTRAIN statistics/VALfrozen thresholds",
+      "Prefix/nextroad/destination/retrieval views andcausalmapmatching",
+      "START/TrajCLpretraining andallH1controls/decision"
+    ]
+  },
+  "porto_queue_terminal": {
+    "status": "finished",
+    "exit_code": 0,
+    "historical_uv_pid": 4020708,
+    "historical_python_pid": 4020714,
+    "interpretation": "Expected normal exit after full100epoch RQ; do not repair/restart completed queue."
+  },
+  "full_sft": {
+    "chengdu": {
+      "experiment_id": "htp_chengdu_full_sft_1gpu_seed42",
+      "status": "cancelled_by_user",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "started_utc": "2026-11-13T14:09:51.367811+00:00",
+      "global_step": 420,
+      "max_steps": 16142,
+      "epoch": 0.05203916876720603,
+      "last_log": {
+        "loss": 2.2261,
+        "grad_norm": 0.26037585735321045,
+        "learning_rate": 0.0002592821782178218,
+        "epoch": 0.05203916876720603
+      },
+      "train_rows": 516534,
+      "seed": 42,
+      "effective_batch": 64,
+      "microbatch": 2,
+      "batch_plan": {
+        "world_size": 1,
+        "microbatch": 2,
+        "gradient_accumulation_steps": 32,
+        "effective_batch": 64,
+        "original_world_size": 4,
+        "original_microbatch": 16,
+        "interpretation": "Keep64 examples per full optimizer update and2epochs; hardware/RNG/reduction order differ, not bitwise reproduction."
+      },
+      "cuda_visible_devices": "0",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+      "worker_pids": [],
+      "launch": {
+        "experiment_id": "htp_chengdu_full_sft_1gpu_seed42",
+        "stage": "sft",
+        "attempt": "initial1gpu",
+        "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "command": "uv run --frozen torchrun --nnodes 1 --nproc_per_node 1 --master_addr 127.0.0.1 --master_port 29684 -m htp_reproduction.train_stage2 --experiment-id htp_chengdu_full_sft_1gpu_seed42 --tokenizer-run artifacts/runs/chengdu/htp_chengdu_full_seed42 --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --model /workspace/guozuyu/htp_models/Qwen3-1.7B --microbatch 2 --smoke-steps 0 --checkpoint-steps 500 --seed 42 --expected-world-size 1",
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "0",
+          "OMP_NUM_THREADS": "4",
+          "MKL_NUM_THREADS": "4",
+          "TOKENIZERS_PARALLELISM": "false",
+          "MAX_JOBS": "2",
+          "TORCH_EXTENSIONS_DIR": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/torch_extensions",
+          "LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link",
+          "LD_LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib"
+        },
+        "config": {
+          "experiment_id": "htp_chengdu_full_sft_1gpu_seed42",
+          "tokenizer_run": "artifacts/runs/chengdu/htp_chengdu_full_seed42",
+          "corpus": "artifacts/corpus/htp_chengdu_full_corpus_seed42",
+          "model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+          "microbatch": 2,
+          "smoke_steps": 0,
+          "checkpoint_steps": 500,
+          "seed": 42
+        },
+        "config_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/sft_chengdu_full_1gpu_seed42.json",
+        "config_sha256": "70922a5019a6ca9013f9ade72c9e8d825a2bfe5199a8a5de3423eebbf2be7e92",
+        "idle_preflight": {
+          "0": [
+            1,
+            0
+          ],
+          "1": [
+            1,
+            0
+          ],
+          "2": [
+            1,
+            0
+          ],
+          "3": [
+            1,
+            0
+          ],
+          "4": [
+            22663,
+            98
+          ],
+          "5": [
+            23999,
+            99
+          ],
+          "6": [
+            23615,
+            98
+          ],
+          "7": [
+            24055,
+            99
+          ]
+        },
+        "started_utc": "2026-11-13T14:09:47.122376+00:00",
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_chengdu_full_sft_1gpu_seed42__initial1gpu.log",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+        "status": "running",
+        "cuda_link_compatibility": {
+          "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib/libcurand.so.10",
+          "source_sha256": "12411c1e921cd3cac4e0d2f58024a3e6bbb7cea584d5cd768ad908ec762c5545",
+          "compiler_link": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link/libcurand.so",
+          "reason": "System CUDA lacks unversioned libcurand. Link to existing uv-locked nvidia-curand-cu12 wheel; do not install or modify packages."
+        }
+      },
+      "source_hashes_current": true,
+      "elapsed_seconds": 6579.198483638465,
+      "gpu_hours": null,
+      "last_live_process_verification_utc": "2026-11-13T15:59:58.029124+00:00",
+      "preserved_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runtime/htp_chengdu_full_sft_1gpu_seed42/work/logs/chengdu/htp_chengdu_full_seed42/stage2_oov_ckpt_5e-4/checkpoint-500",
+      "preserved_checkpoint_step": 500,
+      "cancelled_utc": "2026-11-13T16:22:02.173283+00:00"
+    },
+    "porto": {
+      "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+      "status": "failed",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "started_utc": "2026-11-13T14:27:01.136691+00:00",
+      "global_step": 210,
+      "max_steps": 16056,
+      "epoch": 0.02615956556435759,
+      "last_log": {
+        "loss": 2.5711,
+        "grad_norm": 0.40998902916908264,
+        "learning_rate": 0.00013013698630136986,
+        "epoch": 0.02615956556435759
+      },
+      "train_rows": 513770,
+      "seed": 42,
+      "effective_batch": 64,
+      "microbatch": 2,
+      "batch_plan": {
+        "world_size": 1,
+        "microbatch": 2,
+        "gradient_accumulation_steps": 32,
+        "effective_batch": 64,
+        "original_world_size": 4,
+        "original_microbatch": 16,
+        "interpretation": "Keep64 examples per full optimizer update and2epochs; hardware/RNG/reduction order differ, not bitwise reproduction."
+      },
+      "cuda_visible_devices": "2",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42",
+      "worker_pids": [],
+      "launch": {
+        "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+        "stage": "sft",
+        "attempt": "initial1gpu",
+        "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "command": "uv run --frozen torchrun --nnodes 1 --nproc_per_node 1 --master_addr 127.0.0.1 --master_port 29694 -m htp_reproduction.train_stage2 --experiment-id htp_porto_full_sft_1gpu_seed42 --tokenizer-run artifacts/runs/porto/htp_porto_full_seed42 --corpus artifacts/corpus/htp_porto_full_corpus_seed42 --model /workspace/guozuyu/htp_models/Qwen3-1.7B --microbatch 2 --smoke-steps 0 --checkpoint-steps 500 --seed 42 --expected-world-size 1",
+        "environment": {
+          "CUDA_VISIBLE_DEVICES": "2",
+          "OMP_NUM_THREADS": "4",
+          "MKL_NUM_THREADS": "4",
+          "TOKENIZERS_PARALLELISM": "false",
+          "MAX_JOBS": "2",
+          "TORCH_EXTENSIONS_DIR": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/torch_extensions",
+          "LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link",
+          "LD_LIBRARY_PATH": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib"
+        },
+        "config": {
+          "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+          "tokenizer_run": "artifacts/runs/porto/htp_porto_full_seed42",
+          "corpus": "artifacts/corpus/htp_porto_full_corpus_seed42",
+          "model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+          "microbatch": 2,
+          "smoke_steps": 0,
+          "checkpoint_steps": 500,
+          "seed": 42
+        },
+        "config_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/sft_porto_full_1gpu_seed42.json",
+        "config_sha256": "f10ccff957beed93857211ca02b04189b5ba9bc8ea614b2377d901553b98f68e",
+        "idle_preflight": {
+          "0": [
+            15332,
+            31
+          ],
+          "1": [
+            1,
+            100
+          ],
+          "2": [
+            1,
+            0
+          ],
+          "3": [
+            1,
+            0
+          ],
+          "4": [
+            22663,
+            100
+          ],
+          "5": [
+            23999,
+            98
+          ],
+          "6": [
+            23833,
+            100
+          ],
+          "7": [
+            24055,
+            95
+          ]
+        },
+        "started_utc": "2026-11-13T14:26:56.949252+00:00",
+        "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_porto_full_sft_1gpu_seed42__initial1gpu.log",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42",
+        "status": "failed",
+        "cuda_link_compatibility": {
+          "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/lib/python3.12/site-packages/nvidia/curand/lib/libcurand.so.10",
+          "source_sha256": "12411c1e921cd3cac4e0d2f58024a3e6bbb7cea584d5cd768ad908ec762c5545",
+          "compiler_link": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/cuda_link/libcurand.so",
+          "reason": "System CUDA lacks unversioned libcurand. Link to existing uv-locked nvidia-curand-cu12 wheel; do not install or modify packages."
+        },
+        "exit_code": 1,
+        "elapsed_seconds": 3573.478280896321
+      },
+      "source_hashes_current": true,
+      "elapsed_seconds": 3565.9010109342635,
+      "gpu_hours": 0.990528058592851,
+      "notion_url": "https://app.notion.com/p/417c24a261be81a3bcf5dc74153816e4",
+      "failure_audit": {
+        "status": "passed",
+        "kind": "failure_evidence_audit",
+        "checked_utc": "2026-11-13T15:33:10.402532+00:00",
+        "failure_class": "cuda_oom_after_external_gpu_allocation",
+        "experiment_id": "htp_porto_full_sft_1gpu_seed42",
+        "training_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "last_persisted_global_step": 210,
+        "last_progress_bar_step": 218,
+        "required_updates": 16056,
+        "source_hashes_unchanged": true,
+        "physical_gpu": 2,
+        "logical_gpu": 0,
+        "external_pid_in_error": 169662,
+        "external_memory_gib_in_error": 14.86,
+        "requested_mib": 642,
+        "free_mib_at_error": 406.31,
+        "checkpoint_directories": [],
+        "adapter_files": [],
+        "sha256": {
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42/run.json": "91c897dcc4e9a1f9dc9eef2d61cd643d0336a326090676461fd3adc1e35d7cb5",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_full_sft_1gpu_seed42/steps.jsonl": "e9273514513290e0672e4e9109f798d9971199bee7a757d865266c29f5c52916",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/launches/htp_porto_full_sft_1gpu_seed42__initial1gpu.json": "1fdaa423e5f92afdc2885fe11e7df4bba26e472e2de38810d2da7602eddea2d0",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/htp_porto_full_sft_1gpu_seed42__initial1gpu.log": "91dc9179ff5cbf704ded644c497a435c30006abe379523fd7fb0e5d317c18630"
+        },
+        "limitation": "Passed means failure evidence verified, not experiment passed. No resumable checkpoint before save500; independent retry must start from original base with full budget."
+      }
+    }
+  },
+  "porto_completed_stages": {
+    "htp_porto_full_seed42": {
+      "status": "completed",
+      "git_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+      "notion_url": "https://app.notion.com/p/417c24a261be81888649f77adf2f45ff",
+      "artifact_check": {
+        "status": "passed",
+        "checked_utc": "2026-11-13T15:03:49.497154+00:00",
+        "analysis_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+        "finite_tensors": 620,
+        "source_hashes": 15,
+        "epochs": 100,
+        "optimizer_steps": 25100,
+        "scope": "Independent readback of existing fullRQ completion; no training or resume execution repeated."
+      }
+    },
+    "htp_porto_full_corpus_seed42": {
+      "status": "completed",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42",
+      "notion_url": "https://app.notion.com/p/417c24a261be81bfaa91cac692f78ee7",
+      "artifact_check": {
+        "status": "passed",
+        "analysis_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "checked_utc": "2026-11-13T15:03:49.497154+00:00",
+        "full_split_populations": {
+          "train": 513770,
+          "validation": 24223,
+          "test": 59778
+        },
+        "scope": "Full3split token/parquet SHA andexactofficialtripIDs; TRAINcontext/targetlengthcheckreadback."
+      }
+    },
+    "htp_porto_corpus64_fullrq_cpu_seed42": {
+      "status": "completed",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_corpus64_fullrq_cpu_seed42",
+      "notion_url": "https://app.notion.com/p/417c24a261be81f98a85d82c5c250aaa",
+      "artifact_check": {
+        "status": "passed",
+        "analysis_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "checked_utc": "2026-11-13T15:03:49.497154+00:00",
+        "full_split_populations": {
+          "train": 513770,
+          "validation": 24223,
+          "test": 59778
+        },
+        "scope": "Each3split64row parquet exactly equals originalfullcorpus prefix including alltext andIDs."
+      }
+    },
+    "htp_porto_sft_smoke64_1gpu_seed42": {
+      "status": "completed",
+      "git_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_porto_sft_smoke64_1gpu_seed42",
+      "notion_url": "https://app.notion.com/p/417c24a261be81b18da4e0862da47fb1",
+      "artifact_check": {
+        "status": "passed",
+        "analysis_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+        "checked_utc": "2026-11-13T15:03:49.497154+00:00",
+        "adapter_files": 11,
+        "finite_adapter_tensors": 396,
+        "source_files": 6,
+        "engineering_gate": true,
+        "scope": "Real1.7B2update hardware smoke only, not full SFT or generation."
+      }
+    }
+  },
+  "notion_synced_utc": "2026-11-13T16:45:01.181676+00:00",
+  "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
+  "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
+  "h1_view_component": {
+    "kind": "unit_component_check",
+    "component": "h1_gps_views_and_pattern_reencoding",
+    "status": "passed",
+    "git_revision": "23d810d63298a9f0dc9f22104b2cf2a22e619a4b",
+    "recorded_utc": "2026-11-13T15:29:05.783959+00:00",
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_views.py tests/test_h1_features.py tests/test_h1_sources.py tests/test_h1_labels.py tests/test_h1_probes.py --junitxml=artifacts/checks/h1_views_component_committed.xml",
+    "result": "107 passed,13 upstream SiLU/nested-tensor optimization warnings in10.55s",
+    "passed": 107,
+    "view_tests": 33,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "seed": 42,
+    "initial_check": {
+      "result": "33 passed,13 warnings in9.11s",
+      "log": "artifacts/checks/h1_views_component_initial.log",
+      "junit": "artifacts/checks/h1_views_component_initial.xml"
+    },
+    "committed_check": {
+      "log": "artifacts/checks/h1_views_component_committed.log",
+      "junit": "artifacts/checks/h1_views_component_committed.xml"
+    },
+    "method": "docs/h1_gps_views.md",
+    "scope": "Synthetic GPS and randomly initialized exact upstream RQVAE only; no real GPS/checkpoint loading, feature extraction, probe or formal H1 run. No new board experiment.",
+    "verification": [
+      "Exact cropped/parity indices with no endpoint repair and original selected times",
+      "FP32 collator inputs and all4codes/3lengthbits equal full upstream encode for same variable-length batch",
+      "Fixed-length held-out suffix GPS/time mutation leaves prefix P identical; full global encoder negative control changes",
+      "Even P invariant to odd-point changes; timestamps excluded from encoder",
+      "Forbidden route/decoder/full-cache path; complete tail batch; model/RNG/grad state unchanged; codebookhit restoration even on exception"
+    ],
+    "limitations": [
+      "Source/checkpoint authentication and full split view loader still needed",
+      "View-local map matching and R/R+P not implemented; no no-leakage claim for full task",
+      "Destination/next-road labels, retrieval, rhythm labels, teachers and formal runner remain",
+      "Two-city stage0/Table1 still incomplete; formal H1-H4 not started"
+    ],
+    "source_sha256": {
+      "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+      "tests/test_h1_views.py": "40c6305a8045676d9dc4c95250f5bd584a42abcc6d7e6ee8d42b833f8dc8fce5",
+      "docs/h1_gps_views.md": "a3dc0de47c9b24ca73b766acabe64e3d537b3938dd6d7d6ef465f3d73f270107",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+      "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+      "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+      "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+      "third_party/htp/dataloader_stage2.py": "85ac6ce4d4ab56a9389c5e73e6e7e7c14a6165949d793586b5cbcce981102a95"
+    }
+  },
+  "porto_sft_retry1": {
+    "status": "waiting_for_one_idle_gpu",
+    "module": "queue_porto_sft_retry1",
+    "experiment_id": "htp_porto_full_sft_1gpu_seed42_retry1",
+    "validation": {
+      "kind": "scheduler_engineering_check",
+      "status": "passed",
+      "git_revision": "7d5562928f2b97439869ca164fb851971db6054a",
+      "implementation_revision": "9f724e4e4fe4c88c2c39b052dd60edb86ebaa428",
+      "recorded_utc": "2026-11-13T15:39:49.267330+00:00",
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_porto_sft_retry1.py tests/test_launch_downstream.py tests/test_downstream_queue.py tests/test_gpu_guard.py --junitxml=artifacts/checks/porto_sft_retry1_final.xml",
+      "result": "30 passed in0.09s",
+      "real_preflight": "passed: exact failed run/launcher/log/steps SHA, unchanged6SFTsources, no old live worker/queue, no checkpoint oradapter, fullRQ/corpus/smoke ready",
+      "initial_preflight_issue": "9f724e4 refused unrelated /proc/1/cwd permission. Fixed7d55629 to inspect cwd only after matching relevant argv; inaccessible own matching work still blocks. This was read-only scheduler preflight, no new training launched.",
+      "gpu_hours": 0,
+      "scope": "One reviewed fullbudget retry, no automatic repeated retries; no experiment result",
+      "source_sha256": {
+        "src/htp_reproduction/queue_porto_sft_retry1.py": "300922405cdd1450037bab641bbbc6fff9e393935e43aca9b72e757f444d4faf",
+        "tests/test_porto_sft_retry1.py": "6b24ac7d171853ecb1b21383b77de11bb3dfd168af2afa3e4e0c260069f07eb2",
+        "configs/sft_porto_full_1gpu_seed42_retry1.json": "fbee4692024c9d53ad08acee4193491936b4f466b879dcb3ff013fb5920b2fcc",
+        "configs/generate_porto_full_1gpu_seed42_retry1.json": "67bfc89c81ee871d3cbee925172eee1f4363949be1b8172693245a6f3821de42"
+      }
+    },
+    "policy": "Wait one idle card; same fullTRAIN/2epoch/global64/seed42; frombase because no savedcheckpoint; new outputs forwholechain; preserve old failure.",
+    "state": {
+      "status": "waiting_for_one_idle_gpu",
+      "checked_unix": 1794584540.676283,
+      "target": "htp_porto_full_sft_1gpu_seed42_retry1",
+      "idle_gpus": []
+    },
+    "launch": {
+      "pid": 234321,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.queue_porto_sft_retry1"
+      ],
+      "git_revision": "f200427290bf7c5ba20ce76142bee5678a6fad7e",
+      "started_utc": "2026-11-13T15:39:49.691034+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/logs/porto_sft_retry1_queue_20261113.log",
+      "scope": "One reviewed independent retry after originalOOM; no original output overwritten; fullbudget unchanged"
+    },
+    "current_scope_status": "cancelled_by_user_scope_change"
+  },
+  "h1_view_source_component": {
+    "kind": "unit_component_and_read_only_load_check",
+    "component": "h1_full_split_gps_view_pattern_sources",
+    "status": "passed",
+    "git_revision": "ff017d61009db1e0aaa37c497e3f6649eba5f6f9",
+    "recorded_utc": "2026-11-13T15:57:45.972750+00:00",
+    "seed": 42,
+    "device": "cpu",
+    "gpu_hours": 0,
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_h1_view_sources.py tests/test_h1_views.py tests/test_h1_features.py tests/test_h1_sources.py tests/test_h1_labels.py tests/test_h1_probes.py --junitxml=artifacts/checks/h1_view_sources_committed.xml",
+    "result": "137 passed,57 upstream SiLU/nested-tensor optimization warnings in25.76s",
+    "passed": 137,
+    "new_component_tests": 30,
+    "initial_result": "56 passed,43 warnings in18.19s before the additional training-config guard",
+    "method": "docs/h1_view_source_loading.md",
+    "source_sha256": {
+      "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
+      "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+      "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+      "tests/test_h1_view_sources.py": "37daade0c5d60d6df5df9e53eed0faff47dec2a53f9d807beed565624c93ffb3",
+      "tests/test_h1_sources.py": "e024696db78464585859222aa805ce926f9e210bec7a9c8cc6f47525eeb19b86",
+      "docs/h1_view_source_loading.md": "58b73ed691ea41735f23d72b992dfea8be8eb3e9ebb9e7a9d2c4cb3ea68dc593",
+      "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+    },
+    "validation_artifact_sha256": {
+      "artifacts/checks/h1_view_sources_initial.xml": "ae7b08c7d8eed45251ffe41967ab589c4d57fc96a55ba889718b2febd301ccee",
+      "artifacts/checks/h1_view_sources_initial.log": "ea43bee40927a4b1ada21fee4f5a267e23c11dc065c8ffdd7dfa54dace9e60ec",
+      "artifacts/checks/h1_view_sources_committed.xml": "26475b95e119066b1638dfd6c72bf30c5cf7e6f44e6533f9fa90f6d75300acd3",
+      "artifacts/checks/h1_view_sources_committed.log": "a4179404037f9697de86663776e5ad6dadfd4add61ed8e628b74e0bb373097e3",
+      "artifacts/checks/h1_view_sources_real_load_preflight.json": "2c11618df24004fdf8a49380e84ae7e8b8ea4e46f4dbb4e0d4a388d9dd093f19"
+    },
+    "read_only_preflight": {
+      "kind": "read_only_source_and_model_load_preflight",
+      "git_revision": "ff017d61009db1e0aaa37c497e3f6649eba5f6f9",
+      "started_utc": "2026-11-13T15:55:47.566257+00:00",
+      "device": "cpu",
+      "gpu_hours": 0,
+      "model_forward_calls": 0,
+      "feature_extraction": false,
+      "probe_training": false,
+      "cities": {
+        "chengdu": {
+          "status": "passed",
+          "counts": {
+            "train": 516534,
+            "validation": 26058,
+            "test": 60288
+          },
+          "checkpoint_sha256": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+          "source_training_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
+          "source_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
+          "parameter_count": 13856517,
+          "state_tensors": 620,
+          "codebook_shapes": [
+            [
+              32,
+              64
+            ],
+            [
+              64,
+              64
+            ],
+            [
+              128,
+              64
+            ],
+            [
+              256,
+              64
+            ]
+          ],
+          "source_sha256": {
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/run.json": "b92018142012b8df034369569ebf2dcf7d3ad9821dcb25740cc47920ad0fd1a9",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/stage1_config.yaml": "007b032078b42eccf95a817072721a73d7e42e2f2da5a1125b753ba99854fd37",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/rqvae/rqvae.pt": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/checkpoint_check.json": "e880287cd8c94cbbcac0e5ad9bbeba0168ba992adf408a7ce08a14312c357c54",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+            "/workspace/guozuyu/htp_data/traj_data/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+            "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad"
+          },
+          "rng_unchanged": true
+        },
+        "porto": {
+          "status": "passed",
+          "counts": {
+            "train": 513770,
+            "validation": 24223,
+            "test": 59778
+          },
+          "checkpoint_sha256": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+          "source_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
+          "source_corpus_revision": "87415f7f5b778d6816873b15a83b51865d79cf14",
+          "parameter_count": 10148869,
+          "state_tensors": 620,
+          "codebook_shapes": [
+            [
+              32,
+              64
+            ],
+            [
+              64,
+              64
+            ],
+            [
+              128,
+              64
+            ],
+            [
+              256,
+              64
+            ]
+          ],
+          "source_sha256": {
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_porto_full_corpus_seed42/run.json": "a41434894b0cdae49cb47802a03ac27b32808d7cc41bb5ab4f7ecb7c6fd305f6",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/run.json": "c5e0c702e509806d0c22fa8c0e2d0ef870ffbf4810cb2209ffbe99de2eaa8455",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/stage1_config.yaml": "69f00b529ab66f7b7088f6a0c4d787a51e8da518439acb808552d67b0aa50989",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/rqvae/rqvae.pt": "c1102b41e71811d791dd62db45bccb237cb0c44fb7e7e5358fe951015ed4aa8f",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42/checkpoint_check.json": "2fa7c99967abc625f15ae2dd9ab3d6d5284436ef223d0e3b8631390db5e75a1f",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/run.json": "4f1bd7a4aa1cd2c4b17464a4da733b4245b7d406a2717ed8e956b1dabdbedf3c",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/train_index.npy": "39eae02f4f34b9cde64c90ea747685b45ad24fa59b1933eddb70791f435a430e",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/validation_index.npy": "167adfdd5bb6cb9200b314a224171c8f2a7181888908ff2663dedbf7c60a0bb1",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/porto/test_index.npy": "d7ef922e342842384617fc8696593452209b56d59260821cb0a8c1dbb7f477f4",
+            "/workspace/guozuyu/htp_data/traj_data/porto/traj.parquet": "975b521e929bc248bc5534718a6a043f56d918c546ed6fe5109eb9161bcb45e8",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+            "/workspace/guozuyu/htp_data/traj_data/porto/road_emb_128d.pt": "07fc645d4a696b7e1352fe85fd807408e9b5f4dc9ea5144ae9bdbda37e9c63d8"
+          },
+          "rng_unchanged": true
+        }
+      },
+      "status": "passed",
+      "elapsed_seconds": 3.714139411225915,
+      "scope": "Existing complete RQ/corpus/partition metadata and original model weights only; no raw GPS geometry/time read, no model forward, no formal H1 experiment."
+    },
+    "preflight_reproduction_command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen python - <<'PY'\nimport torch\nfrom htp_reproduction.h1_sources import verified_rq_source\nfrom htp_reproduction.h1_view_sources import _frozen_model\nfor city in ['chengdu','porto']:\n    source=verified_rq_source(f'artifacts/corpus/htp_{city}_full_corpus_seed42')\n    before=torch.get_rng_state().clone()\n    model=_frozen_model(source,torch.device('cpu'))\n    assert torch.equal(before,torch.get_rng_state())\n    assert not any(m.training for m in model.modules())\n    assert not any(p.requires_grad for p in model.parameters())\n    source['evidence'].recheck()\n    print(city,source['counts'],len(model.state_dict()),'loaded; zero forward calls')\n    del model,source\nPY",
+    "scope": "Synthetic8trip exact-upstream-architecture extraction only; real two-city artifacts were authenticated and loaded onCPU without GPS geometry/time reads, model forward, feature extraction, probe or experiment launch. No board item.",
+    "limitations": [
+      "No formal H1 result or complete-task leakage claim",
+      "View-local road matching, R/R+P, next-road labels, destination targets, retrieval metrics, rhythm labels and teachers remain",
+      "Full two-city SFT/generation/Table1 gate still incomplete; full single seed42 remains binding"
+    ],
+    "notion_synced_utc": "2026-11-13T15:59:58.029124+00:00"
+  },
+  "h1_source_continuation_snapshot": {
+    "checked_utc": "2026-11-13T15:59:58.029124+00:00",
+    "gpu_snapshot_columns": [
+      "index",
+      "memory_used_mib",
+      "memory_total_mib",
+      "utilization_percent"
+    ],
+    "gpu_snapshot": [
+      [
+        0,
+        19390,
+        24564,
+        23
+      ],
+      [
+        1,
+        18993,
+        24564,
+        100
+      ],
+      [
+        2,
+        16848,
+        24564,
+        100
+      ],
+      [
+        3,
+        18973,
+        24564,
+        94
+      ],
+      [
+        4,
+        19338,
+        24564,
+        81
+      ],
+      [
+        5,
+        21431,
+        24564,
+        97
+      ],
+      [
+        6,
+        22632,
+        24564,
+        77
+      ],
+      [
+        7,
+        21951,
+        24564,
+        97
+      ]
+    ],
+    "idle_gpus": [],
+    "verified_processes": {
+      "152125": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python -u -m htp_reproduction.train_stage2 --experiment-id htp_chengdu_full_sft_1gpu_seed42 --tokenizer-run artifacts/runs/chengdu/htp_chengdu_full_seed42 --corpus artifacts/corpus/htp_chengdu_full_corpus_seed42 --model /workspace/guozuyu/htp_models/Qwen3-1.7B --microbatch 2 --smoke-steps 0 --checkpoint-steps 500 --seed 42 --expected-world-size 1 ",
+      "234321": "uv run --frozen python -m htp_reproduction.queue_porto_sft_retry1 ",
+      "234324": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_porto_sft_retry1 ",
+      "4020707": "uv run --frozen python -m htp_reproduction.queue_single_sft ",
+      "4020713": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_single_sft ",
+      "4033975": "uv run --frozen python -m htp_reproduction.queue_chengdu_downstream ",
+      "4033978": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_chengdu_downstream "
+    },
+    "queues": {
+      "single_sft": {
+        "status": "launching",
+        "target": "htp_chengdu_full_sft_1gpu_seed42",
+        "gpu": 0,
+        "command": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.launch_downstream",
+          "--stage",
+          "sft",
+          "--config",
+          "configs/sft_chengdu_full_1gpu_seed42.json",
+          "--gpus",
+          "0",
+          "--attempt",
+          "initial1gpu",
+          "--port",
+          "29684"
+        ],
+        "checked_unix": 1794578986.7538414
+      },
+      "chengdu_downstream": {
+        "status": "waiting_for_full_sft",
+        "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+        "observed_run_status": "running",
+        "checked_unix": 1794585582.649305
+      },
+      "porto_sft_retry1": {
+        "status": "waiting_for_one_idle_gpu",
+        "checked_unix": 1794585595.6372287,
+        "target": "htp_porto_full_sft_1gpu_seed42_retry1",
+        "idle_gpus": []
+      }
+    },
+    "chengdu": {
+      "status": "running",
+      "global_step": 420,
+      "max_steps": 16142,
+      "worker_pid": 152125,
+      "training_source_sha_verified": [
+        "uv.lock",
+        "src/htp_reproduction/train_stage2.py",
+        "src/htp_reproduction/runtime.py",
+        "src/htp_reproduction/memory_check.py",
+        "third_party/htp/stage2_main.py",
+        "third_party/htp/config/ds_config.json"
+      ]
+    },
+    "note": "137 H1 CPU component checks and real two-city source/model loading preflight synced; zero real H1 forward/extraction. No resource/stage event or new board experiment."
+  },
+  "scope_change_utc": "2026-11-13T16:16:53.015923+00:00",
+  "scope_change_request": "先不用复现了，实验太慢了，直接实现文档中阶段二、三、四的实验；按照表格实验名新建实验结果看板",
+  "reproduction_queues_disabled": true,
+  "chengdu_stop_pending": null,
+  "new_results_board": {
+    "url": "https://app.notion.com/p/8d739fde69a041eca9f50761c1646b5a",
+    "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
+    "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
+    "group_count": 18,
+    "run_count": 1,
+    "pages": [
+      {
+        "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
+        "url": "https://app.notion.com/p/417c24a261be811aae38f4381fc798bd?pvs=204",
+        "name": "E3-a",
+        "experiment_id": "plan_s2_e3a_20261114",
+        "stage": "阶段二｜最小版本"
+      },
+      {
+        "id": "417c24a2-61be-81ed-b29a-f46971358e5a",
+        "url": "https://app.notion.com/p/417c24a261be81edb29af46971358e5a?pvs=204",
+        "name": "E3-b",
+        "experiment_id": "plan_s2_e3b_20261114",
+        "stage": "阶段二｜最小版本"
+      },
+      {
+        "id": "417c24a2-61be-81c1-bd98-dd75c488d311",
+        "url": "https://app.notion.com/p/417c24a261be81c1bd98dd75c488d311?pvs=204",
+        "name": "E3-c",
+        "experiment_id": "plan_s2_e3c_20261114",
+        "stage": "阶段二｜最小版本"
+      },
+      {
+        "id": "417c24a2-61be-81e9-b1ca-f54481cf0df4",
+        "url": "https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4?pvs=204",
+        "name": "E5 切分",
+        "experiment_id": "plan_s3_e5_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-817e-98be-da09bab7de39",
+        "url": "https://app.notion.com/p/417c24a261be817e98beda09bab7de39?pvs=204",
+        "name": "E3′ 残差韵律",
+        "experiment_id": "plan_s3_residual_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-81fa-ba3e-f2bda075e8e7",
+        "url": "https://app.notion.com/p/417c24a261be81faba3ef2bda075e8e7?pvs=204",
+        "name": "E-quant",
+        "experiment_id": "plan_s3_quant_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-8123-aed8-ff7c1ed90582",
+        "url": "https://app.notion.com/p/417c24a261be8123aed8ff7c1ed90582?pvs=204",
+        "name": "E4 意义",
+        "experiment_id": "plan_s3_meaning_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-81b0-8575-fc34220fe47d",
+        "url": "https://app.notion.com/p/417c24a261be81b08575fc34220fe47d?pvs=204",
+        "name": "E-style",
+        "experiment_id": "plan_s3_style_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-8171-ac9b-ef8565f6c170",
+        "url": "https://app.notion.com/p/417c24a261be8171ac9bef8565f6c170?pvs=204",
+        "name": "E-detail",
+        "experiment_id": "plan_s3_detail_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-81f6-b628-d06421be5acf",
+        "url": "https://app.notion.com/p/417c24a261be81f6b628d06421be5acf?pvs=204",
+        "name": "E2 内容",
+        "experiment_id": "plan_s3_content_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-811c-9519-c787a513fa38",
+        "url": "https://app.notion.com/p/417c24a261be811c9519c787a513fa38?pvs=204",
+        "name": "E-POI",
+        "experiment_id": "plan_s3_poi_20261114",
+        "stage": "阶段三｜逐个加模块"
+      },
+      {
+        "id": "417c24a2-61be-8177-95db-ed5315187327",
+        "url": "https://app.notion.com/p/417c24a261be817795dbed5315187327?pvs=204",
+        "name": "G-only",
+        "experiment_id": "plan_s4_g_20261114",
+        "stage": "阶段四｜统一多任务"
+      },
+      {
+        "id": "417c24a2-61be-8142-a21a-e1209f3aed1f",
+        "url": "https://app.notion.com/p/417c24a261be8142a21ae1209f3aed1f?pvs=204",
+        "name": "U-only",
+        "experiment_id": "plan_s4_u_20261114",
+        "stage": "阶段四｜统一多任务"
+      },
+      {
+        "id": "417c24a2-61be-81be-b32a-d16157c59fe7",
+        "url": "https://app.notion.com/p/417c24a261be81beb32ad16157c59fe7?pvs=204",
+        "name": "Joint",
+        "experiment_id": "plan_s4_joint_20261114",
+        "stage": "阶段四｜统一多任务"
+      },
+      {
+        "id": "417c24a2-61be-8104-bad6-e158d3cf1663",
+        "url": "https://app.notion.com/p/417c24a261be8104bad6e158d3cf1663?pvs=204",
+        "name": "输入连续、输出离散",
+        "experiment_id": "plan_s4_continuous_20261114",
+        "stage": "阶段四｜统一多任务"
+      },
+      {
+        "id": "417c24a2-61be-81a0-9c68-e76e3790a10b",
+        "url": "https://app.notion.com/p/417c24a261be81a09c68e76e3790a10b?pvs=204",
+        "name": "随机初始化 vs 预训练",
+        "experiment_id": "plan_s4_pretrain_20261114",
+        "stage": "阶段四｜统一多任务"
+      },
+      {
+        "id": "417c24a2-61be-8190-8eb7-de330043cc20",
+        "url": "https://app.notion.com/p/417c24a261be81908eb7de330043cc20?pvs=204",
+        "name": "新token初始化",
+        "experiment_id": "plan_s4_tokeninit_20261114",
+        "stage": "阶段四｜统一多任务"
+      },
+      {
+        "id": "417c24a2-61be-8100-ab7e-d753c1b6301d",
+        "url": "https://app.notion.com/p/417c24a261be8100ab7ed753c1b6301d?pvs=204",
+        "name": "条件文本打乱",
+        "experiment_id": "plan_s4_shuffle_20261114",
+        "stage": "阶段四｜统一多任务"
+      }
+    ],
+    "views": {
+      "table": "d0bab128-bd51-48f0-9bac-f8ce263f1120",
+      "stage": "417c24a2-61be-816d-beb1-000ceb300b3f",
+      "status": "417c24a2-61be-8124-92ef-000cd2d888d2",
+      "results": "417c24a2-61be-819e-a963-000c70a69df6"
+    },
+    "formal_run_count": 0,
+    "engineering_run_count": 1
+  },
+  "chengdu_stop_audit": {
+    "status": "stopped_after_checkpoint",
+    "reason": "User explicitly stopped continuing HTP reproduction and requested direct stages2/3/4",
+    "requested_utc": "2026-11-13T16:21:52.030066+00:00",
+    "signal": "SIGINT",
+    "torchrun_pid": 152096,
+    "worker_pid": 152125,
+    "checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runtime/htp_chengdu_full_sft_1gpu_seed42/work/logs/chengdu/htp_chengdu_full_seed42/stage2_oov_ckpt_5e-4/checkpoint-500",
+    "checkpoint_step": 500,
+    "checkpoint_files": 18,
+    "adapter_tensors": 396,
+    "checkpoint_file_sha256": {
+      "adapter_model.safetensors": "cc51274716050c924c2e150606b91db10b7c5997e005bf39b7c66115125aec38",
+      "rng_state.pth": "8463c105c5c8c4df96c920871db6f373e6f2ea36dc03ea3d018732fc51edce6f",
+      "tokenizer_config.json": "4b86891bf35e97e6f1027d787ab0fc1d2f0c2c44aed43557741175a251c392a4",
+      "trainer_state.json": "ac9bb5ddbacc7bc2d21c46338064282bafe17bed780dd4451e049dec0a2bcfc4",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "adapter_config.json": "fe2c919b764ebe8591ec4ffc766b3bcb37274f5814d63c7bb87327ca2ab5ca26",
+      "training_args.bin": "e9c3a73e68350c3cc8f9dc32caca72712e22935225ebe3d7ad57620ffdd5a032",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "added_tokens.json": "2d490f08414beba21d29ea040df751e40d0b97bc9215be76689b1bd83e5fead2",
+      "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "zero_to_fp32.py": "e8a2553b434ac043ec63b022db1e768277acf8d4e70f10a2842db6d238977135",
+      "tokenizer.json": "6316bee0535e0ef322dc349510b94b4eea5883037e18956a930bf8f3ae4f9963",
+      "scheduler.pt": "b4e56e6077225ce9253b70ea1d55bf266c57576f68c2a801ad06bab115c483ae",
+      "README.md": "07c7da319359213ed7d51a7354250e0950158cc33106e141d2c894d0b5a06c15",
+      "latest": "87259daf3b26bb9bbc1c08fe6c7b6ff903d983c3ecde1e2e586fd3d3481fb409",
+      "special_tokens_map.json": "8d900cdc6cedf2c78d4b180125270946ff9746431dfc7b4f606628b3e79b597a",
+      "global_step500/mp_rank_00_model_states.pt": "41c884a1a9facf851823cf05d0adc8869fcf39effd6ff94ee8da99294a21469f",
+      "global_step500/bf16_zero_pp_rank_0_mp_rank_00_optim_states.pt": "0f7eeb7520a593c13bfbe60903381b952a3d4a8fdc6e5c9b643f7da10149c4f1"
+    },
+    "resume_execution_tested": false,
+    "still_live_pids": [],
+    "observed_utc": "2026-11-13T16:22:02.173283+00:00"
+  },
+  "scope_change_report": "reports/scope_change_stage234_20261114.json",
+  "fmm_preparation": {
+    "status": "build_completed_not_matching_tested",
+    "source_commit": "19ef34e1f57ff2f2484231aa0d01dfffea986ec1",
+    "deployment_git": "88979b47bbb4419f2ff664cc90eacd16e224d186",
+    "image_id": "sha256:9a34272bdf240d33c625350a3e2196f5b63bbbcecf4986fe50db17c9c2fe3c29",
+    "image": "htp-fmm:19ef34e1-cpu-v1",
+    "artifact_directory": "artifacts/tools/fmm_19ef34e1_build1",
+    "binary_hashes": "1307ebef0814a61c6c6cddb09f6265039ffa865af19644e85201788c073b4c9c  /opt/fmm-install/bin/fmm\n9a2097c0ad6fa6d159ea4b8376b6ea846e0d20d697f349cea1c6e639496344aa  /opt/fmm-install/bin/h3mm\n717e1e4a2b46a797af60ce922dc0a41a62ddd5910185ece85fd7020e724b98ef  /opt/fmm-install/bin/stmatch\n3d2f44520483e2daa2ce10849d331791fa5c142a746a8eade52e20508016c107  /opt/fmm-install/bin/ubodt_gen\n68980a83d17122c05de266013673daf27c77ec5eacb79f6c986611bcf789a3d5  /opt/fmm-install/lib/libFMMLIB.so\n",
+    "dependency_versions_sha256": "4700013c644b2fc03e0e5e586fed5bbdc67011c00027630a5dde2d2c6ca73e54",
+    "algorithm_modified": false,
+    "gpu_used": false,
+    "network_readiness": "Direct DockerHub DNS failed; public base manifest/layers verified locally and copied as archive; Docker build completed using isolated packages. Host uv unchanged."
+  },
+  "stage2_causal_block_component": {
+    "status": "passed",
+    "git_revision": "9176d233d1776f22e94d50255ea28be7c65d996c",
+    "method": "docs/stage2_causal_blocks.md",
+    "formal_experiment": false,
+    "remaining": [
+      "Full-data road-occurrence alignment and token-count audit; no implicit trip exclusions",
+      "Prefix GPS-view map matching and labels; no full matched route slicing",
+      "Interleaved grammar, duration-to-count/time generation and GPS inverse projection",
+      "Freeze paired training/average-token budgets; full-data seed42 E3 runs and H2 evaluation"
+    ],
+    "report": "reports/stage2_causal_blocks_component_check.json",
+    "tests_passed": 104,
+    "real_checkpoint_check_passed": [
+      "chengdu",
+      "porto"
+    ],
+    "new_parameters": 0,
+    "notion_status": "E3-b/E3-c 实现中；结论未检验；18 groups/0 actual runs; method and evidence synced"
+  },
+  "stage2_native_and_codec": {
+    "report": "reports/stage2_native_and_codec.json",
+    "full_native_rows": 1200651,
+    "points_verified": 60349011,
+    "dataset_check": "passed",
+    "gpu_engineering": {
+      "experiment_id": "stage2_chengdu_e3c_gpu_engineering_seed42_attempt1",
+      "status": "completed",
+      "git_revision": "d63ba00b37fe06996a35935fa17ffd59b68a37d6",
+      "optimizer_steps": 2,
+      "peak_allocated_mib": 1894.3564453125,
+      "gpu_hours": 0.0014410752415036161,
+      "reload_exact": true,
+      "output": "artifacts/checks/stage2_chengdu_e3c_gpu_engineering_seed42_attempt1"
+    },
+    "notion_run": "https://app.notion.com/p/417c24a261be81799ab1f13b1401b2e2",
+    "formal_H2_result": false
+  }
+}

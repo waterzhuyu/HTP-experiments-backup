@@ -47,7 +47,7 @@
       "acceptance": "作为格式/边界消融；共同预算下报告相对E3-a变化",
       "dependencies": "阶段二共同分区、预算、road边界和因果mask实现",
       "variants": "固定8点+路段边界",
-      "status": "implementation_in_progress_no_formal_run",
+      "status": "tokenizer_training_queued_other_interfaces_in_progress",
       "notion": {
         "id": "417c24a2-61be-81ed-b29a-f46971358e5a",
         "url": "https://app.notion.com/p/417c24a261be81edb29af46971358e5a?pvs=204",
@@ -62,7 +62,13 @@
         "formal_experiment": false,
         "full_native_rows_verified": 1200651,
         "codec": "implemented_synthetic_gps_tests_passed",
-        "token_budget": "not_matched_yet"
+        "token_budget": "not_matched_yet",
+        "training_code_git": "a9d0227",
+        "vectorization_fix_git": "f1467a5",
+        "training_method": "docs/stage2_full_tokenizer_training.md",
+        "formal_hypothesis_result": false,
+        "vector_profile_report": "reports/stage2_chengdu_vector_profile_seed42_attempt2.md",
+        "queue": "artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime/state.json"
       }
     },
     {
@@ -76,7 +82,7 @@
       "acceptance": "同token或推理预算下生成平均下降≤5%；裁GPS重编码的目的地任务不低于E3-a",
       "dependencies": "与E3-a/b成对实现；时长桶边界和同预算口径开跑前冻结",
       "variants": "按路段+秒级时长",
-      "status": "implementation_in_progress_no_formal_run",
+      "status": "full_tokenizer_training_running",
       "notion": {
         "id": "417c24a2-61be-81c1-bd98-dd75c488d311",
         "url": "https://app.notion.com/p/417c24a261be81c1bd98dd75c488d311?pvs=204",
@@ -91,8 +97,15 @@
         "formal_experiment": false,
         "full_native_rows_verified": 1200651,
         "codec": "implemented_synthetic_gps_tests_passed",
-        "token_budget": "not_matched_yet"
-      }
+        "token_budget": "not_matched_yet",
+        "training_code_git": "a9d0227",
+        "vectorization_fix_git": "f1467a5",
+        "training_method": "docs/stage2_full_tokenizer_training.md",
+        "formal_hypothesis_result": false,
+        "vector_profile_report": "reports/stage2_chengdu_vector_profile_seed42_attempt2.md",
+        "queue": "artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime/state.json"
+      },
+      "active_run": "stage2_chengdu_e3c_full_tokenizer_seed42_attempt1"
     },
     {
       "order": 4,
@@ -394,5 +407,6 @@
         "stage": "阶段四｜统一多任务"
       }
     }
-  ]
+  ],
+  "tokenizer_training_protocol": "docs/stage2_full_tokenizer_training.md"
 }
