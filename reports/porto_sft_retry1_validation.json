@@ -1,0 +1,19 @@
+{
+  "kind": "scheduler_engineering_check",
+  "status": "passed",
+  "git_revision": "7d5562928f2b97439869ca164fb851971db6054a",
+  "implementation_revision": "9f724e4e4fe4c88c2c39b052dd60edb86ebaa428",
+  "recorded_utc": "2026-11-13T15:39:49.267330+00:00",
+  "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 uv run --frozen pytest -q tests/test_porto_sft_retry1.py tests/test_launch_downstream.py tests/test_downstream_queue.py tests/test_gpu_guard.py --junitxml=artifacts/checks/porto_sft_retry1_final.xml",
+  "result": "30 passed in0.09s",
+  "real_preflight": "passed: exact failed run/launcher/log/steps SHA, unchanged6SFTsources, no old live worker/queue, no checkpoint oradapter, fullRQ/corpus/smoke ready",
+  "initial_preflight_issue": "9f724e4 refused unrelated /proc/1/cwd permission. Fixed7d55629 to inspect cwd only after matching relevant argv; inaccessible own matching work still blocks. This was read-only scheduler preflight, no new training launched.",
+  "gpu_hours": 0,
+  "scope": "One reviewed fullbudget retry, no automatic repeated retries; no experiment result",
+  "source_sha256": {
+    "src/htp_reproduction/queue_porto_sft_retry1.py": "300922405cdd1450037bab641bbbc6fff9e393935e43aca9b72e757f444d4faf",
+    "tests/test_porto_sft_retry1.py": "6b24ac7d171853ecb1b21383b77de11bb3dfd168af2afa3e4e0c260069f07eb2",
+    "configs/sft_porto_full_1gpu_seed42_retry1.json": "fbee4692024c9d53ad08acee4193491936b4f466b879dcb3ff013fb5920b2fcc",
+    "configs/generate_porto_full_1gpu_seed42_retry1.json": "67bfc89c81ee871d3cbee925172eee1f4363949be1b8172693245a6f3821de42"
+  }
+}

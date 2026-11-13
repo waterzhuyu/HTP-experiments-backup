@@ -26,3 +26,8 @@
 | 评估对齐与指标 | 全TEST/八指标及coverage/Table1 | 相同，失败不作质量结论 | 新输出独立归档 |
 
 完整具体SFT与下游方法仍为 `docs/downstream_method.md`，模型和训练源文件不修改。本次修改仅独立调度模块和新配置；正式重试结果须以未来真实run为准。
+
+
+## 调度验证
+
+最终代码7d55629；30项CPU调度/配置/逐GPU锁检查通过（0.09秒），原失败证据和来源的真实只读preflight通过。最初9f724e4在检查无关系统PID1的cwd时权限拒绝，未启动训练；修复为先匹配相关argv，相关本用户进程不可核实时仍拒绝。记录reports/porto_sft_retry1_validation.json。
