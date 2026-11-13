@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import shlex
+import sys
 import time
 import traceback
 
@@ -40,13 +42,24 @@ def run(args):
         world_size=world,smoke_steps=args.smoke_steps,microbatch=args.microbatch,
         effective_batch=args.microbatch*(16//args.microbatch)*world,
         checkpoint_steps=args.checkpoint_steps,cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
+        command=shlex.join(['uv','run','--frozen','python','-m',__spec__.name,*sys.argv[1:]]),
         started_utc=datetime.now(timezone.utc).isoformat(),output=str(out))
     if rank==0:
         if ready.exists():raise FileExistsError('This launch attempt was already prepared')
         out.mkdir(parents=True,exist_ok=bool(args.resume))
+        record['source_sha256']={str(p.relative_to(ROOT)):sha256(p) for p in
+            [ROOT/'uv.lock',ROOT/'src/htp_reproduction/train_stage2.py',ROOT/'src/htp_reproduction/runtime.py',
+             UPSTREAM/'stage2_main.py',UPSTREAM/'config/ds_config.json']}
+        record['base_model_files_sha256']={p.name:sha256(p) for p in Path(args.model).iterdir()
+            if p.is_file() and p.suffix in ['.json','.safetensors','.model']}
+        record['corpus_parquet_sha256']={split:sha256(corpus/f'llm_{split}_traj.parquet')
+                                        for split in ['train','validation','test']}
+        for split,value in record['corpus_parquet_sha256'].items():
+            if value!=cr['splits'][split]['parquet_sha256']:raise ValueError('Corpus artifact changed: '+split)
         if args.resume:
             old=json.loads((out/'run.json').read_text())
-            for key in ['seed','tokenizer_run','corpus','base_model','world_size','smoke_steps','microbatch']:
+            for key in ['seed','tokenizer_run','corpus','base_model','world_size','smoke_steps','microbatch',
+                        'source_sha256','base_model_files_sha256','corpus_parquet_sha256']:
                 if old[key]!=record[key]:raise ValueError('Resume control changed: '+key)
             record['git_revision']=old['git_revision']
             record['resume_history']=old.get('resume_history',[])+[dict(revision=rev,checkpoint=args.resume)]
@@ -54,8 +67,6 @@ def run(args):
         else:
             resolved=prepare_runtime(runtime,source,corpus,args.microbatch,args.smoke_steps,args.checkpoint_steps)
         record['runtime']=resolved
-        record['base_model_files_sha256']={p.name:sha256(p) for p in Path(args.model).iterdir()
-            if p.is_file() and p.suffix in ['.json','.safetensors','.model']}
         record['upstream_sft_sha256']=sha256(UPSTREAM/'stage2_main.py')
         dump_json(out/'run.json',record)
         dump_json(ready,dict(git_revision=rev))
@@ -124,6 +135,7 @@ def run(args):
         if rank==0:
             record['adapter']=str(adapter)
             record['adapter_sha256']=sha256(adapter/'adapter_model.safetensors')
+            record['adapter_files_sha256']={p.name:sha256(p) for p in adapter.iterdir() if p.is_file()}
         record['status']='completed'
     except BaseException:
         record['status']='failed';record['error']=traceback.format_exc();raise

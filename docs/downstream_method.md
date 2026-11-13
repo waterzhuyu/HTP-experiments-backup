@@ -1,0 +1,50 @@
+# 官方 SFT、合并、生成、GPS 解码与评测
+
+这是共享方法说明；每个 run 只执行其 `kind` 对应步骤。`official_full_sft` 训练语言模型，`official_adapter_merge` 只合并已训练权重，`official_generation` 只生成文本/token，`official_gps_decode` 只解码已有预测，`official_full_evaluation` 只计算指标。失败/preflight run 不算该步骤完成；`smoke_steps>0` 或 `limit>0` 仅工程检查。下列尚未执行的步骤不能从文档存在推断已完成。所有正式实验先固定单种子42，用户已明确不做多种子。
+
+## 输入、学习目标与初始化
+
+样本为整条 native trip，无新视图、窗口、插值或采样对齐。TRAIN/VAL/TEST 沿用 `protocol.md` 的冻结行号分区；语料源与RQ checkpoint SHA一一对应。正式SFT只用完整TRAIN，2epoch；VAL不用于梯度，TEST不用于选超参。输入是官方desc：给定道路ID/名称、出发时间、真实持续时间、路线长度、城市固定采样间隔；道路不是生成目标。答案包含8种长度bit类别与四层完整RQ tuple，非第一层code。RQ为64维、32/64/128/256梯度码本，encoder三次stride2且有全局注意力；此处RQ全冻结。
+
+SFT直接调用未改的 `stage2_main.main` 与其formatter/collator。右padding，tokenize不截断；从第一个 `<think>\n\n</think>\n\n` 模板结束前的所有labels置-100，padding置-100，其余答案和结尾im_end参与标准shifted causal-token cross entropy。即 `L=-sum_valid log p(y_t|context,y_<t)/N_valid`，权重1，无RQ重构、VQ、语义、一致性或物理loss。保留当前锁定Transformers Trainer实际分布式归一化，完整resolved TrainingArguments存run.json。原始SFT/生成system message文字不同，分别沿用原函数，不擅自统一。
+
+Qwen3-1.7B从本机官方结构资产加载BF16；来源HF commit未知，逐文件SHA固定。旧基座冻结，LoRA r16/alpha32/dropout0.05训练q/k/v/o/gate/up/down七类投影；新增特殊词用PEFT trainable_token_indices训练embed_tokens对应行，模型保持输入/输出weight tying。token顺序为4个边界、8个长度、a32/b64/c128/d256、全部道路词；具体词表按city配置。调用原始resize_token_embeddings，当前Transformers默认mean-resizing；不能称为全部新行独立随机初始化（基座embedding含预留padding行）。小结构测试证明新词行更新、旧行固定、共享输出和adapter重载/merge成立，真实1.7B GPU行为须另行实测。
+
+默认每卡16、4卡、accum1、有效batch64，2epoch；AdamW lr5e-4/wd1e-4，linear、warmup0.05、clip1；BF16、非reentrant gradient checkpoint、ZeRO2 CPU optimizer offload。默认按epoch保存、无early stopping、无VAL自动选checkpoint；最终adapter用于生成。若显存迫使microbatch改为16的约数，明确记录accum=16/microbatch并先验证实际归一化；不能把这样的硬件适配称作原配置完全相同。smoke使用显式max_steps与独立输出，不覆盖正式训练。模型、adapter、语料、源文件和uv.lock SHA固定；恢复须新attempt ID且控制字段一致。四卡launcher启动前要求每卡显存≤100MiB且util≤1%，不终止现存进程；各attempt保存精确argv/env/退出码。这个瞬时检查不等于集群调度器的独占预留。
+
+## 合并与预测
+
+合并按原始base+特殊词扩容+PeftModel加载+merge_and_unload，CPU BF16，所有模块eval。adapter所有文件与base所有已审计文件SHA校验。合并前后用不含真实轨迹的固定合成token串检查实际模型logits差异，并报告BF16舍入偏差；保存后重载logits要求rtol=atol=1e-5、共享权重保持。合并不训练、不选择TEST输出。
+
+生成直接使用原始TestDataset/TestCollator，左padding、不截断。每rank16、4rank、seed42；BF16 model，官方max_new_tokens256、temperature0.7，继承base generation_config的do_sample=true/top_k20/top_p0.95及EOS/pad设置。不加grammar constraint、强制闭合或失败重采样。完整TEST的每个唯一trip必须被尝试；Accelerate默认even_batches可能重复尾部trip，按官方rank gather顺序取第一个有效输出，并报告重复/无效slot、有效唯一覆盖率、截断、缺失t_end和意外道路变动。
+
+解析首先调用官方extract_response；额外检查四列code范围、三个二进制长度bit、有效道路范围和位置编码长度上限，防止非法输出进入decoder。不是修复无效文本。官方parser可能接受没有t_end但已有完整p块的输出，仍保留并单独计数；模型若续写road词会被官方parser并入route，此行为不暗中纠正，报告route-change数。每batch原始文本、预测token ID、解析结果、CPU/CUDA RNG原子保存到远端；恢复跳过已完成batch并恢复采样RNG。CPU原子保存/RNG恢复已测，不等于四rank中断恢复实测通过。重启必须同模型/语料/种子/world/batch/源代码SHA。
+
+## GPS 与时间语义
+
+解码仅接收生成tuple、生成长度bits、给定或实际解析出的道路序列；不接收TEST真实GPS、点数或时间。原dataset要求但不用的real_opath以空数组替代。模型用FP32、eval/no_grad，所有参数冻结；推理batch512（原脚本2048），数值顺序差异如实记录。由tuple数M依次遍历反序三个bit，`N=2*N-bit`，恢复预测点数；不强行变成真实点数。
+
+重构直接执行未改vendor中经检查的纯GPS代码块：percent预测反归一化后cumsum，再abs，clip到[0,0.9999999]；不是对每步abs后累加。拼接给定道路LineString，在经纬度平面按归一化路线进度Shapely插值，再加反归一化dx/dy度偏移。按道路累计几何长度searchsorted分配每个点的road ID，未重新做FMM。没有将真实GPS插入结果、将预测时间拉伸到真实时长或事后路线吸附。
+
+官方八指标不要求时间锚点，按整个真实/生成分布比较。补充物理统计中的生成时间固定为index×城市给定cadence（Chengdu10秒、Porto15秒），真实速度用原始timestamp差；不将给定真实duration用于重定时。停止定义速度≤0.5m/s、每trip最长连续停止秒数；固定bins、点数JS、>60m/s比例、出界率保存JSON。它们是额外诊断，不替代官方指标或用于调整TEST超参。
+
+## 指标与通过规则
+
+沿用未改 `stage4_evaluation.py` 全部八函数：T-Dist/S-Dist/Radius/PR-Dist为JSD（base2），G-Den/R-Den cosine，G-Pat/R-Pat原top100实现。仅GENERATED GPS先round6，REAL不round；source geodistance单位km，原JSD继续用km（epsilon与bins依赖该单位），额外PR-W才×1000成米。原Radius是相对均值中心的平均距离，非论文文字的RMS；原pattern recall为I/(2k-I)，precision=I/k，两者调和得到2I/(3k-I)，非通常top-k F1。原grid/road density折叠连续重复；grid过滤出界点。保留这些公开代码行为并明确差异。
+
+完整请求的REAL TEST与有效GEN子集计算官方指标，同时报告分母/漏失数，禁止悄悄只保留相同ID的REAL。Notion四项Table1数值gate各自绝对相对差≤10%；另要求完整TEST唯一ID全部有效解码才声明full-table equivalence。numeric_match与full_test_coverage分开；subset/smoke永不通过全量gate。未匹配先诊断版本/种子差异，再按Notion公开实际基线；不利用TEST反复调参。合并/生成/解码步骤无训练loss，未到评估的run明确“尚未计算最终指标”。
+
+| 方法组成 | 官方HTP完整下游 | 本次封装（以run kind限定执行范围） | 是否变化 |
+|---|---|---|---|
+| 样本物理单元 | 整native trip | 相同；limit仅工程子集 | 正式无变化 |
+| 视图构造与覆盖范围 | 无多视图，整trip | 相同 | 否 |
+| 输入特征与单位 | route、时间/持续秒、长度、city cadence、RQ文本 | 相同 | 否 |
+| encoder/downsampling | 冻结RQ三次stride2 | 相同checkpoint，仅语料提取时编码 | 否 |
+| token时间/空间支持 | 全局感受野，约8点/tuple | 相同完整tuple与长度bits | 否 |
+| quantizer/codebook | 四层32/64/128/256 | 冻结不更新 | 否 |
+| decoder与输出时间锚点 | 生成长度+原GPS解码；原八指标无时轴 | 同代码；去除未用real_opath；补充固定cadence统计 | 增审计/诊断 |
+| 初始化与冻结模块 | Qwen3基座冻结、LoRA+新token行可训 | 原调用；base/adapter SHA与共享权重验证 | 环境明确锁定 |
+| reconstruction/VQ loss | SFT仅答案CE；其他步骤无优化 | 相同，无RQ再训练 | 否 |
+| 新增loss与权重 | 无 | 无 | 否 |
+| 训练数据与超参数 | 官方TRAIN、2epoch、16×4 | 留出验证后完整TRAIN；默认相同；smoke单列 | 分区/环境差异已登记 |
+| 评估对齐与指标 | 原八分布指标，重复去重 | 保留原函数，增加无效/覆盖率/原始预测/物理诊断 | 增审计，不替换原指标 |
