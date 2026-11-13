@@ -37,7 +37,7 @@ def bundle(tmp_path,monkeypatch):
     (rq/'stage1_config.yaml').write_text(yaml.safe_dump(cfg))
     training=dict(status='completed',city='chengdu',seed=42,completed_epochs=100,smoke_steps=0,
         world_size=4,effective_batch=2048,training_dataset_rows=4,optimizer_steps=100,
-        git_revision='synthetic-rq',checkpoint_sha256=digest,
+        git_revision='synthetic-rq',checkpoint_sha256=digest,resolved_config=cfg,
         source_sha256={str(data/f'{s}_index.npy'):sha256(data/f'{s}_index.npy') for s in indices})
     dump_json(rq/'run.json',training)
     dump_json(rq/'checkpoint_check.json',dict(status='passed',checkpoint_sha256=digest))

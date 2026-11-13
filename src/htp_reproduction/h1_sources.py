@@ -70,16 +70,13 @@ def split_ids(raw,indices,counts):
     return {s:np.sort(ids[indices[s]]) for s in SPLITS}
 
 
-def load_full_trip_features(corpus_path,split,*,task,view='full_native'):
-    """Pool authenticated artifacts for one complete split on CPU.
+def verified_rq_source(corpus_path):
+    """Authenticate the complete RQ/corpus/frozen-partition chain.
 
-    Returns arrays plus exact source hashes. No artifact is written and no
-    model is trained. TEST can share users/roads with TRAIN by official design;
-    this does not certify causal prefix features or held-out-user generalization.
+    Read trip/user metadata only, never cached codes, full routes or GPS views.
+    Callers must recheck evidence after consuming all inputs and before returning
+    any feature result. This source check is not the two-city stage0 gate.
     """
-    if split not in SPLITS:raise ValueError('Unknown split')
-    if task not in FULL_TRIP_TASKS or view!='full_native':
-        raise ValueError('Full caches cannot serve prefix, retrieval or TTE tasks')
     evidence=Evidence();corpus=workspace_path(corpus_path);cr=evidence.record(corpus/'run.json')
     city=cr.get('city')
     if (cr.get('status')!='completed' or cr.get('kind')!='official_frozen_corpus'
@@ -91,7 +88,8 @@ def load_full_trip_features(corpus_path,split,*,task,view='full_native'):
     rq=workspace_path(cr['source_run']);training=evidence.record(rq/'run.json')
     config_path=rq/'stage1_config.yaml';evidence.check(config_path)
     cfg=yaml.safe_load(config_path.read_text())
-    if cfg!=cr['config'] or cfg['city']!=city:raise ValueError('RQ/corpus configuration differs')
+    if cfg!=cr['config'] or cfg!=training.get('resolved_config') or cfg['city']!=city:
+        raise ValueError('RQ/training/corpus configuration differs')
     if (training.get('status')!='completed' or training.get('city')!=city or training.get('seed')!=42
         or training.get('completed_epochs')!=100 or training.get('smoke_steps')!=0
         or training.get('world_size')!=4 or training.get('effective_batch')!=2048
@@ -116,8 +114,31 @@ def load_full_trip_features(corpus_path,split,*,task,view='full_native'):
             raise ValueError('RQ training index differs from current partition')
         indices[s]=np.load(path,allow_pickle=False)
     raw_path=data/'traj.parquet';evidence.check(raw_path,prepared['source_sha256']['traj.parquet'])
-    raw=pd.read_parquet(raw_path,columns=['traj_id','user_id','cpath'])
-    ids=split_ids(raw,indices,counts);expected=ids[split]
+    raw=pd.read_parquet(raw_path,columns=['traj_id','user_id'])
+    ids=split_ids(raw,indices,counts)
+    return dict(evidence=evidence,corpus=corpus,cr=cr,city=city,counts=counts,rq=rq,
+        training=training,cfg=cfg,checkpoint=checkpoint,data=data,prepared=prepared,
+        indices=indices,raw_path=raw_path,raw=raw,ids=ids)
+
+
+def load_full_trip_features(corpus_path,split,*,task,view='full_native'):
+    """Pool authenticated artifacts for one complete split on CPU.
+
+    Returns arrays plus exact source hashes. No artifact is written and no
+    model is trained. TEST can share users/roads with TRAIN by official design;
+    this does not certify causal prefix features or held-out-user generalization.
+    """
+    if split not in SPLITS:raise ValueError('Unknown split')
+    if task not in FULL_TRIP_TASKS or view!='full_native':
+        raise ValueError('Full caches cannot serve prefix, retrieval or TTE tasks')
+    source=verified_rq_source(corpus_path)
+    evidence=source['evidence'];corpus=source['corpus'];cr=source['cr'];city=source['city']
+    rq=source['rq'];training=source['training'];checkpoint=source['checkpoint']
+    data=source['data'];prepared=source['prepared'];indices=source['indices']
+    raw=pd.read_parquet(source['raw_path'],columns=['traj_id','user_id','cpath'])
+    if not raw[['traj_id','user_id']].equals(source['raw']):
+        raise ValueError('Raw identity changed while reading native routes')
+    expected=source['ids'][split]
     road_path=data/'road_emb_128d.pt';evidence.check(road_path,prepared['source_sha256']['road_emb_128d.pt'])
     roads=torch.load(road_path,weights_only=True,map_location='cpu')
     if not isinstance(roads,torch.Tensor) or not roads.is_floating_point():
