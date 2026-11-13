@@ -21,6 +21,7 @@ def main(args):
     if run['status']=='failed':text+='工程失败，不作研究结论；首次失败与后续修复均保留。\n\n'
     elif run.get('kind')=='official_frozen_corpus':text+='冻结官方token与文本转换；无LLM训练、预测或GPS生成。\n\n'
     elif run.get('kind')=='official_oracle_codec_smoke':text+='4条真实数据oracle重构工程检查；无LLM生成，不作HTP数值或假设成立结论。\n\n'
+    elif run.get('kind')=='official_training_context_audit':text+='全允许TRAIN文本长度审计；无模型训练/编码/生成，不把占位code用于SFT。\n\n'
     elif run.get('kind','').startswith('official_'):text+='仅执行完整运行记录kind对应步骤；其他下游步骤仍须分别记录，不能由共享方法说明推断已完成。\n\n'
     elif 'prepare' in name:text+='CPU全量预处理完成，尚未训练/解码；不代表HTP数值复现通过。\n\n'
     else:text+='RQ训练/工程检查记录；完整SFT、生成及表1比较尚需另行完成。\n\n'
@@ -71,6 +72,8 @@ TRAIN按冻结顺序前4096条（512×4×2），shuffle seed42，1epoch/每rank2
         text+=(ROOT/'docs/corpus_method.md').read_text()+'\n\n'
     elif run.get('kind')=='official_oracle_codec_smoke':
         text+=(ROOT/'docs/oracle_smoke_method.md').read_text()+'\n\n'
+    elif run.get('kind')=='official_training_context_audit':
+        text+=(ROOT/'docs/context_audit_method.md').read_text()+'\n\n'
     elif run.get('kind','').startswith('official_'):
         text+=(ROOT/'docs/downstream_method.md').read_text()+'\n\n'
     text+='## 整体复现协议（上下文，实际执行范围以上述run配置为准）\n\n'
