@@ -42,6 +42,28 @@ def main(args):
 | 评估对齐与指标 | 位置索引拼接目标 | 加trip/row/split重叠检查、长度与SHA；无生成指标 | 加审计 |
 
 '''
+    if run.get('smoke_steps'):
+        text+='''## 本run为四卡工程smoke，非全量训练结果
+
+TRAIN按冻结顺序前4096条（512×4×2），shuffle seed42，1epoch/每rank2步。timm t_initial=1而正式配置100；本次处于warmup首epoch，实际lr1e-6。没有VAL/TEST模型评测、GPS生成或HTP数值匹配结论。检查finite loss、encoder/码本实际更新、四rank RNG与optimizer checkpoint落盘。恢复执行尚未实测。后文100epoch协议描述正式训练计划，不是本run的预算。
+
+| 方法组成 | 正式HTP协议 | 本smoke | 是否变化 |
+|---|---|---|---|
+| 样本物理单元 | 整native trip | 相同 | 否 |
+| 视图构造与覆盖范围 | 无多视图 | 相同 | 否 |
+| 输入特征与单位 | MBR归一化lon/lat、路线、TRAIN z-score | 相同 | 否 |
+| encoder/downsampling | 官方Unet stride2三层 | 相同原始实现 | 否 |
+| token时间/空间支持 | 约8点/tuple，全局感受野 | 相同 | 否 |
+| quantizer/codebook | 梯度RQ32/64/128/256 | 相同 | 否 |
+| decoder与输出时间锚点 | 原decoder、native点数重构 | 相同重构loss，未GPS生成 | 评估范围缩小 |
+| 初始化与冻结模块 | seed42从头全训，road embedding可训 | 相同 | 否 |
+| reconstruction/VQ loss | percent+dxy+累计RQ | 相同 | 否 |
+| 新增loss与权重 | 无 | 无 | 否 |
+| 训练数据与超参数 | 516534条100epoch，512×4 | 首4096条1epoch/2步，512×4，scheduler总期数1 | 工程预算不同 |
+| 评估对齐与指标 | 全TEST最终八指标 | 仅finite/update/显存/保存一致；未执行正式评测 | 是 |
+
+'''
+    text+='## 整体复现协议（上下文，实际执行范围以上述run配置为准）\n\n'
     text+=(ROOT/'docs/protocol.md').read_text()
     (ROOT/'reports'/(name+'.md')).write_text(text)
     dump_json(ROOT/'reports/results'/(name+'.json'),record)
