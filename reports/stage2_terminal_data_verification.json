@@ -1,5 +1,5 @@
 {
-  "snapshot_utc": "2026-11-13T19:39:01.508915+00:00",
+  "snapshot_utc": "2026-11-13T20:04:21.708113+00:00",
   "protocol": "docs/stage2_terminal_data_verification_protocol.md",
   "code_revisions": {
     "budget_verifier": "99276b632edf132a26cbd2f58e6f1d395ee45510",
@@ -346,7 +346,7 @@
         "test": 60288
       },
       "producer_elapsed_seconds": 707.5943776518106,
-      "terminal_status": "running",
+      "terminal_status": "passed",
       "terminal_verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_task_corpus_terminal_verification_attempt1.json",
       "terminal_launch": {
         "command": [
@@ -370,7 +370,143 @@
         "kind": "existing_experiment_terminal_verification",
         "gpu_hours": 0
       },
-      "verified_splits": {}
+      "verified_splits": {
+        "train": {
+          "rows": 516534,
+          "complete_unique_ids": true,
+          "all_text_and_token_boundaries_verified": true,
+          "token_lengths": {
+            "prefix": {
+              "mean": 202.29127027456082,
+              "min": 132,
+              "max": 552,
+              "quantiles": {
+                "0.5": 193.0,
+                "0.9": 261.0,
+                "0.95": 285.0,
+                "0.99": 337.0
+              }
+            },
+            "target": {
+              "mean": 65.07508895832608,
+              "min": 28,
+              "max": 204,
+              "quantiles": {
+                "0.5": 52.0,
+                "0.9": 116.0,
+                "0.95": 132.0,
+                "0.99": 172.0
+              }
+            },
+            "context": {
+              "mean": 267.3663592328869,
+              "min": 160,
+              "max": 756,
+              "quantiles": {
+                "0.5": 249.0,
+                "0.9": 369.0,
+                "0.95": 411.0,
+                "0.99": 494.0
+              }
+            }
+          },
+          "status_counts": {
+            "full_native": 516534
+          },
+          "cost_audit_crosscheck": {
+            "rows": 516534,
+            "joined_by": "traj_id",
+            "all_prefix_target_context_counts_equal": true
+          }
+        },
+        "validation": {
+          "rows": 26058,
+          "complete_unique_ids": true,
+          "all_text_and_token_boundaries_verified": true,
+          "token_lengths": {
+            "prefix": {
+              "mean": 202.35125489293117,
+              "min": 134,
+              "max": 531,
+              "quantiles": {
+                "0.5": 193.0,
+                "0.9": 260.0,
+                "0.95": 285.0,
+                "0.99": 339.0
+              }
+            },
+            "target": {
+              "mean": 64.5820861155883,
+              "min": 28,
+              "max": 204,
+              "quantiles": {
+                "0.5": 52.0,
+                "0.9": 108.0,
+                "0.95": 132.0,
+                "0.99": 172.0
+              }
+            },
+            "context": {
+              "mean": 266.93334100851945,
+              "min": 162,
+              "max": 703,
+              "quantiles": {
+                "0.5": 248.0,
+                "0.9": 367.2999999999993,
+                "0.95": 411.0,
+                "0.99": 496.4300000000003
+              }
+            }
+          },
+          "status_counts": {
+            "full_native": 26058
+          }
+        },
+        "test": {
+          "rows": 60288,
+          "complete_unique_ids": true,
+          "all_text_and_token_boundaries_verified": true,
+          "token_lengths": {
+            "prefix": {
+              "mean": 202.16875663481954,
+              "min": 133,
+              "max": 549,
+              "quantiles": {
+                "0.5": 193.0,
+                "0.9": 260.0,
+                "0.95": 285.0,
+                "0.99": 338.0
+              }
+            },
+            "target": {
+              "mean": 65.13548301486199,
+              "min": 28,
+              "max": 204,
+              "quantiles": {
+                "0.5": 52.0,
+                "0.9": 116.0,
+                "0.95": 132.0,
+                "0.99": 172.0
+              }
+            },
+            "context": {
+              "mean": 267.3042396496815,
+              "min": 162,
+              "max": 737,
+              "quantiles": {
+                "0.5": 248.0,
+                "0.9": 369.0,
+                "0.95": 410.0,
+                "0.99": 495.0
+              }
+            }
+          },
+          "status_counts": {
+            "full_native": 60288
+          }
+        }
+      },
+      "verification_elapsed_seconds": 813.503380484879
     },
     "porto": {
       "experiment_id": "stage2_porto_e3a_given_route_full_corpus_seed42_attempt1",
@@ -382,7 +518,7 @@
         "test": 59778
       },
       "producer_elapsed_seconds": 774.7915533352643,
-      "terminal_status": "running",
+      "terminal_status": "passed",
       "terminal_verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_task_corpus_terminal_verification_attempt1.json",
       "terminal_launch": {
         "command": [
@@ -406,7 +542,143 @@
         "kind": "existing_experiment_terminal_verification",
         "gpu_hours": 0
       },
-      "verified_splits": {}
+      "verified_splits": {
+        "train": {
+          "rows": 513770,
+          "complete_unique_ids": true,
+          "all_text_and_token_boundaries_verified": true,
+          "token_lengths": {
+            "prefix": {
+              "mean": 269.0069213850556,
+              "min": 144,
+              "max": 782,
+              "quantiles": {
+                "0.5": 259.0,
+                "0.9": 341.0,
+                "0.95": 372.0,
+                "0.99": 466.0
+              }
+            },
+            "target": {
+              "mean": 50.37287502189696,
+              "min": 28,
+              "max": 204,
+              "quantiles": {
+                "0.5": 44.0,
+                "0.9": 68.0,
+                "0.95": 84.0,
+                "0.99": 100.0
+              }
+            },
+            "context": {
+              "mean": 319.37979640695255,
+              "min": 172,
+              "max": 867,
+              "quantiles": {
+                "0.5": 308.0,
+                "0.9": 405.0,
+                "0.95": 444.0,
+                "0.99": 552.0
+              }
+            }
+          },
+          "status_counts": {
+            "full_native": 513770
+          },
+          "cost_audit_crosscheck": {
+            "rows": 513770,
+            "joined_by": "traj_id",
+            "all_prefix_target_context_counts_equal": true
+          }
+        },
+        "validation": {
+          "rows": 24223,
+          "complete_unique_ids": true,
+          "all_text_and_token_boundaries_verified": true,
+          "token_lengths": {
+            "prefix": {
+              "mean": 265.8595136853404,
+              "min": 151,
+              "max": 672,
+              "quantiles": {
+                "0.5": 256.0,
+                "0.9": 336.0,
+                "0.95": 368.0,
+                "0.99": 459.77999999999884
+              }
+            },
+            "target": {
+              "mean": 49.907443338975355,
+              "min": 28,
+              "max": 164,
+              "quantiles": {
+                "0.5": 44.0,
+                "0.9": 68.0,
+                "0.95": 76.0,
+                "0.99": 100.0
+              }
+            },
+            "context": {
+              "mean": 315.76695702431573,
+              "min": 179,
+              "max": 766,
+              "quantiles": {
+                "0.5": 304.0,
+                "0.9": 400.0,
+                "0.95": 437.0,
+                "0.99": 547.0
+              }
+            }
+          },
+          "status_counts": {
+            "full_native": 24223
+          }
+        },
+        "test": {
+          "rows": 59778,
+          "complete_unique_ids": true,
+          "all_text_and_token_boundaries_verified": true,
+          "token_lengths": {
+            "prefix": {
+              "mean": 269.3387366589715,
+              "min": 148,
+              "max": 726,
+              "quantiles": {
+                "0.5": 260.0,
+                "0.9": 341.0,
+                "0.95": 373.0,
+                "0.99": 465.0
+              }
+            },
+            "target": {
+              "mean": 50.49402790324199,
+              "min": 28,
+              "max": 180,
+              "quantiles": {
+                "0.5": 44.0,
+                "0.9": 68.0,
+                "0.95": 84.0,
+                "0.99": 100.0
+              }
+            },
+            "context": {
+              "mean": 319.8327645622135,
+              "min": 177,
+              "max": 834,
+              "quantiles": {
+                "0.5": 308.0,
+                "0.9": 406.0,
+                "0.95": 445.0,
+                "0.99": 550.0
+              }
+            }
+          },
+          "status_counts": {
+            "full_native": 59778
+          }
+        }
+      },
+      "verification_elapsed_seconds": 892.7427168227732
     }
   },
   "formal_h2_conclusions": 0,
@@ -530,5 +802,6 @@
     "Validate real model train/load/checkpoint only on independently idle GPU with locks/recheck.",
     "Measure actual VAL inference budget and preregister fair original-plan H2 comparison; no artificial padding/slowdown/drop.",
     "Continue full tokenizers and prefix matching; existing CPU export queue dispatches only after complete dependencies."
-  ]
+  ],
+  "task_corpus_terminal_status": "both_passed"
 }

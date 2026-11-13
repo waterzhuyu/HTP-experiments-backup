@@ -1,3 +1,7 @@
+## 2026-11-14 完整终态核验通过
+
+完整597771行，全部三split原答案/真实token/监督边界/ID/SHA核验通过；TRAIN逐trip成本计数相符。核验Git `b93fe41084bb8ca0aa874c34d72d24369b96e7df`，耗时892.743秒，源manifest SHA `4059102ce0ed34849c9dacab925165c6019348c204ed5dadf4bb54eccec35ea2`。实际核验进程已退出。仍非SFT/生成/H2结果。
+
 ## 2026-11-14 完整转换结束、终态逐条核验
 
 生产转换completed，完整三split={'train': 513770, 'validation': 24223, 'test': 59778}，总计597771条，用时774.792秒。源worker已退出，未重跑转换。逐条终态核验当前running；检查原答案、实际文本token重编码、明确监督边界及TRAIN与成本审计按ID交叉对齐。

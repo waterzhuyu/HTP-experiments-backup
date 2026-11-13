@@ -1,7 +1,5 @@
-# 阶段二完整成本与任务语料核验进展
+# 完整成本与任务语料终态核验
 
-2026-11-13T19:39:01.508915+00:00
+2026-11-14 04:05 +08：两城完整成本审计、任务语料转换及全部三split逐条终态核验均已通过。Chengdu602880 / Porto597771条，TRAIN逐trip token计数与完整成本审计一致，0GPU；生产与核验worker均退出，勿重跑。
 
-两城完整成本审计与独立终态校验完成；两城完整给定路线语料转换完成、逐条源答案/token/loss边界/成本交叉核验运行中。完整方法与差异表：[协议](../docs/stage2_terminal_data_verification_protocol.md)。机器可读数值和实时进程/GPU证据：[报告](stage2_terminal_data_verification.json)。新看板18组+13实际运行=31唯一ID，7完成/1失败/5运行，H2正式结论0。
-
-新SFT数据接口已实现，尚未启动LLM训练；当前成本差异不能当作同预算比较。旧复现不恢复。
+完整方法和12项差异表见 [协议](../docs/stage2_terminal_data_verification_protocol.md)，数值/来源见 [JSON](stage2_terminal_data_verification.json)。后续新SFT实现、两城CPU读取预检和真实GPU调度见 [SFT报告](stage2_sft_component.md)；真实1.7B工程与完整训练仍等空卡，无H2质量结论。
