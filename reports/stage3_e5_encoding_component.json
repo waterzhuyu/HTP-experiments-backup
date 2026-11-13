@@ -1,0 +1,77 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 complete native/prefix actual-code export and consumer verification",
+  "status": "implemented_tested_no_actual_e5_model_or_production_export",
+  "git_revision": "57b212006f05489bda058027388864f67d59eae2",
+  "updated_utc": "2026-11-13T23:30:27.313Z",
+  "protocol": "docs/stage3_e5_encoding_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_encoding.py tests/test_stage3_e5_io.py tests/test_stage2_prefix.py",
+    "passed": 83,
+    "seconds": 9.44,
+    "warnings": "22 upstream nested_tensor configuration warnings",
+    "initial_failure": {
+      "passed": 80,
+      "failed": 1,
+      "reason": "Mutation test wrote train/input.csv rather than the pinned train/chunk_000000/input.csv; corrected fixture path. No production experiment involved."
+    }
+  },
+  "cli_help_verified": true,
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_encoding.py",
+    "src/htp_reproduction/stage3_e5_encode_run.py",
+    "src/htp_reproduction/stage3_e5_encoded_source.py",
+    "tests/test_stage3_e5_encoding.py",
+    "docs/stage3_e5_encoding_protocol.md"
+  ],
+  "actual_e5_training_runs": 0,
+  "actual_e5_production_exports": 0,
+  "formal_e5_result": false,
+  "stage2_winner_verified": false,
+  "actual_budget_matched": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "Only synthetic engineering fixtures executed using the real original-size CPU encoder/RQ; not full-population export or trained E5 quality.",
+    "All-split producer and consuming iterator verify rows, identity, code grammar, summaries and SHA; not independent encoder replay or source-boundary recomputation.",
+    "Own100epoch E5 model required; no actual completed E5 model available yet.",
+    "Stage2 winner, paired fair-rate protocol and numeric scientific criteria remain pending. Export implementation does not release these gates.",
+    "Actual E5 export/task-corpus/SFT/generation/evaluation and other Stage3/4 experiments remain incomplete."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_encoding_runtime_snapshot.json",
+  "notion_sync": {
+    "checked_utc": "2026-11-13T23:28:27.920Z",
+    "group_count": 18,
+    "run_count": 23,
+    "unique_ids": 41,
+    "duplicates": [],
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "new_run_cards": 0,
+    "has_more": [
+      false,
+      false
+    ],
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "417c24a261be819da057ef713fe09ca5"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven Stage2 queues; E5 full export implemented but not executed; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_encoding.py": "c519ba46db95eb80706d30779e97301e313f6b3e2746cdd2d503db731532e6fa",
+    "src/htp_reproduction/stage3_e5_encode_run.py": "6e5d408c05a623911f4bdea044f1bf3b2db3c7ae81772a73e2cb19e992aa6f14",
+    "src/htp_reproduction/stage3_e5_encoded_source.py": "8ba6697dc5c523abbae70e4a08433f3f1a56722460c36336fabb375d37d83f45",
+    "tests/test_stage3_e5_encoding.py": "14140934a3a4b9e1ad512f054e5c9164bc385e3148a144b6c849f302464fb058",
+    "docs/stage3_e5_encoding_protocol.md": "aad722ada2880b2775ba72fd639191d44f1086d7113b48512bed2a4460b0e073"
+  }
+}

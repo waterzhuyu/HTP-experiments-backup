@@ -35,7 +35,7 @@ prefix80先取原GPS索引0..floor(4N/5)-1，再使用现有独立FMM匹配产�
 未来有真实完整E5模型才可运行；将下例占位路径换为本轮真实模型和冻结协议。CPU必须显式CUDA不可见，GPU必须锁定且启动前≤100MiB/≤1%再检查，不抢占他人任务。
 
 ```bash
-CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m htp_reproduction.stage3_e5_encode_run --city chengdu --view prefix80 --tokenizer artifacts/runs/chengdu/ACTUAL_COMPLETED_E5_ID --paired-protocol ACTUAL_FROZEN_PROTOCOL --rule rule_gap30s --rules-config configs/stage3_e5_rules.json --matching artifacts/stage2_matching/stage2_chengdu_prefix80_full_matching_seed42_attempt1 --cpu-threads 1 --output artifacts/stage3_encoding/ACTUAL_E5_PREFIX_EXPORT_ATTEMPT
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m htp_reproduction.stage3_e5_encode_run --city chengdu --view prefix80 --tokenizer artifacts/runs/chengdu/ACTUAL_COMPLETED_E5_ID --paired-protocol ACTUAL_FROZEN_PROTOCOL --rule rule_gap30s --rules-config configs/stage3_e5_rules.json --matching artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1 --cpu-threads 1 --output artifacts/stage3_encoding/ACTUAL_E5_PREFIX_EXPORT_ATTEMPT
 ```
 
 上例matching目录也须按真实run路径核对。full_native移除matching参数。入口只写remote workspace的artifacts，独立attempt目录必须不存在；记录完整Git/命令/解析规则/来源/输出SHA/进度/失败堆栈/CPU或GPU耗时。无自动重试，不覆盖完成或失败产物。代码在实际实验前必须Git提交。CLI --help仅检查入口，不产生实验记录。
