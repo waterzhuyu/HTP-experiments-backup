@@ -1,0 +1,41 @@
+{
+  "kind": "E5 causal rule boundary preparation",
+  "seed": 42,
+  "scope": "complete TRAIN only; deterministic constants fixed before any new quality result",
+  "speed": "incoming haversine meters / actual positive dt seconds; duplicate time unknown",
+  "rules": {
+    "rule_gap0s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 0,
+      "min_closed_points": 2
+    },
+    "rule_gap15s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 15,
+      "min_closed_points": 2
+    },
+    "rule_gap30s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 30,
+      "min_closed_points": 2
+    },
+    "rule_gap60s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 60,
+      "min_closed_points": 2
+    }
+  },
+  "baseline": [
+    "road_only",
+    "fixed8_road"
+  ],
+  "formal_training_release": false,
+  "learned_boundary_release": false,
+  "matching": "full_native only in this audit; prefix tasks must independently rematch the cropped raw view",
+  "budget": "No matching claimed. Fixed same RQ alphabet/duration grammar. Each accepted refinement adds exactly5 target tokens; no dropping/padding or repeated generation to fake equality.",
+  "notes": "This audits a preregistered refractory grid, not an optimized configuration or pilot. Final paired training and fair-rate protocol await phase2 selection."
+}
