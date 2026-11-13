@@ -1,0 +1,122 @@
+{
+  "experiment_id": "htp_chengdu_oracle_codec_cpu_smoke_seed42",
+  "run": {
+    "experiment_id": "htp_chengdu_oracle_codec_cpu_smoke_seed42",
+    "kind": "official_oracle_codec_smoke",
+    "status": "completed",
+    "git_revision": "d0073a077026a30abdba3fd4e3571216335aa500",
+    "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_corpus_cpu_smoke_seed42",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/htp_chengdu_oracle_codec_cpu_smoke_seed42",
+    "device": "cpu",
+    "gpu_hours": 0,
+    "batch_size": 4,
+    "seed": 42,
+    "started_utc": "2026-11-13T02:45:53.708593+00:00",
+    "command": "uv run --frozen python -m htp_reproduction.oracle_smoke --corpus artifacts/corpus/htp_chengdu_corpus_cpu_smoke_seed42 --output artifacts/checks/htp_chengdu_oracle_codec_cpu_smoke_seed42 --experiment-id htp_chengdu_oracle_codec_cpu_smoke_seed42",
+    "scope": "Four-row TEST oracle reconstruction engineering check from the two-update RQ smoke. No LLM, predicted length/type, full-reproduction or hypothesis claim.",
+    "tokenizer_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_ddp_smoke_seed42",
+    "city": "chengdu",
+    "rq_checkpoint_sha256": "fd984f0e04f1f7ec2fdbc955ae52129f567c74d8d6c34e394bd55fc42f41ec66",
+    "oracle_corpus_sha256": "57b9abf27e151d8cad7f62db4522f81b82be271170775e0ed13ef1b43cc081ac",
+    "metrics": {
+      "htp8": {
+        "T_Dist": 0.14315587687252626,
+        "S_Dist": 0.3857089912480758,
+        "Radius": 0.15563906062571575,
+        "G_Den": 0.7649546616354214,
+        "G_Pat": 0.553191489361702,
+        "R_Den": 0.803135606026566,
+        "R_Pat": 0.631578947368421,
+        "PR_Dist": 0.2724026805606284
+      },
+      "additional": {
+        "pr_wasserstein_m": 5.289511218996107,
+        "real_pr_mean_m": 8.726690768504698,
+        "generated_pr_mean_m": 3.4378217004136746,
+        "real_points": 204,
+        "generated_points": 204,
+        "real_samples": 4,
+        "generated_samples": 4
+      },
+      "convention": "Exact vendor functions: GENERATED GPS rounded6 decimals; source km preserved for JSD. No pointwise or time warping.",
+      "physical": {
+        "speed_js_fixed": 0.27832847957284856,
+        "longest_stop_js_fixed": 0.9999999980794012,
+        "point_count_js_fixed": 0.0,
+        "real_mean_longest_stop_seconds": 82.5,
+        "generated_mean_longest_stop_seconds": 0.0,
+        "generated_speed_over_60mps_fraction": 0.0,
+        "generated_out_of_bounds_fraction": 0.0,
+        "histogram_edges": {
+          "speed_mps": [
+            0.0,
+            0.1,
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            5.0,
+            8.0,
+            12.0,
+            20.0,
+            30.0,
+            45.0,
+            60.0,
+            90.0,
+            "+inf"
+          ],
+          "longest_stop_seconds": [
+            0.0,
+            1.0,
+            10.0,
+            30.0,
+            60.0,
+            120.0,
+            300.0,
+            600.0,
+            1800.0,
+            3600.0,
+            "+inf"
+          ],
+          "point_count": [
+            0.0,
+            20.0,
+            40.0,
+            60.0,
+            80.0,
+            100.0,
+            120.0,
+            160.0,
+            200.0,
+            256.0,
+            512.0,
+            "+inf"
+          ]
+        },
+        "definition": "Raw unrounded GPS; speed is interval geodesic distance / seconds; stop <=0.5m/s and longest contiguous stopped duration per trip. Generated timestamps are index*given city cadence, never warped to true duration.",
+        "generated_cadence_seconds": 10.0
+      }
+    },
+    "samples": 4,
+    "oracle_point_counts": [
+      48,
+      54,
+      59,
+      43
+    ],
+    "all_lengths_match_reference": true,
+    "finite_gps": true,
+    "generated_artifact_sha256": "f77315dca59cba1d04ec7e1e71ae9472ac277c5fb98940c6e76fe12c6cd98660",
+    "source_sha256": {
+      "third_party/htp/stage3_traj_generation.py": "20a3a702e667b1ca0255958af99ef9cce3ef0d827f4cc0c2878d9c469face53d",
+      "third_party/htp/stage4_evaluation.py": "b916d0279572ee305e12a0273c24f3d20da95a751ac92b8344599011626e38b3",
+      "src/htp_reproduction/decode.py": "0f6df0c71953426d86c4cc1c150eb3257442e2f504212e2cc818b78f4fc871d7",
+      "src/htp_reproduction/official_metrics.py": "fce572da23bc5800f75dd4ae47f6f8938f69e4c5b0dca506303bb051013e61d2"
+    },
+    "conclusion": "Engineering pass only: real-data oracle tokens -> original decoder -> GPS -> metrics completed. Quality metrics are diagnostic values from an untrained smoke checkpoint, not HTP generation results.",
+    "elapsed_seconds": 16.089143930003047
+  },
+  "analysis_revision": "d0073a077026a30abdba3fd4e3571216335aa500",
+  "output": "artifacts/checks/htp_chengdu_oracle_codec_cpu_smoke_seed42",
+  "launcher_attempts": []
+}
