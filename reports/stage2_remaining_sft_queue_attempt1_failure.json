@@ -1,0 +1,38 @@
+{
+  "kind": "queue_launch_failure_not_experiment",
+  "queue_id": "queue_stage2_remaining_sft_20261114_attempt1",
+  "status": "failed_before_dispatch",
+  "launch": {
+    "experiment_id": "queue_stage2_remaining_sft_20261114_attempt1",
+    "pid": 725999,
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.queue_stage2_remaining_sft",
+      "--output",
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_remaining_sft_20261114_attempt1/runtime"
+    ],
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "TOKENIZERS_PARALLELISM": "false"
+    },
+    "git_revision": "9d154187405a02a4ec0725f4a5d00eaa5b371515",
+    "started_utc": "2026-11-13T21:50:50.394395+00:00",
+    "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_remaining_sft_20261114_attempt1/worker.log"
+  },
+  "checked_utc": "2026-11-13T21:52:32.092235+00:00",
+  "verified_no_queue_or_sft_or_verifier_process": true,
+  "dispatches": 0,
+  "gpu_allocations": 0,
+  "exception": "RuntimeError: Commit changes before reporting an experimental run",
+  "cause": "Report writes during Torch import dirtied the repository before queue main revision() guard",
+  "log_sha256": "75769ed8bae7a758839d50a2404e296681c615fc68af68d4f12766634eb62306",
+  "next_action": "Commit reports; independent queue attempt2; verify state and actual argv before any further report writes",
+  "new_experiment_cards": 0
+}

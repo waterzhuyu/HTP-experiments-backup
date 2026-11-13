@@ -1,0 +1,47 @@
+{
+  "experiment_id": "stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+  "status": "passed",
+  "checked_utc": "2026-11-13T21:50:52.164399+00:00",
+  "source_run_sha256": "d8a74fa2cc366f3d90be907324ab2d3856da8e06398c73525b87ba1f2d6ae5aa",
+  "verified_splits": {
+    "train": {
+      "rows": 513770,
+      "encoded": 510902,
+      "matching_failures": 2868,
+      "chunks": 251,
+      "all_sha_equal": true,
+      "status_counts": {
+        "matched": 510902,
+        "unmatched_disconnected": 2868
+      }
+    },
+    "validation": {
+      "rows": 24223,
+      "encoded": 24090,
+      "matching_failures": 133,
+      "chunks": 12,
+      "all_sha_equal": true,
+      "status_counts": {
+        "matched": 24090,
+        "unmatched_disconnected": 133
+      }
+    },
+    "test": {
+      "rows": 59778,
+      "encoded": 59457,
+      "matching_failures": 321,
+      "chunks": 30,
+      "all_sha_equal": true,
+      "status_counts": {
+        "matched": 59457,
+        "unmatched_disconnected": 321
+      }
+    }
+  },
+  "source_files_verified": 16,
+  "elapsed_seconds": 1.3453891687095165,
+  "scope": "All 293 complete JSONL chunk SHA and source/code SHA plus full producer coverage/status counts; ID/code serialization replay delegated to real task builder and independent task verifier, not independently repeated here",
+  "formal_hypothesis_result": false,
+  "actual_budget_matched": false,
+  "finished_utc": "2026-11-13T21:48:00.530514+00:00"
+}
