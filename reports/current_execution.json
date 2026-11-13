@@ -96,9 +96,9 @@
     ],
     "policy": "singleSFT waits1idle: smoke2updates thenfull2epochs/global64; PortoRQ independent4idle; shared perGPUlocks; no co-location on busy cards."
   },
-  "cpu_adam_environment_check": "First failed linking system cuRAND; c6483f2 uses uv-locked wheel library. Opt-in test passed1/1 in11.44s,3 CPU AdamW updates,0 CUDA allocated bytes. See reports/cpu_adam_preflight.json. Real1.7B ZeRO2 still pending. Subsequent real1.7B singleGPU checks passed for both cities; fullSFT running (see full_sft).",
+  "cpu_adam_environment_check": "First CPUAdam preflight failed linking system cuRAND; c6483f2 reused the uv-locked wheel library. Opt-in CPU test passed1/1 in11.44s,3 AdamW updates,0 CUDA bytes. Both real1.7B singleGPU engineering checks subsequently passed. Chengdu fullSFT remains running; initial Porto fullSFT failed CUDA OOM after external GPU allocation; independent retry1 queue waits for an idle GPU.",
   "context_audits": "Both fullTRAIN scans completed, Ch516534/max765/mean276.37; Po513770/max876/mean328.38. Actualrun cbdf631. Added to Notion171total.",
-  "sft_memory_check": "Both real1.7B singleGPU2update checks passed and archived. Full Ch516534 and Po513770 TRAIN2epoch SFTs now running independently.",
+  "sft_memory_check": "Both real1.7B singleGPU2-update checks passed and were archived. Chengdu full516534TRAIN/2epoch SFT is running. Initial Porto full513770TRAIN/2epoch SFT failed CUDA OOM; queue_porto_sft_retry1 waits for one idle GPU with the same complete budget and independent output. Engineering smoke success does not guarantee memory availability throughout a shared-server run.",
   "training_gpu_hours": 11.921151897694088,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
   "notion_unique_ids": 181,
