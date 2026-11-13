@@ -2,6 +2,8 @@
 
 实现`src/htp_reproduction/h1_features.py`，提交ad7d2ef。只提供纯CPU池化函数，无实验launcher、数据读取或训练入口。18项合成fixture测试通过（5.12秒）；未提取真实数据特征、加载正式checkpoint或拟合probe。这份说明定义组件，不是H1完成报告。阶段0两城完整pipeline/Table1检查仍是正式H1前置；单种子42。
 
+后续接口准备：来源读取见`h1_source_loading.md`；独立原始类型标签、TRAIN-only线性/两层MLP与fixed-class macro-F1见`h1_classification_components.md`。联合74项CPU合成检查通过（5.79秒），尚无真实H1运行或结论。
+
 ## 数学定义与对齐
 
 样本是一条完整native trip。输入是官方corpus中该trip的零起始road_seq以及有效四层latent_token；不包含padding。设路线长度为L，latent位置数为M，原始道路Node2Vec表为E_R，训练后四层码本为E_1到E_4。
