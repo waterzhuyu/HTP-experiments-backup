@@ -1,8 +1,8 @@
 {
-  "goal_status": "active",
+  "goal_status": "blocked",
   "priority": "Full HTP stage0 first; then formal H1-H4. Old pilots are exploration only.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "e02da3f39ce0145137377a1b261fb7f6ee57c328",
+  "git_head": "cf60421ffff4eebdcde8596762ef65441699c76d",
   "training_run_revision": "a1bcba9a3fb217655087647f528b9b0c19391f6f",
   "training_status": "completed",
   "completed_epochs_at_snapshot": 100,
@@ -22,13 +22,14 @@
   "porto_queue": {
     "status": "waiting_for_four_idle_gpus",
     "idle_gpus": [],
-    "checked_unix": 1794556198.8700912,
+    "checked_unix": 1794557495.2884135,
     "target": "htp_porto_full_seed42"
   },
   "notion_record_count": 175,
   "notion_protocol_url": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "tests": "25 passed,1 opt-in CPUAdam skipped,1 existing tiny PEFT fixture warning in45.39s. CPUAdam independently passed earlier.",
   "next_steps": [
+    "Goalblocked afterthree resumedturns with0idleGPUs. Preserve livequeues; onresume inspectexistingprocesses/runrecords before anylaunch,then synchronize eachterminalresult toNotion.",
     "One idle GPU triggers2stepSFT smoke thenfull2epoch/16142updateSFT; independentdownstream queue verifiesbudget thenCPUmerge,oneGPUfullTESTgenerate,CPUdecode/evaluate. No modelrun yet.",
     "Porto full100epoch RQ waits4idle independently; can overlapChengdu1GPU if5idle.",
     "Chengdu RQ/fullcorpus/fullTESToracle/fullVAL4variantdiagnosticcompleted;do not repeat.175uniqueNotion IDs verified.",
@@ -37,7 +38,7 @@
   ],
   "resume_caveat": "Stage1 writes optimizer/model/scheduler/per-rank RNG each epoch. Resume execution untested; preserve tensorboard before resume because upstream Trainer resets it.",
   "seed_policy": "User confirmed full single-seed42, no multiseed for stage0 or H1-H4",
-  "snapshot_utc": "2026-11-13T08:10:40.956762+00:00",
+  "snapshot_utc": "2026-11-13T08:11:42.243585+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -164,15 +165,64 @@
       "tests/test_h1_features.py": "868608313558324231383ce919f11281b7d3740795ed6f72a9350927b24422b9"
     }
   },
-  "resource_blocker_report": "reports/resource_blocked_20261113.json",
+  "resource_blocker_report": "reports/resource_blocked_after_single_gpu_20261113.json",
   "single_sft_queue_pid": 4020707,
   "single_sft_queue": {
     "status": "waiting_for_one_idle_gpu",
     "idle_gpus": [],
     "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
-    "checked_unix": 1794556198.6512845
+    "checked_unix": 1794557494.989881
   },
-  "gpu_snapshot": "0, 19044 MiB, 24564 MiB, 100 %\n1, 19024 MiB, 24564 MiB, 82 %\n2, 19028 MiB, 24564 MiB, 50 %\n3, 19310 MiB, 24564 MiB, 100 %\n4, 5460 MiB, 24564 MiB, 0 %\n5, 5456 MiB, 24564 MiB, 0 %\n6, 5460 MiB, 24564 MiB, 0 %\n7, 5460 MiB, 24564 MiB, 0 %\n",
+  "gpu_snapshot": [
+    [
+      0,
+      19044,
+      24564,
+      100
+    ],
+    [
+      1,
+      19024,
+      24564,
+      100
+    ],
+    [
+      2,
+      19028,
+      24564,
+      100
+    ],
+    [
+      3,
+      19310,
+      24564,
+      100
+    ],
+    [
+      4,
+      5460,
+      24564,
+      88
+    ],
+    [
+      5,
+      5456,
+      24564,
+      91
+    ],
+    [
+      6,
+      5460,
+      24564,
+      89
+    ],
+    [
+      7,
+      5460,
+      24564,
+      86
+    ]
+  ],
   "single_gpu_validation": {
     "implementation": "d0720c8",
     "queue": "f2197f3",
@@ -229,7 +279,7 @@
     "status": "waiting_for_full_sft",
     "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
     "observed_run_status": "not_started",
-    "checked_unix": 1794556211.2492406
+    "checked_unix": 1794557501.2903922
   },
   "single_gpu_downstream_validation": {
     "kind": "engineering_validation",
@@ -331,5 +381,29 @@
     },
     "notion_url": "https://app.notion.com/p/417c24a261be812d99e3cc2d56822b94",
     "finding": "True-target roundtrip nearzero(max3.08mm); fullprediction156.37m,predpercent/truedxy155.85m,truepercent/preddxy5.94m. Prioritizepercentdiagnosis; notorthogonal decomposition,noTESTtuning,newpredictororH1claim."
-  }
+  },
+  "resource_blocker_reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
+  "live_queue_handles": [
+    {
+      "pid": 4020707,
+      "module": "queue_single_sft",
+      "cmdline": "uv run --frozen python -m htp_reproduction.queue_single_sft "
+    },
+    {
+      "pid": 4020708,
+      "module": "queue_porto",
+      "cmdline": "uv run --frozen python -m htp_reproduction.queue_porto "
+    },
+    {
+      "pid": 4033975,
+      "module": "queue_chengdu_downstream",
+      "cmdline": "uv run --frozen python -m htp_reproduction.queue_chengdu_downstream "
+    }
+  ],
+  "gpu_snapshot_columns": [
+    "index",
+    "memory_used_mib",
+    "memory_total_mib",
+    "utilization_percent"
+  ]
 }

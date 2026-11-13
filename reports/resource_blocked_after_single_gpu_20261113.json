@@ -1,0 +1,136 @@
+{
+  "checked_utc": "2026-11-13T08:11:42.243585+00:00",
+  "decision": "blocked_audit_passed",
+  "consecutive_resumed_goal_turns": 3,
+  "reason": "Even one idle4090 GPU unavailable across three resumed goal turns; singleGPU SFT/generation prepared, relevantCPU diagnostics finished. ActualSFT/PortoRQ and orderedH1-H4 now require externalGPUrelease.",
+  "prior_turns": [
+    {
+      "revision": "21ab52e",
+      "snapshot_utc": "2026-11-13T07:41:16.534558+00:00",
+      "single_sft_queue": {
+        "status": "waiting_for_one_idle_gpu",
+        "idle_gpus": [],
+        "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
+        "checked_unix": 1794555656.1620424
+      },
+      "gpu_snapshot": "0, 19044 MiB, 24564 MiB, 94 %\n1, 19024 MiB, 24564 MiB, 100 %\n2, 19028 MiB, 24564 MiB, 62 %\n3, 19310 MiB, 24564 MiB, 100 %\n4, 5460 MiB, 24564 MiB, 65 %\n5, 5456 MiB, 24564 MiB, 65 %\n6, 5460 MiB, 24564 MiB, 69 %\n7, 5460 MiB, 24564 MiB, 67 %\n"
+    },
+    {
+      "revision": "3c5a722",
+      "snapshot_utc": "2026-11-13T07:50:14.261488+00:00",
+      "single_sft_queue": {
+        "status": "waiting_for_one_idle_gpu",
+        "idle_gpus": [],
+        "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
+        "checked_unix": 1794556198.6512845
+      },
+      "gpu_snapshot": "0, 19044 MiB, 24564 MiB, 100 %\n1, 19024 MiB, 24564 MiB, 82 %\n2, 19028 MiB, 24564 MiB, 50 %\n3, 19310 MiB, 24564 MiB, 100 %\n4, 5460 MiB, 24564 MiB, 0 %\n5, 5456 MiB, 24564 MiB, 0 %\n6, 5460 MiB, 24564 MiB, 0 %\n7, 5460 MiB, 24564 MiB, 0 %\n"
+    }
+  ],
+  "current_gpus_columns": [
+    "index",
+    "memory_used_mib",
+    "memory_total_mib",
+    "utilization_percent"
+  ],
+  "current_gpus": [
+    [
+      0,
+      19044,
+      24564,
+      100
+    ],
+    [
+      1,
+      19024,
+      24564,
+      100
+    ],
+    [
+      2,
+      19028,
+      24564,
+      100
+    ],
+    [
+      3,
+      19310,
+      24564,
+      100
+    ],
+    [
+      4,
+      5460,
+      24564,
+      88
+    ],
+    [
+      5,
+      5456,
+      24564,
+      91
+    ],
+    [
+      6,
+      5460,
+      24564,
+      89
+    ],
+    [
+      7,
+      5460,
+      24564,
+      86
+    ]
+  ],
+  "idle_gpus": [],
+  "live_queue_handles": [
+    {
+      "pid": 4020707,
+      "module": "queue_single_sft",
+      "cmdline": "uv run --frozen python -m htp_reproduction.queue_single_sft "
+    },
+    {
+      "pid": 4020708,
+      "module": "queue_porto",
+      "cmdline": "uv run --frozen python -m htp_reproduction.queue_porto "
+    },
+    {
+      "pid": 4033975,
+      "module": "queue_chengdu_downstream",
+      "cmdline": "uv run --frozen python -m htp_reproduction.queue_chengdu_downstream "
+    }
+  ],
+  "queues": {
+    "single_sft": {
+      "status": "waiting_for_one_idle_gpu",
+      "idle_gpus": [],
+      "target": "htp_chengdu_sft_smoke64_1gpu_seed42",
+      "checked_unix": 1794557494.989881
+    },
+    "porto_full": {
+      "status": "waiting_for_four_idle_gpus",
+      "idle_gpus": [],
+      "checked_unix": 1794557495.2884135,
+      "target": "htp_porto_full_seed42"
+    },
+    "chengdu_downstream": {
+      "status": "waiting_for_full_sft",
+      "source": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/sft/htp_chengdu_full_sft_1gpu_seed42",
+      "observed_run_status": "not_started",
+      "checked_unix": 1794557501.2903922
+    }
+  },
+  "completed_cpu_runs": [
+    "htp_chengdu_full_oracle_cpu_seed42",
+    "htp_chengdu_full_validation_reconstruction_cpu_seed42"
+  ],
+  "remaining": [
+    "Chengduactual1.7B SFTsmoke/full2epochSFT/fullTESTgeneration/Table1",
+    "Porto100epochRQ/fullSFT/fullTESTgeneration/Table1",
+    "FormalH1-H4afterstage0"
+  ],
+  "recovery": "Keep allthreequeueslive; they start when their resource/dependency gatespass. Agent review/report/Notionsync continueswhen goalresumes. No otherjobstopped,no co-location,no reduceddataset/epochs,seeds42only.",
+  "notion_records": 175,
+  "notion_unique_ids": 175
+}
