@@ -18,7 +18,7 @@
 
 该函数仅接受`view=full_native`及`travel_type/congestion/abnormal_stop`三类完整轨迹任务。目的地、下一路段、奇偶检索及TTE一律拒绝使用此全缓存接口；先截GPS/构造视图再重新编码的独立提取器尚未实现。用户提供的task/view标签检查不是端到端无泄漏证明；完整trip map matching可能携带未来信息的问题仍须解决。
 
-正式调用方还必须读取并核验真实source checkpoint、四层码本、原Node2Vec、官方corpus、冻结split的SHA及完成状态；纯函数只校验传入数组形状/值/ID，不能辨别伪造的来源说明。source loader和阶段0完成检查尚未接入。不得把该组件测试记为已完成真实特征提取。
+正式调用方还必须读取并核验真实source checkpoint、四层码本、原Node2Vec、官方corpus、冻结split的SHA及完成状态；纯函数只校验传入数组形状/值/ID，不能辨别伪造的来源说明。新增`h1_sources.py`提供完整native来源读取及SHA/分区/路线对应校验，详见`h1_source_loading.md`；45项合成文件与池化检查通过，尚未运行真实提取。两城阶段0完成检查及正式runner仍待接入。不得把组件测试记为已完成真实特征提取。
 
 ## 专项验证
 
@@ -28,7 +28,7 @@
 |---|---|---|---|
 | 样本物理单元 | 整trip或按任务构造的视图 | 仅整native trip | 前缀/检索视图未实现 |
 | 视图构造与覆盖 | 前缀先截后编码、奇偶视图 | 不构造视图，拒绝上述任务 | 尚缺独立视图管线 |
-| 输入特征与单位 | 路段Node2Vec、pattern码本向量 | 无量纲128维R/64维P和各层 | 实际来源SHA loader待实现 |
+| 输入特征与单位 | 路段Node2Vec、pattern码本向量 | 无量纲128维R/64维P和各层 | 来源SHA loader已准备，真实提取未运行 |
 | encoder/downsampling | 冻结阶段0 RQ | 函数不执行encoder | 只实现后处理 |
 | token支持 | 约8点/tuple、全局注意力 | 有效tuple位置等权 | 未改变原编码支持 |
 | quantizer/codebook | 四层RQ，分别测 | 四层lookup/均值与求和 | 不更新码本 |
