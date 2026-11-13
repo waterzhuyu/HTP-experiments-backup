@@ -1,0 +1,53 @@
+"""Mirror a completed or failed run and its concrete method into small reports."""
+import argparse
+import json
+from pathlib import Path
+from .common import ROOT, dump_json, revision
+
+
+def main(args):
+    path=Path(args.run)
+    run=json.loads((path/'run.json').read_text())
+    if run['status'] not in ['completed','failed']:
+        raise ValueError('Only terminal runs belong in the experiment board')
+    name=args.name or run['experiment_id']
+    record=dict(experiment_id=name,run=run,analysis_revision=revision(False),output=str(path))
+    launch=ROOT/'artifacts/launches'/(run['experiment_id']+'.json')
+    if launch.exists():record['launch']=json.loads(launch.read_text())
+    if (path/'epochs.jsonl').exists():
+        record['epochs']=[json.loads(s) for s in (path/'epochs.jsonl').read_text().splitlines()]
+    text=f"# {name}\n\n状态：{run['status']}。Git：{run['git_revision']}。\n\n"
+    if run['status']=='failed':text+='工程失败，不作研究结论；首次失败与后续修复均保留。\n\n'
+    elif 'prepare' in name:text+='CPU全量预处理完成，尚未训练/解码；不代表HTP数值复现通过。\n\n'
+    else:text+='RQ训练/工程检查记录；完整SFT、生成及表1比较尚需另行完成。\n\n'
+    text+='## 完整运行记录\n\n```json\n'+json.dumps(record,ensure_ascii=False,indent=2)+'\n```\n\n'
+    if 'prepare' in name:
+        text+='''## 本次预处理的适用范围与差异
+
+本run只读源数据/分区并构造官方训练目标；encoder、quantizer、decoder、loss优化、checkpoint初始化、GPU训练超参数均不适用；未执行GPS解码。无多视图，无epoch或优化步；split_seed20261113控制5%用户留出。成功run仅证明数据构造完成；失败run在error所示位置终止，不能假称已完成归一化或输出全部文件。下方总协议的模型/SFT描述属于未来步骤，不是本run的执行结果。
+
+| 方法组成 | 官方预处理 | 本run | 是否变化 |
+|---|---|---|---|
+| 样本物理单元 | 整native trip | 相同 | 否 |
+| 视图构造与覆盖范围 | 无多视图 | 相同 | 否 |
+| 输入特征与单位 | lon/lat度、time秒、road、percent和度偏移 | 相同原文件 | 否 |
+| encoder/downsampling | 预处理不调用 | 不适用 | 否 |
+| token时间/空间支持 | 预处理不产生token | 不适用 | 否 |
+| quantizer/codebook | 不拟合 | 不适用 | 否 |
+| decoder与输出时间锚点 | 不调用GPS解码 | 未执行解码 | 否 |
+| 初始化与冻结模块 | 已有road embedding可复用 | 同一源文件SHA，不训练模型 | 否 |
+| reconstruction/VQ loss | 只构造percent/dxy目标 | 同一官方函数；无优化loss | 否 |
+| 新增loss与权重 | 无 | 不适用 | 否 |
+| 训练数据与超参数 | 官方TRAIN全部拟合z-score | 留5%用户组验证；v1 fastparquet失败，v2 PyArrow | 是，明确记录 |
+| 评估对齐与指标 | 位置索引拼接目标 | 加trip/row/split重叠检查、长度与SHA；无生成指标 | 加审计 |
+
+'''
+    text+=(ROOT/'docs/protocol.md').read_text()
+    (ROOT/'reports'/(name+'.md')).write_text(text)
+    dump_json(ROOT/'reports/results'/(name+'.json'),record)
+    print(json.dumps(dict(experiment_id=name,status=run['status'])))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--run',required=True);p.add_argument('--name')
+    main(p.parse_args())
