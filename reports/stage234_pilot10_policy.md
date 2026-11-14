@@ -1,3 +1,16 @@
+### Chengdu E3-b 10%语料完成，独立任务终态接管
+
+<date start="2026-11-15" start-time="01:30" time-zone="Asia/Shanghai" /> Ch E3-b given_route语料01:19:36.425735—01:27:26.591210+08完成，470.16596166975796秒，uv2159911/python2159914已退出。固定TRAIN51653/VAL2605，51/3共54parquet片、尾453/557，54片SHA另实核；41源码current/producerGit一致。TRAIN target均值163.5871101388109/max717、contextmax1176；VAL target均值162.93320537428022/max755、contextmax1144，无截断，actual_budget_matched=false。只公开desc+自己的10%codes目标，无1.7B权重/forward/optimizer。
+
+原CPU自动01:27:46.199914+08启动Ch E3-b given_route任务独立终态。01:30:12snapshot真实uv2167280/python2167283，父1578424/2167280，startticks1126595261/1126595263，ROOTcwd/真实--output/空CUDA/OMP MKL OPENBLAS1已核，43源码current/producerGit一致。将原Qwen tokenizer逐行重建全54258条text/token/ID/边界/长度/统计及来源SHA；当前running、无passed或receipt。非encoder/RQ/FMM数值重放或LLM质量。
+
+原CPU recovery活32launch31成功receipt；六个tokenizer均100epoch2600updates完成退出，原tokenizercontroller6launch正常退出、旧SFTdownstream失败退出1/0，14/70/89pin一致。GPU0/4/5/6/7空闲，共享CPU槽由任务终态持有。
+
+新microtrace唯一ID `stage2_chengdu_e3c_pilot10_sft_microtrace_diagnostic_seed42_attempt1` 已登记但仍未执行；final review a46677ac5a13738224035aee4218a99b4fe2e3c3/SHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52源码pin与原stopSHA实核不变，同ID历史输出为空。CPU槽非阻塞检查被占用，不抢占；待当前worker真实退出且receipt落盘、无CPU预留及CPU/GPU均闲置再显式单次执行。旧diagnostic attempt1已完成，不复跑。根因和release_gate仍false，无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+
+---
+
 ### Ch E3-b 10%编码与消费均完成，原CPU自动启动语料
 
 <date start="2026-11-15" start-time="01:20" time-zone="Asia/Shanghai" /> Ch E3-b固定10% native编码于01:13:45.263908+08 completed，1845.2018134705722秒，原uv2126857/python2126860真实退出。TRAIN51653/VAL2605全部encoded，missing_match_input0；原点2971708/148462、RQtuples1075831/53928；28JSONL分片26/2尾453/557 SHA另实核，34源码current/producerGit一致。自己的100epoch10%模型，全原点CPU1 FP32 batch1；full_native是视图名。无LLM生成或质量结果。
