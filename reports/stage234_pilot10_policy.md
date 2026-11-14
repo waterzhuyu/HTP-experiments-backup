@@ -1,3 +1,19 @@
+### Ch E3-b 10%编码与消费均完成，原CPU自动启动语料
+
+<date start="2026-11-15" start-time="01:20" time-zone="Asia/Shanghai" /> Ch E3-b固定10% native编码于01:13:45.263908+08 completed，1845.2018134705722秒，原uv2126857/python2126860真实退出。TRAIN51653/VAL2605全部encoded，missing_match_input0；原点2971708/148462、RQtuples1075831/53928；28JSONL分片26/2尾453/557 SHA另实核，34源码current/producerGit一致。自己的100epoch10%模型，全原点CPU1 FP32 batch1；full_native是视图名。无LLM生成或质量结果。
+
+Ch E3-b native编码独立终态01:14:22.783121—01:19:09.741997+08 passed，286.9617694467306秒并真实退出。完整固定TRAIN51653/VAL2605共54258条canonical ID/原GPS指纹/route/点数/时长/块支持/失败/grammar/码本统计与来源SHA核验；35源码current/producerGit一致。非encoder/RQ/FMM独立数值重放或LLM质量。
+
+原CPU自动worker01:19:36.425735+08开始Ch E3-b given_route语料构建，01:19:58snapshot真实uv2159911/python2159914，父1578424/2159911、startticks1126546297/1126546299、ROOTcwd/实际--output/空CUDA/OMP MKL OPENBLAS1；41源码current/producerGit一致。固定TRAIN51653/VAL2605，公开route desc不读旧answer，自己的10%codes→原Qwen tokenizer，1024+尾、失败保留。当前running，无完成receipt或独立任务终态；无1.7B权重/forward/optimizer。
+
+原CPU recovery活31launch30成功receipt，六个tokenizer均100epoch2600updates完成退出；原tokenizercontroller6launch正常退出，原downstream失败退出1/0，14/70/89pin一致。无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+新逐micro诊断仅登记，尚未执行：`configs/stage2_pilot10_sft_microtrace_review_20261115.json`已审阅提交 `a46677ac5a13738224035aee4218a99b4fe2e3c3`，配置SHA `2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077`；唯一新ID `stage2_chengdu_e3c_pilot10_sft_microtrace_diagnostic_seed42_attempt1`，输出 `artifacts/diagnostics/<ID>`。绑定当前52源码、原失败run/state/停止审计/原controller冻结文件及已完成旧诊断run/exit0receipt/3comparisonJSON/producerGit；metadata审阅未构建模型、未加载.pt数值、未forward/optimizer/CUDA初始化。登记初稿598bebd继承的旧命令/测试字段已在任何执行前更正，保留Git历史，未产生实验attempt。已有登记不得重建同ID；当前没有output/launch或GPU执行。
+
+review明确允许在现CPUworker退出且receipt已落盘、无其他CPUworker/预留、sharedCPUslot和GPU闲置时显式单次执行；整个诊断公开ROOTcwd/argv并持CPUslot，会短暂延后原CPU后续派发，不能抢占、隐藏、绕锁或自动重试。原backend/dropout/dtype/容差不变，旧完成diagnostic attempt1不再执行，原SFT仍failed/原downstream stopped，rootcause/release_gate=false。GPU0/4/5/6/7空闲不能绕过当前CPU消费或E5兼容限制。
+
+---
+
 ### 独立逐 micro 梯度取证组件已实现，尚未生产执行
 
 <date start="2026-11-15" start-time="01:10" time-zone="Asia/Shanghai" /> 新增独立 `diagnose_pilot10_sft_microtrace`、测试和协议3文件，实现Git `fe4ce504c171d36ae1abbcf56a6b64f2c3c6a857`；86项相关CPU测试19.44秒通过、无warnings，CLI帮助通过（首轮31项14.52秒）。原14/70/89队列pin、旧诊断51pin和原stopSHA均未改。
