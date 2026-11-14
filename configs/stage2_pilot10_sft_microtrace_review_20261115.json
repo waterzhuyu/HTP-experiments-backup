@@ -60,7 +60,7 @@
     "third_party/htp/utils.py": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
     "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
   },
-  "diagnostic_implementation_revision": "7dc3322dd0ef274dd7466fe6faac80478181703c",
+  "diagnostic_implementation_revision": "fe4ce504c171d36ae1abbcf56a6b64f2c3c6a857",
   "failed_run_sha256": "8a72dfae642bf713d50f039c451ca306dd4fdb85e6e163aa2f0222940cf931b8",
   "failed_state_sha256": "90af626d1b4337377a6c73d3bdfa025cb00f1bf0d30f0f3c3b5b7518cdd0c2dc",
   "stopped_queue_audit": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_downstream_20261114_attempt1/stopped_engineering_failure_20261114.json",
@@ -73,24 +73,30 @@
     "Use only GPU memory<=100MiB and utilization<=1%, realargv reservations and sharedGPU lock; recheck before CUDA",
     "Do not interrupt or preempt any active CPU worker. Acquire sharedCPUslot nonblocking; if occupied, defer launch without creating an output attempt",
     "Keep ROOT cwd and actual diagnostic argv visible. Holding sharedCPUslot during this short diagnosis may defer subsequent CPU pipeline launches; this serialization is explicit, not a hidden process or queue takeover",
-    "Porto model-terminal/encoding ownership stays with existing CPU recovery queue; no duplicate/manual CPU stages",
+    "All existing E3 CPU66 stages remain owned by the existing recovery queue; do not duplicate/manual-dispatch its encoding, verification, corpus or preflight stages",
     "Review current state/launch/history and realproc immediately before launching, no sameID artifacts or histories permitted"
   ],
   "expected_evidence": [
     "Six remote state snapshots and hashes; immediate restore exact numerical checks and per-leaf differences",
     "Original adapter/loss tolerance comparisons after third update with full actual/expected tensors retained remotely",
-    "Entered/returned journal and runtime/backend state; diagnostics never establish production resume or formal quality"
+    "Entered/returned journal and runtime/backend state; diagnostics never establish production resume or formal quality",
+    "Both step2 paths: per-micro canonical IDs, padded input/labels SHA, RNG/loss/all trainable accumulated gradient summaries",
+    "Each step2 path: complete preclip/postclip gradient tensors and named parameter/optimizer/scheduler states before/after optimizer, with actual parameter-object to serialized-slot mapping",
+    "First observed difference by recorded phase is not the first established causal operation; no backend/dropout/dtype/threshold changes"
   ],
-  "intended_command": "CUDA_VISIBLE_DEVICES=<idle_gpu> OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 uv run --frozen python -m htp_reproduction.diagnose_pilot10_sft_replay --review configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json --failed-run /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1 --gpu <idle_gpu> --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
+  "intended_command": "CUDA_VISIBLE_DEVICES=<idle_gpu> OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 uv run --frozen python -m htp_reproduction.diagnose_pilot10_sft_microtrace --review configs/stage2_pilot10_sft_microtrace_review_20261115.json --failed-run /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1 --gpu <idle_gpu> --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_microtrace_diagnostic_seed42_attempt1",
   "tests": {
-    "passed": 52,
-    "seconds": 10.97,
-    "device": "CPU tinyQwen synthetic only",
+    "passed": 86,
+    "seconds": 19.44,
+    "warnings": 0,
+    "device": "CPU tinyQwen FP32/BF16 synthetic only",
     "production_gpu_validated": false
   },
   "prior_diagnostic": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
   "prior_diagnostic_run_sha256": "3546b997e3d654d67831e9ceb0eaaa9261ccb6815587e2294cd355d7cb2a8301",
   "prior_diagnostic_receipt": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/completion_receipt.json",
   "prior_diagnostic_receipt_sha256": "3ff26d7408944379dc7b99153f52a87d430384d1932a363aebb03e8630ec6b60",
-  "implementation_revision": "fe4ce504c171d36ae1abbcf56a6b64f2c3c6a857"
+  "implementation_revision": "fe4ce504c171d36ae1abbcf56a6b64f2c3c6a857",
+  "prior_diagnostic_implementation_revision": "7dc3322dd0ef274dd7466fe6faac80478181703c",
+  "registration_correction": "Before any execution, replaced inherited old intended command/test metadata and ownership wording; initial registration commit retained. No output/launch exists and no attempt was executed."
 }
