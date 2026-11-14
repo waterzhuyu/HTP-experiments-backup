@@ -1,3 +1,7 @@
+# 最新：用户改为10%后主动取消全量续跑
+
+2026-11-14 11:59 +08，21/100epoch、5435更新，原epoch21 checkpoint保留且SHA已核验。取消证据为本run/cancellation_10pct_policy.json；不作为10%训练或完成结果，原方法与历史记录如下。
+
 ## 08:48 最新真实进度（2026-11-14 Asia/Shanghai）
 
 14/100epoch、3760更新，epoch15已覆盖446464。worker398399/父uv398396、两个loader与GPU0进程实查相符，训练源码SHA不变。epoch14完整516534唯一TRAIN、9079microbatch、1698.889586秒，loss1.3100441131（recon1.3000729917+RQ0.0099711225）。checkpoint167325961字节、实际SHA `b4c9c5ee322f136df79bff333dfd415e350590bf2b84d6e17e7494a9214a8455` 与manifest一致；未重载tensor/resume。完整快照 `reports/stage3_e5_generation_runtime_snapshot.json`。不是最终质量，以下保留历史。
