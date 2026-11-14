@@ -1,0 +1,23 @@
+{
+  "policy": "stage234_pilot10_seed42_v1",
+  "seed": 42,
+  "data_fraction": 0.1,
+  "architecture": "E3-c",
+  "epochs": 100,
+  "logical_rank_batch": 512,
+  "logical_ranks_per_update": 4,
+  "effective_batch": 2048,
+  "layouts": [
+    "road_only",
+    "rule_gap0s",
+    "rule_gap15s",
+    "rule_gap30s",
+    "rule_gap60s"
+  ],
+  "full_dispatch_allowed": false,
+  "test_dispatch_allowed": false,
+  "formal_hypothesis_result": false,
+  "stage2_winner_verified": false,
+  "actual_budget_matched": false,
+  "scope": "exploratory pilot10; fixed E3-c architecture, no scientific selection or fairness claim"
+}
