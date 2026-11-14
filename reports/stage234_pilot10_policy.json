@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T16:19:04.141258+00:00",
+  "updated_utc": "2026-11-14T16:36:08.395045+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -429,7 +429,7 @@
     "source_sha_all_equal": true,
     "terminal_fields": {}
   },
-  "active_run": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+  "active_run": "stage2_chengdu_e3a_pilot10_given_route_corpus_terminal_seed42_attempt1",
   "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
   "notion_pages": [
     {
@@ -571,8 +571,8 @@
   "cpu_queue": {
     "queue": "queue_stage2_pilot10_cpu_20261114_attempt2",
     "status": "waiting",
-    "launch_count": 24,
-    "completed_count": 23,
+    "launch_count": 27,
+    "completed_count": 26,
     "process": {
       "pid": 1578424,
       "argv": [
@@ -583,14 +583,16 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
       ],
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "R",
       "ppid": 1578421,
-      "start_ticks": 1123655713
+      "start_ticks": 1123655713,
+      "module": "htp_reproduction.queue_stage2_pilot10_cpu_recovery"
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T16:14:13.220487+00:00",
-    "active_worker": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
-    "wait_reason": "Original CPU queue automatically acquired shared CPU slot after independent diagnostic exited; Chengdu E3-a full_native encoding owns slot"
+    "checked_utc": "2026-11-14T16:33:00.843290+00:00",
+    "active_worker": "stage2_chengdu_e3a_pilot10_given_route_corpus_terminal_seed42_attempt1",
+    "wait_reason": "Original CPU queue owns Chengdu E3-a given_route task terminal after native encoding, encoded consumption and task corpus completed"
   },
   "cpu_queue_retired": {
     "status": "stopped_engineering_failure_no_resume",
@@ -753,7 +755,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T16:19:04.141258+00:00",
+  "notion_synced_utc": "2026-11-14T16:36:08.395045+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1315,10 +1317,10 @@
   "active_runs": [
     "stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
     "stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1",
-    "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+    "stage2_chengdu_e3a_pilot10_given_route_corpus_terminal_seed42_attempt1"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "Two E3-b pilot10 tokenizers continue; Chengdu E3-a CPU native encoding owns original CPU queue slot; CPU24launch23receipt. Read-only saved replay JSON analysis identifies 196 unchanged LoRA A tensors,196 nonexact LoRA B tensors,1 nonexact token tensor; differences already observed in pre-optimizer gradient norm. No first divergent operator/root cause established, no new model execution or attempt, SFT release=false.",
+  "latest_runtime_status": "Chengdu E3-a own10% native encoding completed1089.575836s; independent encoded consumer passed248.120305s; given_route task corpus completed385.135986s.28encoding and54task shards independently SHA checked. OriginalCPUqueue27launch26receipt live, own task terminal running at00:33+08. Ch/Po E3-b96/97epochs continue. Original downstream stopped1/0; independent GPU diagnostic remains completed/replay_difference,root cause unestablished,release_gate=false.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -1579,24 +1581,24 @@
   "latest_verified_training_progress": [
     {
       "experiment_id": "stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
-      "completed_epochs": 88,
-      "updates": 2300,
+      "completed_epochs": 96,
+      "updates": 2515,
       "checkpoint": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_088",
-        "actual_sha256": "e091d8227bc5308e7b23921ff855a1dd54872d8796752426342b119ffa93b8ea",
-        "expected_sha256": "e091d8227bc5308e7b23921ff855a1dd54872d8796752426342b119ffa93b8ea",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_096",
+        "actual_sha256": "479832236db85d06a096742df99255ea9c6acb552b698e4f35f8a70f6b561861",
+        "expected_sha256": "479832236db85d06a096742df99255ea9c6acb552b698e4f35f8a70f6b561861",
         "passed": true,
         "tensor_reload": false
       }
     },
     {
       "experiment_id": "stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1",
-      "completed_epochs": 89,
-      "updates": 2320,
+      "completed_epochs": 97,
+      "updates": 2535,
       "checkpoint": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_089",
-        "actual_sha256": "014495d1ff1c6354b3f6f0dd11fecbf71d434c38a70ff16609ed2dda3f244073",
-        "expected_sha256": "014495d1ff1c6354b3f6f0dd11fecbf71d434c38a70ff16609ed2dda3f244073",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_097",
+        "actual_sha256": "a2f7efec6537b2a5ddcc17a5862b01b28488b9fe14ab4363f435e99eb252a792",
+        "expected_sha256": "a2f7efec6537b2a5ddcc17a5862b01b28488b9fe14ab4363f435e99eb252a792",
         "passed": true,
         "tensor_reload": false
       }
@@ -3677,5 +3679,6 @@
       "release_gate": false
     }
   },
-  "latest_pilot10_saved_replay_analysis": "reports/stage234_pilot10_saved_replay_analysis_20261115_0015.json"
+  "latest_pilot10_saved_replay_analysis": "reports/stage234_pilot10_saved_replay_analysis_20261115_0015.json",
+  "latest_pilot10_chengdu_e3a_encoding_transition": "reports/stage234_pilot10_chengdu_e3a_encoding_transition_20261115_0033.json"
 }
