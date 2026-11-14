@@ -138,7 +138,8 @@ def load_terminal_pilot10(tokenizer_path, *, city, variant, manifest_path):
     if evidence.hashes != fast['data_source_sha256']:
         raise ValueError('Producer selected data source inventory differs')
     for name, digest in hashes.items():
-        if fast['data_source_sha256'].get(name) != digest:
+        # Evidence records canonical paths; population manifests retain symlink spellings.
+        if fast['data_source_sha256'].get(str(Path(name).resolve())) != digest:
             raise ValueError('Pilot selection missing from training provenance')
     for name, digest in fast['data_source_sha256'].items(): evidence.check(name, digest)
     record = evidence.record(root/'run.json')

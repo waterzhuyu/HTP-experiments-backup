@@ -1,0 +1,18 @@
+{
+  "kind": "explicit_pilot10_cpu_failure_review",
+  "failed_experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt1",
+  "replacement_experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt2",
+  "failed_output": "artifacts/checks/stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt1.json",
+  "failed_worker_queue": "artifacts/queues/stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt1",
+  "stopped_queue_state": "artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt1/runtime/state.json",
+  "files_sha256": {
+    "artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt1/launch.json": "701acd71f0b52c401785f51410d0c00b3d329be4702354d3675b528dc55a1c1f",
+    "artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt1/runtime/state.json": "79311c51338c4609c2e90cfabbb234294805730d4d9007ef67bfca62635b5ec1",
+    "artifacts/checks/stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt1.json": "994ea20f5045062d143df6d8c599152f3a59545143ebd642c6b96bb3867fdaec",
+    "artifacts/queues/stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt1/launch.json": "e37ae41606e4cc2f22aa00d3826b907ce1008b0194b1db7f8f465d4636663100",
+    "artifacts/queues/stage2_chengdu_e3c_pilot10_tokenizer_terminal_seed42_attempt1/worker.log": "953e3827ba5f5545a8f2cc3fa1799558314cf8d1a1b60b3aab11b652dbca9559"
+  },
+  "reason": "Population manifest uses traj.parquet symlink spelling; Evidence and producer inventory resolve it to the same target. Actual canonical SHA matches. Correct only the lookup key; keep full inventory equality and every SHA check. Old failed output and old stopped scheduler are immutable. Explicit attempt2 only; no automatic retries.",
+  "test_dispatch_allowed": false,
+  "full_dispatch_allowed": false
+}

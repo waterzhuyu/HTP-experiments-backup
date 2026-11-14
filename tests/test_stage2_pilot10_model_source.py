@@ -125,6 +125,10 @@ def test_full_loader_consumes_real_cpu_model_and_rejects_corruption(tmp_path,mon
     (manifest/'run.json').write_text(json.dumps(population))
     arrays={s:dict(raw_rows=np.arange(n),traj_ids=np.arange(n)+100) for s,n in [('train',3),('validation',1)]}
     hashes={str(manifest/'run.json'):sha256(manifest/'run.json')}
+    raw_target=data/'raw_source';raw_target.write_bytes(b'synthetic original raw data')
+    alias=data/'traj.parquet';alias.symlink_to(raw_target)
+    hashes[str(raw_target)]=sha256(raw_target)
+    manifest_hashes={str(alias) if k==str(raw_target) else k:v for k,v in hashes.items()}
     cfg=yaml.safe_load((UPSTREAM/'config/chengdu/stage1_config.yaml').read_text());cfg['num_roads']=2
     torch.manual_seed(12);roads=torch.randn(2,128);torch.save(roads,data/'road_emb_128d.pt')
     with torch.random.fork_rng(devices=[]):
@@ -182,7 +186,7 @@ def test_full_loader_consumes_real_cpu_model_and_rejects_corruption(tmp_path,mon
     monkeypatch.setattr(module,'ROOT',tmp_path)
     monkeypatch.setattr(module,'CITY_COUNTS',{'chengdu':{'train':30,'validation':10,'test':10}})
     monkeypatch.setattr(module,'PilotNativeDataset',source_dataset)
-    monkeypatch.setattr(module,'load_manifest',lambda *a:(population,arrays,hashes))
+    monkeypatch.setattr(module,'load_manifest',lambda *a:(population,arrays,manifest_hashes))
     monkeypatch.setattr(module,'training_code_paths',lambda:[worker])
     monkeypatch.setattr(module.subprocess,'check_output',lambda *a,**k:b'fixture worker source')
     loaded,source,proof=load_terminal_pilot10(run,city='chengdu',variant=variant,manifest_path=manifest)
@@ -198,6 +202,16 @@ def test_full_loader_consumes_real_cpu_model_and_rejects_corruption(tmp_path,mon
     codekey='code' if variant=='E3-a' else 'codes'
     torch.testing.assert_close(original[codekey],actual[codekey],rtol=0,atol=0)
     source['evidence'].recheck()
+    # A different symlink target, missing canonical key, or digest mismatch is still rejected.
+    saved_hash=manifest_hashes[str(alias)];manifest_hashes[str(alias)]='0'*64
+    with pytest.raises(ValueError,match='Pilot selection missing'):
+        load_terminal_pilot10(run,city='chengdu',variant=variant,manifest_path=manifest)
+    manifest_hashes[str(alias)]=saved_hash
+    foreign=data/'foreign';foreign.write_bytes(b'synthetic original raw data')
+    alias.unlink();alias.symlink_to(foreign)
+    with pytest.raises(ValueError,match='Pilot selection missing'):
+        load_terminal_pilot10(run,city='chengdu',variant=variant,manifest_path=manifest)
+    alias.unlink();alias.symlink_to(raw_target)
     altered=deepcopy(record);altered['population_manifest_sha256']='0'*64
     (run/'run.json').write_text(json.dumps(altered))
     with pytest.raises(ValueError,match='population fingerprint'):
