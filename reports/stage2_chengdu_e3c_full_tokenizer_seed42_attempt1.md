@@ -1,3 +1,7 @@
+## 08:48 最新真实进度（2026-11-14 Asia/Shanghai）
+
+14/100epoch、3760更新，epoch15已覆盖446464。worker398399/父uv398396、两个loader与GPU0进程实查相符，训练源码SHA不变。epoch14完整516534唯一TRAIN、9079microbatch、1698.889586秒，loss1.3100441131（recon1.3000729917+RQ0.0099711225）。checkpoint167325961字节、实际SHA `b4c9c5ee322f136df79bff333dfd415e350590bf2b84d6e17e7494a9214a8455` 与manifest一致；未重载tensor/resume。完整快照 `reports/stage3_e5_generation_runtime_snapshot.json`。不是最终质量，以下保留历史。
+
 ## 首epoch已完成并核验（2026-11-14 02:14 Asia/Shanghai）
 
 完整516534条TRAIN恰好一次；253updates、1741.133秒，平均训练loss1.924183（recon1.908096+RQ0.016087）。已进入第2/100epoch。checkpoint167325961字节，SHA `f219771612ccd9a26514e6bb447a05d7dbb494235965116849b69a0739688d9a`；620模型state、613optimizer参数可读取，递归2462个tensor浮点全有限；scheduler及所有RNG状态俱在。详见 `reports/stage2_chengdu_e3c_epoch001_verification.json`。未验证resume，不是H2质量结论。以下启动快照保留为历史。

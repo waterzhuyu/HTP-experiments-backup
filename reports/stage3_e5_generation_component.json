@@ -1,0 +1,82 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 emitted-GPS decode, complete decoded artifact source and full-VAL quality scoring",
+  "status": "implemented_tested_no_actual_e5_production_decode_or_quality",
+  "git_revision": "28e1349348a75baea38fb98ab208066b1945c798",
+  "updated_utc": "2026-11-14T00:50:57.952604+00:00",
+  "protocol": "docs/stage3_e5_generation_protocol.md",
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_generation_decode_run.py",
+    "src/htp_reproduction/stage3_e5_decoded_source.py",
+    "src/htp_reproduction/stage3_e5_generation_evaluate.py",
+    "tests/test_stage3_e5_generation.py",
+    "docs/stage3_e5_generation_protocol.md"
+  ],
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_generation_decode_run.py": "1c112db698437c5d5eb1516fd250fc161e954d34101dd6d2ed65f524f4347d87",
+    "src/htp_reproduction/stage3_e5_decoded_source.py": "ff0c8eedd98352fc150b7da8d9ad6388ad944805dc8d09ad228a2ca037cdeaab",
+    "src/htp_reproduction/stage3_e5_generation_evaluate.py": "9128888de24511bcf1f21db0092d87500d8b0e8c26791811382283b1a9b10609",
+    "tests/test_stage3_e5_generation.py": "7795b094cee77e5a36fce485a0fcfb959780335fe550587c76530715062d0199",
+    "docs/stage3_e5_generation_protocol.md": "a32e5af859920291d547ffc49bacc5d97b59aba09b24a5389b9274eb62f832eb"
+  },
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_generation.py tests/test_stage3_e5_io.py tests/test_stage2_generation_metrics.py tests/test_stage2_generation_decode.py tests/test_stage3_e5_inference.py",
+    "passed": 110,
+    "seconds": 13.51,
+    "warnings_count": 14,
+    "warnings": [
+      "Existing torch Transformer nested-tensor optimization disabled because custom activation; no failures"
+    ],
+    "coverage": "Real random-initialized frozen RQ/GPS, Arrow1024+1, complete reference selection/quality;2 valid and1023 invalid/capped requests;17 all-invalid; rehashed identity/support/failure/accounting corruption; engineering errors propagate; reference-time change cannot alter generated metrics; prior inference tests included"
+  },
+  "cli_help_verified": [
+    "htp_reproduction.stage3_e5_generation_decode_run",
+    "htp_reproduction.stage3_e5_generation_evaluate"
+  ],
+  "uv_sync": "uv sync --frozen: Checked96packages",
+  "actual_e5_training_runs": 0,
+  "actual_e5_inference_runs": 0,
+  "actual_e5_gps_decode_runs": 0,
+  "actual_e5_quality_evaluation_runs": 0,
+  "formal_e5_result": false,
+  "actual_budget_matched": false,
+  "formal_test_dispatch_allowed": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "Synthetic production RQ/SFT/raw authentication substituted explicitly; not a real complete model/full-VAL production experiment.",
+    "Decoded artifact reader validates saved support/geometry/accounting, not independent numerical decoder replay.",
+    "No actual E5 RQ/SFT/raw/decoded outputs or quality metrics exist; no added run card.",
+    "Formal E5 training launcher awaits Stage2 selection and paired budget/numeric criteria; formalTEST and remainingStage3/4 still incomplete."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_generation_runtime_snapshot.json",
+  "notion_sync": {
+    "checked_utc": "2026-11-14T00:48:39.202Z",
+    "group_count": 18,
+    "run_count": 23,
+    "unique_ids": 41,
+    "duplicates": [],
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "has_more": [
+      false,
+      false
+    ],
+    "new_run_cards": 0,
+    "successful_page_updates": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "417c24a261be819da057ef713fe09ca5"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "Existing7queues; E5 GPS/quality implemented, no production source or new queue"
+  },
+  "audit_note": "Initial read-only snapshot utility expected launch.pid uniformly and raised KeyError for encoding. Corrected to documented pid/uv_pid/launcher_pid and reran successfully; no experiment/queue change."
+}
