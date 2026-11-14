@@ -1,3 +1,16 @@
+### Chengdu E3-b 10%任务终态、CPU预检完成，prefix80编码接管
+
+<date start="2026-11-15" start-time="01:45" time-zone="Asia/Shanghai" /> Ch E3-b given_route任务独立终态于01:37:16.794887+08 passed570.5953938178718秒并真实退出，固定TRAIN51653/VAL2605全54258行原Qwen text/token/ID/边界/统计重建；43源码current/producerGit一致。不是encoder/RQ/FMM数值重放或LLM质量。
+
+原CPU自动01:37:39.051917—01:40:58.589814+08完成given_route SFT CPU预检，199.5411520525813秒并退出；48源码current/producerGit一致，102 reader边界、canonical后seed42+epoch两轮完整51653ID、每轮808组尾5通过。每轮监督8449765/context18893119，两轮监督16899530；1616更新仅未来预算，无1.7B forward/optimizer，actual_budget_matched=false。
+
+CPU recovery attempt2现34launch33成功receipt，自动worker01:41:42.749839+08启动Ch E3-b prefix80编码，Git1c406ec0e15e2ae1d8b55c41dec2c54a9c4e7bae。01:45:12.938400+08完整snapshot真实uv2207595/python2207598、父1578424/2207595、startticks1126678940/1126678942、ROOTcwd/真实--output/空CUDA/OMP MKL OPENBLAS1；34源码current/producerGit一致。固定TRAIN51653/VAL2605先选trip再[0:floor(4N/5)]，自己的100epoch10%E3-b CPU1 FP32 batch1重编码开放尾块、旧独立prefix匹配带SHA复用，失败保留，2048+尾453/557。仍running，尚无completed或独立消费receipt，不重复派发。
+
+六tokenizer均完成并退出，原tokenizercontroller退出6launch、CPU恢复存活34/33、原downstream失败退出1/0，14/70/89pin一致。当前8/8 GPU符合空闲门槛，但共享CPUslot非阻塞检查被prefix编码占用。已登记microtrace唯一ID仍无output/launch/执行，finalreview SHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52pin与原stopSHA不变。只有当前worker退出+receipt落盘、无CPU预留且CPU/GPU均闲置时显式单次执行，不抢占/绕锁/恢复旧失败队列或复跑旧诊断。根因和release_gate仍false；无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+
+---
+
 ### Chengdu E3-b 10%语料完成，独立任务终态接管
 
 <date start="2026-11-15" start-time="01:30" time-zone="Asia/Shanghai" /> Ch E3-b given_route语料01:19:36.425735—01:27:26.591210+08完成，470.16596166975796秒，uv2159911/python2159914已退出。固定TRAIN51653/VAL2605，51/3共54parquet片、尾453/557，54片SHA另实核；41源码current/producerGit一致。TRAIN target均值163.5871101388109/max717、contextmax1176；VAL target均值162.93320537428022/max755、contextmax1144，无截断，actual_budget_matched=false。只公开desc+自己的10%codes目标，无1.7B权重/forward/optimizer。
