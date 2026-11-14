@@ -19,7 +19,7 @@ Porto E3-c tokenizer attempt2 已completed100epoch/2600updates并真实退出，
 | 3. 输入/单位 | 输入原lon/lat按冻结Porto MBR lon[-8.69,-8.55]/lat[41.13,41.19]归一化，原时间/匹配road决定支持；target为整条route累计progress增量和以度为单位dx/dy，以选中TRAIN统计归一化，非local-road比例。 |
 | 4. 编码器/downsampling | E3-c块内卷积、跨当前及历史块因果attention；hidden64/ch_multi[1,2,2,4]、3次ceil除2下采样、每级2残差块、2头/2层attention，masked pooled到每非空块1向量。road context128维/4层；CPU终态615张量FP32加载，编码CPU1 FP32 batch1冻结。 |
 | 5. Token support | road-run原点全保留，E3-c每非空块一个4级残差码组，每epoch支持1288862；编码逐trip保留route/点数/时长/块支持/失败状态，2048分片加尾，不丢失败分母。 |
-| 6. Quantizer | RQ latent64维，4级码本大小2048/1024/512/256，beta.25/decay.99。seed42独立初始化，无旧全量warmstart；terminal核每epoch hit/support分母；编码只用自己的本次100epoch模型。 |
+| 6. Quantizer | RQ latent64维，4级码本大小32/64/128/256（256整除[8,4,2,1]；22:34更正文档误读，实际实现/权重未改），beta.25/decay.99。seed42独立初始化，无旧全量warmstart；terminal核每epoch hit/support分母；编码只用自己的本次100epoch模型。 |
 | 7. Decoder/GPS | 块向量repeat到该块下采样后长度，再按odd-length bits逐级upsample、padding置零，percent/dxy heads重建原点对应的route进度增量与度偏移；训练使用真实块点数。终态仅状态加载，native仅编码；不把真实长度重建当LLM生成。 |
 | 8. 初始化/冻结 | 新tokenizer独立seed42全部训练参数；静态路网数据带SHA复用。terminal和编码全冻结CPU，不更新模型或codebook。 |
 | 9. Loss/权重 | 每logical rank：MSE(percent)+MSE(dx,dy)按有效原点均值，再加RQ块均值loss，三项外层权重均1；最多4rank等权平均；最终loss1.16428753559=recon1.11198506744+RQ0.05230246939仅TRAIN诊断。 |
@@ -37,3 +37,6 @@ uv run --frozen python -m htp_reproduction.verify_stage2_pilot10_tokenizer --cit
 uv run --frozen python -m htp_reproduction.stage2_pilot10_encode_run --city porto --variant E3-c --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1 --view full_native --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_porto_e3c_pilot10_full_native_encoding_seed42_attempt1
 ```
 
+
+
+2026-11-14 22:34方法勘误：第6项先前误把vocab_multi当乘数。源码rq_quant.py:70与实际统计均为256整除[8,4,2,1]；仅更正方法文字，原模型、实验、结果和SHA不变。
