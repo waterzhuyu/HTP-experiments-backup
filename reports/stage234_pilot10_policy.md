@@ -1,3 +1,23 @@
+### 逐micro诊断完成：首个反向传播后已记录梯度差异
+
+<date start="2026-11-15" start-time="07:08" time-zone="Asia/Shanghai" />
+
+唯一ID `stage2_chengdu_e3c_pilot10_sft_microtrace_diagnostic_seed42_attempt1` 已实际单次完成并退出，不能再次执行。06:52:29.907745—07:03:09.119954+08，elapsed639.2123607322574秒、GPU472.8681586775929秒/0.13135226629933136GPUh；status=diagnostic_completed、diagnosis=replay_difference、exit0。wrapper2466627/uv2466628/python2466631全部真实退出；22证据文件SHA另实核、52源码current/producerGit一致，原review/failed/stop/旧已完成诊断来源凭据未变。
+
+实际3物理更新全部returned：loss20.720826983451843/20.66938054561615/20.66938054561615；监督36873/37337/37337，64trip×32micro；lr0/6.172839506172839e-6/相同。独立seed42、本次自己的step1恢复，原失败与已完成旧诊断均未重跑。
+
+立即restore4930数值叶全部exact；两路径32个micro的真实padding后input/attention/labels与ID、所有记录的RNG、每micro标量loss均exact。最早记录差异在micro_backward:0：189累计梯度摘要不同（188个LoRA B及新增token参数），即已在clip/optimizer之前出现；这不能定位具体forward/backward算子。逐micro只有摘要，无逐元素误差。
+
+最终adapter393张量中197非bitwise一致，26张量9632元素超原rtol2e-4/atol2e-6，maxabs9.8496675491333e-6、maxratio4.446220168398322；其中196 LoRA A exact，196 LoRA B均非exact、25张量33元素超阈值，新增token张量9599元素超阈值。loss通过原容差不能替代adapter检查。原SFT工程仍失败、下游仍停止；rootcause/release_gate/sft_release_allowed均false，无resume、完整两轮SFT、VALraw或LLM/GPS质量。
+
+六个10% tokenizer及CPU66链均完成退出；07:08完整/proc+nvidia-smi实查无项目worker或GPU预留，8/8GPU空闲。下一步依据已保存证据设计独立数值定位，不能重跑此次或旧诊断、放宽阈值或恢复旧队列；E5自己的10%SFT/VAL与兼容调度、其余阶段三四七任务/比例/实际token-compute公平gate仍待推进。TEST封存。
+
+
+Notion原方案/执行页/E3-c/原失败卡/已存在microtrace卡同步，无新卡。分页运行100+7，18组+107运行=125唯一ID，has_more=false；101完成5失败1政策取消0运行，工程105/pilot10运行84。
+
+
+---
+
 ### CPU66链完成与独立microtrace单次启动
 
 <date start="2026-11-15" start-time="06:55" time-zone="Asia/Shanghai" />
