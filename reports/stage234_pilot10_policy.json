@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T13:44:48.505851+00:00",
+  "updated_utc": "2026-11-14T14:01:41.251503+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -759,7 +759,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T13:45:37.033233+00:00",
+  "notion_synced_utc": "2026-11-14T14:01:41.251503+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1326,7 +1326,7 @@
     "stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "Five fixed10% tokenizer workers live; CPU recovery active. Independent replay diagnostic prepared/tested only, no GPU diagnostic ID dispatched; original downstream remains stopped and SFT gate closed.",
+  "latest_runtime_status": "PortoE3c own10%100epoch2600updates completed and CPU terminal passed; original CPU recovery now13launch12receipt encoding Porto native. Four other10%tokenizer workers live. Independent GPU diagnostic ID reviewed but not dispatched: occupiedCPUslot. Original downstream remains stopped; noSFT release.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -1565,5 +1565,13 @@
     "physical_update_evidence": "run.steps contains two completed train_update calls; traceback at post-replay comparison means the third train_update returned. Success-only counters absent; no successful replay or final adapter."
   },
   "latest_pilot10_sft_checkpoint_audit": "reports/stage2_pilot10_sft_checkpoint_audit_component.json",
-  "latest_pilot10_sft_replay_diagnostic": "reports/stage2_pilot10_sft_replay_diagnostic_component.json"
+  "latest_pilot10_sft_replay_diagnostic": "reports/stage2_pilot10_sft_replay_diagnostic_component.json",
+  "latest_pilot10_porto_handoff": "reports/stage234_pilot10_porto_handoff_20261114_2155.json",
+  "pending_pilot10_replay_diagnostic": {
+    "path": "configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
+    "sha256": "b1a24cda3498a8170e4beaae06e11b41981b302b8062a866df5d61e0711948c1",
+    "git_revision": "45dcdc37802c93fc6ec3f1d48f967c792602d4db",
+    "dispatched": false,
+    "reason": "Existing Porto encoding owns occupied sharedCPUslot; no preemption, no GPU diagnostic attempt"
+  }
 }

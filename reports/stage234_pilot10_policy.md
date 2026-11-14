@@ -1,3 +1,17 @@
+## 2026-11-14 21:55+08｜Porto E3-c 10%完成与CPU编码交接
+
+Porto E3-c tokenizer attempt2 已completed100epoch/2600updates并真实退出，生产Git `33fcd0b18fc8f22d543ac469d5fd3e67c692e3b3`。每epoch完整51377条固定TRAIN、原点不缩；elapsed16810.523288710043秒，GPU16783.083765830845秒/4.661967712730791 GPUh。最终model SHA `f3140a578b21dca3b11ecfbd4870d277971e469693ad100d585c218d64db91b6`；epoch100 training.pt SHA `f5aa9055e56f60c9c215c90f5b6c3b0faaf50205b56113a060f00f807c73042b`；末TRAIN loss1.1642875355901197、recon1.1119850674415146、RQ0.05230246939233367，仅训练诊断，无VAL/生成质量。原uv1558688/python1558691和两个loader真实退出。
+
+原CPU恢复队列自动完成 `stage2_porto_e3c_pilot10_tokenizer_terminal_seed42_attempt1`，Git `cbcd0fc280077fdefc2de2f3bf3681a1f7a75ab5`，21:49:31至21:50:58+08，87.2288726028055秒passed并退出，exit0 receipt有效。100epoch/2600步、每epoch1288862RQ支持、最终model=epoch100、615参数FP32、613optimizer槽/2无槽及LR通过；238源/产物由实际worker核验。terminal SHA `36c061170112c76ce335e6e47af4e8de7ff6bc5f3af99c28c347430252d3db08`，receipt SHA `38fef3bc3562c43aaa51b7a067d6964bc436227d5b9ed155cfcfae478e49e972`。13:50:53Z snapshot捕获真实uv1948574/python1948577的argv/cwd/parent/startticks，之后二者消失。前99checkpoint仅SHA/metadata、CUDA RNG格式；native-cache历史未pin局限仍在，不是数值训练重放或resume。
+
+队列13launch/12成功receipt，已自动启动 `stage2_porto_e3c_pilot10_full_native_encoding_seed42_attempt1`，Git `45dcdc37802c93fc6ec3f1d48f967c792602d4db`，worker21:51:19+08开始；uv1950084/python1950087，父1578424/1950084，startticks1125296550/1125296552、cwd ROOT、CPU1/空CUDA已核验。只本次own100epoch10%模型，TRAIN51377/VAL2422、native全点、CPU FP32batch1、2048+尾；当前running，无完成receipt或编码独立消费，不能提前放行。完整真实命令、来源/配置/SHA在同名JSON和两运行卡。
+
+独立GPU诊断新ID `stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1` 已审阅登记并提交 `45dcdc37802c93fc6ec3f1d48f967c792602d4db`，review配置 `configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json` SHA `b1a24cda3498a8170e4beaae06e11b41981b302b8062a866df5d61e0711948c1`，51源码SHA和旧失败/停止凭据验证。**尚未启动诊断、没有输出attempt或新诊断卡**：GPU0虽空闲，实际共享CPUslot被上述encoding持有，未抢占/绕过。下一次以当前/proc、history、lock与idle重新审阅启动时机，不重建登记、不自动retry。原SFT engineering仍failed，downstream仍退出/stopped_requires_review、1launch0receipt，SFT/VAL门槛关闭。
+
+21:54:35+08完整snapshot：四个tokenizer继续，Cha34epoch895、Chb28epoch735、Poa32epoch850、Pob28epoch740，最新checkpointSHA通过（仅SHA）；CPU原队列存活，14/70/89pin不变，GPU0空闲、其余7卡忙。现4GPU训练+1CPU编码，生产两轮SFT/VALraw/LLM/GPS质量仍0，TEST封存。此次仅新增review配置和记录，无源码修改或手动实验派发。
+
+---
+
 ## 2026-11-14 21:43+08｜独立GPU回放诊断组件，尚未派发
 
 实现 `7dc3322dd0ef274dd7466fe6faac80478181703c`，只新增独立模块、测试和方法文档3文件；原14/70/89pin逐项相同。52项相关CPU测试10.97秒通过，无warnings，CLI帮助通过（首轮37项11.34秒通过）。无新reviewed ID、GPU诊断执行、生产attempt、实验卡或队列。
