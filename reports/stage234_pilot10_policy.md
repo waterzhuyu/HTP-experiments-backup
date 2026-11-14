@@ -1,3 +1,17 @@
+### 两城E5 road_only独立10%训练已显式单次启动
+
+<date start="2026-11-15" start-time="07:25" time-zone="Asia/Shanghai" />
+
+CPU66链和microtrace已完成退出；实时/proc核验后已解除旧CPU控制器兼容阻塞。本次先提交两ID登记c08de90ae4ef631d199e080f022a1a57633ea5f4，再依次显式启动Chengdu GPU0和Porto GPU1，无新自动队列。各自自己的固定10%人口/成本/终态，freshseed42、100epoch2600update预算，不加载旧全量或E3-c权重。Porto在Chengdu已进入GPU更新并释放CPU来源slot后才启动。全部实际argv/ROOTcwd/父进程/startticks和running run.json已核验。
+
+只按路段road_only基线先启动；每城gap0/15/30/60四布局本次未登记/未派发。固定E3-c是探索架构，不是阶段二赢家；成本相同/同epoch不等于实际tokencompute公平。原SFT工程与下游保持失败停止，已完成microtrace不可复跑，rootcause/release_gate=false。当前无完整两轮SFT、VALraw、LLM/GPS质量或TEST/full派发。
+
+
+Notion原方案/执行页/E5组及两张新运行卡已同步；分页100+9运行，18组+109运行=127唯一ID、has_more=false；101完成5失败1政策取消2运行，工程105/pilot10运行86。30源码与旧14/70/89pin一致；报告写入前2026-11-14T23:28:50.172374+00:00真实/proc及running run再次核验。
+
+
+---
+
 ### 逐micro诊断完成：首个反向传播后已记录梯度差异
 
 <date start="2026-11-15" start-time="07:08" time-zone="Asia/Shanghai" />
