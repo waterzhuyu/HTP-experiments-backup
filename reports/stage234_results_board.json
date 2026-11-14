@@ -335,7 +335,7 @@
     "已取消": 1,
     "运行中": 1
   },
-  "last_verified_utc": "2026-11-14T04:15:07.776731+00:00",
+  "last_verified_utc": "2026-11-14T06:14:28.579032+00:00",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -562,5 +562,96 @@
       }
     },
     "recording_note": "Report writer completed all5 output writes; its final diagnostic print incorrectly used len() on integer unique_ids and raised TypeError. Readback confirms reports and board46 are intact; no production process/attempt affected."
+  },
+  "latest_pilot10_sft_component": {
+    "kind": "engineering_component",
+    "status": "implemented_unit_tests_passed",
+    "implementation_revision": "9ab8a848d3923747db8ef90b89d313aa15a9801f",
+    "updated_utc": "2026-11-14T06:14:28.579032+00:00",
+    "protocol": "docs/stage2_pilot10_sft_protocol.md",
+    "code_sha256": {
+      "src/htp_reproduction/stage2_pilot10_sft_data.py": "798f4252c1ed0bed330dac5e842dd6b3ecc95fc3ce0ae9a7272135c1baf3b56a",
+      "src/htp_reproduction/stage2_pilot10_sft_run.py": "8db292772526409c88665fff8d43150e9ae3e3b97b27716cfc82270e2dfd6ce5",
+      "tests/test_stage2_pilot10_sft.py": "78e3e2dd90fa68c474f8cd2fb3ccfa2f401fd595d8a2c57135f9f5fd8e529d20",
+      "docs/stage2_pilot10_sft_protocol.md": "0e9f7a672b304d6bbd9f0d0370a1bfad869b7a3703122df6d982d77e717b5604"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_pilot10_sft.py tests/test_stage2_sft_core.py tests/test_stage2_sft_data.py",
+      "passed": 74,
+      "failed": 0,
+      "seconds": 15.26,
+      "warnings": 1,
+      "warning_type": "existing Transformer nested-tensor optimization notice",
+      "earlier_check": "72 passed8.35s before adding two real task-terminal/reader integration tests; no code failure observed"
+    },
+    "cli_help_passed": [
+      "htp_reproduction.stage2_pilot10_sft_run"
+    ],
+    "environment": "uv sync --frozen:96 packages checked; Python3.12.3; no dependency changes",
+    "production_preflights": 0,
+    "production_engineering_runs": 0,
+    "production_two_epoch_sft_runs": 0,
+    "production_terminal_verifications": 0,
+    "production_runs_added": 0,
+    "formal_hypothesis_result": false,
+    "actual_budget_matched": false,
+    "source_scope": "Each E3-a/b/c own100epoch10% RQ/export/task corpus+passed whole-selected text/token terminal. Canonical fixed TRAIN, two complete epochs; selected VAL provenance only; no TEST/full-data.",
+    "future_budgets": {
+      "chengdu": {
+        "train": 51653,
+        "validation": 2605,
+        "updates_per_epoch": 808,
+        "total_updates": 1616,
+        "tail": 5
+      },
+      "porto": {
+        "train": 51377,
+        "validation": 2422,
+        "updates_per_epoch": 803,
+        "total_updates": 1606,
+        "tail": 49
+      }
+    },
+    "limitations": [
+      "Synthetic Arrow population/task/source authenticity fixtures; actual two-city sample counts tested only for full canonical permutations and tails.",
+      "Real tiny-Qwen CPU two-epoch65-row64+1-tail optimization, logs/LR/supervised-token ledger/epoch checkpoint/precise adapter restore. No1.7B/CUDA forward or production SFT.",
+      "Two actual random original-size CPU RQ+realQwen-tokenizer task-writer/independent-terminal/SFT-reader bridge tests,2TRAIN+1VAL. Production100epoch/city/cache orFMM/Git gates replaced in fixture.",
+      "Second GPU idle-check rejection uses stub, not real GPU contention. Shared source remains unchanged; no full resume or queue.",
+      "Own pilot10 SFT terminal/source and VAL adapter still pending. No generated quality or scientific gate result; same epochs/population do not imply same actual token/compute budget.",
+      "Source RQ historical native-cache pin limitation persists; no production10% encoding/task corpus/preflight/engineering/SFT yet."
+    ],
+    "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+    "runtime": {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+      "completed_epochs": 40,
+      "optimizer_steps": 1060,
+      "idle_gpus": [],
+      "queue_launches": 1,
+      "source_sha_equal": true,
+      "checkpoint_check": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_040",
+        "actual_sha256": "049ea48b0271cd6f8372a61adfa74fc7dd5967e0ed8269e4fe2c89459f172597",
+        "expected_sha256": "049ea48b0271cd6f8372a61adfa74fc7dd5967e0ed8269e4fe2c89459f172597",
+        "passed": true,
+        "tensor_reload": false
+      }
+    }
+  },
+  "latest_board_check": {
+    "group_count": 18,
+    "run_count": 28,
+    "unique_ids": 46,
+    "duplicates": 0,
+    "has_more": [
+      false,
+      false
+    ],
+    "new_experiment_cards": 0,
+    "run_status_counts": {
+      "已完成": 23,
+      "失败": 3,
+      "已取消": 1,
+      "运行中": 1
+    }
   }
 }
