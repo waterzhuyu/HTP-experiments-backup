@@ -2,10 +2,10 @@
   "goal_status": "active",
   "priority": "Latest user: all Stage2/3/4 experiments only fixed 10% populations, no full-data promotion; skip independent reproduction",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "5646289dc5be09c7ededdeafa75e6bf70d7d493d",
+  "git_head": "74424b8d63ab36e6159fe018b47192e1e05c1c1b",
   "training_run_revision": "07f1ae13910b315a8b9ccc34ab61fe66c643c4b5",
   "training_status": "running_stage2_chengdu_e3c_pilot10_tokenizer",
-  "completed_epochs_at_snapshot": 10,
+  "completed_epochs_at_snapshot": 24,
   "last_epoch": {
     "epoch": 1,
     "optimizer_steps": 26,
@@ -44,8 +44,10 @@
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
-    "Monitor six distinct 10% tokenizer jobs; no old full queues/retries",
-    "Adapt 10% encoding/SFT/VAL sources, then all Stage3/4 experiments to the same manifests; keep TEST and full dispatch off"
+    "Keep existing pilot10 queue; no duplicate/retry/full/TEST",
+    "Implement10% task corpora and independent verification, then SFT/VAL",
+    "After each own100epoch completion authenticate and export both pilot views with new IDs; no encoding queue exists yet",
+    "Freeze actual-budget comparison and scientific gates; remaining Stage3/4 including7tasks/mixes pending"
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Fixed 10% whole-trip TRAIN/VAL within original frozen partitions; shared seed42 IDs for all comparisons; TEST sealed",
@@ -7970,7 +7972,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
-  "updated_utc": "2026-11-14T04:43:52.999913+00:00",
+  "updated_utc": "2026-11-14T05:24:21.092004+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -9265,8 +9267,8 @@
       }
     }
   ],
-  "last_checked_utc": "2026-11-14T04:43:52.999913+00:00",
-  "optimizer_steps": 275,
+  "last_checked_utc": "2026-11-14T05:24:21.092004+00:00",
+  "optimizer_steps": 625,
   "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json",
   "chengdu_destination_status": {
     "corpus": "completed",
@@ -9769,38 +9771,38 @@
       "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
       "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
       "expected_optimizer_steps": 2600,
-      "optimizer_steps": 275,
+      "optimizer_steps": 625,
       "progress": {
-        "epoch": 11,
-        "optimizer_steps": 275,
-        "rank_batches_processed": 60,
+        "epoch": 25,
+        "optimizer_steps": 625,
+        "rank_batches_processed": 4,
         "rank_batches_in_epoch": 101,
-        "unique_trips_in_epoch": 30720,
-        "microbatches_in_epoch": 540,
-        "gradient_norm": 0.4075431823730469,
-        "lr": 9.779754323328192e-05,
-        "loss": 1.7264085467904806,
-        "recon_loss": 1.7132289444102502,
-        "quant_loss": 0.013179603677232353,
-        "points": 118838,
-        "blocks": 40747,
+        "unique_trips_in_epoch": 2048,
+        "microbatches_in_epoch": 36,
+        "gradient_norm": 0.7703295350074768,
+        "lr": 8.780358823396352e-05,
+        "loss": 1.5927932877093554,
+        "recon_loss": 1.5892133002889286,
+        "quant_loss": 0.0035800082125135232,
+        "points": 115972,
+        "blocks": 40342,
         "trips": 2048
       },
-      "gpu_seconds": 1916.1677936334163,
-      "peak_allocated_mib": 4446.0439453125,
-      "completed_epochs": 10,
+      "gpu_seconds": 4356.0305528678,
+      "peak_allocated_mib": 4780.77587890625,
+      "completed_epochs": 24,
       "last_epoch": {
-        "epoch": 10,
-        "optimizer_steps": 260,
+        "epoch": 24,
+        "optimizer_steps": 624,
         "exact_unique_trips": 51653,
         "microbatches": 908,
-        "epoch_seconds": 181.43669695965946,
-        "lr": 9.01e-05,
-        "loss": 1.679674653103575,
-        "recon_loss": 1.6597594227462023,
-        "quant_loss": 0.019915229436340984
+        "epoch_seconds": 179.6596931554377,
+        "lr": 8.875499813337069e-05,
+        "loss": 1.5788238206967855,
+        "recon_loss": 1.5748157384782617,
+        "quant_loss": 0.00400808101782081
       },
-      "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_010"
+      "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_024"
     },
     "processes": [
       {
@@ -9845,7 +9847,7 @@
           "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2"
         ],
         "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-        "state": "S",
+        "state": "R",
         "ppid": 1193038
       },
       {
@@ -9894,9 +9896,9 @@
     "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
     "source_sha_all_equal": true,
     "checkpoint_check": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_010",
-      "actual_sha256": "a766f3defd345c68e4af0c075eccdbf793d7f80abf5a363d5d7d4f127b94a95f",
-      "expected_sha256": "a766f3defd345c68e4af0c075eccdbf793d7f80abf5a363d5d7d4f127b94a95f",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_024",
+      "actual_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
+      "expected_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
       "passed": true,
       "tensor_reload": false
     }
@@ -10849,6 +10851,62 @@
         "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_010",
         "actual_sha256": "a766f3defd345c68e4af0c075eccdbf793d7f80abf5a363d5d7d4f127b94a95f",
         "expected_sha256": "a766f3defd345c68e4af0c075eccdbf793d7f80abf5a363d5d7d4f127b94a95f",
+        "passed": true,
+        "tensor_reload": false
+      }
+    }
+  },
+  "latest_pilot10_encoding_component": {
+    "kind": "engineering_component",
+    "status": "implemented_unit_tests_passed",
+    "implementation_revision": "74424b8d63ab36e6159fe018b47192e1e05c1c1b",
+    "updated_utc": "2026-11-14T05:24:21.092004+00:00",
+    "protocol": "docs/stage2_pilot10_encoding_protocol.md",
+    "code_sha256": {
+      "src/htp_reproduction/stage2_pilot10_encoding.py": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
+      "src/htp_reproduction/stage2_pilot10_encode_run.py": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
+      "src/htp_reproduction/stage2_pilot10_encoded_source.py": "bc203f53cbca2223e0c501c4f937d7ae4a5a0cabbd04445aba9fc7a57ad96c74",
+      "tests/test_stage2_pilot10_encoding.py": "19d490a6a30709e9827f9948af21244093e3f59d2b32ea61291b8a7838d86b6c",
+      "docs/stage2_pilot10_encoding_protocol.md": "3c2acd9ebd30daed66ed846255a8d9873c04203b273fa4422f538df93253d237"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_pilot10_encoding.py tests/test_stage2_prefix.py tests/test_stage2_text.py tests/test_stage2_codec.py",
+      "passed": 77,
+      "failed": 0,
+      "seconds": 10.49,
+      "warnings": 5,
+      "warning_type": "existing Transformer nested-tensor optimization notice",
+      "earlier_checks": "15 component tests passed8.92s; expanded77 passed10.48s; after row-group skip change final77 passed10.49s",
+      "setup_note": "Initial bare python shell command was unavailable, exit127 before edits/tests; reran through uv --frozen, no experiment attempt created"
+    },
+    "cli_help_passed": [
+      "htp_reproduction.stage2_pilot10_encode_run",
+      "htp_reproduction.stage2_pilot10_encoded_source"
+    ],
+    "production_encodings": 0,
+    "production_terminal_verifications": 0,
+    "production_runs_added": 0,
+    "formal_hypothesis_result": false,
+    "source_scope": "Each E3-a/b/c own100epoch fixed10% tokenizer; canonical selected TRAIN/VAL; native and independently matched prefix; no TEST/full promotion",
+    "limitations": [
+      "Real random original-size CPU encoder tests; 3-row prefix writer/reader fixture replaces100epoch/model city/Git authentication;2049+1 shard fixture reuses one actual code result",
+      "Consumer rebuilds all selected input fingerprints/support/grammar/SHA/histograms, not independent numerical encoder/RQ replay",
+      "Columnar row groups containing selected rows may physically read unselected rows; only selected positions materialized as views; parent processed TRAIN/VAL read before selection",
+      "Own source-model historical native-cache pin limitation persists; current export pins native cache now, not retroactively",
+      "No producer encoding yet; no queue.10% task corpus/SFT/VAL and remaining Stage3/4 still pending"
+    ],
+    "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+    "runtime": {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+      "completed_epochs": 24,
+      "optimizer_steps": 625,
+      "idle_gpus": [],
+      "queue_launches": 1,
+      "source_sha_equal": true,
+      "checkpoint_check": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_024",
+        "actual_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
+        "expected_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
         "passed": true,
         "tensor_reload": false
       }

@@ -1,0 +1,56 @@
+{
+  "kind": "engineering_component",
+  "status": "implemented_unit_tests_passed",
+  "implementation_revision": "74424b8d63ab36e6159fe018b47192e1e05c1c1b",
+  "updated_utc": "2026-11-14T05:24:21.092004+00:00",
+  "protocol": "docs/stage2_pilot10_encoding_protocol.md",
+  "code_sha256": {
+    "src/htp_reproduction/stage2_pilot10_encoding.py": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
+    "src/htp_reproduction/stage2_pilot10_encode_run.py": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
+    "src/htp_reproduction/stage2_pilot10_encoded_source.py": "bc203f53cbca2223e0c501c4f937d7ae4a5a0cabbd04445aba9fc7a57ad96c74",
+    "tests/test_stage2_pilot10_encoding.py": "19d490a6a30709e9827f9948af21244093e3f59d2b32ea61291b8a7838d86b6c",
+    "docs/stage2_pilot10_encoding_protocol.md": "3c2acd9ebd30daed66ed846255a8d9873c04203b273fa4422f538df93253d237"
+  },
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_pilot10_encoding.py tests/test_stage2_prefix.py tests/test_stage2_text.py tests/test_stage2_codec.py",
+    "passed": 77,
+    "failed": 0,
+    "seconds": 10.49,
+    "warnings": 5,
+    "warning_type": "existing Transformer nested-tensor optimization notice",
+    "earlier_checks": "15 component tests passed8.92s; expanded77 passed10.48s; after row-group skip change final77 passed10.49s",
+    "setup_note": "Initial bare python shell command was unavailable, exit127 before edits/tests; reran through uv --frozen, no experiment attempt created"
+  },
+  "cli_help_passed": [
+    "htp_reproduction.stage2_pilot10_encode_run",
+    "htp_reproduction.stage2_pilot10_encoded_source"
+  ],
+  "production_encodings": 0,
+  "production_terminal_verifications": 0,
+  "production_runs_added": 0,
+  "formal_hypothesis_result": false,
+  "source_scope": "Each E3-a/b/c own100epoch fixed10% tokenizer; canonical selected TRAIN/VAL; native and independently matched prefix; no TEST/full promotion",
+  "limitations": [
+    "Real random original-size CPU encoder tests; 3-row prefix writer/reader fixture replaces100epoch/model city/Git authentication;2049+1 shard fixture reuses one actual code result",
+    "Consumer rebuilds all selected input fingerprints/support/grammar/SHA/histograms, not independent numerical encoder/RQ replay",
+    "Columnar row groups containing selected rows may physically read unselected rows; only selected positions materialized as views; parent processed TRAIN/VAL read before selection",
+    "Own source-model historical native-cache pin limitation persists; current export pins native cache now, not retroactively",
+    "No producer encoding yet; no queue.10% task corpus/SFT/VAL and remaining Stage3/4 still pending"
+  ],
+  "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+  "runtime": {
+    "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+    "completed_epochs": 24,
+    "optimizer_steps": 625,
+    "idle_gpus": [],
+    "queue_launches": 1,
+    "source_sha_equal": true,
+    "checkpoint_check": {
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_024",
+      "actual_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
+      "expected_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
+      "passed": true,
+      "tensor_reload": false
+    }
+  }
+}

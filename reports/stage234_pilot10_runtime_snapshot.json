@@ -1,8 +1,8 @@
 {
-  "checked_utc": "2026-11-14T04:43:52.999913+00:00",
+  "checked_utc": "2026-11-14T05:24:21.092004+00:00",
   "policy": "10pct_only",
   "previous_tracked_snapshot": "/workspace/guozuyu/HTP-full-reproduction-20261113/reports/stage234_pilot10_runtime_snapshot.json",
-  "git_head": "5646289dc5be09c7ededdeafa75e6bf70d7d493d",
+  "git_head": "74424b8d63ab36e6159fe018b47192e1e05c1c1b",
   "git_clean": true,
   "queues": [
     {
@@ -213,16 +213,16 @@
           "stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
           "stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
         ],
-        "checked_utc": "2026-11-14T04:43:43.238767+00:00",
+        "checked_utc": "2026-11-14T05:24:05.048413+00:00",
         "resource_snapshot": [
-          "0, 10100, 13",
-          "1, 19763, 100",
-          "2, 16850, 79",
+          "0, 10762, 12",
+          "1, 19763, 91",
+          "2, 16850, 99",
           "3, 19743, 100",
-          "4, 19338, 99",
-          "5, 23965, 91",
-          "6, 22632, 78",
-          "7, 22721, 88"
+          "4, 19338, 100",
+          "5, 23965, 98",
+          "6, 22632, 100",
+          "7, 22721, 87"
         ],
         "reserved_gpus": [
           0
@@ -518,38 +518,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 275,
+        "optimizer_steps": 625,
         "progress": {
-          "epoch": 11,
-          "optimizer_steps": 275,
-          "rank_batches_processed": 60,
+          "epoch": 25,
+          "optimizer_steps": 625,
+          "rank_batches_processed": 4,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 30720,
-          "microbatches_in_epoch": 540,
-          "gradient_norm": 0.4075431823730469,
-          "lr": 9.779754323328192e-05,
-          "loss": 1.7264085467904806,
-          "recon_loss": 1.7132289444102502,
-          "quant_loss": 0.013179603677232353,
-          "points": 118838,
-          "blocks": 40747,
+          "unique_trips_in_epoch": 2048,
+          "microbatches_in_epoch": 36,
+          "gradient_norm": 0.7703295350074768,
+          "lr": 8.780358823396352e-05,
+          "loss": 1.5927932877093554,
+          "recon_loss": 1.5892133002889286,
+          "quant_loss": 0.0035800082125135232,
+          "points": 115972,
+          "blocks": 40342,
           "trips": 2048
         },
-        "gpu_seconds": 1916.1677936334163,
-        "peak_allocated_mib": 4446.0439453125,
-        "completed_epochs": 10,
+        "gpu_seconds": 4356.0305528678,
+        "peak_allocated_mib": 4780.77587890625,
+        "completed_epochs": 24,
         "last_epoch": {
-          "epoch": 10,
-          "optimizer_steps": 260,
+          "epoch": 24,
+          "optimizer_steps": 624,
           "exact_unique_trips": 51653,
           "microbatches": 908,
-          "epoch_seconds": 181.43669695965946,
-          "lr": 9.01e-05,
-          "loss": 1.679674653103575,
-          "recon_loss": 1.6597594227462023,
-          "quant_loss": 0.019915229436340984
+          "epoch_seconds": 179.6596931554377,
+          "lr": 8.875499813337069e-05,
+          "loss": 1.5788238206967855,
+          "recon_loss": 1.5748157384782617,
+          "quant_loss": 0.00400808101782081
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_010"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_024"
       },
       "processes": [
         {
@@ -594,7 +594,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "S",
+          "state": "R",
           "ppid": 1193038
         },
         {
@@ -643,9 +643,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_010",
-        "actual_sha256": "a766f3defd345c68e4af0c075eccdbf793d7f80abf5a363d5d7d4f127b94a95f",
-        "expected_sha256": "a766f3defd345c68e4af0c075eccdbf793d7f80abf5a363d5d7d4f127b94a95f",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_024",
+        "actual_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
+        "expected_sha256": "0f06b8842a636bd1531f27f8229d2742eda79547dff69ac11da59d06bd398183",
         "passed": true,
         "tensor_reload": false
       }
@@ -782,7 +782,7 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2"
       ],
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-      "state": "S",
+      "state": "R",
       "ppid": 1193038
     },
     {
@@ -832,14 +832,14 @@
     {
       "index": 0,
       "uuid": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46",
-      "memory_mib": 10100,
-      "utilization_percent": 23
+      "memory_mib": 10762,
+      "utilization_percent": 35
     },
     {
       "index": 1,
       "uuid": "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10",
       "memory_mib": 19763,
-      "utilization_percent": 90
+      "utilization_percent": 87
     },
     {
       "index": 2,
@@ -851,7 +851,7 @@
       "index": 3,
       "uuid": "GPU-594cd02c-f195-cade-06ca-289083137b58",
       "memory_mib": 19743,
-      "utilization_percent": 98
+      "utilization_percent": 99
     },
     {
       "index": 4,
@@ -863,26 +863,26 @@
       "index": 5,
       "uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
       "memory_mib": 23965,
-      "utilization_percent": 88
+      "utilization_percent": 90
     },
     {
       "index": 6,
       "uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
       "memory_mib": 22632,
-      "utilization_percent": 100
+      "utilization_percent": 90
     },
     {
       "index": 7,
       "uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
       "memory_mib": 22721,
-      "utilization_percent": 96
+      "utilization_percent": 89
     }
   ],
   "reserved_gpus": [
     0
   ],
   "idle": [],
-  "gpu_compute_processes": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46, 1193041, /workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3, 10090\nGPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10, 169661, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16028\nGPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10, 219372, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3714\nGPU-9b8aea02-3dec-b8fc-177b-2ad84c437536, 169662, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16838\nGPU-594cd02c-f195-cade-06ca-289083137b58, 169663, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16080\nGPU-594cd02c-f195-cade-06ca-289083137b58, 219373, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642\nGPU-bef93edb-6d77-cf0f-8176-5a752d6b0665, 138584, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 19324\nGPU-04da9e24-d1d5-cc15-b0ad-d411680faf94, 138585, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 20302\nGPU-04da9e24-d1d5-cc15-b0ad-d411680faf94, 219374, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642\nGPU-9e251df5-21b7-67a9-0e8e-1aab63b38474, 138586, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 22620\nGPU-a7aa503c-daee-bda4-87b3-3c43975ed70d, 138587, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 19058\nGPU-a7aa503c-daee-bda4-87b3-3c43975ed70d, 219375, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642\n",
+  "gpu_compute_processes": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46, 1193041, /workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3, 10752\nGPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10, 169661, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16028\nGPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10, 219372, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3714\nGPU-9b8aea02-3dec-b8fc-177b-2ad84c437536, 169662, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16838\nGPU-594cd02c-f195-cade-06ca-289083137b58, 169663, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16080\nGPU-594cd02c-f195-cade-06ca-289083137b58, 219373, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642\nGPU-bef93edb-6d77-cf0f-8176-5a752d6b0665, 138584, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 19324\nGPU-04da9e24-d1d5-cc15-b0ad-d411680faf94, 138585, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 20302\nGPU-04da9e24-d1d5-cc15-b0ad-d411680faf94, 219374, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642\nGPU-9e251df5-21b7-67a9-0e8e-1aab63b38474, 138586, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 22620\nGPU-a7aa503c-daee-bda4-87b3-3c43975ed70d, 138587, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 19058\nGPU-a7aa503c-daee-bda4-87b3-3c43975ed70d, 219375, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642\n",
   "old_full_queues_stop": [
     {
       "status": "cancelled_scheduling_policy_changed",
