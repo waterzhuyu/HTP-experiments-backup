@@ -1,3 +1,23 @@
+### Porto E3-b destination终态与两项CPU预检完成，Chengdu E3-a prefix80接管
+
+<date start="2026-11-15" start-time="04:37" time-zone="Asia/Shanghai" />
+
+Porto E3-b destination任务终态04:26:36.030270+08 passed541.6296859588474秒并真实退出，全53799行原Qwen text/token/ID/边界/统计重建，TRAIN307/VAL17失败prefix保留；43源码current/producerGit一致，exit0成功凭据通过。非encoder/RQ/FMM数值重放或LLM质量。
+
+其destination SFT CPU预检04:26:50.928242—04:29:37.549884+08完成166.62476601451635秒；102 reader边界、两轮完整51377 canonical ID各803组尾49；监督102754/轮、205508两轮，context13126373/轮。随后Chengdu E3-a given_route CPU预检04:30:19.533406—04:33:29.205974+08完成189.67568877339363秒；102 reader边界、两轮完整51653ID各808组尾5；监督3358020/轮、6716040两轮，context13801374/轮。两预检Git均b5830ac84d24f340cb60d982a27705eab1edfece、各48源码相等、exit0且真实退出；1606/1616更新仅未来预算，无1.7B forward/optimizer，actual_budget_matched=false。
+
+原CPU recovery attempt2现51launch50成功receipt，04:33:48.445068+08自动worker启动Chengdu E3-a prefix80编码，Gitb5830ac。04:37:30.209095+08完整snapshot真实uv2354322/python2354335、父1578424/2354322、startticks1127711504/1127711506，ROOTcwd/实际--output/空CUDA/OMP MKL OPENBLAS1；34源码current/producerGit一致。自己的100epoch10%E3-a+passedCPU模型终态，固定TRAIN51653/VAL2605先选trip再[0:floor(4N/5)]原点，CPU1 FP32batch1全冻结真实重做全prefix encoder/RQ forward，ceil(prefixN/8)tuple与三奇偶bit；不读取旧全量codes。独立prefixmatching带SHA复用、失败保留、2048+尾453/557。尚running，无完成receipt或独立消费，禁止人工重复。
+
+六tokenizer全100epoch2600updates完成退出；tokenizercontroller6launch正常退出、CPU恢复活51/50、原SFTdownstream失败退出1/0，14/70/89pin一致。8/8GPU空闲但CPUslot被Ch E3-a编码持有；已登记microtrace新ID仍无output/launch，52pin、finalreviewSHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077及原stop未变。只在worker退出+成功receipt、无CPU预留且CPUslot/GPU都空闲时显式单次执行；不抢占/绕锁/复跑旧诊断或恢复失败队列。rootcause/release_gate=false，无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+本轮初次SSH超时，EasyConnect显示会话过期；处理提示后SSH恢复，以上结果均为恢复后的远端实核，不将连接问题记作实验失败。
+
+
+Notion原方案/执行页/E3-a/E3-b/Porto destination终态完成卡及两预检、Ch E3-a prefix80编码新卡同步。分页18组+91运行=109唯一ID，has_more=false；{'已完成': 84, '失败': 5, '已取消': 1, '运行中': 1}；工程88，pilot10运行68。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-b 10% prefix80编码、消费及destination语料完成，任务终态接管
 
 <date start="2026-11-15" start-time="04:17" time-zone="Asia/Shanghai" /> prefix80编码于04:03:14.993990+08 completed1539.1076737288386秒，原uv2309272/python2309275真实退出。固定TRAIN51377/VAL2422：TRAIN51070matched+307unmatched_disconnected、VAL2405matched+17失败均保留；prefix点1748456/80547，RQ tuples1071440/48684。28JSONL片26/2尾177/374 SHA另实核，34源码current/producerGit一致。生产Gitf398e40f17e37fe41924c4681384e04e955aea71。
