@@ -1,0 +1,63 @@
+{
+  "kind": "engineering_component",
+  "status": "implemented_unit_tests_passed",
+  "implementation_revision": "f03b87181caa2b954556407d41c770be4059e413",
+  "updated_utc": "2026-11-14T06:46:38.304122+00:00",
+  "protocol": "docs/stage2_pilot10_inference_protocol.md",
+  "code_sha256": {
+    "src/htp_reproduction/stage2_pilot10_inference_source.py": "a8a1ad972cb806639fb97186df3a4f1b221e1512c640eb57f5abda4f97c9aee9",
+    "src/htp_reproduction/stage2_pilot10_inference_run.py": "02d0c9f9b4b9e441513491a89b07ab85dfde0756cc3f9c88994641b117fa7e4a",
+    "src/htp_reproduction/stage2_pilot10_prediction_source.py": "1dd834cf4be07468a7822659c2f951afcb74cd12aab967d81a1661d406cd09da",
+    "src/htp_reproduction/stage2_pilot10_destination_evaluate.py": "6072e16fa6ce131263d534626d653b1c8a1742cdc8b987cb254783dd3f2fe28c",
+    "tests/test_stage2_pilot10_inference.py": "c5475e96b8914b384a8b91f41525ceead82df36d6bfa9498d72adaaefc3bd224",
+    "docs/stage2_pilot10_inference_protocol.md": "e63cf02ea918f25050d29e0885405e57699955e82804d7c511fbf3b482c8a4d4"
+  },
+  "tests": {
+    "command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' uv run --frozen pytest -q tests/test_stage2_pilot10_inference.py tests/test_stage2_pilot10_sft_source.py tests/test_stage2_inference_core.py tests/test_stage2_inference_inputs.py tests/test_stage2_destination.py",
+    "passed": 85,
+    "failed": 0,
+    "seconds": 16.32,
+    "warnings": 0,
+    "initial_component_check": "24 passed in9.65s"
+  },
+  "cli_help_passed": [
+    "htp_reproduction.stage2_pilot10_inference_run",
+    "htp_reproduction.stage2_pilot10_destination_evaluate"
+  ],
+  "environment": "uv sync --frozen:96 packages checked; Python3.12.3; no dependency changes",
+  "population_policy": "stage234_pilot10_seed42_v1",
+  "data_fraction": 0.1,
+  "seed": 42,
+  "production_inference_runs": 0,
+  "production_destination_evaluations": 0,
+  "production_runs_added": 0,
+  "formal_hypothesis_result": false,
+  "actual_budget_matched": false,
+  "test_dispatch_allowed": false,
+  "full_dispatch_allowed": false,
+  "source_scope": "Own explicit pilot10 model/population/encoded/task/terminal/SFT/passedCPU terminal; only selected VAL and selected TRAIN cap/support statistics",
+  "limitations": [
+    "Real tiny-Qwen CPU17 generation +1025 destination forward,1024+1 shards, raw writer/consumer/evaluation exercised; full upstream RQ/SFT/task/population/Git authentication and real1.7B construction replaced in integration fixture.",
+    "Actual Qwen tokenizer length proof on3synthetic trips and six city/variant fixture combinations; no production full selected TRAIN cap audited yet. Own SFT target vector and canonical IDs must match at runtime. Placeholder zero codes only ephemeral text length proof, never model training input.",
+    "Hidden answers changed without changing real tiny-model generation; predictive text/IDs/EOS/cap/batch journals checked, not independent replay of production logits/sampling.",
+    "Selected TRAIN road support and selected VAL endpoints tested with synthetic label sources. Old full-TRAIN support is ignored; original matching error persists. TEST label arrays never loaded.",
+    "Missing-CPU-terminal preCUDA refusal tested with stubs, not realGPU; no actual production10% SFT/VAL/GPS quality. No newqueue/retry/resume. Historical nativecache training-time pin limitation persists.",
+    "GPS generation decode/quality evaluation adaptation and remainingStage3/4/fair-compute scientific numerical gates still pending."
+  ],
+  "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+  "runtime": {
+    "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+    "completed_epochs": 51,
+    "optimizer_steps": 1335,
+    "idle_gpus": [],
+    "queue_launches": 1,
+    "source_sha_equal": true,
+    "checkpoint_check": {
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_051",
+      "actual_sha256": "dabd8fa49cda9d04ee865a57d51698a5d2328756fb010f44ed55eaf08c935b9d",
+      "expected_sha256": "dabd8fa49cda9d04ee865a57d51698a5d2328756fb010f44ed55eaf08c935b9d",
+      "passed": true,
+      "tensor_reload": false
+    }
+  }
+}
