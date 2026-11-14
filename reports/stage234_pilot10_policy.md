@@ -1,3 +1,23 @@
+### Porto E3-a 10% given_route终态/CPU预检完成与prefix80交接
+
+<date start="2026-11-15" start-time="06:04" time-zone="Asia/Shanghai" />
+
+Porto E3-a given_route任务独立终态：全53799行固定TRAIN51377/VAL2422原Qwen text/token/ID/边界/长度/统计重建通过；原uv2416575/python2416578真实退出，43源码current/producerGit一致。非encoder/RQ/FMM数值重放或LLM质量。 status=passed；started=2026-11-14T21:52:35.588819+00:00；finished=2026-11-14T21:59:23.924583+00:00；elapsed=408.33627579547465秒。
+
+Porto E3-a given_route SFT CPU预检：102 reader边界、canonical后seed42+epoch两轮完整51377ID排列、每轮803组尾49通过；监督2594420/轮、5188840两轮，context16422589/轮。1606更新仅未来预算，没有1.7B forward/optimizer，actual_budget_matched=false。uv2422967/python2422971真实退出；48源码current/producerGit一致。 status=completed；started=2026-11-14T22:00:07.040018+00:00；finished=2026-11-14T22:02:32.710105+00:00；elapsed=145.67346476390958秒。
+
+Porto E3-a prefix80真实编码：固定TRAIN51377/VAL2422先选整trip再原点[0:floor(4N/5)]前缀，自己的passed100epoch10%E3-a CPU1 FP32batch1重新整个prefix encoder/RQ forward，ceil(prefixN/8)tuple与三奇偶bit，无旧全量codes复用。独立旧prefix matching带SHA复用，失败保留，2048分片+尾177/374。尚无完成receipt或独立消费；34源码current/producerGit一致。 status=running；started=2026-11-14T22:03:00.559568+00:00；finished=尚未结束；elapsed=尚未完成秒。 真实进程：[{'pid': 2425280, 'ppid': 1578424, 'start_ticks': 1128246718, 'cwd': '/workspace/guozuyu/HTP-full-reproduction-20261113', 'safe_environment': {'CUDA_VISIBLE_DEVICES': '', 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}}, {'pid': 2425283, 'ppid': 2425280, 'start_ticks': 1128246721, 'cwd': '/workspace/guozuyu/HTP-full-reproduction-20261113', 'safe_environment': {'CUDA_VISIBLE_DEVICES': '', 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}}]；实际--output已核。
+
+完整snapshot 2026-11-14T22:03:43.176105+00:00：原CPU recovery活62launch/61成功receipt；六tokenizer均100epoch2600updates完成退出，tokenizercontroller正常退出6launch，原SFTdownstream失败退出1/0；14/70/89pin一致。8/8GPU空闲但sharedCPUslot由prefix编码占用。microtrace唯一新ID仍已登记未执行/无output、launch或卡；finalreviewSHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52源码和原stop不变。仅当前worker真实退出+成功receipt、无CPUworker/预留且CPUslot/GPU均闲时可显式单次执行；不抢占/隐藏argv/绕锁/重建review/复跑旧诊断/恢复失败SFT队列。rootcause/release_gate=false。
+
+本次仅原CPU交接记录，无源码修改/手动实验派发/新queue/完整两轮SFT/VAL raw/LLM/GPS质量；TEST封存。初次收集恰逢预检完成，旧快照与新receipt不一致的assert在写入前停止，刷新06:03:43后通过，非实验失败。继续原CPU66链、microtrace资源窗口、E5自身10%SFT/VAL兼容调度与阶段三四七任务/比例/实际tokencompute公平及数值gate。
+
+
+Notion原方案/执行页/E3-a/Porto given_route任务终态完成卡及2新增实际工序卡同步。分页18组+102运行=120唯一ID，has_more=false；{'已完成': 95, '失败': 5, '已取消': 1, '运行中': 1}；工程99，pilot10运行79。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-a 10% native编码完成与任务交接
 
 <date start="2026-11-15" start-time="05:53" time-zone="Asia/Shanghai" />
