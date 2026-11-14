@@ -1,3 +1,19 @@
+## 2026-11-14 21:25+08｜失败SFT checkpoint只读CPU审计
+
+独立实现 `c6f5ff584fdcb0052b70b98b83c6feb65eb7de0f`，18项相关CPU测试7.20秒通过，无warnings，CLI帮助通过。只新增audit模块、测试和方法文档，原14/70/89pin未改；无新队列、GPU派发、自动重试或实验卡。
+
+对原失败Ch E3-c given_route engineering attempt1的step1 state执行真实CPU审计：先Git提交，CPU1/空CUDA/共享CPU槽flock，21:22:05启动，21:24:53完成并真实退出（uv1924555/python1924558），168.031511秒、exit0。实际本地Qwen3-1.7B BF16 base+FP32 adapters构建；393个adapter张量、393组step1 AdamW状态及scheduler全部逐值/dtype一致，Python/NumPy/CPU RNG在独立对象中格式可加载。CUDA RNG仅1个16byte uint8向量格式，未初始化CUDA/恢复GPU状态。0 forward、0 optimizer更新、0真实样本行读取。
+
+原48源码对producer Git/当前SHA、base文件、绑定词表、checkpoint合同与run/state SHA核验；audit SHA `89102f3ec251825a7a4f7a0c4dfc9db695db8009720bbc6f217281805a30b55d`，原run SHA8a72dfae642bf713d50f039c451ca306dd4fdb85e6e163aa2f0222940cf931b8、step1 state SHA90af626d1b4337377a6c73d3bdfa025cb00f1bf0d30f0f3c3b5b7518cdd0c2dc不变。详细路径、完整实际命令、sourceSHA及proc证据在同名JSON；方法12项表见docs/stage2_pilot10_sft_checkpoint_audit_protocol.md。
+
+新增tiny-Qwen测试只用2层/40词表/3合成序列，FP32和BF16 base/FP32 adapters、dropout.05/nonreentrant checkpoint、1616warmup预算，CPU step1保存/step2与restore后step2精确相同；篡改dtype/NaN/slot shape/step/CUDA字节格式拒绝。这不是生产1.7B forward、GPU重放或质量结果。
+
+结论仅为本次CPU精确加载检查通过。原GPU失败没有保存失配tensor或最大误差，根因仍未定，不可归因随机噪声/阈值；也未证明原始frozen resized base或CUDA kernel/RNG数值一致。原downstream依旧stopped_requires_review、1launch/0receipt且退出；禁止原attempt重试或两轮SFT/VAL放行。下一步应新增独立、可审阅的GPU诊断，持久化加载前后与回放参数/optimizer/scheduler/RNG及具体误差，须空闲卡和明确新ID；不能冒充已验证resume。
+
+21:25:02+08 snapshot：PoE3c90epoch2365步；Cha18epoch485、Chb15epoch400、Poa16epoch416、Pob15epoch405。五项真实worker存在，最新checkpoint SHA均通过（仅SHA，未tensor重载）。原tokenizer controller6launch正常退出，CPU recovery11launch/11receipt仍活着，原downstream已停；14/70/89pin一致、0/8idle。仍无生产两轮SFT、VAL raw/LLM/GPS质量，TEST封存。
+
+---
+
 ## 2026-11-14 21:05+08｜四项10% tokenizer启动与GPU工程失败
 
 原tokenizer队列自动启动Ch/Po E3-b（GPU4/5）及Ch/Po E3-a（GPU7/6），全为新独立seed42/固定10% TRAIN；启动前与CUDA前均1MiB/0%。现在六项均派发，tokenizer控制器以all_jobs_dispatched_or_existing结束并真实退出，五个worker继续训练，uv父进程转为1属正常脱离已完成控制器。CPU恢复队列仍11launch/11成功receipt，70pin一致，等待后续模型100epoch。

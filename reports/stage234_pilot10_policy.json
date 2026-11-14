@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T13:11:43.247257+00:00",
+  "updated_utc": "2026-11-14T13:27:09.387239+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -759,7 +759,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T13:11:43.247257+00:00",
+  "notion_synced_utc": "2026-11-14T13:28:03.393820+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1326,7 +1326,7 @@
     "stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "Five pilot10 tokenizer workers running. All6 tokenizer jobs dispatched; controller exited normally. Downstream attempt1 stopped after real1.7B engineering checkpoint replay failure; CPU recovery queue remains active.",
+  "latest_runtime_status": "Five10% tokenizer workers running; CPU recovery queue active. Failed SFT step1 exact CPU deserialization audited; GPU replay root cause unresolved and downstream stopped.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -1563,5 +1563,6 @@
       "max": 6.183981895446777e-06
     },
     "physical_update_evidence": "run.steps contains two completed train_update calls; traceback at post-replay comparison means the third train_update returned. Success-only counters absent; no successful replay or final adapter."
-  }
+  },
+  "latest_pilot10_sft_checkpoint_audit": "reports/stage2_pilot10_sft_checkpoint_audit_component.json"
 }

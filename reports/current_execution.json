@@ -5,7 +5,7 @@
   "git_head": "93dc0558e0557ca025893e7861c851a125052a0b",
   "training_run_revision": "33fcd0b18fc8f22d543ac469d5fd3e67c692e3b3",
   "training_status": "five_pilot10_tokenizers_running_sft_engineering_failed",
-  "completed_epochs_at_snapshot": 76,
+  "completed_epochs_at_snapshot": 90,
   "last_epoch": {
     "epoch": 56,
     "optimizer_steps": 1456,
@@ -51,7 +51,7 @@
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Fixed 10% whole-trip TRAIN/VAL within original frozen partitions; shared seed42 IDs for all comparisons; TEST sealed",
-  "snapshot_utc": "2026-11-14T13:02:25.638233+00:00",
+  "snapshot_utc": "2026-11-14T13:25:02.062315+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -432,7 +432,7 @@
     "interval_minutes": 15,
     "scope": "seven Stage2 queues; E5 source loader implemented/not a research release; 41 Notion IDs"
   },
-  "execution_status": "Five pilot10 tokenizer workers running. All6 tokenizer jobs dispatched; controller exited normally. Downstream attempt1 stopped after real1.7B engineering checkpoint replay failure; CPU recovery queue remains active.",
+  "execution_status": "Five10% tokenizer workers running; CPU recovery queue active. Failed SFT step1 exact CPU deserialization audited; GPU replay root cause unresolved and downstream stopped.",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 56,
@@ -1142,7 +1142,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-14T13:11:43.247257+00:00",
+  "notion_synced_utc": "2026-11-14T13:28:03.393820+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -8051,7 +8051,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
-  "updated_utc": "2026-11-14T13:11:43.247257+00:00",
+  "updated_utc": "2026-11-14T13:27:09.387239+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -9346,7 +9346,7 @@
       }
     }
   ],
-  "last_checked_utc": "2026-11-14T13:04:59.007194+00:00",
+  "last_checked_utc": "2026-11-14T13:25:02.062315+00:00",
   "optimizer_steps": 130,
   "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json",
   "chengdu_destination_status": {
@@ -9850,38 +9850,38 @@
       "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
       "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
       "expected_optimizer_steps": 2600,
-      "optimizer_steps": 2145,
+      "optimizer_steps": 2365,
       "progress": {
-        "epoch": 83,
-        "optimizer_steps": 2145,
-        "rank_batches_processed": 52,
+        "epoch": 91,
+        "optimizer_steps": 2365,
+        "rank_batches_processed": 100,
         "rank_batches_in_epoch": 101,
-        "unique_trips_in_epoch": 26624,
-        "microbatches_in_epoch": 467,
-        "gradient_norm": 6.223930835723877,
-        "lr": 1.7005243352409334e-05,
-        "loss": 1.1755165685899556,
-        "recon_loss": 1.114807268104135,
-        "quant_loss": 0.06070930055607157,
-        "points": 86823,
-        "blocks": 50923,
+        "unique_trips_in_epoch": 51200,
+        "microbatches_in_epoch": 896,
+        "gradient_norm": 11.221071243286133,
+        "lr": 1.2202456766718093e-05,
+        "loss": 1.1556613119319081,
+        "recon_loss": 1.105146377944127,
+        "quant_loss": 0.050514918021208104,
+        "points": 88339,
+        "blocks": 51584,
         "trips": 2048
       },
-      "gpu_seconds": 13966.764265971258,
+      "gpu_seconds": 15328.759501470253,
       "peak_allocated_mib": 5069.7001953125,
-      "completed_epochs": 82,
+      "completed_epochs": 90,
       "last_epoch": {
-        "epoch": 82,
-        "optimizer_steps": 2132,
+        "epoch": 90,
+        "optimizer_steps": 2340,
         "exact_unique_trips": 51377,
-        "microbatches": 902,
-        "epoch_seconds": 169.13986594229937,
-        "lr": 1.7781374157644725e-05,
-        "loss": 1.1831914478221175,
-        "recon_loss": 1.1259327350745696,
-        "quant_loss": 0.0572587161863396
+        "microbatches": 899,
+        "epoch_seconds": 158.5511712115258,
+        "lr": 1.2660365397059856e-05,
+        "loss": 1.1664785007283522,
+        "recon_loss": 1.1152854557593683,
+        "quant_loss": 0.0511930427144445
       },
-      "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_082"
+      "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_090"
     },
     "processes": [
       {
@@ -9983,9 +9983,9 @@
     "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
     "source_sha_all_equal": true,
     "checkpoint_check": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_082",
-      "actual_sha256": "0103e44ce32cb08c3b881e85479e3aeee6b6f471d6da537046bf915716fd6989",
-      "expected_sha256": "0103e44ce32cb08c3b881e85479e3aeee6b6f471d6da537046bf915716fd6989",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_090",
+      "actual_sha256": "d49e6239d56a86e584b4a258da6821b5f7a910b6f26266ad36e6b2f3e300ea28",
+      "expected_sha256": "d49e6239d56a86e584b4a258da6821b5f7a910b6f26266ad36e6b2f3e300ea28",
       "passed": true,
       "tensor_reload": false
     }
@@ -11314,7 +11314,7 @@
     },
     "recording_note": "Report writer completed all5 output writes; its final diagnostic print incorrectly used len() on integer unique_ids and raised TypeError. Readback confirms reports and board46 are intact; no production process/attempt affected."
   },
-  "optimizer_steps_at_snapshot": 1976,
+  "optimizer_steps_at_snapshot": 2365,
   "latest_pilot10_sft_component": {
     "kind": "engineering_component",
     "status": "implemented_unit_tests_passed",
@@ -19006,38 +19006,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 180,
+        "optimizer_steps": 485,
         "progress": {
-          "epoch": 7,
-          "optimizer_steps": 180,
-          "rank_batches_processed": 96,
+          "epoch": 19,
+          "optimizer_steps": 485,
+          "rank_batches_processed": 68,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 49152,
-          "microbatches_in_epoch": 768,
-          "gradient_norm": 0.2254219502210617,
-          "lr": 6.04e-05,
-          "loss": 1.7842306531965733,
-          "recon_loss": 1.7697063270546636,
-          "quant_loss": 0.014524347452159138,
-          "points": 115237,
-          "blocks": 15279,
+          "unique_trips_in_epoch": 34816,
+          "microbatches_in_epoch": 544,
+          "gradient_norm": 0.6610230207443237,
+          "lr": 9.299475664759068e-05,
+          "loss": 1.6906681172549725,
+          "recon_loss": 1.6534884320926226,
+          "quant_loss": 0.03717969071913996,
+          "points": 118608,
+          "blocks": 15727,
           "trips": 2048
         },
-        "gpu_seconds": 773.7393212094903,
-        "peak_allocated_mib": 1524.1064453125,
-        "completed_epochs": 6,
+        "gpu_seconds": 2120.2648659367114,
+        "peak_allocated_mib": 1525.24072265625,
+        "completed_epochs": 18,
         "last_epoch": {
-          "epoch": 6,
-          "optimizer_steps": 156,
+          "epoch": 18,
+          "optimizer_steps": 468,
           "exact_unique_trips": 51653,
           "microbatches": 808,
-          "epoch_seconds": 115.69359309971333,
-          "lr": 5.0499999999999994e-05,
-          "loss": 1.7838234531048398,
-          "recon_loss": 1.7636398562144606,
-          "quant_loss": 0.02018359871105585
+          "epoch_seconds": 111.68318296223879,
+          "lr": 9.373339121517747e-05,
+          "loss": 1.694081237181448,
+          "recon_loss": 1.6656495255086285,
+          "quant_loss": 0.028431713899362436
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_006"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_018"
       },
       "processes": [
         {
@@ -19139,9 +19139,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_006",
-        "actual_sha256": "f58ae117e6baa9ccec7b7a7b652d74e043211c20def994fcf9c2e804e9ddfbeb",
-        "expected_sha256": "f58ae117e6baa9ccec7b7a7b652d74e043211c20def994fcf9c2e804e9ddfbeb",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_018",
+        "actual_sha256": "2719e16e59e991d5ac8e57b4e6c9107b05a425e9d9be5a71d8c4ed6d13686352",
+        "expected_sha256": "2719e16e59e991d5ac8e57b4e6c9107b05a425e9d9be5a71d8c4ed6d13686352",
         "passed": true,
         "tensor_reload": false
       }
@@ -19351,38 +19351,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 150,
+        "optimizer_steps": 400,
         "progress": {
-          "epoch": 6,
-          "optimizer_steps": 150,
-          "rank_batches_processed": 80,
+          "epoch": 16,
+          "optimizer_steps": 400,
+          "rank_batches_processed": 40,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 40960,
-          "microbatches_in_epoch": 640,
-          "gradient_norm": 0.7862000465393066,
-          "lr": 5.0499999999999994e-05,
-          "loss": 1.741587895900011,
-          "recon_loss": 1.718543737173658,
-          "quant_loss": 0.023044148153497673,
-          "points": 117417,
-          "blocks": 42775,
+          "unique_trips_in_epoch": 20480,
+          "microbatches_in_epoch": 320,
+          "gradient_norm": 0.6706516742706299,
+          "lr": 9.509529358847655e-05,
+          "loss": 1.5526300072669983,
+          "recon_loss": 1.5363814161115015,
+          "quant_loss": 0.016248580620427187,
+          "points": 118998,
+          "blocks": 43217,
           "trips": 2048
         },
-        "gpu_seconds": 828.0492297653109,
-        "peak_allocated_mib": 5505.58642578125,
-        "completed_epochs": 5,
+        "gpu_seconds": 2168.9482483249158,
+        "peak_allocated_mib": 5651.41064453125,
+        "completed_epochs": 15,
         "last_epoch": {
-          "epoch": 5,
-          "optimizer_steps": 130,
+          "epoch": 15,
+          "optimizer_steps": 390,
           "exact_unique_trips": 51653,
           "microbatches": 808,
-          "epoch_seconds": 141.318696282804,
-          "lr": 4.06e-05,
-          "loss": 1.7496867295927727,
-          "recon_loss": 1.7258653335638223,
-          "quant_loss": 0.023821396806070243
+          "epoch_seconds": 139.2973467130214,
+          "lr": 9.571721736097089e-05,
+          "loss": 1.650914648691049,
+          "recon_loss": 1.6345430957263134,
+          "quant_loss": 0.016371550432577972
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_005"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_015"
       },
       "processes": [
         {
@@ -19484,9 +19484,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_005",
-        "actual_sha256": "87380bff0d9675a23faecfe7c073ba88bbaff1fd963ed920d24bda16e09278d4",
-        "expected_sha256": "87380bff0d9675a23faecfe7c073ba88bbaff1fd963ed920d24bda16e09278d4",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_015",
+        "actual_sha256": "fb1c823337c59cab1568cb3e8baf1b4f49f0c16757e0c9ef03d04cda4ae82e60",
+        "expected_sha256": "fb1c823337c59cab1568cb3e8baf1b4f49f0c16757e0c9ef03d04cda4ae82e60",
         "passed": true,
         "tensor_reload": false
       }
@@ -19696,38 +19696,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 90,
+        "optimizer_steps": 416,
         "progress": {
-          "epoch": 4,
-          "optimizer_steps": 90,
-          "rank_batches_processed": 48,
+          "epoch": 16,
+          "optimizer_steps": 415,
+          "rank_batches_processed": 100,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 24576,
-          "microbatches_in_epoch": 384,
-          "gradient_norm": 0.8331008553504944,
-          "lr": 3.07e-05,
-          "loss": 1.8230445571243763,
-          "recon_loss": 1.764556979560301,
-          "quant_loss": 0.05848758757808368,
-          "points": 88001,
-          "blocks": 11896,
+          "unique_trips_in_epoch": 51200,
+          "microbatches_in_epoch": 800,
+          "gradient_norm": 7.05522346496582,
+          "lr": 9.509529358847655e-05,
+          "loss": 1.6644877791404724,
+          "recon_loss": 1.386978336182204,
+          "quant_loss": 0.27750943698890024,
+          "points": 88551,
+          "blocks": 11970,
           "trips": 2048
         },
-        "gpu_seconds": 379.5523181390017,
+        "gpu_seconds": 1732.6685398109257,
         "peak_allocated_mib": 1449.1142578125,
-        "completed_epochs": 3,
+        "completed_epochs": 16,
         "last_epoch": {
-          "epoch": 3,
-          "optimizer_steps": 78,
+          "epoch": 16,
+          "optimizer_steps": 416,
           "exact_unique_trips": 51377,
           "microbatches": 803,
-          "epoch_seconds": 107.28643831983209,
-          "lr": 2.08e-05,
-          "loss": 1.909304478420661,
-          "recon_loss": 1.8355284439228956,
-          "quant_loss": 0.07377603372827472
+          "epoch_seconds": 107.88078527897596,
+          "lr": 9.509529358847655e-05,
+          "loss": 1.682414282614795,
+          "recon_loss": 1.3987336189197792,
+          "quant_loss": 0.28368066463111874
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_003"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_016"
       },
       "processes": [
         {
@@ -19797,7 +19797,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "S",
+          "state": "R",
           "ppid": 1903194,
           "start_ticks": 1124965057,
           "module": "htp_reproduction.stage2_pilot10_train"
@@ -19829,9 +19829,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_003",
-        "actual_sha256": "e58aab44046150dfa1a9c6781e54a776f606c77ac1e9347205cf81c28d445a5f",
-        "expected_sha256": "e58aab44046150dfa1a9c6781e54a776f606c77ac1e9347205cf81c28d445a5f",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_016",
+        "actual_sha256": "e7b325d27667338802a66ac1853f5e25836413690e35a57771bbda3b67d86cc2",
+        "expected_sha256": "e7b325d27667338802a66ac1853f5e25836413690e35a57771bbda3b67d86cc2",
         "passed": true,
         "tensor_reload": false
       }
@@ -20041,38 +20041,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 150,
+        "optimizer_steps": 405,
         "progress": {
-          "epoch": 6,
-          "optimizer_steps": 150,
-          "rank_batches_processed": 80,
+          "epoch": 16,
+          "optimizer_steps": 405,
+          "rank_batches_processed": 60,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 40960,
-          "microbatches_in_epoch": 640,
-          "gradient_norm": 2.565181255340576,
-          "lr": 5.0499999999999994e-05,
-          "loss": 1.73110980540514,
-          "recon_loss": 1.6725333938956548,
-          "quant_loss": 0.05857638163378677,
-          "points": 86622,
-          "blocks": 51076,
+          "unique_trips_in_epoch": 30720,
+          "microbatches_in_epoch": 480,
+          "gradient_norm": 5.007396221160889,
+          "lr": 9.509529358847655e-05,
+          "loss": 1.6279320642352104,
+          "recon_loss": 1.4254193246147566,
+          "quant_loss": 0.2025127294427152,
+          "points": 87757,
+          "blocks": 51539,
           "trips": 2048
         },
-        "gpu_seconds": 806.5701662171632,
-        "peak_allocated_mib": 4656.33642578125,
-        "completed_epochs": 5,
+        "gpu_seconds": 2159.2611974701285,
+        "peak_allocated_mib": 4666.06591796875,
+        "completed_epochs": 15,
         "last_epoch": {
-          "epoch": 5,
-          "optimizer_steps": 130,
+          "epoch": 15,
+          "optimizer_steps": 390,
           "exact_unique_trips": 51377,
           "microbatches": 803,
-          "epoch_seconds": 136.75697822496295,
-          "lr": 4.06e-05,
-          "loss": 1.6898866782251458,
-          "recon_loss": 1.658544361309447,
-          "quant_loss": 0.031342319011331304
+          "epoch_seconds": 137.6387152671814,
+          "lr": 9.571721736097089e-05,
+          "loss": 1.5681786806537554,
+          "recon_loss": 1.4224651535942232,
+          "quant_loss": 0.1457135270490868
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_005"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_015"
       },
       "processes": [
         {
@@ -20119,7 +20119,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "S",
+          "state": "R",
           "ppid": 1897329,
           "start_ticks": 1124920017,
           "module": "htp_reproduction.stage2_pilot10_train"
@@ -20174,9 +20174,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_005",
-        "actual_sha256": "a4ad749e7f2eb815f8a701afcb6ac68b1349e179fc985c0953c3e44fa5bd5c93",
-        "expected_sha256": "a4ad749e7f2eb815f8a701afcb6ac68b1349e179fc985c0953c3e44fa5bd5c93",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_015",
+        "actual_sha256": "a5e35770ef1a14070cbc3420c8cca5c5efe8276b9e0802d8e0398ed36ccd9b00",
+        "expected_sha256": "a5e35770ef1a14070cbc3420c8cca5c5efe8276b9e0802d8e0398ed36ccd9b00",
         "passed": true,
         "tensor_reload": false
       }
@@ -20386,38 +20386,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 2145,
+        "optimizer_steps": 2365,
         "progress": {
-          "epoch": 83,
-          "optimizer_steps": 2145,
-          "rank_batches_processed": 52,
+          "epoch": 91,
+          "optimizer_steps": 2365,
+          "rank_batches_processed": 100,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 26624,
-          "microbatches_in_epoch": 467,
-          "gradient_norm": 6.223930835723877,
-          "lr": 1.7005243352409334e-05,
-          "loss": 1.1755165685899556,
-          "recon_loss": 1.114807268104135,
-          "quant_loss": 0.06070930055607157,
-          "points": 86823,
-          "blocks": 50923,
+          "unique_trips_in_epoch": 51200,
+          "microbatches_in_epoch": 896,
+          "gradient_norm": 11.221071243286133,
+          "lr": 1.2202456766718093e-05,
+          "loss": 1.1556613119319081,
+          "recon_loss": 1.105146377944127,
+          "quant_loss": 0.050514918021208104,
+          "points": 88339,
+          "blocks": 51584,
           "trips": 2048
         },
-        "gpu_seconds": 13966.764265971258,
+        "gpu_seconds": 15328.759501470253,
         "peak_allocated_mib": 5069.7001953125,
-        "completed_epochs": 82,
+        "completed_epochs": 90,
         "last_epoch": {
-          "epoch": 82,
-          "optimizer_steps": 2132,
+          "epoch": 90,
+          "optimizer_steps": 2340,
           "exact_unique_trips": 51377,
-          "microbatches": 902,
-          "epoch_seconds": 169.13986594229937,
-          "lr": 1.7781374157644725e-05,
-          "loss": 1.1831914478221175,
-          "recon_loss": 1.1259327350745696,
-          "quant_loss": 0.0572587161863396
+          "microbatches": 899,
+          "epoch_seconds": 158.5511712115258,
+          "lr": 1.2660365397059856e-05,
+          "loss": 1.1664785007283522,
+          "recon_loss": 1.1152854557593683,
+          "quant_loss": 0.0511930427144445
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_082"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_090"
       },
       "processes": [
         {
@@ -20519,9 +20519,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_082",
-        "actual_sha256": "0103e44ce32cb08c3b881e85479e3aeee6b6f471d6da537046bf915716fd6989",
-        "expected_sha256": "0103e44ce32cb08c3b881e85479e3aeee6b6f471d6da537046bf915716fd6989",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_090",
+        "actual_sha256": "d49e6239d56a86e584b4a258da6821b5f7a910b6f26266ad36e6b2f3e300ea28",
+        "expected_sha256": "d49e6239d56a86e584b4a258da6821b5f7a910b6f26266ad36e6b2f3e300ea28",
         "passed": true,
         "tensor_reload": false
       }
@@ -20782,5 +20782,6 @@
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
   "production_sft_two_epoch_runs": 0,
   "production_val_raw_runs": 0,
-  "actual_1p7b_gpu_engineering_attempts": 1
+  "actual_1p7b_gpu_engineering_attempts": 1,
+  "latest_pilot10_sft_checkpoint_audit": "reports/stage2_pilot10_sft_checkpoint_audit_component.json"
 }
