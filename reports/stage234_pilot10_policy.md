@@ -1,3 +1,21 @@
+### Porto E3-b 10% given_route终态与CPU预检完成，prefix80编码接管
+
+<date start="2026-11-15" start-time="03:47" time-zone="Asia/Shanghai" />
+
+Porto E3-b given_route任务独立终态03:25:26.547437—03:34:24.118025+08 passed537.5709590408951秒并真实退出，固定TRAIN51377/VAL2422全53799行原Qwen text/token/ID/边界/统计重建；43源码current/producerGit一致。非encoder/RQ/FMM数值重放或LLM质量。
+
+原CPU自动03:34:42.399740—03:37:16.323820+08完成given_route SFT CPU预检，153.92726850882173秒并退出，Gitf398e40f17e37fe41924c4681384e04e955aea71；48源码current/producerGit一致。102 reader边界、canonical后seed42+epoch两轮完整51377ID，各803组尾49；监督12160277/轮、24320554两轮，context25988446/轮。1606更新仍仅未来预算；无1.7B forward/optimizer，actual_budget_matched=false。
+
+原CPU recovery attempt2现45launch44成功receipt，自动worker03:37:35.886805+08启动Porto E3-b prefix80编码，Gitf398e40f17e37fe41924c4681384e04e955aea71。03:47:11.786271+08完整snapshot真实uv2309272/python2309275、父1578424/2309272、startticks1127374243/1127374245，ROOTcwd/实际--output/空CUDA/OMP MKL OPENBLAS1，34源码current/producerGit核验。固定TRAIN51377/VAL2422先选trip再原点[0:floor(4N/5)]，自己的100epoch10%E3-b CPU1 FP32batch1重编码开放尾块，旧独立prefix matching按SHA复用，失败保留，2048+尾177/374。仍running、无完成receipt/独立消费，不提前放行或人工重复。
+
+六tokenizer全100epoch2600updates完成退出；tokenizercontroller6launch正常退出，CPU恢复活45/44，原SFTdownstream失败退出1/0，14/70/89pin相同。8/8GPU闲置但CPUslot被prefix编码持有；microtrace唯一新ID仍已登记未执行、无output/launch，finalreviewSHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52pin/原stopSHA不变。当前worker退出+成功receipt、无CPUworker/预留且CPUslot/GPU均闲时才显式单次执行，不抢占/绕锁/隐藏argv/重建review/复跑旧诊断或恢复失败队列。rootcause/release_gate=false；无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+
+Notion原方案/执行页/E3-b/原任务终态完成卡与新增CPU预检、prefix80编码卡同步。分页18组+85运行=103唯一ID，has_more=false；{'已完成': 78, '失败': 5, '已取消': 1, '运行中': 1}；工程82，pilot10运行62。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-b 10%语料完成，独立任务终态接管
 
 <date start="2026-11-15" start-time="03:27" time-zone="Asia/Shanghai" />
