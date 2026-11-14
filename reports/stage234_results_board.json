@@ -505,5 +505,61 @@
         "tensor_reload": false
       }
     }
+  },
+  "latest_pilot10_task_corpus_component": {
+    "kind": "engineering_component",
+    "status": "implemented_unit_tests_passed",
+    "implementation_revision": "1a4db7ec21e36686ed88ef68fd7a9ed47b4c884d",
+    "updated_utc": "2026-11-14T05:56:38.751609+00:00",
+    "protocol": "docs/stage2_pilot10_task_corpus_protocol.md",
+    "code_sha256": {
+      "src/htp_reproduction/stage2_pilot10_task_corpus.py": "b88d82a48f9a7fb8107768edb90566042f3a1ad74e2b8e4cae94e1fb14a8e48e",
+      "src/htp_reproduction/stage2_pilot10_task_source.py": "cccef400083cab75a555ba89db0c0fec11c6427dfa90dd882f6f7c10bbcc3d9f",
+      "src/htp_reproduction/verify_stage2_pilot10_task_corpus.py": "f2529fd662ad674d44c9548f7d34b0b4e39ebbc5e1c16b0bb05b4a50bb57a77f",
+      "tests/test_stage2_pilot10_task_corpus.py": "b0231e6d542f721fff0e7eabbfc05a4bbdf688c23277ac691cff9b3ba7289e3b",
+      "docs/stage2_pilot10_task_corpus_protocol.md": "7e92e28c94a50d05f8a111d5d06ee81ee526887bf714e851daba272628b85619"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_pilot10_task_corpus.py tests/test_stage2_pilot10_encoding.py tests/test_stage2_task_corpus.py tests/test_stage2_text.py",
+      "passed": 77,
+      "failed": 0,
+      "seconds": 58.17,
+      "warnings": 2,
+      "warning_type": "existing Transformer nested-tensor optimization notice",
+      "initial_iteration": "24 passed / 1 fixture aliasing failure in51.81s; corruption mutated shared expected proof reference. Changed fixture to copy the proof before corruption; production guards unchanged; final77 passed."
+    },
+    "cli_help_passed": [
+      "htp_reproduction.stage2_pilot10_task_corpus",
+      "htp_reproduction.verify_stage2_pilot10_task_corpus"
+    ],
+    "environment": "uv sync --frozen:96 packages checked; Python3.12.3; no dependency changes",
+    "production_task_corpora": 0,
+    "production_terminal_verifications": 0,
+    "production_runs_added": 0,
+    "formal_hypothesis_result": false,
+    "source_scope": "Each E3-a/b/c own100epoch pilot10 model/export; explicit city/variant/task/model/manifest/encoding/base/matching/labels; canonical selected TRAIN/VAL only",
+    "limitations": [
+      "3 synthetic trips over2splits; real original-size random RQ CPU codes and real Qwen tokenizer, writer/reader/reconstruction. Model100epoch/city/cache or FMM/Git production auth replaced in integration; code Git validation separately tested.",
+      "1025 task-row tail fixture is synthetic; no real1.7B weights/forward or SFT",
+      "Consumes existing SHA-authenticated public per-trip conditions/static matching/labels. No old answers, no endpoint coordinates, no TEST data file consumption; parent TEST index metadata can be hashed.",
+      "All text/tokens/canonical IDs/boundaries/statuses/statistics rebuilt; no independent RQ/FMM numeric replay or quality/budget claim",
+      "Historical native-cache training pin limitation persists.10% SFT/VAL and remaining Stage3/4 pending. No downstream queue or new experiment card."
+    ],
+    "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+    "runtime": {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+      "completed_epochs": 34,
+      "optimizer_steps": 905,
+      "idle_gpus": [],
+      "queue_launches": 1,
+      "source_sha_equal": true,
+      "checkpoint_check": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_034",
+        "actual_sha256": "ca488f4b69aa91977a5a162fb4861c3e7d453a8faa8169ea09e8af3883e016e1",
+        "expected_sha256": "ca488f4b69aa91977a5a162fb4861c3e7d453a8faa8169ea09e8af3883e016e1",
+        "passed": true,
+        "tensor_reload": false
+      }
+    }
   }
 }
