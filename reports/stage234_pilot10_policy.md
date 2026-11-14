@@ -1,3 +1,21 @@
+### E3-a 10%交接：Chengdu prefix和destination链完成，Porto native编码接管
+
+<date start="2026-11-15" start-time="05:35" time-zone="Asia/Shanghai" />
+
+Chengdu E3-a prefix80编码04:55:00.939270+08 completed1272.4946892857552秒；独立消费05:01:11.093468+08 passed355.54786319099367秒。固定TRAIN51653/VAL2605，42失败TRAIN prefix保留，28分片SHA通过；RQ tuples315184/15756，不缩原人口分母。destination语料05:09:19.615734+08 completed461.3738825060427秒，54片SHA通过；任务终态05:19:14.533731+08 passed569.8828549087048秒，全54258行text/token/ID/边界/统计重建；其CPU预检05:23:08.279120+08 completed212.33241013996303秒，102 reader边界、两轮完整51653ID各808组尾5通过，监督103306/轮206612两轮，context6989970/轮。1616更新只是未来预算，无1.7B forward/optimizer或实际token公平匹配。
+
+Porto E3-a模型CPU终态05:23:37.228559—05:24:56.257749+08 passed79.02965980581939秒并退出；100epoch2600updates、每epoch298614RQ支持、final=epoch100、615FP32参数/613AdamW槽/2无槽/LR通过，worker核238文件；本轮另核4显式checker源码current/producerGit。前99checkpoint仅SHA/metadata，CUDA RNG仅格式，旧native-cache历史未单独pin，非resume。原CPU队列随后05:25:23.186249+08自动开始其full_native编码，固定TRAIN51377/VAL2422，CPU1 FP32batch1全点重新forward，不复用旧全量codes；真实uv2394336/python2394339与ROOTcwd/父/startticks/空CUDA/线程1及34源码核验，仍running。
+
+05:35:20.046700+08完整snapshot：原CPU recovery活57launch56成功receipt，六个tokenizer全完成退出；tokenizercontroller正常退出6launch，原SFTdownstream失败退出1/0，14/70/89pin一致。8/8GPU空闲但sharedCPUslot被Porto编码持有。已登记microtrace唯一新ID仍未执行，finalreviewSHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52源码及原stop须保持；只有当前worker退出+成功receipt、无其他CPUworker/预留且CPUslot/GPU均闲置时单次执行。不抢占/隐藏argv/绕锁/复跑已完成诊断/恢复失败SFT队列。rootcause/release_gate=false。
+
+本轮仅记录原CPU队列的真实交接，不修改源码或手动派发。编码/语料/预检和CPU终态是工程与数据证据，非独立encoder/RQ/FMM数值重放、LLM生成质量或正式假设结论；无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。继续原CPU66链、microtrace资源交接及E5自身10%SFT/VAL兼容调度和阶段三四七任务/比例/实际tokencompute公平gate。
+
+
+Notion原方案/执行页/E3-a/Chengdu prefix编码完成卡及6新增实际工序卡同步。分页18组+97运行=115唯一ID，has_more=false；{'已完成': 90, '失败': 5, '已取消': 1, '运行中': 1}；工程94，pilot10运行74。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-b destination终态与两项CPU预检完成，Chengdu E3-a prefix80接管
 
 <date start="2026-11-15" start-time="04:37" time-zone="Asia/Shanghai" />
