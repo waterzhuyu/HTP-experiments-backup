@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T10:18:41.551921+00:00",
+  "updated_utc": "2026-11-14T10:37:18.788091+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -679,15 +679,15 @@
     "Training native-cache manifest not separately pinned; terminal cannot prove historical immutability."
   ],
   "latest_verified_progress": {
-    "checked_utc": "2026-11-14T10:17:28.335402+00:00",
+    "checked_utc": "2026-11-14T10:32:39.200080+00:00",
     "city": "porto",
-    "completed_epochs": 23,
-    "updates": 600,
+    "completed_epochs": 28,
+    "updates": 740,
     "epoch_unique_trips": 51377,
     "checkpoint": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_023",
-      "actual_sha256": "a288150d5853adb2a605a7193e5d9816b61291e794e6ce57fac60d4fed56e0ec",
-      "expected_sha256": "a288150d5853adb2a605a7193e5d9816b61291e794e6ce57fac60d4fed56e0ec",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_028",
+      "actual_sha256": "5e7d2105a319f040ab29e80dd78698f9267f5984abc370b90ed27ff95839a4e9",
+      "expected_sha256": "5e7d2105a319f040ab29e80dd78698f9267f5984abc370b90ed27ff95839a4e9",
       "passed": true,
       "tensor_reload": false
     }
@@ -699,8 +699,8 @@
   "cpu_queue": {
     "status": "waiting",
     "queue_pid": 1578424,
-    "launches": 5,
-    "completed": 4,
+    "launches": 7,
+    "completed": 6,
     "source_pin_count": 70,
     "process_verified": true,
     "source_sha_all_equal": true
@@ -899,5 +899,7 @@
     "task_terminal_status": "running",
     "task_terminal_id": "stage2_chengdu_e3c_pilot10_given_route_corpus_terminal_seed42_attempt1",
     "notion_unique_ids": 53
-  }
+  },
+  "latest_preflight_transition": "reports/stage234_pilot10_preflight_transition_20261114_1835.json",
+  "latest_stage3_e5_pilot10_cost_component": "reports/stage3_e5_pilot10_cost_component.json"
 }

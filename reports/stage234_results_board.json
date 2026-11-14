@@ -3,7 +3,7 @@
   "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
   "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
   "group_count": 18,
-  "run_count": 35,
+  "run_count": 37,
   "pages": [
     {
       "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
@@ -382,24 +382,36 @@
       "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_corpus_terminal_seed42_attempt1",
       "id": "418c24a261be81559ccff0fa40821632",
       "url": "https://app.notion.com/p/418c24a261be81559ccff0fa40821632",
+      "status": "已完成"
+    },
+    {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_cpu_preflight_seed42_attempt1",
+      "id": "418c24a261be819b8d34df452f1b75d2",
+      "url": "https://app.notion.com/p/418c24a261be819b8d34df452f1b75d2",
+      "status": "已完成"
+    },
+    {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_prefix80_encoding_seed42_attempt1",
+      "id": "418c24a261be8138b0d7de79c802e87a",
+      "url": "https://app.notion.com/p/418c24a261be8138b0d7de79c802e87a",
       "status": "运行中"
     }
   ],
   "completed_formal_run_count": 0,
   "running_formal_run_count": 0,
-  "verified_utc": "2026-11-14T10:18:41.551921+00:00",
+  "verified_utc": "2026-11-14T10:37:18.788091+00:00",
   "preprocessing_run_count": 6,
   "cost_diagnostic_run_count": 2,
   "task_corpus_run_count": 4,
-  "unique_ids": 53,
+  "unique_ids": 55,
   "formal_h2_conclusions": 0,
   "run_status_counts": {
-    "已完成": 28,
+    "已完成": 30,
     "失败": 4,
     "已取消": 1,
     "运行中": 2
   },
-  "last_verified_utc": "2026-11-14T10:18:41.551921+00:00",
+  "last_verified_utc": "2026-11-14T10:37:18.788091+00:00",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -1054,5 +1066,72 @@
     "production_runs_added": 0
   },
   "latest_pilot10_encoding_transition": "reports/stage234_pilot10_encoding_transition_20261114_1800.json",
-  "latest_task_transition": "reports/stage234_pilot10_encoding_transition_20261114_1800.json"
+  "latest_task_transition": "reports/stage234_pilot10_encoding_transition_20261114_1800.json",
+  "latest_pilot10_preflight_transition": "reports/stage234_pilot10_preflight_transition_20261114_1835.json",
+  "latest_stage3_e5_pilot10_cost_component": {
+    "kind": "engineering_component",
+    "status": "implemented_tests_passed_not_dispatched",
+    "implementation_revision": "315d8a0c5ea88871c8c3ac7c1dc545608a3be1f0",
+    "updated_utc": "2026-11-14T10:37:18.788091+00:00",
+    "protocol": "docs/stage3_e5_pilot10_cost_protocol.md",
+    "source_files": {
+      "src/htp_reproduction/stage3_e5_pilot10_cost.py": "5ec7784ae1fe817e755ac26e51050ce95716054f02f80f00b7f9e1718690396a",
+      "configs/stage3_e5_pilot10_cost.json": "3338e1adb9cc2b4c3a88ad55e75a0f26c49f2d92ffa79842b24aa3adc7de2612",
+      "tests/test_stage3_e5_pilot10_cost.py": "735feb3bc265fb5405f2b144ed2c2eea69bf136583e00a8fa8c9826987433947",
+      "docs/stage3_e5_pilot10_cost_protocol.md": "6a81203bc8b7d99268ab392f8f6ef0f6408f0b2019b72e56163dbddfa6f7fab5"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_pilot10_cost.py tests/test_stage3_e5.py tests/test_verify_stage3_e5_cost.py tests/test_stage234_pilot10.py",
+      "passed": 75,
+      "failed": 0,
+      "seconds": 18.08,
+      "warnings": 6,
+      "warning_kind": "Existing Transformer nested-tensor optimization hints",
+      "cli_help_passed": true,
+      "source_closure_files": 18,
+      "scope": "3 synthetic trips/27 observed points; real Qwen tokenizer and dummy RQ grammar, actual NPZ writer/replay, rehashed corruption rejection, real subprocess flock and isolated Git byte checks. Production city/auth/Git/tokenizer proof replaced in writer-reader fixture. Related tests use real random CPU RQ/single updates, not E5 production training."
+    },
+    "policy": "stage234_pilot10_seed42_v1",
+    "data_fraction": 0.1,
+    "seed": 42,
+    "split": "train",
+    "production_cost_runs": 0,
+    "production_training_runs": 0,
+    "production_runs_added_by_component": 0,
+    "new_queues": 0,
+    "formal_hypothesis_result": false,
+    "actual_budget_matched": false,
+    "test_dispatch_allowed": false,
+    "full_dispatch_allowed": false,
+    "training_dispatch_allowed": false,
+    "counts": {
+      "chengdu_train": 51653,
+      "porto_train": 51377
+    },
+    "layouts": [
+      "road_only",
+      "fixed8_road",
+      "rule_gap0s",
+      "rule_gap15s",
+      "rule_gap30s",
+      "rule_gap60s"
+    ],
+    "limitations": [
+      "No production pilot10 E5 cost scan or E5 training/encoding/SFT/VAL result. Existing queues do not dispatch this module.",
+      "Only selected TRAIN target grammar lengths, not prompt/padding/runtime/compute equivalence or stage2 winner/release gate.",
+      "Verification repeats the same deterministic split implementation from original selected inputs; not an independent algorithm or RQ/LLM replay.",
+      "Fixed8 diagnostic uses common duration grammar; not a trained E3-b result.",
+      "Inherited full-parent sources can be read/hashed for provenance; no old full RQ weights/codes used for pilot10 model execution.",
+      "Current native-cache pin cannot retrospectively prove training-time historical immutability. No resume."
+    ],
+    "incidental_read_only_errors": [
+      "Post-test plain python3 import lacked uv package path; uv run --frozen inspection succeeded. Two monitoring inspection snippets used wrong state path/list schema then corrected; no worker or production attempt failed."
+    ],
+    "next_steps": [
+      "Keep three existing controllers; no duplicate/manual dispatch",
+      "Schedule actual TRAIN-only E5 cost build/verify safely, then new independent pilot10 E5 training/source adapters",
+      "Freeze stage2 scientific selection and actual-token/compute budget protocol and numerical gates",
+      "Other stage3/4 pilot10 sources and seven-task equal-total-step 1:1/2:1/1:2 protocol remain"
+    ]
+  }
 }

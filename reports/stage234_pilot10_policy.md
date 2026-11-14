@@ -62,3 +62,8 @@ Chengdu E3-c（stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2）已完成1
 ### 2026-11-14T10:18:41.551921+00:00：given_route任务语料完成与独立核验启动
 
 Chengdu E3-c固定10% TRAIN51653/VAL2605任务语料完成498.638344秒；54分片SHA及exit0 receipt通过，旧构建进程退出。原CPU恢复队列自动启动stage2_chengdu_e3c_pilot10_given_route_corpus_terminal_seed42_attempt1，uv1644248/python1644251，producer e132b232898b20323ff41289bf8d25e66ad31991；running JSON/argv/cwd/parent一致。CPU队列5launch/4receipt，下游0launch。Porto 23/100epoch、600updates（仅checkpointSHA，未tensor重载/resume）。Notion18+35=53唯一ID；没有SFT/VAL/LLM质量。方法/12项差异/命令与来源见reports/stage234_pilot10_encoding_transition_20261114_1800.md。
+
+
+## 2026-11-14 18:35+08真实交接
+
+任务终态600.363秒passed，SFT CPU预检198.314秒完成，原CPU队列7launch/6receipt自动进入prefix80编码；tokenizer2launch/downstream0launch，0/8idle。新E5 10%来源/成本组件315d8a0，75测试通过但未生产派发，无新队列。详见 reports/stage234_pilot10_preflight_transition_20261114_1835.json/md 与 reports/stage3_e5_pilot10_cost_component.json/md；无SFT训练/VAL/LLM质量，原政策不变。
