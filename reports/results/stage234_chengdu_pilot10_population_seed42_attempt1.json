@@ -1,0 +1,62 @@
+{
+  "experiment_id": "stage234_chengdu_pilot10_population_seed42_attempt1",
+  "kind": "stage234_pilot10_population",
+  "status": "completed",
+  "policy": "stage234_pilot10_seed42_v1",
+  "city": "chengdu",
+  "seed": 42,
+  "fraction": 0.1,
+  "rounding": "floor(N/10)",
+  "test_dispatch_allowed": false,
+  "full_dispatch_allowed": false,
+  "formal_hypothesis_result": false,
+  "source_data": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu",
+  "git_revision": "6bcf6aa42001de6f99adc110313654618faabef7",
+  "started_utc": "2026-11-14T04:06:33.259463+00:00",
+  "command": "uv run --frozen python -m htp_reproduction.stage234_pilot10 --city chengdu --output artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+  "source_code_sha256": {
+    "src/htp_reproduction/stage234_pilot10.py": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
+    "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+    "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+  },
+  "source_sha256": {
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+    "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/processed_train_traj.pkl": "c4aaa10b652a5a3402bb4c791116aa5d5c6bbd01c0e91808f87b21bd3c81b501"
+  },
+  "output_sha256": {
+    "train_positions.npy": "88f3b5a09ab5699bc22b5888c3e2df2ba6bd594d295200eb7268db21155fa7fa",
+    "train_raw_rows.npy": "d33e8a491a2accbe00193b48e0200e121d985156eea00c3f7fbe946f46634882",
+    "train_traj_ids.npy": "d33e8a491a2accbe00193b48e0200e121d985156eea00c3f7fbe946f46634882",
+    "validation_positions.npy": "f1b93b340833e01e6bf82198fda75521d9e57bb8fb2aee0cc45d8d327dda4283",
+    "validation_raw_rows.npy": "9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6",
+    "validation_traj_ids.npy": "9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6"
+  },
+  "splits": {
+    "train": {
+      "parent_rows": 516534,
+      "rows": 51653,
+      "users": 11078
+    },
+    "validation": {
+      "parent_rows": 26058,
+      "rows": 2605,
+      "users": 580
+    }
+  },
+  "normalization": {
+    "mean_dx": 2.9739407732174643e-06,
+    "mean_dy": 2.481036728521353e-05,
+    "std_dx": 7.447844726247519e-05,
+    "std_dy": 7.705856417327939e-05,
+    "mean_percent_dist": 0.016691715552325806,
+    "std_percent_dist": 0.019195705124560408
+  },
+  "normalization_fit_rows": 51653,
+  "normalization_fit_points": 2971708,
+  "train_validation_user_overlap": 0,
+  "limitation": "Parent trip metadata and prepared TRAIN are read; statistics fit selected TRAIN only. No TEST GPS/labels or model weights consumed. Static road sharing inherited.",
+  "elapsed_seconds": 15.017061222344637
+}
