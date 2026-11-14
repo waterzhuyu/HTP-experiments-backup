@@ -1,3 +1,24 @@
+## 2026-11-14 21:05+08｜四项10% tokenizer启动与GPU工程失败
+
+原tokenizer队列自动启动Ch/Po E3-b（GPU4/5）及Ch/Po E3-a（GPU7/6），全为新独立seed42/固定10% TRAIN；启动前与CUDA前均1MiB/0%。现在六项均派发，tokenizer控制器以all_jobs_dispatched_or_existing结束并真实退出，五个worker继续训练，uv父进程转为1属正常脱离已完成控制器。CPU恢复队列仍11launch/11成功receipt，70pin一致，等待后续模型100epoch。
+
+Ch E3-c given_route首个1.7B工程于20:48:43启动、20:55:09失败（385.881823秒，GPU214.068949秒）。64最长context+64最长target重叠49，唯一79trip；两条更新loss20.72082698/20.66938055、监督36873/37337，第三次回放已执行后adapter/token参数一致性检查失败，具体张量和误差未保存，根因未定。dense/answer-only eval损失同为20.40130234通过；不能记0更新，不能宣称通过或两轮训练完成。run SHA8a72dfae642bf713d50f039c451ca306dd4fdb85e6e163aa2f0222940cf931b8；step1 state SHA90af626d1b4337377a6c73d3bdfa025cb00f1bf0d30f0f3c3b5b7518cdd0c2dc。
+
+原downstream attempt1在20:55:44记录worker_exit_1，stopped_requires_review，uv1624317/python1624321及worker1897631/1897641均已退出，1launch/0成功receipt。保留全部失败输出，禁止恢复原队列/自动重试attempt1；两轮SFT/VAL被关闭。14/70/89源码pin均一致。工程真实GPU forward/优化已发生，但生产两轮SFT、VAL raw、LLM/GPS质量仍0，TEST封存。
+
+21:02完整snapshot Po E3-c82/100epoch2145updates，epoch82 SHA0103e44ce32cb08c3b881e85479e3aeee6b6f471d6da537046bf915716fd6989通过（仅SHA无tensor重载/resume）。21:05四新训练分别Chb6epoch180步/Pob6epoch175步/Cha8epoch215步/Poa4epoch125步，GPU0/4/5/7/6忙，0/8idle。完整实际命令、Git93dc055、来源/配置/SHA/进程与12项方法表见各运行卡和reports/stage234_pilot10_gpu_transition_20261114_2105.json/md。
+
+- <mention url="https://app.notion.com/p/418c24a261be81e68298f87f0c1e59f1">Chengdu E3-b｜10% tokenizer seed42 attempt1</mention>
+- <mention url="https://app.notion.com/p/418c24a261be8123bb87d37c6534baf9">Porto E3-b｜10% tokenizer seed42 attempt1</mention>
+- <mention url="https://app.notion.com/p/418c24a261be81d6adb5de28b569c746">Chengdu E3-a｜10% tokenizer seed42 attempt1</mention>
+- <mention url="https://app.notion.com/p/418c24a261be81a0a982c23787718253">Porto E3-a｜10% tokenizer seed42 attempt1</mention>
+- <mention url="https://app.notion.com/p/418c24a261be81b8b666ebccf3f3ccff">Chengdu E3-c｜10% given_route SFT工程失败 seed42 attempt1</mention>
+
+下一步优先只读定位checkpoint回放失配；需要修复时用独立模块，先提交并验证，明确审阅新attempt后才运行，禁止修改已pin源码/放宽门槛冒充通过。维持CPU队列和五个训练worker；E5自有SFT/VAL与兼容调度、阶段三四其余10%适配继续待办，未新增E5队列或重复工序。
+
+
+---
+
 独立E5 10%任务语料/消费/终态组件 62ce97c4bd1bc986e616ffc2007ad1f4fcd78ceb 已提交；104相关测试120.1秒通过、3既有Transformer提示，两CLI帮助通过。新增5文件，既有14/70/89pin未改。五layout自己的100epoch模型+passed模型/编码终态，canonical1024+尾、先prefix prompt后独立road标签、原Qwen tokenizer逐行text/token核验。无生产E5任务/SFT/VAL或新队列/卡。Porto 76/100epoch、1976updates，epoch76 SHA 911f9e2e5ad8d96ba4e1fabfd36c964d8945a6ccb611e853434e90a328466387 passed（仅SHA，无tensor重载/resume）；三队列2/11/0launch、CPU11receipt、0/8idle。看板18组+45运行=63唯一ID、has_more=false。
 
 最新完整方法/12项差异：docs/stage3_e5_pilot10_task_corpus_protocol.md。E5安全调度存在既有CPU控制器识别约束，尚无新队列；实际训练、自己的SFT/VAL仍待推进。
