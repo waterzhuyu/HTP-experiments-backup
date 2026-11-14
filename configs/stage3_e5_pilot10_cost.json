@@ -1,0 +1,43 @@
+{
+  "kind": "stage3 E5 pilot10 selected TRAIN layout cost preparation",
+  "policy": "stage234_pilot10_seed42_v1",
+  "seed": 42,
+  "data_fraction": 0.1,
+  "split": "train",
+  "training_dispatch_allowed": false,
+  "full_dispatch_allowed": false,
+  "test_dispatch_allowed": false,
+  "rules": {
+    "rule_gap0s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 0,
+      "min_closed_points": 2
+    },
+    "rule_gap15s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 15,
+      "min_closed_points": 2
+    },
+    "rule_gap30s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 30,
+      "min_closed_points": 2
+    },
+    "rule_gap60s": {
+      "stop_speed_mps": 0.5,
+      "speed_jump_mps": 3,
+      "min_block_seconds": 60,
+      "min_closed_points": 2
+    }
+  },
+  "baseline": [
+    "road_only",
+    "fixed8_road"
+  ],
+  "budget": "Same duration grammar target lengths only, includes EOS. Not prompt/padding/compute accounting, not equal actual SFT token budget. No trained E3-b/E5 output.",
+  "scope": "Fixed selected TRAIN only; same shared population manifest. Existing thresholds unchanged, no fitting/tuning/VAL or TEST cost rows.",
+  "release": "No stage2 winner, E5 training release, learned-boundary release or quality conclusion."
+}
