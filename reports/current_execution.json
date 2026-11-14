@@ -2,7 +2,7 @@
   "goal_status": "active",
   "priority": "Latest user instruction: skip HTP reproduction; directly implement Notion stage2/3/4 table experiments, no stage0/H1 prerequisite.",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "3eafc10a10e875af6d420e2e98463e0c55c51e5d",
+  "git_head": "708726955e0618164da99e4fad3a3496c15ec5cd",
   "training_run_revision": "83ecaeb305a7e41c688956775a059730ea76c19e",
   "training_status": "running_stage2_chengdu_e3c_full_tokenizer",
   "completed_epochs_at_snapshot": 13,
@@ -45,13 +45,13 @@
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
     "Continue seven existing Stage2 tokenizer/data/SFT/full-VAL queues when truly idle GPUs appear; both E3-a cities given-route/destination corpora, all-row checks and CPU preflights already complete; no legacy reproduction restart.",
-    "Implement independent E5 completed-SFT source authentication/terminal verifier then generation/evaluation integration; E5 task data and SFT preflight/engineering/full entry now implemented, actual E5 model/data/SFT runs remain zero.",
+    "Implement E5 inference/destination/GPS/evaluation consuming its own passed complete-SFT terminal; E5 data, SFT entry and independent terminal now implemented, actual E5 model/data/SFT/terminal runs remain zero.",
     "Freeze Stage2 selection, paired fair-rate budget and numerical E5 acceptance criteria before formal model comparisons; learned boundaries remain gated.",
     "Implement all remaining original Stage3 modules and seven Stage4 tasks, G/U/Joint ratios and four controls; engineering tests are not formal hypotheses."
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Full frozen datasets, single seed42 for original Notion stage2/3/4; old independent reproduction cancelled.",
-  "snapshot_utc": "2026-11-14T00:06:35.169573+00:00",
+  "snapshot_utc": "2026-11-14T00:19:25.969622+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -148,7 +148,7 @@
   },
   "chengdu_rq_launcher_pid_historical_exited": 2240266,
   "resource_observation": {
-    "utc": "2026-11-14T00:06:35.169573+00:00",
+    "utc": "2026-11-14T00:19:25.969622+00:00",
     "free_gpus": [],
     "gpu0": "this task Stage2 training",
     "other_gpus": "busy external tasks",
@@ -9716,19 +9716,19 @@
     "seed": 42,
     "full_train_rows": 516534,
     "planned_epochs": 100,
-    "checked_utc": "2026-11-14T00:06:35.169573+00:00",
+    "checked_utc": "2026-11-14T00:19:25.969622+00:00",
     "process": {
       "pid": 398399,
       "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
       "executable": "python3",
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-      "state": "R",
+      "state": "S",
       "ppid": 398396
     },
     "status": "running",
     "git_revision": "83ecaeb305a7e41c688956775a059730ea76c19e",
     "completed_epochs": 13,
-    "optimizer_steps": 3385,
+    "optimizer_steps": 3500,
     "last_epoch": {
       "epoch": 13,
       "optimizer_steps": 3289,
@@ -9742,18 +9742,18 @@
     },
     "progress": {
       "epoch": 14,
-      "optimizer_steps": 3385,
-      "rank_batches_processed": 384,
+      "optimizer_steps": 3500,
+      "rank_batches_processed": 844,
       "rank_batches_in_epoch": 1009,
-      "unique_trips_in_epoch": 196608,
-      "microbatches_in_epoch": 3456,
-      "gradient_norm": 1.2018874883651733,
+      "unique_trips_in_epoch": 432128,
+      "microbatches_in_epoch": 7595,
+      "gradient_norm": 1.0827242136001587,
       "lr": 9.629895815577916e-05,
-      "loss": 1.3142304364591837,
-      "recon_loss": 1.3043372691464195,
-      "quant_loss": 0.009893167396758674,
-      "points": 117682,
-      "blocks": 40761,
+      "loss": 1.257843416184187,
+      "recon_loss": 1.2475210610531833,
+      "quant_loss": 0.010322370053211143,
+      "points": 119303,
+      "blocks": 41422,
       "trips": 2048
     },
     "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1/checkpoints/epoch_013"
@@ -9830,6 +9830,78 @@
       "src/htp_reproduction/stage3_e5_sft_run.py": "a6760b0e5e6a4bd6679695e27d2a8bb7dc0e93a634c8eb6f9e9b3fdd92eab92f",
       "tests/test_stage3_e5_sft.py": "cb96905599a055159d71d5940ed66cb685b4f97eacfbb7a674959d68825ef21e",
       "docs/stage3_e5_sft_protocol.md": "bf657e36414efebae94e6c4e949caaef60066009ee14f774f699a225feca66e7"
+    }
+  },
+  "latest_stage3_e5_sft_verification_component": "reports/stage3_e5_sft_verification_component.json",
+  "stage3_e5_sft_verification_component": {
+    "kind": "implementation_component_not_experiment",
+    "component": "E5 complete SFT source, full trajectory/update/checkpoint audit and precision-preserving CPU terminal verifier",
+    "status": "implemented_tested_no_actual_e5_sft_terminal",
+    "git_revision": "708726955e0618164da99e4fad3a3496c15ec5cd",
+    "updated_utc": "2026-11-14T00:21:25.051Z",
+    "protocol": "docs/stage3_e5_sft_verification_protocol.md",
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_sft_source.py tests/test_stage3_e5_sft.py tests/test_stage2_sft_source.py tests/test_stage2_sft_core.py",
+      "passed": 98,
+      "seconds": 13.12,
+      "warnings": [],
+      "coverage": "Corrupt canonical trip orders/denominators/LR/coverage and nonterminal controls rejected; real tiny-Qwen two-epoch artifacts consumed, exact adapter reload and synthetic cache probe; optimizer moment layout/options/scheduler and adapter configuration; replacement adapter/tokenizer/contract rejected even after rehash"
+    },
+    "cli_help_verified": true,
+    "source_files": [
+      "src/htp_reproduction/stage3_e5_sft_source.py",
+      "src/htp_reproduction/verify_stage3_e5_sft.py",
+      "tests/test_stage3_e5_sft_source.py",
+      "docs/stage3_e5_sft_verification_protocol.md"
+    ],
+    "actual_e5_training_runs": 0,
+    "actual_e5_full_sft_runs": 0,
+    "actual_e5_sft_terminal_verifications": 0,
+    "formal_e5_result": false,
+    "stage2_winner_verified": false,
+    "actual_budget_matched": false,
+    "learned_boundaries_released": false,
+    "limitations": [
+      "Tiny CPU fixture replaces full RQ/task authentication, frozen city counts and 1.7B construction; synthetic CUDA RNG byte field is not real GPU RNG/resume proof.",
+      "Earlier SFT checkpoint payloads get metadata/SHA validation; only final epoch2 payload is deserialized and compared with exported adapter/optimizer state.",
+      "Only synthetic logits/cache probe in terminal verification; no real trip generation, destination metrics, GPS decode or quality improvement.",
+      "No actual completed E5 RQ/task/SFT exists yet and no production terminal verification executed.",
+      "E5 inference/GPS/evaluation integration, paired scientific budget/numeric gate and remaining Stage3/4 experiments remain incomplete."
+    ],
+    "runtime_snapshot": "reports/stage3_e5_sft_verification_runtime_snapshot.json",
+    "notion_sync": {
+      "checked_utc": "2026-11-14T00:19:26.378Z",
+      "group_count": 18,
+      "run_count": 23,
+      "unique_ids": 41,
+      "duplicates": [],
+      "run_status_counts": {
+        "已完成": 21,
+        "失败": 1,
+        "运行中": 1
+      },
+      "has_more": [
+        false,
+        false
+      ],
+      "new_run_cards": 0,
+      "pages": [
+        "417c24a261be81e9b1caf54481cf0df4",
+        "416c24a261be813ca2b2d65a55087051",
+        "416c24a261be81eb8db1d3ff0bfde406"
+      ]
+    },
+    "automation": {
+      "id": "4090s-gpu",
+      "status": "ACTIVE",
+      "interval_minutes": 15,
+      "scope": "seven existing Stage2 queues; E5 SFT terminal implemented but no actual production result; 41 Notion IDs"
+    },
+    "source_code_sha256": {
+      "src/htp_reproduction/stage3_e5_sft_source.py": "dd4f97ec9f56c7478ac56d87c1bba179f4f09b7844bb9fd2d18d98936da38bd1",
+      "src/htp_reproduction/verify_stage3_e5_sft.py": "960a8b3eea4cce17d1981a0fafceb185378a97c292f459dc32c05b05985577bc",
+      "tests/test_stage3_e5_sft_source.py": "e14cced8e68f25becac17b4ed2c3b072c9f2a7d056de12d6b617ffc7f9b86868",
+      "docs/stage3_e5_sft_verification_protocol.md": "c4c15789ec514ca64fe4ac3742e2494739ac70ca53862aaf1a1b807e12e3a598"
     }
   }
 }

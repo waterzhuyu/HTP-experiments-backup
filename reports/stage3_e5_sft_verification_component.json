@@ -1,0 +1,71 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 complete SFT source, full trajectory/update/checkpoint audit and precision-preserving CPU terminal verifier",
+  "status": "implemented_tested_no_actual_e5_sft_terminal",
+  "git_revision": "708726955e0618164da99e4fad3a3496c15ec5cd",
+  "updated_utc": "2026-11-14T00:21:25.051Z",
+  "protocol": "docs/stage3_e5_sft_verification_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_sft_source.py tests/test_stage3_e5_sft.py tests/test_stage2_sft_source.py tests/test_stage2_sft_core.py",
+    "passed": 98,
+    "seconds": 13.12,
+    "warnings": [],
+    "coverage": "Corrupt canonical trip orders/denominators/LR/coverage and nonterminal controls rejected; real tiny-Qwen two-epoch artifacts consumed, exact adapter reload and synthetic cache probe; optimizer moment layout/options/scheduler and adapter configuration; replacement adapter/tokenizer/contract rejected even after rehash"
+  },
+  "cli_help_verified": true,
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_sft_source.py",
+    "src/htp_reproduction/verify_stage3_e5_sft.py",
+    "tests/test_stage3_e5_sft_source.py",
+    "docs/stage3_e5_sft_verification_protocol.md"
+  ],
+  "actual_e5_training_runs": 0,
+  "actual_e5_full_sft_runs": 0,
+  "actual_e5_sft_terminal_verifications": 0,
+  "formal_e5_result": false,
+  "stage2_winner_verified": false,
+  "actual_budget_matched": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "Tiny CPU fixture replaces full RQ/task authentication, frozen city counts and 1.7B construction; synthetic CUDA RNG byte field is not real GPU RNG/resume proof.",
+    "Earlier SFT checkpoint payloads get metadata/SHA validation; only final epoch2 payload is deserialized and compared with exported adapter/optimizer state.",
+    "Only synthetic logits/cache probe in terminal verification; no real trip generation, destination metrics, GPS decode or quality improvement.",
+    "No actual completed E5 RQ/task/SFT exists yet and no production terminal verification executed.",
+    "E5 inference/GPS/evaluation integration, paired scientific budget/numeric gate and remaining Stage3/4 experiments remain incomplete."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_sft_verification_runtime_snapshot.json",
+  "notion_sync": {
+    "checked_utc": "2026-11-14T00:19:26.378Z",
+    "group_count": 18,
+    "run_count": 23,
+    "unique_ids": 41,
+    "duplicates": [],
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "has_more": [
+      false,
+      false
+    ],
+    "new_run_cards": 0,
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven existing Stage2 queues; E5 SFT terminal implemented but no actual production result; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_sft_source.py": "dd4f97ec9f56c7478ac56d87c1bba179f4f09b7844bb9fd2d18d98936da38bd1",
+    "src/htp_reproduction/verify_stage3_e5_sft.py": "960a8b3eea4cce17d1981a0fafceb185378a97c292f459dc32c05b05985577bc",
+    "tests/test_stage3_e5_sft_source.py": "e14cced8e68f25becac17b4ed2c3b072c9f2a7d056de12d6b617ffc7f9b86868",
+    "docs/stage3_e5_sft_verification_protocol.md": "c4c15789ec514ca64fe4ac3742e2494739ac70ca53862aaf1a1b807e12e3a598"
+  }
+}
