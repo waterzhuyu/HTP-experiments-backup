@@ -1,0 +1,73 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 canonical verified task reader, CPU SFT preflight, real-engineering and full two-epoch SFT entry",
+  "status": "implemented_tested_no_actual_e5_sft_or_preflight",
+  "git_revision": "3eafc10a10e875af6d420e2e98463e0c55c51e5d",
+  "updated_utc": "2026-11-14T00:08:03.076Z",
+  "protocol": "docs/stage3_e5_sft_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_sft.py tests/test_stage2_sft_core.py tests/test_stage2_sft_data.py tests/test_stage2_sft_run.py tests/test_verify_stage3_e5_cost.py",
+    "passed": 83,
+    "seconds": 9.63,
+    "warnings": [],
+    "coverage": "E5 terminal/source corruption rejection, canonical ID mapping independent of physical order, full TRAIN cost join, strict own engineering controls, CPU preflight/samplers, real tiny-Qwen two-epoch tail/step-stream/adapter checkpoint reload; existing shared dense/sparse gradient and RNG replay tests"
+  },
+  "cli_help_verified": true,
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_sft_data.py",
+    "src/htp_reproduction/stage3_e5_sft_run.py",
+    "tests/test_stage3_e5_sft.py",
+    "docs/stage3_e5_sft_protocol.md"
+  ],
+  "actual_e5_training_runs": 0,
+  "actual_e5_sft_preflights": 0,
+  "actual_e5_sft_engineering_runs": 0,
+  "actual_e5_full_sft_runs": 0,
+  "formal_e5_result": false,
+  "stage2_winner_verified": false,
+  "actual_budget_matched": false,
+  "learned_boundaries_released": false,
+  "limitations": [
+    "Synthetic Arrow and tiny-Qwen CPU tests are not actual full-population production preflight or real 1.7B GPU fitting/replay.",
+    "Full E5 model/corpus authentication is reused from separately tested source components; dataset/loop fixtures do not execute production authentication.",
+    "No actual completed E5 tokenizer or production task corpus exists yet. No E5 SFT, generated GPS quality or formal E5 hypothesis result.",
+    "Independent E5 completed-SFT authentication/terminal verifier and downstream inference/evaluation integration remain incomplete; existing E3-only terminal cannot authenticate E5.",
+    "Scientific Stage2 selection, paired budget and numeric criteria remain pending; this entry does not verify those scientific gates; no E5 queue or automatic retry/full resume."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_sft_runtime_snapshot.json",
+  "notion_sync": {
+    "checked_utc": "2026-11-14T00:06:35.105Z",
+    "group_count": 18,
+    "run_count": 23,
+    "unique_ids": 41,
+    "duplicates": [],
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "has_more": [
+      false,
+      false
+    ],
+    "new_run_cards": 0,
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "417c24a261be819da057ef713fe09ca5"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven existing Stage2 queues; E5 SFT entry implemented, production 1.7B engineering/full SFT not executed; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_sft_data.py": "48d701a0abc8fed04dcecaf63fc1f932675c1de26fdd987bb10818bbf6cd68d7",
+    "src/htp_reproduction/stage3_e5_sft_run.py": "a6760b0e5e6a4bd6679695e27d2a8bb7dc0e93a634c8eb6f9e9b3fdd92eab92f",
+    "tests/test_stage3_e5_sft.py": "cb96905599a055159d71d5940ed66cb685b4f97eacfbb7a674959d68825ef21e",
+    "docs/stage3_e5_sft_protocol.md": "bf657e36414efebae94e6c4e949caaef60066009ee14f774f699a225feca66e7"
+  }
+}
