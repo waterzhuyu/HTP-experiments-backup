@@ -1,3 +1,18 @@
+# 最新状态 2026-11-14 17:30+08
+
+## 2026-11-14 17:26+08｜10%训练完成并进入真实编码
+Chengdu E3-c（stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2）已完成100epoch/2600updates，每轮51,653条固定TRAIN；训练进程已退出，生产Git07f1ae13910b315a8b9ccc34ab61fe66c643c4b5，耗时17865.706秒/4.954026GPU小时。末轮loss1.380952/recon1.361036/RQ0.019916仅为训练诊断，无VAL质量结论。最终模型SHA c9f6a97b40464fd7767f70ce2045ab8204f1604529c602e0c5da10f295d4b0a9；epoch100训练状态SHA 7df15069cad3cc6a5abc7dfce5cbd478600251360cdcbb9d4fce854487e5e557。
+原tokenizer队列自动将GPU0交给[Porto E3-c pilot10 attempt2](https://app.notion.com/p/418c24a261be81459605c70a0bc26113)：自己的51,377条TRAIN、seed42独立初始化；生产Git33fcd0b18fc8f22d543ac469d5fd3e67c692e3b3。实际uv1558688/python1558691，启动两次idle核验均1MiB/0%；目前0/8可用卡，另外四个a/b训练继续等待。
+[Chengdu CPU终态attempt1](https://app.notion.com/p/418c24a261be814880bdd9a962c29bab)因来源软链接路径key与Evidence真实路径key比较失败，27.334秒exit1，旧CPU队列停止。完整源SHA匹配，失败文件/日志/队列state均保留；不是训练失败。修复Git f7bf31e59446c2618607386862b196693bdab9a3只统一Path.resolve()查询，保留完整SHA/producer Git/100epoch合同；真实symlink及错误目标/SHA拒绝测试、相关182测试82.54秒通过（7条既有Transformer提示）。
+显式新CPU队列queue_stage2_pilot10_cpu_20261114_attempt2已接管（uv1578421/python1578424，独立queue_stage2_pilot10_cpu_recovery模块）。只对5文件SHA冻结的已审阅旧失败，指定Ch终态attempt2；其余65个阶段ID不变，任何未知历史/新失败立即停止，无自动重试或resume。旧队列勿恢复，新队列勿重复。
+[CPU终态attempt2](https://app.notion.com/p/418c24a261be812c8e23f5c3b641ec53)已passed：105.052秒，238来源/产物SHA、100轮覆盖及每轮1,030,270 RQ支持分母通过，final model=epoch100；615参数tensor真实CPU FP32加载，613optimizer槽/2无槽及LR检查通过，child exit0/真实argv退出后receipt通过。前99checkpoint仅SHA/metadata，CUDA RNG仅字节格式，无训练数值重放/GPU恢复/full resume。
+队列现已启动[Chengdu full_native真实编码attempt1](https://app.notion.com/p/418c24a261be8104b159f00e7eff1a0d)，uv1599462/python1599465，Git f7bf31e；仅固定TRAIN51653/VAL2605，CPU1线程FP32 batch1、2048分片+尾。17:24实查首个TRAIN2048条已编码，未宣称全人口完成。用自己的10%模型与选中TRAIN归一化，full_native表示完整原始视图，不表示全数据。
+看板分页18组+32运行=50唯一ID，has_more=false：25工程/数据完成、4工程失败、1政策取消、2运行；没有SFT/VAL/生成质量结论。方法与12项差异、完整命令/配置/源SHA和事件证据保存在 reports/stage234_pilot10_transition_20261114_1711.json/md、docs/stage2_pilot10_cpu_recovery_20261114.md。
+后续维持现有tokenizer+CPU66阶段队列；独立GPU工程/两轮10%SFT/CPU SFT终态/selectedVAL raw/GPS调度仍待实现。阶段三四10%来源、阶段二选择、实际token公平预算和数值gate继续待办；TEST封存。
+
+
+以下为历史记录，不代表当前存活进程。
+
 # 阶段二、三、四切换为10%小样本
 
 用户最新确认：后续每个实验只跑10%，暂不做全量。18个原表实验组统一使用configs/stage234_pilot10.json；新协议docs/stage234_pilot10_protocol.md包含完整方法和12项差异表。所有旧全量队列已主动停止，旧ChE3c全量训练取消于21/100epoch、5435更新；epoch21 checkpoint已核验保留，非工程失败、非完成。
