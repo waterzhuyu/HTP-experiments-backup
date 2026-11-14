@@ -1,3 +1,18 @@
+### 10% destination终态/预检完成与Porto E3-b编码交接
+
+Ch E3-b destination CPU预检02:35:38.210410—02:39:21.934102+08 completed 223.72697383351624秒且真实退出。48源码current/producerGit一致；102 reader边界、canonical后seed42+epoch两轮完整51653ID，各808组尾5通过。每轮监督103306/context10272659，两轮监督206612；1616更新仅未来预算，无1.7B forward/optimizer，actual_budget_matched=false。Git `a07897c0d2da08ed90bcbef6592280b76c8859d7`；runSHA `2595471646fda84ed422510b11af42019f07ddba7d29a3df9152a97001cb9d7c`；exit0receiptSHA `ac30f9cc88984c3156b94ed96313cb17c92af90442d6087980ffd7b87f36a206`。
+
+Porto E3-b tokenizer CPU终态，started 2026-11-14T18:39:39.624755+00:00；status passed，finished 2026-11-14T18:41:06.886345+00:00，elapsed 87.2620628233999秒。exit0且真实argv退出receipt已核；100epoch2600updates自己的10%模型认证通过。 本轮另核4显式源码current/producerGit一致；不把显式checker数量冒称完整来源闭包。
+
+Porto E3-b full_native编码，started 2026-11-14T18:41:25.547829+00:00；status running，finished 尚未结束，elapsed 未完成秒。当前真实uv/python及ROOTcwd/父/startticks/--output/空CUDA/CPU1均已核；自己的passed100epoch10%模型，全53799trip原点重编码，尚无完成receipt或独立编码消费。 本轮另核34显式源码current/producerGit一致；不把显式checker数量冒称完整来源闭包。
+
+Ch E3-b destination语料与任务终态均已完成（全54258行，42失败保留）。CPU recovery 40launch39成功receipt，六tokenizer全完成退出；原tokenizercontroller6launch正常退出，原SFTdownstream失败退出1/0，14/70/89pin未改。8/8GPU空闲，CPUslot由Porto编码持有；已登记microtrace新ID仍未执行，52pin/原stopSHA未改，不抢占、不重试、不恢复旧队列。完整两轮SFT/VALraw/LLM/GPS质量仍0，TEST封存。
+
+
+模型终态实际核验238源/产物文件，100epoch/2600updates、每epoch1299317 RQ支持，final model=epoch100；真实615个FP32参数、613 AdamW槽/2无槽及100epoch LR通过。前99 checkpoint仅SHA/metadata、CUDA RNG仅格式，native-cache历史未单独pin局限保留。
+
+---
+
 ### Chengdu E3-b 10% prefix80编码及独立消费完成，destination语料接管
 
 <date start="2026-11-15" start-time="02:15" time-zone="Asia/Shanghai" /> prefix80编码于02:08:04.629512+08 completed1581.8801413532346秒并真实退出，Git1c406ec0e15e2ae1d8b55c41dec2c54a9c4e7bae。固定TRAIN51653/VAL2605；TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched，失败全部保留。前缀点2356595/117750、RQ tuples888979/44512。26/2共28JSONL片尾453/557另核SHA，34源码current/producerGit一致。
