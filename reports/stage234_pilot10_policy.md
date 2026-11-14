@@ -1,3 +1,21 @@
+### Porto E3-b 10% prefix80编码、消费及destination语料完成，任务终态接管
+
+<date start="2026-11-15" start-time="04:17" time-zone="Asia/Shanghai" /> prefix80编码于04:03:14.993990+08 completed1539.1076737288386秒，原uv2309272/python2309275真实退出。固定TRAIN51377/VAL2422：TRAIN51070matched+307unmatched_disconnected、VAL2405matched+17失败均保留；prefix点1748456/80547，RQ tuples1071440/48684。28JSONL片26/2尾177/374 SHA另实核，34源码current/producerGit一致。生产Gitf398e40f17e37fe41924c4681384e04e955aea71。
+
+原CPU自动04:03:39.357158—04:09:03.487536+08完成独立编码消费，passed324.13308347016573秒并真实退出。全53799 canonical ID、原prefix GPS指纹/route/support/点数/时间/失败/grammar/码本统计与来源SHA核验，35源码一致；非encoder/RQ/FMM数值重放或LLM质量。
+
+原CPU自动04:09:27.217508—04:17:09.768146+08完成destination任务语料，completed462.55113677307963秒并真实退出，原uv2334117退出。固定TRAIN51377/VAL2422，54parquet片51/3尾177/374 SHA另实核，41源码一致；307/17失败prefix保留。所有target是road+EOS两token，TRAIN/VAL prefix均值253.4912314849057/246.3637489677952、contextmax693/655，无截断，actual_budget_matched=false。先prefix prompt再读独立road标签，不读端点坐标或全TRAIN class support；无1.7B权重forward/optimizer。
+
+CPU recovery attempt2现48launch47成功receipt，自动worker04:17:34.400995+08启动destination任务独立终态，Git1153eb43957841e0446512885278293d61789a0a（以上消费/语料亦同Git）。04:17:39.106098+08完整snapshot真实uv2340471/python2340474、父1578424/2340471、startticks1127614105/1127614107，ROOTcwd/实际--output/空CUDA/OMP MKL OPENBLAS1；43源码current/producerGit一致。全53799行原Qwen text/token/ID/边界/统计重建进行中，无passed/receipt，不提前放行SFT。后续仍由原CPU66队列接管，不人工重复或重试。
+
+六tokenizer全部100epoch2600updates完成退出；tokenizercontroller6launch正常退出，CPU恢复活48/47，原SFTdownstream失败退出1/0，14/70/89pin一致。8/8GPU空闲但sharedCPUslot由任务终态持有。新microtrace唯一ID仍已登记未执行；review SHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52pin/原stopSHA需报告前再核。只在当前worker退出+成功receipt、无CPUworker/预留且CPUslot/GPU均闲时显式单次执行；不抢占/绕锁/隐藏argv/重建review/复跑旧诊断或恢复失败队列。rootcause/release_gate=false，无完整两轮SFT/VALraw/LLM/GPS质量；TEST封存。E5自身10%SFT/VAL兼容调度、其余阶段三四七任务/比例/实际tokencompute公平/数值gate待推进。
+
+
+Notion原方案/执行页/E3-b/原prefix编码完成卡与新增prefix消费、destination语料、destination终态卡同步。分页18组+88运行=106唯一ID，has_more=false；{'已完成': 81, '失败': 5, '已取消': 1, '运行中': 1}；工程85，pilot10运行65。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-b 10% given_route终态与CPU预检完成，prefix80编码接管
 
 <date start="2026-11-15" start-time="03:47" time-zone="Asia/Shanghai" />

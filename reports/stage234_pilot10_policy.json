@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T19:50:44.890135+00:00",
+  "updated_utc": "2026-11-14T20:21:12.834633+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -429,7 +429,7 @@
     "source_sha_all_equal": true,
     "terminal_fields": {}
   },
-  "active_run": "stage2_porto_e3b_pilot10_prefix80_encoding_seed42_attempt1",
+  "active_run": "stage2_porto_e3b_pilot10_destination_corpus_terminal_seed42_attempt1",
   "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
   "notion_pages": [
     {
@@ -571,8 +571,8 @@
   "cpu_queue": {
     "queue": "queue_stage2_pilot10_cpu_20261114_attempt2",
     "status": "waiting",
-    "launch_count": 45,
-    "completed_count": 44,
+    "launch_count": 48,
+    "completed_count": 47,
     "process": {
       "pid": 1578424,
       "argv": [
@@ -590,9 +590,9 @@
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T19:47:11.786271+00:00",
-    "active_worker": "stage2_porto_e3b_pilot10_prefix80_encoding_seed42_attempt1",
-    "wait_reason": "Original CPU66 queue owns Porto E3-b prefix80 encoding after given_route terminal and CPU preflight completed; no manual duplicate dispatch"
+    "checked_utc": "2026-11-14T20:17:39.106098+00:00",
+    "active_worker": "stage2_porto_e3b_pilot10_destination_corpus_terminal_seed42_attempt1",
+    "wait_reason": "Original CPU66 queue owns Porto E3-b destination independent task terminal after prefix encoding, consumer and corpus completed; no manual duplicate dispatch"
   },
   "cpu_queue_retired": {
     "status": "stopped_engineering_failure_no_resume",
@@ -755,7 +755,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T19:50:44.890135+00:00",
+  "notion_synced_utc": "2026-11-14T20:21:12.834633+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1315,10 +1315,10 @@
     ]
   },
   "active_runs": [
-    "stage2_porto_e3b_pilot10_prefix80_encoding_seed42_attempt1"
+    "stage2_porto_e3b_pilot10_destination_corpus_terminal_seed42_attempt1"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "All six pilot10 tokenizers completed100epoch2600updates and exited. Porto E3-b given_route independent task terminal passed537.570959s and own CPU preflight completed153.927269s; exit0 receipts/producer exits/43 and48 source hashes verified. Preflight twoepoch51377ID/803groups/tail49; supervised12160277 per epoch24320554 total,context25988446 per epoch;1606steps future only,no1.7B forward. OriginalCPUqueue45launch44receipt automatically started own prefix80 encoding. GPU8/8idle but sharedCPUslot busy. Microtrace registered_not_started,52pins/reviewSHA/originalstop unchanged. OriginalSFT/downstream failed/stopped1/0; rootcause/release=false; no twoepochSFT/VALraw/LLM/GPS quality.",
+  "latest_runtime_status": "All six pilot10 tokenizers completed100epoch2600updates and exited. Porto E3-b prefix80 encoding completed1539.107674s, encoding consumer passed324.133083s, destination corpus completed462.551137s; three exit0 receipts and real producer exits. SelectedTRAIN51377/VAL2422 with307/17 prefix failures retained;1071440/48684RQtuples;28JSONL and54parquet SHA verified. Destination targets2token/contextmax693/655;no1.7B forward or actual budget match. OriginalCPUqueue48launch47receipt automatically started destination independent task terminal. GPU8/8idle but sharedCPUslot busy. Microtrace registered_not_started52pins/reviewSHA/originalstop unchanged. OriginalSFT/downstream failed/stopped1/0; rootcause/release=false; no twoepochSFT/VALraw/LLM/GPS quality.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -4448,7 +4448,7 @@
     "sft_release_allowed": false,
     "registration_correction": "Before any execution, replaced inherited old intended command/test metadata and ownership wording; initial registration commit retained. No output/launch exists and no attempt was executed.",
     "last_checked_utc": "2026-11-14T18:45:01.517827+00:00",
-    "checked_utc": "2026-11-14T19:50:44.890135+00:00"
+    "checked_utc": "2026-11-14T20:21:12.834633+00:00"
   },
   "latest_pilot10_chengdu_e3b_task_transition": "reports/stage234_pilot10_chengdu_e3b_task_transition_20261115_0130.json",
   "latest_pilot10_chengdu_e3b_preflight_transition": "reports/stage234_pilot10_chengdu_e3b_preflight_transition_20261115_0145.json",
@@ -4456,5 +4456,6 @@
   "latest_pilot10_e3b_destination_porto_handoff": "reports/stage234_pilot10_e3b_destination_porto_handoff_20261115_0242.json",
   "latest_pilot10_porto_e3b_encoding_transition": "reports/stage234_pilot10_porto_e3b_encoding_transition_20261115_0320.json",
   "latest_pilot10_porto_e3b_task_transition": "reports/stage234_pilot10_porto_e3b_task_transition_20261115_0327.json",
-  "latest_pilot10_porto_e3b_preflight_transition": "reports/stage234_pilot10_porto_e3b_preflight_transition_20261115_0347.json"
+  "latest_pilot10_porto_e3b_preflight_transition": "reports/stage234_pilot10_porto_e3b_preflight_transition_20261115_0347.json",
+  "latest_pilot10_porto_e3b_prefix_transition": "reports/stage234_pilot10_porto_e3b_prefix_transition_20261115_0417.json"
 }
