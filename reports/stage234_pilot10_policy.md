@@ -1,3 +1,18 @@
+### Porto E3-b 10%语料完成，独立任务终态接管
+
+<date start="2026-11-15" start-time="03:27" time-zone="Asia/Shanghai" />
+
+Porto E3-b given_route语料03:17:19.888747—03:25:05.272076+08 completed，465.38379742205143秒；原uv2291521/python2291524已退出。固定TRAIN51377/VAL2422，54parquet片51/3尾177/374 SHA另实核，41源码current/producerGit一致。TRAIN target平均236.68717519512623/max703、contextmax1335；VAL target平均230.8918249380677/max660、contextmax1210，无截断。actual_budget_matched=false，无1.7B权重/forward/optimizer。
+
+原CPU自动03:25:26.547437+08启动Porto E3-b given_route任务独立终态，producerGit26e0b9f5e25b3ae7965ffd5c7572c202afb1508c。实际uv2298042/python2298045、父1578424/2298042、startticks1127301313/1127301315，ROOTcwd/实际--output/空CUDA/OMP MKL OPENBLAS1核验；43源码current/producerGit一致。全53799行原Qwen text/token/ID/边界/统计逐行重建；当前running，无passed/receipt。非encoder/RQ/FMM数值重放或LLM质量。
+
+原CPU恢复队列43launch42成功receipt仍活；六tokenizer全完成退出，tokenizercontroller6launch正常退出、原SFT下游失败退出1/0，14/70/89pin相同。8/8GPU闲置但CPUslot为任务终态持有；microtrace已登记未执行，reviewSHA/52pins/原stop未改，同ID无output/launch；不抢占/绕锁/恢复失败队列，rootcause/release_gate=false。没有完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+Notion原方案/执行页/E3-b/原编码完成卡与新增编码消费、任务语料卡同步。分页18组+83运行=101唯一ID，has_more=false；{'已完成': 76, '失败': 5, '已取消': 1, '运行中': 1}；工程80，pilot10运行60。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-b 10%编码与消费完成，原CPU自动交接任务语料
 
 <date start="2026-11-15" start-time="03:20" time-zone="Asia/Shanghai" />
