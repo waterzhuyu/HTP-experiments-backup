@@ -77,3 +77,8 @@ Chengdu prefix80编码1803.355829秒完成，固定TRAIN51653/VAL2605，28片SHA
 ## 2026-11-14 19:25+08真实交接
 
 Chengdu destination语料571.043774秒完成、真实退出，固定TRAIN51653/VAL2605，54片SHA另实核，TRAIN42失败prefix保留、VAL0；target均2、context最大665/666，不配平实际预算。原CPU队列10launch/9receipt自动启动独立任务终态uv1742893/python1742896，尚running，无passed。Porto46/100epoch1215updates（epoch46 SHAonly）；三队列2/10/0launch，0/8idle，14/70/89pin一致。Notion18+40=58唯一ID；无代码改动/新queue/人工派发/生产SFT或质量。详见 stage234_pilot10_destination_transition_20261114_1925.json/md。
+
+
+## 2026-11-14 19:40+08检查及E5真实成本推进
+
+Ch destination终态682.275172秒passed、CPU预检230.071096秒完成；103306监督token/轮、206612两轮，context10143644/轮。CPU队列11/11receipt，无SFT训练。共享CPU槽空闲且历史无冲突后先提交d4776f7登记，再显式逐项执行两城E5选中TRAIN成本与原输入重放核验，四项completed/passed并exit0、真实argv退出。不是自动队列/训练/独立规则算法/质量/实际计算公平预算。Notion18+45=63唯一ID；39完成/4失败/1政策取消/1运行。详细完整方法、命令、Git、人口、SHA/凭据、统计与限制见 stage234_pilot10_e5_cost_transition_20261114_1940.json/md。
