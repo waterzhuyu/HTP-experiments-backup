@@ -1,3 +1,7 @@
+20:26+08：独立E5 10%编码/消费组件 9a4404141cc8a506c34046f829639f77b9e85ce6 已提交；122相关测试45.77秒通过、22既有Transformer提示，两CLI帮助通过。新增5文件，既有14/70/89pin未改。五layout自己的100epoch10%模型+passedCPU终态，CPU1FP32batch1真实native/prefix新编码、独立原输入/Git/SHA消费；只有组件测试，无生产E5训练/编码/终态或新队列/卡。Porto 69/100epoch、1795updates，epoch69 SHA ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c passed（仅SHA，无tensor重载/resume）；原三队列2/11/0launch、CPU11receipt、0/8idle。看板18组+45运行=63唯一ID、has_more=false；无SFT/VAL raw/LLM/GPS质量。
+
+最新完整方法/12项差异：docs/stage3_e5_pilot10_encoding_protocol.md。E5安全调度/实际训练、自己的任务语料/SFT/VAL仍待推进；已有worker/模型来源/编码不重复开发。
+
 20:10+08：独立 E5 10% 训练/CPU模型来源/终态组件 856a2a144dd5f024152b24e9d9e97cbc81015488 已提交。147测试40.53秒通过、8条既有Transformer提示，两CLI帮助通过；仅新增7文件，原14/70/89源码pin未改。支持road_only与0/15/30/60秒规则，各自freshseed42、selectedTRAIN100epoch/2600更新，自己的成本和passed终态绑定、新训练开始时native-cache pin（生产尚未执行）。生产E5训练/模型终态仍0，无新队列/实验卡。Porto 63/100epoch、1640updates，epoch63 SHA d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d passed（SHAonly，无tensor重载/resume）；三队列2/11/0launch、CPU11receipt、0/8GPUidle。看板18+45=63唯一ID；无生产SFT/VAL raw/LLM/GPS质量。
 
 最新方法/12项差异：docs/stage3_e5_pilot10_training_protocol.md；结果限于组件检查，后续E5独立安全调度和编码/SFT/VAL待适配。

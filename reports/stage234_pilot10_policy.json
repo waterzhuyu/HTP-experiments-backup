@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T12:11:32.915476+00:00",
+  "updated_utc": "2026-11-14T12:28:13.665300+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -679,15 +679,15 @@
     "Training native-cache manifest not separately pinned; terminal cannot prove historical immutability."
   ],
   "latest_verified_progress": {
-    "checked_utc": "2026-11-14T12:10:09.657589+00:00",
+    "checked_utc": "2026-11-14T12:26:31.696736+00:00",
     "city": "porto",
-    "completed_epochs": 63,
-    "updates": 1640,
+    "completed_epochs": 69,
+    "updates": 1795,
     "epoch_unique_trips": 51377,
     "checkpoint": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_063",
-      "actual_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
-      "expected_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_069",
+      "actual_sha256": "ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c",
+      "expected_sha256": "ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c",
       "passed": true,
       "tensor_reload": false
     }
@@ -1021,5 +1021,286 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T12:12:58.114746+00:00"
+  "notion_synced_utc": "2026-11-14T12:29:55.021705+00:00",
+  "latest_stage3_e5_pilot10_encoding_component": {
+    "kind": "engineering_component",
+    "status": "implemented_tests_passed_not_dispatched",
+    "updated_utc": "2026-11-14T12:28:13.665300+00:00",
+    "implementation_revision": "9a4404141cc8a506c34046f829639f77b9e85ce6",
+    "upstream_revision": "66b5f0ccb4b685d5a75729c5ae7e1e8b81b68d75",
+    "protocol": "docs/stage3_e5_pilot10_encoding_protocol.md",
+    "source_files": {
+      "src/htp_reproduction/stage3_e5_pilot10_encoding.py": "d9144cfde0524753d15006754698823d0b7a4a17cd7d63f3f4e65ee03c7b93d8",
+      "src/htp_reproduction/stage3_e5_pilot10_encode_run.py": "c802c668fb62247fd5f9cf2c859f0e186797c6815aa24b1ed4500779c61f9ff2",
+      "src/htp_reproduction/stage3_e5_pilot10_encoded_source.py": "3c6fce57cc392329560628274b393bc5ec294ae230a3e92c2e29316077b64800",
+      "tests/test_stage3_e5_pilot10_encoding.py": "f9050830210a83e669115f32c3f25584c385e15b847f389f12dea2eeab218b45",
+      "docs/stage3_e5_pilot10_encoding_protocol.md": "4d0337751167c1c4a982839a22dbd9d6d664d7b9f353dd4f377bd26219f2b6c1"
+    },
+    "tests": {
+      "command": "uv run --frozen pytest -q tests/test_stage3_e5_pilot10_encoding.py tests/test_stage3_e5_encoding.py tests/test_stage2_pilot10_encoding.py tests/test_stage3_e5_pilot10_model_source.py",
+      "passed": 122,
+      "seconds": 45.77,
+      "warnings": 22,
+      "warning_scope": "Existing Transformer nested-tensor optimization notices",
+      "new_tests": 30,
+      "focused": {
+        "passed": 30,
+        "seconds": 15.7,
+        "warnings": 1
+      },
+      "initial_fixture_failure": {
+        "passed": 24,
+        "failed": 6,
+        "seconds": 7.93,
+        "reason": "Temporary artifact root omitted copies of frozen rule config; copied unchanged configs into test root; no production attempt affected"
+      },
+      "cli_help_passed": true,
+      "cli_help": [
+        "uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_encode_run --help",
+        "uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_encoded_source --help"
+      ]
+    },
+    "policy": "stage234_pilot10_seed42_v1",
+    "seed": 42,
+    "data_fraction": 0.1,
+    "full_dispatch_allowed": false,
+    "test_dispatch_allowed": false,
+    "formal_hypothesis_result": false,
+    "stage2_winner_verified": false,
+    "actual_budget_matched": false,
+    "layouts": [
+      "road_only",
+      "rule_gap0s",
+      "rule_gap15s",
+      "rule_gap30s",
+      "rule_gap60s"
+    ],
+    "views": [
+      "full_native",
+      "prefix80"
+    ],
+    "architecture": "Own original E3-c per layout; provisional exploration, not stage2 selection",
+    "populations": {
+      "chengdu": {
+        "train": 51653,
+        "validation": 2605
+      },
+      "porto": {
+        "train": 51377,
+        "validation": 2422
+      }
+    },
+    "source_contract": "Explicit own100epoch10% model plus passed ownCPU terminal and cost/terminal/population chain; exact proof, source inventory and producer Git; no live producer; oldfull rejected.",
+    "encoding_contract": "CPU1 FP32 eval/frozen batch1; native original points; select trip then prefix[0:floor(4N/5)], independent matched-prefix SHA; ownlayout observed rules; real new forward for open tail; no decoder/optimizer/labels/future input. 2048+tail, failed prefixes retained.",
+    "consumer_contract": "All canonical IDs/original GPS fingerprint/support/route/time/failure/grammar/codebook summary/source+producerGit/SHA replay; same deterministic rule function, not independent encoder/RQ/FMM numerical replay.",
+    "resource_contract": "Both CLIs emptyCUDA/CPU1/sharedCPUslot/exclusivepilot10 output; no queues, retry, resume or dispatch.",
+    "source_closure_counts": {
+      "encoding": 45,
+      "consumer_terminal": 46
+    },
+    "production_e5_training_runs": 0,
+    "production_e5_encoding_runs": 0,
+    "production_e5_encoding_terminals": 0,
+    "production_sft_training_runs": 0,
+    "production_val_raw_runs": 0,
+    "new_queues": 0,
+    "new_experiment_cards": 0,
+    "fixture_limits": [
+      "Five layouts x native/prefix real original random CPU RQ forwards; no decoder, future-coordinate/label mutation invariant; frozen hits/RNG; zero-dt rule block IDs and failed prefixes.",
+      "Three synthetic selected raw parquet trips with independent matching fixtures through actual writer/reader; no TEST shard exists. Production100epoch/city/model source and Git authentication replaced in integration.",
+      "Synthetic2049+1 population reuses one real code result to test sharding/tail/full denominator and rehashed corruptions, not2050 actual encoder forwards.",
+      "Own CPU terminal binding uses real temporary Git and source SHA; heavy production model authentication and exact production closure replaced in this fixture.",
+      "No actual trained E5 model, 1.7B, SFT, VAL raw, GPS decode or quality. No scientific budget/selection/numerical gate."
+    ],
+    "runtime": {
+      "snapshot_utc": "2026-11-14T12:26:31.696736+00:00",
+      "porto_completed_epochs": 69,
+      "porto_optimizer_steps": 1795,
+      "checkpoint": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_069",
+        "actual_sha256": "ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c",
+        "expected_sha256": "ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c",
+        "passed": true,
+        "tensor_reload": false
+      },
+      "idle_gpus": [],
+      "queue_launches": [
+        2,
+        11,
+        0
+      ],
+      "cpu_receipts": 11,
+      "pins": [
+        14,
+        70,
+        89
+      ],
+      "all_pins_match": true,
+      "verified_queues": [
+        {
+          "id": "queue_stage2_pilot10_20261114_attempt2",
+          "pid": 1193009,
+          "status": "waiting",
+          "launch_count": 2,
+          "completed_count": 0,
+          "pins_verified": 14,
+          "last_wait_reason": null,
+          "live_processes": [
+            {
+              "pid": 1193006,
+              "argv": [
+                "uv",
+                "run",
+                "--frozen",
+                "python",
+                "-m",
+                "htp_reproduction.queue_stage2_pilot10",
+                "--output",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_20261114_attempt2/runtime"
+              ],
+              "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+              "ppid": 1,
+              "start_ticks": 1121814537,
+              "state": "S",
+              "environment": {
+                "CUDA_VISIBLE_DEVICES": "",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1"
+              }
+            },
+            {
+              "pid": 1193009,
+              "argv": [
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+                "-m",
+                "htp_reproduction.queue_stage2_pilot10",
+                "--output",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_20261114_attempt2/runtime"
+              ],
+              "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+              "ppid": 1193006,
+              "start_ticks": 1121814539,
+              "state": "S",
+              "environment": {
+                "CUDA_VISIBLE_DEVICES": "",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "queue_stage2_pilot10_cpu_20261114_attempt2",
+          "pid": 1578424,
+          "status": "waiting",
+          "launch_count": 11,
+          "completed_count": 11,
+          "pins_verified": 70,
+          "last_wait_reason": "Commit changes before reporting an experimental run",
+          "live_processes": [
+            {
+              "pid": 1578421,
+              "argv": [
+                "uv",
+                "run",
+                "--frozen",
+                "python",
+                "-m",
+                "htp_reproduction.queue_stage2_pilot10_cpu_recovery",
+                "--output",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
+              ],
+              "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+              "ppid": 1,
+              "start_ticks": 1123655710,
+              "state": "S",
+              "environment": {
+                "CUDA_VISIBLE_DEVICES": "",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1"
+              }
+            },
+            {
+              "pid": 1578424,
+              "argv": [
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+                "-m",
+                "htp_reproduction.queue_stage2_pilot10_cpu_recovery",
+                "--output",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
+              ],
+              "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+              "ppid": 1578421,
+              "start_ticks": 1123655713,
+              "state": "S",
+              "environment": {
+                "CUDA_VISIBLE_DEVICES": "",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "queue_stage2_pilot10_downstream_20261114_attempt1",
+          "pid": 1624321,
+          "status": "waiting",
+          "launch_count": 0,
+          "completed_count": 0,
+          "pins_verified": 89,
+          "last_wait_reason": null,
+          "live_processes": [
+            {
+              "pid": 1624317,
+              "argv": [
+                "uv",
+                "run",
+                "--project",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113",
+                "--frozen",
+                "python",
+                "-m",
+                "htp_reproduction.queue_stage2_pilot10_downstream",
+                "--output",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_downstream_20261114_attempt1/runtime"
+              ],
+              "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_downstream_20261114_attempt1",
+              "ppid": 1,
+              "start_ticks": 1123849069,
+              "state": "S",
+              "environment": {
+                "CUDA_VISIBLE_DEVICES": "",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1"
+              }
+            },
+            {
+              "pid": 1624321,
+              "argv": [
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+                "-m",
+                "htp_reproduction.queue_stage2_pilot10_downstream",
+                "--output",
+                "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_downstream_20261114_attempt1/runtime"
+              ],
+              "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_downstream_20261114_attempt1/runtime",
+              "ppid": 1624317,
+              "start_ticks": 1123849072,
+              "state": "S",
+              "environment": {
+                "CUDA_VISIBLE_DEVICES": "",
+                "OMP_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next_steps": [
+      "Keep existing3 E3 queues; no manual duplicates or retries.",
+      "Independent E5 pilot10 safe scheduling/real training then own certified encoding; implement own10% task corpus/SFT/VAL adapters. Cost/training/model-source/encoding components already exist; do not duplicate.",
+      "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdates; stage2 scientific selection, actual token/compute fairness and numeric gates remain."
+    ]
+  }
 }
