@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T16:48:23.231030+00:00",
+  "updated_utc": "2026-11-14T17:13:17.564797+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -590,7 +590,7 @@
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T16:44:08.614151+00:00",
+    "checked_utc": "2026-11-14T17:10:16.264128+00:00",
     "active_worker": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
     "wait_reason": "Original CPU queue owns Chengdu E3-b full_native encoding after both E3-b training jobs and Chengdu E3-a task verification completed; Ch E3-a preflight and Porto E3-a/b model checks remain queued"
   },
@@ -755,7 +755,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T16:48:23.231030+00:00",
+  "notion_synced_utc": "2026-11-14T17:13:17.564797+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1318,7 +1318,7 @@
     "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "All six city x E3-a/b/c pilot10 tokenizers completed100epochs2600updates and exited. Both E3-b completions authenticated by real process exit,100epoch coverage logs,final model/epoch100SHA and16sourceGit hashes. Chengdu E3-a given_route terminal passed472.783949s; originalCPUqueue completed Ch E3-b model terminal105.129047s and launched own native encoding. CPU29launch28receipt live; no tokenizer worker alive. Original downstream stopped1/0; diagnostic replay_difference remains release_gate=false,root cause unknown.",
+  "latest_runtime_status": "All six pilot10 tokenizers completed100epoch2600updates and exited. Original CPU recovery29launch28receipt continues Chengdu E3-b native encoding. New independent per-micro replay evidence component committed fe4ce50,86 CPU tests passed19.44s; no new reviewedID/GPU run/queue/card. Original completed replay diagnostic not rerun; SFT root cause/release remain false; original downstream stopped1/0.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -4426,5 +4426,6 @@
       "all_100_epoch_counts_checked": true
     }
   ],
-  "pilot10_all_six_tokenizers_completed": true
+  "pilot10_all_six_tokenizers_completed": true,
+  "latest_pilot10_sft_microtrace_component": "reports/stage2_pilot10_sft_microtrace_component.json"
 }

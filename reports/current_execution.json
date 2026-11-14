@@ -51,7 +51,7 @@
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Fixed 10% whole-trip TRAIN/VAL within original frozen partitions; shared seed42 IDs for all comparisons; TEST sealed",
-  "snapshot_utc": "2026-11-14T16:44:08.614151+00:00",
+  "snapshot_utc": "2026-11-14T17:10:16.264128+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -432,7 +432,7 @@
     "interval_minutes": 15,
     "scope": "seven Stage2 queues; E5 source loader implemented/not a research release; 41 Notion IDs"
   },
-  "execution_status": "All six city x E3-a/b/c pilot10 tokenizers completed100epochs2600updates and exited. Both E3-b completions authenticated by real process exit,100epoch coverage logs,final model/epoch100SHA and16sourceGit hashes. Chengdu E3-a given_route terminal passed472.783949s; originalCPUqueue completed Ch E3-b model terminal105.129047s and launched own native encoding. CPU29launch28receipt live; no tokenizer worker alive. Original downstream stopped1/0; diagnostic replay_difference remains release_gate=false,root cause unknown.",
+  "execution_status": "All six pilot10 tokenizers completed100epoch2600updates and exited. Original CPU recovery29launch28receipt continues Chengdu E3-b native encoding. New independent per-micro replay evidence component committed fe4ce50,86 CPU tests passed19.44s; no new reviewedID/GPU run/queue/card. Original completed replay diagnostic not rerun; SFT root cause/release remain false; original downstream stopped1/0.",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 56,
@@ -1142,7 +1142,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-14T16:48:23.231030+00:00",
+  "notion_synced_utc": "2026-11-14T17:13:17.564797+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -8051,7 +8051,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
-  "updated_utc": "2026-11-14T16:48:23.231030+00:00",
+  "updated_utc": "2026-11-14T17:13:17.564797+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -9346,7 +9346,7 @@
       }
     }
   ],
-  "last_checked_utc": "2026-11-14T16:44:08.614151+00:00",
+  "last_checked_utc": "2026-11-14T17:10:16.264128+00:00",
   "optimizer_steps": 130,
   "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json",
   "chengdu_destination_status": {
@@ -9647,66 +9647,8 @@
   },
   "current_primary_run": {
     "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-    "launch": {
-      "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-      "stage": "encode",
-      "job": {
-        "city": "chengdu",
-        "variant": "E3-b",
-        "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
-        "manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-        "view": "full_native",
-        "task": "given_route",
-        "matching": null,
-        "labels": null,
-        "encoded": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3b_pilot10_given_route_corpus_seed42_attempt1",
-        "verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3b_pilot10_given_route_corpus_terminal_seed42_attempt1.json",
-        "stage": "encode",
-        "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "queue": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "dependencies": [
-          "stage2_chengdu_e3b_pilot10_tokenizer_terminal_seed42_attempt1"
-        ]
-      },
-      "command": [
-        "uv",
-        "run",
-        "--frozen",
-        "python",
-        "-m",
-        "htp_reproduction.stage2_pilot10_encode_run",
-        "--city",
-        "chengdu",
-        "--variant",
-        "E3-b",
-        "--tokenizer",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
-        "--manifest",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-        "--view",
-        "full_native",
-        "--output",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1"
-      ],
-      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-      "git_revision": "c0713516c4b73beccc6cfe5f16b8e5cb9a32c5b6",
-      "environment": {
-        "CUDA_VISIBLE_DEVICES": "",
-        "OMP_NUM_THREADS": "1",
-        "MKL_NUM_THREADS": "1",
-        "OPENBLAS_NUM_THREADS": "1",
-        "RAYON_NUM_THREADS": "1",
-        "TOKENIZERS_PARALLELISM": "false"
-      },
-      "queue_pid": 1578424,
-      "started_utc": "2026-11-14T16:42:55.012830+00:00",
-      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/worker.log",
-      "device": "cpu",
-      "pid": 2126857
-    },
     "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/run.json",
+    "record_sha256": "cfe4bda37085325353ff43bdf5f7a3df4605ba0e105a40f8e995ec71deba39c4",
     "record": {
       "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
       "kind": "stage2_pilot10_encoded_corpus",
@@ -10117,12 +10059,685 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_100/complete.json": "2ffcaa15e195b755b941c5432f823f9dc5f52e31ee4560fb7465033c16980046",
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_100/training.pt": "05b5e8a20a025f44db17afbfc62f6cd12ce668c243b8f645ca7e639b1000c476",
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/model.pt": "ef35603534c91ff94f5f4ec3429149b3523c6c99d0de638be4fd8c674dbf98a0",
-        "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad"
+        "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/run.json": "6f8604d3e07ed3d667a44fe395776c277ab863bb958252c2fb7a1638f1969178",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/offsets.npy": "bb1cdf65669f98b2e3734cf23a9c5828940717dbb143b6c6b5e987e22274e4cb",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/earliest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/latest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/ambiguous.npy": "34b8ee6c5fea7bd7730a7d242be412558f3fbbecd929d9dc673a2c8b8db3e345",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/route_sha256.npy": "493cd625335d2001c9b2c51384b7ce04ecd176e8d2f0d3eb22691a0112f6fb33"
       },
       "splits": {
         "train": {
-          "status": "running",
+          "status": "completed",
           "expected": 51653,
+          "summary": {
+            "samples": 51653,
+            "encoded": 51653,
+            "missing_match_input": 0,
+            "selected_points": 2971708,
+            "rq_tuples": 1075831,
+            "status_counts": {
+              "encoded": 51653
+            },
+            "codebook_hits": [
+              [
+                129,
+                0,
+                0,
+                0,
+                0,
+                1,
+                42717,
+                79307,
+                391401,
+                0,
+                45383,
+                0,
+                232,
+                0,
+                0,
+                0,
+                170546,
+                0,
+                0,
+                0,
+                73135,
+                163864,
+                0,
+                8,
+                0,
+                98755,
+                10277,
+                60,
+                0,
+                1,
+                2,
+                13
+              ],
+              [
+                34,
+                43351,
+                3479,
+                0,
+                30951,
+                2442,
+                33442,
+                0,
+                0,
+                25874,
+                104,
+                114,
+                25946,
+                27,
+                0,
+                1,
+                22673,
+                18,
+                0,
+                43392,
+                58057,
+                18,
+                46560,
+                45040,
+                29115,
+                48819,
+                14,
+                54511,
+                5193,
+                6,
+                908,
+                36553,
+                1,
+                0,
+                6603,
+                0,
+                122359,
+                0,
+                1925,
+                5165,
+                56840,
+                42703,
+                1360,
+                23,
+                4,
+                16,
+                53,
+                22965,
+                41214,
+                13,
+                107,
+                22012,
+                30519,
+                29507,
+                54360,
+                0,
+                0,
+                3128,
+                466,
+                15,
+                17707,
+                5705,
+                49810,
+                4609
+              ],
+              [
+                8340,
+                13343,
+                11,
+                12365,
+                8950,
+                10678,
+                79,
+                21401,
+                17559,
+                14137,
+                57,
+                395,
+                3123,
+                22907,
+                18551,
+                7179,
+                13002,
+                11,
+                15389,
+                3845,
+                4,
+                15108,
+                8159,
+                11050,
+                13777,
+                3,
+                9589,
+                12439,
+                13835,
+                2829,
+                3,
+                19098,
+                1,
+                18729,
+                172,
+                16728,
+                7678,
+                1022,
+                8,
+                5741,
+                13715,
+                19732,
+                14932,
+                8696,
+                12529,
+                18705,
+                10333,
+                10292,
+                11514,
+                7666,
+                10477,
+                6,
+                46,
+                32,
+                46,
+                3,
+                9977,
+                19582,
+                6,
+                16258,
+                291,
+                14954,
+                3345,
+                57,
+                11869,
+                18250,
+                13328,
+                12147,
+                7744,
+                9303,
+                4,
+                11775,
+                47,
+                3852,
+                890,
+                30,
+                343,
+                252,
+                9402,
+                1017,
+                11176,
+                14876,
+                11769,
+                9602,
+                12332,
+                78,
+                7,
+                11264,
+                248,
+                15598,
+                14823,
+                9999,
+                9116,
+                27533,
+                17190,
+                1,
+                800,
+                11726,
+                125,
+                13811,
+                4639,
+                15914,
+                10542,
+                10376,
+                4224,
+                19262,
+                9783,
+                13672,
+                0,
+                10544,
+                5,
+                15389,
+                14983,
+                683,
+                199,
+                6,
+                4032,
+                258,
+                23382,
+                8437,
+                5288,
+                13436,
+                8738,
+                15189,
+                10438,
+                16,
+                8621,
+                4959
+              ],
+              [
+                1726,
+                12763,
+                4905,
+                3961,
+                6866,
+                3161,
+                111,
+                2160,
+                5979,
+                3289,
+                2209,
+                6107,
+                8000,
+                6196,
+                7816,
+                3436,
+                3786,
+                6243,
+                365,
+                5131,
+                2968,
+                1290,
+                4507,
+                4833,
+                91,
+                6763,
+                8,
+                638,
+                8414,
+                296,
+                5128,
+                292,
+                8263,
+                2297,
+                55,
+                7539,
+                280,
+                8633,
+                3776,
+                2318,
+                7976,
+                1351,
+                4153,
+                892,
+                4236,
+                3579,
+                4880,
+                275,
+                2320,
+                2594,
+                5769,
+                4463,
+                5062,
+                3427,
+                110,
+                8518,
+                4644,
+                7475,
+                6502,
+                3588,
+                5421,
+                4541,
+                3859,
+                2784,
+                6393,
+                6899,
+                3866,
+                3529,
+                58,
+                2992,
+                3590,
+                6423,
+                7569,
+                7162,
+                5725,
+                53,
+                1883,
+                569,
+                3010,
+                3779,
+                2958,
+                7136,
+                441,
+                6451,
+                5928,
+                6115,
+                3673,
+                665,
+                7565,
+                6023,
+                22665,
+                3560,
+                6150,
+                6595,
+                2989,
+                53,
+                3272,
+                5635,
+                1901,
+                7598,
+                7765,
+                4461,
+                96,
+                2783,
+                5410,
+                889,
+                4166,
+                434,
+                323,
+                3078,
+                4487,
+                4845,
+                3779,
+                4516,
+                8051,
+                716,
+                1520,
+                25,
+                3079,
+                1430,
+                5492,
+                5814,
+                5648,
+                94,
+                6984,
+                6863,
+                1814,
+                8419,
+                7272,
+                3156,
+                6559,
+                297,
+                8217,
+                3975,
+                4736,
+                4329,
+                91,
+                3053,
+                5619,
+                1450,
+                1611,
+                7926,
+                8505,
+                1642,
+                3966,
+                4288,
+                3177,
+                2041,
+                6566,
+                1501,
+                2437,
+                643,
+                2960,
+                5024,
+                6277,
+                3359,
+                4037,
+                2916,
+                2170,
+                346,
+                3991,
+                6822,
+                10421,
+                4378,
+                3979,
+                4829,
+                91,
+                5386,
+                39,
+                4566,
+                3038,
+                3345,
+                7834,
+                4099,
+                6205,
+                6362,
+                1266,
+                5439,
+                6877,
+                6763,
+                528,
+                402,
+                6974,
+                5859,
+                7605,
+                512,
+                2781,
+                320,
+                7913,
+                7752,
+                7298,
+                665,
+                4586,
+                551,
+                4964,
+                5374,
+                102,
+                649,
+                9349,
+                2082,
+                3828,
+                6132,
+                1758,
+                13965,
+                540,
+                3344,
+                6520,
+                715,
+                4547,
+                4205,
+                4102,
+                6902,
+                1942,
+                189,
+                3616,
+                3689,
+                4988,
+                5580,
+                6760,
+                2510,
+                6570,
+                4165,
+                3493,
+                6586,
+                4658,
+                2646,
+                2599,
+                5355,
+                9336,
+                2920,
+                4612,
+                2802,
+                2142,
+                7769,
+                2172,
+                3328,
+                7408,
+                8430,
+                8489,
+                37,
+                2388,
+                3368,
+                5831,
+                1184,
+                3203,
+                3834,
+                3686,
+                6449,
+                6107,
+                5208,
+                5189,
+                2287,
+                7903,
+                73,
+                3498,
+                7260
+              ]
+            ],
+            "codebook_statistics": [
+              {
+                "tuples": 1075831,
+                "used_codes": 17,
+                "vocabulary_size": 32,
+                "perplexity": 6.362794151264343,
+                "maximum_code_share": 0.36381271779675434
+              },
+              {
+                "tuples": 1075831,
+                "used_codes": 54,
+                "vocabulary_size": 64,
+                "perplexity": 25.924875079499607,
+                "maximum_code_share": 0.11373440624038533
+              },
+              {
+                "tuples": 1075831,
+                "used_codes": 127,
+                "vocabulary_size": 128,
+                "perplexity": 83.2391535469051,
+                "maximum_code_share": 0.02559230957278606
+              },
+              {
+                "tuples": 1075831,
+                "used_codes": 256,
+                "vocabulary_size": 256,
+                "perplexity": 198.44685579093124,
+                "maximum_code_share": 0.02106743531279541
+              }
+            ]
+          },
+          "chunks": [
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000000.jsonl",
+              "rows": 2048,
+              "sha256": "a9c1ac2aae6f6fb22233ef81e2d5226ce72facb16e21b14615e87b32a297a2d9"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000001.jsonl",
+              "rows": 2048,
+              "sha256": "85282548b2121523efff1fc21cde52399996f5b11c888cc5d4753e25fa9245dd"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000002.jsonl",
+              "rows": 2048,
+              "sha256": "a049ae5d8d9ccfa8ed141fba2f802988746d1bc5e131b96d4a4ee2d4cd92cc81"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000003.jsonl",
+              "rows": 2048,
+              "sha256": "79dfab1b83850bdc0663680ac18b68059f3bc9261a223eca2c1a7a0eceb5bdc8"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000004.jsonl",
+              "rows": 2048,
+              "sha256": "94bd736e222ae35938c16107e9d4605e57a7b1f83bd69ae76ba65e36a52d82c1"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000005.jsonl",
+              "rows": 2048,
+              "sha256": "d19a43fb9c5db4d6e4113c9cdfd855d46631a7dce0eecdf76a4d39c49721ee12"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000006.jsonl",
+              "rows": 2048,
+              "sha256": "2573e3626ab7730c6aebcdc13a4fe57774d11cddf475483d0237c544f799f7bb"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000007.jsonl",
+              "rows": 2048,
+              "sha256": "810468be825ac0c19696fc112a15c2d974727981e2028d9e615fc067e1dad82c"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000008.jsonl",
+              "rows": 2048,
+              "sha256": "2d25cc2df6e978682d0f50ad4fb54eab2d7953573c6a97910e0f10ac24a1a8ab"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000009.jsonl",
+              "rows": 2048,
+              "sha256": "e4d093969369434d3cc564be852a6778f492a0802e1f428b145f8ec05df08bf2"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000010.jsonl",
+              "rows": 2048,
+              "sha256": "979d6457cd48fff63aa348c346c095838d6526e9ea0901c0a5722995b8ada0a4"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000011.jsonl",
+              "rows": 2048,
+              "sha256": "ad245653a966692629a800807d819a89e6095fa9686867f6b435e82e021bfe5f"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000012.jsonl",
+              "rows": 2048,
+              "sha256": "4b23a2348bc93a751f631e3650caf63bc25f93620033ba42826e85721dcb29f8"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000013.jsonl",
+              "rows": 2048,
+              "sha256": "2fbabafd0e74c1b345f140dd5bbd8cfd3fd1384bc80f70c74a439a3738fedbe3"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000014.jsonl",
+              "rows": 2048,
+              "sha256": "3b9802bdc469cfc497829a7a7f3f5140938d694d28d940e0d50d019e7cf9b950"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000015.jsonl",
+              "rows": 2048,
+              "sha256": "2bb6ab9ea370e6524762bdb8ee6ee22b3855733c83f0622a1464fb2579339cfc"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000016.jsonl",
+              "rows": 2048,
+              "sha256": "dbe90c90af793712cabea4ed24d177e85eed0d20371dca004159a0ddc030d40e"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000017.jsonl",
+              "rows": 2048,
+              "sha256": "807a4cedea627842083b13a95cb76969f1551338566fa3cde6883306293c7d29"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000018.jsonl",
+              "rows": 2048,
+              "sha256": "3d1f09d65901ae3f582d4007f2c4cfe646b159d64d6c1e90ca1ca4d005663937"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000019.jsonl",
+              "rows": 2048,
+              "sha256": "388b4a7329c4292ede398e3b6bc74db3ac9acfb3de923684e607b17f25d74921"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000020.jsonl",
+              "rows": 2048,
+              "sha256": "b501933ce7e0844fb145b74989a2d6c688781e6f76648c171c46b9c0f21f35c4"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000021.jsonl",
+              "rows": 2048,
+              "sha256": "df81fb28b309e3bbebbd332387377cf02bd400e2eacc767c9649885c861ebc2a"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000022.jsonl",
+              "rows": 2048,
+              "sha256": "2ea2a45cb0fea13402a15dda20e8148d40610b2807e62ad036e7010a64c73a0b"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000023.jsonl",
+              "rows": 2048,
+              "sha256": "f47286c314e55466bb158b772864fa3cd1be853e4874174a130764a6a3e8c550"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000024.jsonl",
+              "rows": 2048,
+              "sha256": "1c0c0cde4d16d7244bb22a8376e2828758ab680347087b75f5eb463173e7f9a0"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000025.jsonl",
+              "rows": 453,
+              "sha256": "65657dc0fa9d0cc9b699b9e385a5c5f392e46b689dca76e355d45788e4fb4cf9"
+            }
+          ],
+          "selected_unique_coverage": true
+        },
+        "validation": {
+          "status": "running",
+          "expected": 2605,
           "summary": {
             "samples": 0,
             "encoded": 0,
@@ -10633,9 +11248,6 @@
       "actual_budget_matched": false,
       "no_future_inputs": false
     },
-    "record_sha256": "531d8ef69d5dd127e14bcac783ed260f9f1c6fe13586d5305ebb7cf3f34ee3f4",
-    "receipt": null,
-    "receipt_sha256": null,
     "processes": [
       {
         "pid": 2126857,
@@ -10664,7 +11276,7 @@
         "ppid": 1578424,
         "start_ticks": 1126326662,
         "module": "htp_reproduction.stage2_pilot10_encode_run",
-        "safe_environment": {
+        "checked_environment": {
           "CUDA_VISIBLE_DEVICES": "",
           "OMP_NUM_THREADS": "1",
           "MKL_NUM_THREADS": "1",
@@ -10695,7 +11307,7 @@
         "ppid": 2126857,
         "start_ticks": 1126326664,
         "module": "htp_reproduction.stage2_pilot10_encode_run",
-        "safe_environment": {
+        "checked_environment": {
           "CUDA_VISIBLE_DEVICES": "",
           "OMP_NUM_THREADS": "1",
           "MKL_NUM_THREADS": "1",
@@ -10705,181 +11317,19 @@
     ],
     "source_check": {
       "count": 34,
-      "all_equal": true,
-      "files": {
-        "src/htp_reproduction/common.py": {
-          "expected": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/gpu_guard.py": {
-          "expected": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_features.py": {
-          "expected": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_sources.py": {
-          "expected": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_view_sources.py": {
-          "expected": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_views.py": {
-          "expected": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage234_pilot10.py": {
-          "expected": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_codec.py": {
-          "expected": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_encode_run.py": {
-          "expected": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_encoder.py": {
-          "expected": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_gpu_check.py": {
-          "expected": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_matching.py": {
-          "expected": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_model_source.py": {
-          "expected": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_native_data.py": {
-          "expected": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_native_encode.py": {
-          "expected": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_encode_run.py": {
-          "expected": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_encoding.py": {
-          "expected": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_model_source.py": {
-          "expected": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_train.py": {
-          "expected": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_prefix.py": {
-          "expected": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_rqvae.py": {
-          "expected": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_segments.py": {
-          "expected": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_text.py": {
-          "expected": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_train.py": {
-          "expected": "04e278a40564573a035ee74a8d1d60aae40d352c450a25705b52201b1801a5fe",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_vector_check.py": {
-          "expected": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5.py": {
-          "expected": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5_io.py": {
-          "expected": "817dcb568d07dedc32e1331998c596c87602058df8fb0166ba146016625e8ce8",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5_model_source.py": {
-          "expected": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5_training.py": {
-          "expected": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/model/rq_quant.py": {
-          "expected": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/model/rqvae.py": {
-          "expected": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/model/unet.py": {
-          "expected": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/utils.py": {
-          "expected": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "uv.lock": {
-          "expected": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
-          "current_equal": true,
-          "producer_git_equal": true
-        }
-      }
+      "all_equal": true
     },
-    "independently_checked_shards": []
+    "receipt": null,
+    "progress": {
+      "train": {
+        "expected": 51653,
+        "chunks": 26
+      },
+      "validation": {
+        "expected": 2605,
+        "chunks": 0
+      }
+    }
   },
   "latest_stage3_e5_sft_component": "reports/stage3_e5_sft_component.json",
   "stage3_e5_sft_component": {
@@ -12633,7 +13083,7 @@
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T16:44:08.614151+00:00",
+    "checked_utc": "2026-11-14T17:10:16.264128+00:00",
     "active_worker": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
     "wait_reason": "Original CPU queue owns Chengdu E3-b full_native encoding after both E3-b training jobs and Chengdu E3-a task verification completed; Ch E3-a preflight and Porto E3-a/b model checks remain queued"
   },
@@ -46765,66 +47215,8 @@
   },
   "pilot10_chengdu_e3b_full_native_encoding": {
     "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-    "launch": {
-      "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-      "stage": "encode",
-      "job": {
-        "city": "chengdu",
-        "variant": "E3-b",
-        "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
-        "manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-        "view": "full_native",
-        "task": "given_route",
-        "matching": null,
-        "labels": null,
-        "encoded": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3b_pilot10_given_route_corpus_seed42_attempt1",
-        "verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3b_pilot10_given_route_corpus_terminal_seed42_attempt1.json",
-        "stage": "encode",
-        "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "queue": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-        "dependencies": [
-          "stage2_chengdu_e3b_pilot10_tokenizer_terminal_seed42_attempt1"
-        ]
-      },
-      "command": [
-        "uv",
-        "run",
-        "--frozen",
-        "python",
-        "-m",
-        "htp_reproduction.stage2_pilot10_encode_run",
-        "--city",
-        "chengdu",
-        "--variant",
-        "E3-b",
-        "--tokenizer",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
-        "--manifest",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-        "--view",
-        "full_native",
-        "--output",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1"
-      ],
-      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
-      "git_revision": "c0713516c4b73beccc6cfe5f16b8e5cb9a32c5b6",
-      "environment": {
-        "CUDA_VISIBLE_DEVICES": "",
-        "OMP_NUM_THREADS": "1",
-        "MKL_NUM_THREADS": "1",
-        "OPENBLAS_NUM_THREADS": "1",
-        "RAYON_NUM_THREADS": "1",
-        "TOKENIZERS_PARALLELISM": "false"
-      },
-      "queue_pid": 1578424,
-      "started_utc": "2026-11-14T16:42:55.012830+00:00",
-      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/worker.log",
-      "device": "cpu",
-      "pid": 2126857
-    },
     "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/run.json",
+    "record_sha256": "cfe4bda37085325353ff43bdf5f7a3df4605ba0e105a40f8e995ec71deba39c4",
     "record": {
       "experiment_id": "stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1",
       "kind": "stage2_pilot10_encoded_corpus",
@@ -47235,12 +47627,685 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_100/complete.json": "2ffcaa15e195b755b941c5432f823f9dc5f52e31ee4560fb7465033c16980046",
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_100/training.pt": "05b5e8a20a025f44db17afbfc62f6cd12ce668c243b8f645ca7e639b1000c476",
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/model.pt": "ef35603534c91ff94f5f4ec3429149b3523c6c99d0de638be4fd8c674dbf98a0",
-        "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad"
+        "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/run.json": "6f8604d3e07ed3d667a44fe395776c277ab863bb958252c2fb7a1638f1969178",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/offsets.npy": "bb1cdf65669f98b2e3734cf23a9c5828940717dbb143b6c6b5e987e22274e4cb",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/earliest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/latest_occurrence.npy": "77e5437f7d69f156545305c552bb9885176ffcca2804701fb1cedaa784bfa189",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/ambiguous.npy": "34b8ee6c5fea7bd7730a7d242be412558f3fbbecd929d9dc673a2c8b8db3e345",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_native/chengdu_20261114_attempt1/route_sha256.npy": "493cd625335d2001c9b2c51384b7ce04ecd176e8d2f0d3eb22691a0112f6fb33"
       },
       "splits": {
         "train": {
-          "status": "running",
+          "status": "completed",
           "expected": 51653,
+          "summary": {
+            "samples": 51653,
+            "encoded": 51653,
+            "missing_match_input": 0,
+            "selected_points": 2971708,
+            "rq_tuples": 1075831,
+            "status_counts": {
+              "encoded": 51653
+            },
+            "codebook_hits": [
+              [
+                129,
+                0,
+                0,
+                0,
+                0,
+                1,
+                42717,
+                79307,
+                391401,
+                0,
+                45383,
+                0,
+                232,
+                0,
+                0,
+                0,
+                170546,
+                0,
+                0,
+                0,
+                73135,
+                163864,
+                0,
+                8,
+                0,
+                98755,
+                10277,
+                60,
+                0,
+                1,
+                2,
+                13
+              ],
+              [
+                34,
+                43351,
+                3479,
+                0,
+                30951,
+                2442,
+                33442,
+                0,
+                0,
+                25874,
+                104,
+                114,
+                25946,
+                27,
+                0,
+                1,
+                22673,
+                18,
+                0,
+                43392,
+                58057,
+                18,
+                46560,
+                45040,
+                29115,
+                48819,
+                14,
+                54511,
+                5193,
+                6,
+                908,
+                36553,
+                1,
+                0,
+                6603,
+                0,
+                122359,
+                0,
+                1925,
+                5165,
+                56840,
+                42703,
+                1360,
+                23,
+                4,
+                16,
+                53,
+                22965,
+                41214,
+                13,
+                107,
+                22012,
+                30519,
+                29507,
+                54360,
+                0,
+                0,
+                3128,
+                466,
+                15,
+                17707,
+                5705,
+                49810,
+                4609
+              ],
+              [
+                8340,
+                13343,
+                11,
+                12365,
+                8950,
+                10678,
+                79,
+                21401,
+                17559,
+                14137,
+                57,
+                395,
+                3123,
+                22907,
+                18551,
+                7179,
+                13002,
+                11,
+                15389,
+                3845,
+                4,
+                15108,
+                8159,
+                11050,
+                13777,
+                3,
+                9589,
+                12439,
+                13835,
+                2829,
+                3,
+                19098,
+                1,
+                18729,
+                172,
+                16728,
+                7678,
+                1022,
+                8,
+                5741,
+                13715,
+                19732,
+                14932,
+                8696,
+                12529,
+                18705,
+                10333,
+                10292,
+                11514,
+                7666,
+                10477,
+                6,
+                46,
+                32,
+                46,
+                3,
+                9977,
+                19582,
+                6,
+                16258,
+                291,
+                14954,
+                3345,
+                57,
+                11869,
+                18250,
+                13328,
+                12147,
+                7744,
+                9303,
+                4,
+                11775,
+                47,
+                3852,
+                890,
+                30,
+                343,
+                252,
+                9402,
+                1017,
+                11176,
+                14876,
+                11769,
+                9602,
+                12332,
+                78,
+                7,
+                11264,
+                248,
+                15598,
+                14823,
+                9999,
+                9116,
+                27533,
+                17190,
+                1,
+                800,
+                11726,
+                125,
+                13811,
+                4639,
+                15914,
+                10542,
+                10376,
+                4224,
+                19262,
+                9783,
+                13672,
+                0,
+                10544,
+                5,
+                15389,
+                14983,
+                683,
+                199,
+                6,
+                4032,
+                258,
+                23382,
+                8437,
+                5288,
+                13436,
+                8738,
+                15189,
+                10438,
+                16,
+                8621,
+                4959
+              ],
+              [
+                1726,
+                12763,
+                4905,
+                3961,
+                6866,
+                3161,
+                111,
+                2160,
+                5979,
+                3289,
+                2209,
+                6107,
+                8000,
+                6196,
+                7816,
+                3436,
+                3786,
+                6243,
+                365,
+                5131,
+                2968,
+                1290,
+                4507,
+                4833,
+                91,
+                6763,
+                8,
+                638,
+                8414,
+                296,
+                5128,
+                292,
+                8263,
+                2297,
+                55,
+                7539,
+                280,
+                8633,
+                3776,
+                2318,
+                7976,
+                1351,
+                4153,
+                892,
+                4236,
+                3579,
+                4880,
+                275,
+                2320,
+                2594,
+                5769,
+                4463,
+                5062,
+                3427,
+                110,
+                8518,
+                4644,
+                7475,
+                6502,
+                3588,
+                5421,
+                4541,
+                3859,
+                2784,
+                6393,
+                6899,
+                3866,
+                3529,
+                58,
+                2992,
+                3590,
+                6423,
+                7569,
+                7162,
+                5725,
+                53,
+                1883,
+                569,
+                3010,
+                3779,
+                2958,
+                7136,
+                441,
+                6451,
+                5928,
+                6115,
+                3673,
+                665,
+                7565,
+                6023,
+                22665,
+                3560,
+                6150,
+                6595,
+                2989,
+                53,
+                3272,
+                5635,
+                1901,
+                7598,
+                7765,
+                4461,
+                96,
+                2783,
+                5410,
+                889,
+                4166,
+                434,
+                323,
+                3078,
+                4487,
+                4845,
+                3779,
+                4516,
+                8051,
+                716,
+                1520,
+                25,
+                3079,
+                1430,
+                5492,
+                5814,
+                5648,
+                94,
+                6984,
+                6863,
+                1814,
+                8419,
+                7272,
+                3156,
+                6559,
+                297,
+                8217,
+                3975,
+                4736,
+                4329,
+                91,
+                3053,
+                5619,
+                1450,
+                1611,
+                7926,
+                8505,
+                1642,
+                3966,
+                4288,
+                3177,
+                2041,
+                6566,
+                1501,
+                2437,
+                643,
+                2960,
+                5024,
+                6277,
+                3359,
+                4037,
+                2916,
+                2170,
+                346,
+                3991,
+                6822,
+                10421,
+                4378,
+                3979,
+                4829,
+                91,
+                5386,
+                39,
+                4566,
+                3038,
+                3345,
+                7834,
+                4099,
+                6205,
+                6362,
+                1266,
+                5439,
+                6877,
+                6763,
+                528,
+                402,
+                6974,
+                5859,
+                7605,
+                512,
+                2781,
+                320,
+                7913,
+                7752,
+                7298,
+                665,
+                4586,
+                551,
+                4964,
+                5374,
+                102,
+                649,
+                9349,
+                2082,
+                3828,
+                6132,
+                1758,
+                13965,
+                540,
+                3344,
+                6520,
+                715,
+                4547,
+                4205,
+                4102,
+                6902,
+                1942,
+                189,
+                3616,
+                3689,
+                4988,
+                5580,
+                6760,
+                2510,
+                6570,
+                4165,
+                3493,
+                6586,
+                4658,
+                2646,
+                2599,
+                5355,
+                9336,
+                2920,
+                4612,
+                2802,
+                2142,
+                7769,
+                2172,
+                3328,
+                7408,
+                8430,
+                8489,
+                37,
+                2388,
+                3368,
+                5831,
+                1184,
+                3203,
+                3834,
+                3686,
+                6449,
+                6107,
+                5208,
+                5189,
+                2287,
+                7903,
+                73,
+                3498,
+                7260
+              ]
+            ],
+            "codebook_statistics": [
+              {
+                "tuples": 1075831,
+                "used_codes": 17,
+                "vocabulary_size": 32,
+                "perplexity": 6.362794151264343,
+                "maximum_code_share": 0.36381271779675434
+              },
+              {
+                "tuples": 1075831,
+                "used_codes": 54,
+                "vocabulary_size": 64,
+                "perplexity": 25.924875079499607,
+                "maximum_code_share": 0.11373440624038533
+              },
+              {
+                "tuples": 1075831,
+                "used_codes": 127,
+                "vocabulary_size": 128,
+                "perplexity": 83.2391535469051,
+                "maximum_code_share": 0.02559230957278606
+              },
+              {
+                "tuples": 1075831,
+                "used_codes": 256,
+                "vocabulary_size": 256,
+                "perplexity": 198.44685579093124,
+                "maximum_code_share": 0.02106743531279541
+              }
+            ]
+          },
+          "chunks": [
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000000.jsonl",
+              "rows": 2048,
+              "sha256": "a9c1ac2aae6f6fb22233ef81e2d5226ce72facb16e21b14615e87b32a297a2d9"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000001.jsonl",
+              "rows": 2048,
+              "sha256": "85282548b2121523efff1fc21cde52399996f5b11c888cc5d4753e25fa9245dd"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000002.jsonl",
+              "rows": 2048,
+              "sha256": "a049ae5d8d9ccfa8ed141fba2f802988746d1bc5e131b96d4a4ee2d4cd92cc81"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000003.jsonl",
+              "rows": 2048,
+              "sha256": "79dfab1b83850bdc0663680ac18b68059f3bc9261a223eca2c1a7a0eceb5bdc8"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000004.jsonl",
+              "rows": 2048,
+              "sha256": "94bd736e222ae35938c16107e9d4605e57a7b1f83bd69ae76ba65e36a52d82c1"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000005.jsonl",
+              "rows": 2048,
+              "sha256": "d19a43fb9c5db4d6e4113c9cdfd855d46631a7dce0eecdf76a4d39c49721ee12"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000006.jsonl",
+              "rows": 2048,
+              "sha256": "2573e3626ab7730c6aebcdc13a4fe57774d11cddf475483d0237c544f799f7bb"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000007.jsonl",
+              "rows": 2048,
+              "sha256": "810468be825ac0c19696fc112a15c2d974727981e2028d9e615fc067e1dad82c"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000008.jsonl",
+              "rows": 2048,
+              "sha256": "2d25cc2df6e978682d0f50ad4fb54eab2d7953573c6a97910e0f10ac24a1a8ab"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000009.jsonl",
+              "rows": 2048,
+              "sha256": "e4d093969369434d3cc564be852a6778f492a0802e1f428b145f8ec05df08bf2"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000010.jsonl",
+              "rows": 2048,
+              "sha256": "979d6457cd48fff63aa348c346c095838d6526e9ea0901c0a5722995b8ada0a4"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000011.jsonl",
+              "rows": 2048,
+              "sha256": "ad245653a966692629a800807d819a89e6095fa9686867f6b435e82e021bfe5f"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000012.jsonl",
+              "rows": 2048,
+              "sha256": "4b23a2348bc93a751f631e3650caf63bc25f93620033ba42826e85721dcb29f8"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000013.jsonl",
+              "rows": 2048,
+              "sha256": "2fbabafd0e74c1b345f140dd5bbd8cfd3fd1384bc80f70c74a439a3738fedbe3"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000014.jsonl",
+              "rows": 2048,
+              "sha256": "3b9802bdc469cfc497829a7a7f3f5140938d694d28d940e0d50d019e7cf9b950"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000015.jsonl",
+              "rows": 2048,
+              "sha256": "2bb6ab9ea370e6524762bdb8ee6ee22b3855733c83f0622a1464fb2579339cfc"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000016.jsonl",
+              "rows": 2048,
+              "sha256": "dbe90c90af793712cabea4ed24d177e85eed0d20371dca004159a0ddc030d40e"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000017.jsonl",
+              "rows": 2048,
+              "sha256": "807a4cedea627842083b13a95cb76969f1551338566fa3cde6883306293c7d29"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000018.jsonl",
+              "rows": 2048,
+              "sha256": "3d1f09d65901ae3f582d4007f2c4cfe646b159d64d6c1e90ca1ca4d005663937"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000019.jsonl",
+              "rows": 2048,
+              "sha256": "388b4a7329c4292ede398e3b6bc74db3ac9acfb3de923684e607b17f25d74921"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000020.jsonl",
+              "rows": 2048,
+              "sha256": "b501933ce7e0844fb145b74989a2d6c688781e6f76648c171c46b9c0f21f35c4"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000021.jsonl",
+              "rows": 2048,
+              "sha256": "df81fb28b309e3bbebbd332387377cf02bd400e2eacc767c9649885c861ebc2a"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000022.jsonl",
+              "rows": 2048,
+              "sha256": "2ea2a45cb0fea13402a15dda20e8148d40610b2807e62ad036e7010a64c73a0b"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000023.jsonl",
+              "rows": 2048,
+              "sha256": "f47286c314e55466bb158b772864fa3cd1be853e4874174a130764a6a3e8c550"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000024.jsonl",
+              "rows": 2048,
+              "sha256": "1c0c0cde4d16d7244bb22a8376e2828758ab680347087b75f5eb463173e7f9a0"
+            },
+            {
+              "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3b_pilot10_full_native_encoding_seed42_attempt1/train/chunk_000025.jsonl",
+              "rows": 453,
+              "sha256": "65657dc0fa9d0cc9b699b9e385a5c5f392e46b689dca76e355d45788e4fb4cf9"
+            }
+          ],
+          "selected_unique_coverage": true
+        },
+        "validation": {
+          "status": "running",
+          "expected": 2605,
           "summary": {
             "samples": 0,
             "encoded": 0,
@@ -47751,9 +48816,6 @@
       "actual_budget_matched": false,
       "no_future_inputs": false
     },
-    "record_sha256": "531d8ef69d5dd127e14bcac783ed260f9f1c6fe13586d5305ebb7cf3f34ee3f4",
-    "receipt": null,
-    "receipt_sha256": null,
     "processes": [
       {
         "pid": 2126857,
@@ -47782,7 +48844,7 @@
         "ppid": 1578424,
         "start_ticks": 1126326662,
         "module": "htp_reproduction.stage2_pilot10_encode_run",
-        "safe_environment": {
+        "checked_environment": {
           "CUDA_VISIBLE_DEVICES": "",
           "OMP_NUM_THREADS": "1",
           "MKL_NUM_THREADS": "1",
@@ -47813,7 +48875,7 @@
         "ppid": 2126857,
         "start_ticks": 1126326664,
         "module": "htp_reproduction.stage2_pilot10_encode_run",
-        "safe_environment": {
+        "checked_environment": {
           "CUDA_VISIBLE_DEVICES": "",
           "OMP_NUM_THREADS": "1",
           "MKL_NUM_THREADS": "1",
@@ -47823,181 +48885,19 @@
     ],
     "source_check": {
       "count": 34,
-      "all_equal": true,
-      "files": {
-        "src/htp_reproduction/common.py": {
-          "expected": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/gpu_guard.py": {
-          "expected": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_features.py": {
-          "expected": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_sources.py": {
-          "expected": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_view_sources.py": {
-          "expected": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_views.py": {
-          "expected": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage234_pilot10.py": {
-          "expected": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_codec.py": {
-          "expected": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_encode_run.py": {
-          "expected": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_encoder.py": {
-          "expected": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_gpu_check.py": {
-          "expected": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_matching.py": {
-          "expected": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_model_source.py": {
-          "expected": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_native_data.py": {
-          "expected": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_native_encode.py": {
-          "expected": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_encode_run.py": {
-          "expected": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_encoding.py": {
-          "expected": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_model_source.py": {
-          "expected": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_train.py": {
-          "expected": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_prefix.py": {
-          "expected": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_rqvae.py": {
-          "expected": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_segments.py": {
-          "expected": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_text.py": {
-          "expected": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_train.py": {
-          "expected": "04e278a40564573a035ee74a8d1d60aae40d352c450a25705b52201b1801a5fe",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_vector_check.py": {
-          "expected": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5.py": {
-          "expected": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5_io.py": {
-          "expected": "817dcb568d07dedc32e1331998c596c87602058df8fb0166ba146016625e8ce8",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5_model_source.py": {
-          "expected": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage3_e5_training.py": {
-          "expected": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/model/rq_quant.py": {
-          "expected": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/model/rqvae.py": {
-          "expected": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/model/unet.py": {
-          "expected": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "third_party/htp/utils.py": {
-          "expected": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "uv.lock": {
-          "expected": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
-          "current_equal": true,
-          "producer_git_equal": true
-        }
-      }
+      "all_equal": true
     },
-    "independently_checked_shards": []
+    "receipt": null,
+    "progress": {
+      "train": {
+        "expected": 51653,
+        "chunks": 26
+      },
+      "validation": {
+        "expected": 2605,
+        "chunks": 0
+      }
+    }
   },
   "pilot10_e3b_completed": [
     {
@@ -48691,5 +49591,23 @@
       "all_100_epoch_counts_checked": true
     }
   ],
-  "pilot10_all_six_tokenizers_completed": true
+  "pilot10_all_six_tokenizers_completed": true,
+  "latest_pilot10_sft_microtrace_component": "reports/stage2_pilot10_sft_microtrace_component.json",
+  "pilot10_sft_microtrace_component": {
+    "implementation_revision": "fe4ce504c171d36ae1abbcf56a6b64f2c3c6a857",
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_pilot10_sft_microtrace.py tests/test_pilot10_sft_replay_diagnostic.py tests/test_pilot10_sft_checkpoint_audit.py tests/test_stage2_sft_core.py",
+      "passed": 86,
+      "seconds": 19.44,
+      "warnings": 0,
+      "cli_help_passed": true,
+      "first_pass": {
+        "passed": 31,
+        "seconds": 14.52
+      },
+      "scope": "Actual tiny-Qwen CPU FP32/BF163 synthetic token rows; original vs traced two updates exact state/RNG/metrics, own checkpoint restored third update; gradient/clip/optimizer injections locate observation phase, NaN/partial failure evidence. Temporary real Git predecessor binding with producer-exit stub; inherited /proc reservation real but idle stub. No production-source-to-real1.7B/CUDA end-to-end execution."
+    },
+    "production_runs": 0,
+    "registered": false
+  }
 }

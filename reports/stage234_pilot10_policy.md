@@ -1,3 +1,16 @@
+### 独立逐 micro 梯度取证组件已实现，尚未生产执行
+
+<date start="2026-11-15" start-time="01:10" time-zone="Asia/Shanghai" /> 新增独立 `diagnose_pilot10_sft_microtrace`、测试和协议3文件，实现Git `fe4ce504c171d36ae1abbcf56a6b64f2c3c6a857`；86项相关CPU测试19.44秒通过、无warnings，CLI帮助通过（首轮31项14.52秒）。原14/70/89队列pin、旧诊断51pin和原stopSHA均未改。
+
+新入口仍fresh seed42、2逻辑/最多3物理更新。保留原backend/dropout/dtype/容差/样本顺序；step1用原core，两个step2路径记录每micro真实canonical ID、padding后input/labels SHA、RNG、loss及全部trainable累计梯度摘要，保存clip前后完整梯度与optimizer前后named参数/槽/scheduler。name→slot由实际参数对象与序列化group建立一一映射，拒绝shape猜测。按观察顺序区分raw gradient、clip与optimizer阶段；hash/搬运/I/O改变时序，最早记录差异不是已证明首个因果算子。
+
+测试是真实tiny-Qwen2层40词表、3合成token行CPU FP32/BF16，原core与插桩两步state/RNG/metrics exact，自有step1恢复第三步及文件消费；分别注入gradient/clip/optimizer差异、NaN/部分失败、SHA/顺序/新review/旧凭据。生产人口与真实1.7B/CUDA整链未执行；旧完成凭据测试为临时Git/文件且exit stub。没有新reviewed ID、新GPU执行、queue或运行卡；旧诊断attempt1已完成且不重跑，旧工程仍失败、原downstream停止退出1/0，rootcause/release_gate=false。
+
+01:10实查六个tokenizer均已训练完成/退出。原CPU recovery活29launch28成功receipt，唯一worker仍Ch E3-b full_native编码（自己的固定10%TRAIN51653/VAL2605），真实uv2126857/python2126860 ROOTcwd/父/startticks/空CUDA/CPU1和34源码current/producerGit已复核。GPU0/4/5/6/7空闲但sharedCPUslot由编码持有。下一步须独立新ID明确review并提交、允许CPU/GPU交接后才执行新取证；不绕过原CPU链或E5兼容限制。无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+
+---
+
 ### 六个10% tokenizer训练全部完成，CPU链继续
 
 <date start="2026-11-15" start-time="00:44" time-zone="Asia/Shanghai" /> 实查两城E3-b各100epoch/2600updates完成，8个历史uv/python/loader PID全部退出；100epoch逐行完整TRAIN51653/51377覆盖与epoch100 checkpoint SHA通过（SHAonly）。Ch末TRAIN loss1.3859474086560881、Po1.2034904620108695仅诊断；GPUh3.864996001381013/3.8207088777531557。两城E3-a/b/c六模型训练完成，不代表阶段二选择或生成质量完成。
