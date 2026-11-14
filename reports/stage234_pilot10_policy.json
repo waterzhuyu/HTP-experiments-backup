@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T11:54:20.407727+00:00",
+  "updated_utc": "2026-11-14T12:11:32.915476+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -679,15 +679,15 @@
     "Training native-cache manifest not separately pinned; terminal cannot prove historical immutability."
   ],
   "latest_verified_progress": {
-    "checked_utc": "2026-11-14T11:52:35.616524+00:00",
+    "checked_utc": "2026-11-14T12:10:09.657589+00:00",
     "city": "porto",
-    "completed_epochs": 56,
-    "updates": 1465,
+    "completed_epochs": 63,
+    "updates": 1640,
     "epoch_unique_trips": 51377,
     "checkpoint": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_056",
-      "actual_sha256": "0e674d1786ad222749fbb1477563a178f522733bb1daf1941b9d92060307de7c",
-      "expected_sha256": "0e674d1786ad222749fbb1477563a178f522733bb1daf1941b9d92060307de7c",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_063",
+      "actual_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+      "expected_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
       "passed": true,
       "tensor_reload": false
     }
@@ -904,5 +904,122 @@
   "latest_stage3_e5_pilot10_cost_component": "reports/stage3_e5_pilot10_cost_component.json",
   "latest_prefix_transition": "reports/stage234_pilot10_prefix_transition_20261114_1910.json",
   "latest_destination_transition": "reports/stage234_pilot10_destination_transition_20261114_1925.json",
-  "latest_e5_cost_transition": "reports/stage234_pilot10_e5_cost_transition_20261114_1940.json"
+  "latest_e5_cost_transition": "reports/stage234_pilot10_e5_cost_transition_20261114_1940.json",
+  "latest_stage3_e5_pilot10_training_component": {
+    "kind": "engineering_component",
+    "status": "implemented_tests_passed_not_dispatched",
+    "updated_utc": "2026-11-14T12:11:32.915476+00:00",
+    "implementation_revision": "856a2a144dd5f024152b24e9d9e97cbc81015488",
+    "upstream_revision": "66b5f0ccb4b685d5a75729c5ae7e1e8b81b68d75",
+    "protocol": "docs/stage3_e5_pilot10_training_protocol.md",
+    "source_files": {
+      "src/htp_reproduction/stage3_e5_pilot10_training.py": "9d71d55bebc2acd2379c48c989de57627c6c4e24e91fa1cc1f9af63935493e7a",
+      "src/htp_reproduction/stage3_e5_pilot10_model_source.py": "0919cd0a3826e68cc4b2f57ce5259bd5743f1abbaadb607b6cd589bf702fbd14",
+      "src/htp_reproduction/verify_stage3_e5_pilot10_tokenizer.py": "d7ceeefacc7be68507c0d744b532150e134b698d4501ae215284396db03fe5ba",
+      "configs/stage3_e5_pilot10_training.json": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+      "tests/test_stage3_e5_pilot10_training.py": "5edfbb6a8a252b2a36605ce594308bd302fdce2caabbacc81853a23eff66a788",
+      "tests/test_stage3_e5_pilot10_model_source.py": "7e2f54ad2aea1ff11646723ae9a60c2fa41a8bfd6e63fc9c930d0edf6b3c8edd",
+      "docs/stage3_e5_pilot10_training_protocol.md": "3162ce8da29acb7b667ea344ba4bb5a9a6a691cb7e3020e42d31d3574a93be73"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_pilot10_training.py tests/test_stage3_e5_pilot10_model_source.py tests/test_stage3_e5_training.py tests/test_stage3_e5_pilot10_cost.py tests/test_stage3_e5_model_source.py",
+      "passed": 147,
+      "seconds": 40.53,
+      "warnings": 8,
+      "warning_scope": "existing Transformer nested tensor optimization notices",
+      "first_pass": {
+        "passed": 48,
+        "seconds": 27.82,
+        "warnings": 5
+      },
+      "cli_help": [
+        "uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_training --help",
+        "uv run --frozen python -m htp_reproduction.verify_stage3_e5_pilot10_tokenizer --help"
+      ],
+      "cli_help_passed": true
+    },
+    "policy": "stage234_pilot10_seed42_v1",
+    "seed": 42,
+    "data_fraction": 0.1,
+    "full_dispatch_allowed": false,
+    "test_dispatch_allowed": false,
+    "formal_hypothesis_result": false,
+    "stage2_winner_verified": false,
+    "actual_budget_matched": false,
+    "layouts": [
+      "road_only",
+      "rule_gap0s",
+      "rule_gap15s",
+      "rule_gap30s",
+      "rule_gap60s"
+    ],
+    "architecture": "original E3-c provisional for exploration",
+    "populations": {
+      "chengdu": {
+        "train": 51653,
+        "validation": 2605
+      },
+      "porto": {
+        "train": 51377,
+        "validation": 2422
+      }
+    },
+    "planned_budget": {
+      "epochs": 100,
+      "updates_each_city": 2600,
+      "effective_batch": 2048,
+      "micro_max_trips": 64
+    },
+    "source_contract": "Own completed pilot10 selectedTRAIN cost + passed terminal; original GPS cost replay; canonical IDs and selectedTRAIN normalization; current native-cache manifest and arrays pinned at training; no full-weight warmstart.",
+    "model_contract": "Own100epoch/2600update pilot10 model per layout.100checkpoint SHA/metadata, exact epoch RQ supports, final=model epoch100,CPU FP32 architecture/optimizer/LR/RNG formats; original freshseed42 init diagnostics.",
+    "resource_contract": "Shared perGPU flock + actual argv reservations + <=100MiB/<=1% twice; shared CPUslot for inputs/preflight and terminal; output exclusive; no retry/resume/queue.",
+    "source_closure_counts": {
+      "training": 30,
+      "terminal": 34
+    },
+    "production_e5_training_runs": 0,
+    "production_e5_model_terminals": 0,
+    "production_sft_training_runs": 0,
+    "production_val_raw_runs": 0,
+    "new_queues": 0,
+    "new_experiment_cards": 0,
+    "fixture_limits": [
+      "Real original-architecture CPU single update and exact final reload/forward for five layouts on3 synthetic trips.",
+      "Production city/population/cost/Git authentication substituted in model integration fixtures;100epoch metadata/steps and CUDA RNG synthesized.",
+      "Real synthetic3trip27point cost writer/replayer->training input contract; production authentication fixture; real temporary Git and short /proc worker reservation checks.",
+      "First99 checkpoint tensors not loaded; no numerical training replay/GPU resume or production CUDA validation.",
+      "Same deterministic splitting replay; no independent algorithm or quality/fairness gate."
+    ],
+    "runtime": {
+      "snapshot_utc": "2026-11-14T12:10:09.657589+00:00",
+      "porto_completed_epochs": 63,
+      "porto_optimizer_steps": 1640,
+      "checkpoint": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_063",
+        "actual_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+        "expected_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+        "passed": true,
+        "tensor_reload": false
+      },
+      "idle_gpus": [],
+      "queue_launches": [
+        2,
+        11,
+        0
+      ],
+      "cpu_receipts": 11,
+      "pins": [
+        14,
+        70,
+        89
+      ],
+      "all_pins_match": true
+    },
+    "next_steps": [
+      "Keep3 existing E3 queues; do not duplicate owned stages.",
+      "Independent E5 pilot10 safe scheduling/real training and own encoding/SFT/VAL adaptation; do not repeat existing cost/worker/source implementation.",
+      "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
+    ]
+  },
+  "notion_synced_utc": "2026-11-14T12:12:58.114746+00:00"
 }

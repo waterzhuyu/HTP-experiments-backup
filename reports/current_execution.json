@@ -2,10 +2,10 @@
   "goal_status": "active",
   "priority": "Latest user: all Stage2/3/4 experiments only fixed 10% populations, no full-data promotion; skip independent reproduction",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "d4776f71269608588b572f35e380efbf342f5ce5",
+  "git_head": "856a2a144dd5f024152b24e9d9e97cbc81015488",
   "training_run_revision": "33fcd0b18fc8f22d543ac469d5fd3e67c692e3b3",
   "training_status": "running_stage2_porto_e3c_pilot10_tokenizer",
-  "completed_epochs_at_snapshot": 56,
+  "completed_epochs_at_snapshot": 63,
   "last_epoch": {
     "epoch": 56,
     "optimizer_steps": 1456,
@@ -44,13 +44,13 @@
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
-    "Keep three existing stage2 queues, own six successful receipts and idle GPU gates; no duplicate/retry.",
-    "Implement independent10% E5 training/model-source/encoding/SFT/VAL adapters using its own costs and freshseed42 model, not old full weights.",
-    "Remaining stage3/4 10% source adapters, stage2 scientific selection, actual-token/compute fair budgets and numerical gates remain; TEST sealed."
+    "Keep3 existing E3 queues; do not duplicate owned stages.",
+    "Independent E5 pilot10 safe scheduling/real training and own encoding/SFT/VAL adaptation; do not repeat existing cost/worker/source implementation.",
+    "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Fixed 10% whole-trip TRAIN/VAL within original frozen partitions; shared seed42 IDs for all comparisons; TEST sealed",
-  "snapshot_utc": "2026-11-14T11:52:35.616524+00:00",
+  "snapshot_utc": "2026-11-14T12:10:09.657589+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -147,12 +147,10 @@
   },
   "chengdu_rq_launcher_pid_historical_exited": 2240266,
   "resource_observation": {
-    "utc": "2026-11-14T07:21:45.774557+00:00",
-    "free_gpus": [],
-    "gpu0": "Own pilot10 ChE3c tokenizer",
-    "other_gpus": "busy external tasks",
-    "verified_queues": 2,
-    "source_sha_all_equal": true
+    "idle_gpus": [],
+    "reserved_gpus": [
+      0
+    ]
   },
   "h1_teacher_source_audit": {
     "status": "source_only_not_executed",
@@ -210,49 +208,49 @@
       "index": 0,
       "uuid": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46",
       "memory_mib": 10856,
-      "utilization_percent": 14
+      "utilization_percent": 36
     },
     {
       "index": 1,
       "uuid": "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10",
       "memory_mib": 16038,
-      "utilization_percent": 99
+      "utilization_percent": 83
     },
     {
       "index": 2,
       "uuid": "GPU-9b8aea02-3dec-b8fc-177b-2ad84c437536",
       "memory_mib": 16850,
-      "utilization_percent": 89
+      "utilization_percent": 80
     },
     {
       "index": 3,
       "uuid": "GPU-594cd02c-f195-cade-06ca-289083137b58",
       "memory_mib": 16162,
-      "utilization_percent": 86
+      "utilization_percent": 77
     },
     {
       "index": 4,
       "uuid": "GPU-bef93edb-6d77-cf0f-8176-5a752d6b0665",
       "memory_mib": 19338,
-      "utilization_percent": 99
+      "utilization_percent": 100
     },
     {
       "index": 5,
       "uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
       "memory_mib": 20314,
-      "utilization_percent": 94
+      "utilization_percent": 99
     },
     {
       "index": 6,
       "uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
       "memory_mib": 22632,
-      "utilization_percent": 93
+      "utilization_percent": 100
     },
     {
       "index": 7,
       "uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
       "memory_mib": 20356,
-      "utilization_percent": 99
+      "utilization_percent": 80
     }
   ],
   "single_gpu_validation": {
@@ -432,7 +430,7 @@
     "interval_minutes": 15,
     "scope": "seven Stage2 queues; E5 source loader implemented/not a research release; 41 Notion IDs"
   },
-  "execution_status": "10% Chengdu destination terminal and SFT CPU preflight completed; both-city E5 selected TRAIN costs and replay passed; Porto tokenizer running, no SFT/VAL quality",
+  "execution_status": "E5 own10% training/model-source/CPU terminal component ready; no E5 training dispatch. Existing3 E3 queues continue; no SFT/VAL quality.",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 56,
@@ -1142,7 +1140,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-14T11:54:20.407727+00:00",
+  "notion_synced_utc": "2026-11-14T12:12:58.114746+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -8051,7 +8049,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
-  "updated_utc": "2026-11-14T11:54:20.407727+00:00",
+  "updated_utc": "2026-11-14T12:11:32.915476+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -9346,7 +9344,7 @@
       }
     }
   ],
-  "last_checked_utc": "2026-11-14T11:52:35.616524+00:00",
+  "last_checked_utc": "2026-11-14T12:10:09.657589+00:00",
   "optimizer_steps": 130,
   "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json",
   "chengdu_destination_status": {
@@ -9850,38 +9848,38 @@
       "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
       "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
       "expected_optimizer_steps": 2600,
-      "optimizer_steps": 1465,
+      "optimizer_steps": 1640,
       "progress": {
-        "epoch": 57,
-        "optimizer_steps": 1465,
-        "rank_batches_processed": 36,
+        "epoch": 64,
+        "optimizer_steps": 1640,
+        "rank_batches_processed": 8,
         "rank_batches_in_epoch": 101,
-        "unique_trips_in_epoch": 18432,
-        "microbatches_in_epoch": 323,
-        "gradient_norm": 4.236884117126465,
-        "lr": 4.65678408436424e-05,
-        "loss": 1.2285021794959903,
-        "recon_loss": 1.1611337812549192,
-        "quant_loss": 0.06736838843623777,
-        "points": 88333,
-        "blocks": 51857,
+        "unique_trips_in_epoch": 4096,
+        "microbatches_in_epoch": 72,
+        "gradient_norm": 7.429868221282959,
+        "lr": 3.7128344921434866e-05,
+        "loss": 1.1852980321273208,
+        "recon_loss": 1.1279200736069444,
+        "quant_loss": 0.05737795468937474,
+        "points": 87355,
+        "blocks": 50842,
         "trips": 2048
       },
-      "gpu_seconds": 9754.403235964477,
+      "gpu_seconds": 10834.669068135321,
       "peak_allocated_mib": 5069.7001953125,
-      "completed_epochs": 56,
+      "completed_epochs": 63,
       "last_epoch": {
-        "epoch": 56,
-        "optimizer_steps": 1456,
+        "epoch": 63,
+        "optimizer_steps": 1638,
         "exact_unique_trips": 51377,
-        "microbatches": 898,
-        "epoch_seconds": 159.93116418272257,
-        "lr": 4.796044907318961e-05,
-        "loss": 1.2354091923748807,
-        "recon_loss": 1.1668621197403701,
-        "quant_loss": 0.06854707169183388
+        "microbatches": 902,
+        "epoch_seconds": 161.48920839838684,
+        "lr": 3.8434395129189505e-05,
+        "loss": 1.2069391477797091,
+        "recon_loss": 1.150535901057629,
+        "quant_loss": 0.05640324606682315
       },
-      "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_056"
+      "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_063"
     },
     "processes": [
       {
@@ -9983,9 +9981,9 @@
     "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
     "source_sha_all_equal": true,
     "checkpoint_check": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_056",
-      "actual_sha256": "0e674d1786ad222749fbb1477563a178f522733bb1daf1941b9d92060307de7c",
-      "expected_sha256": "0e674d1786ad222749fbb1477563a178f522733bb1daf1941b9d92060307de7c",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_063",
+      "actual_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+      "expected_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
       "passed": true,
       "tensor_reload": false
     }
@@ -11314,7 +11312,7 @@
     },
     "recording_note": "Report writer completed all5 output writes; its final diagnostic print incorrectly used len() on integer unique_ids and raised TypeError. Readback confirms reports and board46 are intact; no production process/attempt affected."
   },
-  "optimizer_steps_at_snapshot": 1465,
+  "optimizer_steps_at_snapshot": 1640,
   "latest_pilot10_sft_component": {
     "kind": "engineering_component",
     "status": "implemented_unit_tests_passed",
@@ -18264,5 +18262,121 @@
       }
     ]
   },
-  "latest_pilot10_e5_cost_transition": "reports/stage234_pilot10_e5_cost_transition_20261114_1940.json"
+  "latest_pilot10_e5_cost_transition": "reports/stage234_pilot10_e5_cost_transition_20261114_1940.json",
+  "latest_stage3_e5_pilot10_training_component": {
+    "kind": "engineering_component",
+    "status": "implemented_tests_passed_not_dispatched",
+    "updated_utc": "2026-11-14T12:11:32.915476+00:00",
+    "implementation_revision": "856a2a144dd5f024152b24e9d9e97cbc81015488",
+    "upstream_revision": "66b5f0ccb4b685d5a75729c5ae7e1e8b81b68d75",
+    "protocol": "docs/stage3_e5_pilot10_training_protocol.md",
+    "source_files": {
+      "src/htp_reproduction/stage3_e5_pilot10_training.py": "9d71d55bebc2acd2379c48c989de57627c6c4e24e91fa1cc1f9af63935493e7a",
+      "src/htp_reproduction/stage3_e5_pilot10_model_source.py": "0919cd0a3826e68cc4b2f57ce5259bd5743f1abbaadb607b6cd589bf702fbd14",
+      "src/htp_reproduction/verify_stage3_e5_pilot10_tokenizer.py": "d7ceeefacc7be68507c0d744b532150e134b698d4501ae215284396db03fe5ba",
+      "configs/stage3_e5_pilot10_training.json": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+      "tests/test_stage3_e5_pilot10_training.py": "5edfbb6a8a252b2a36605ce594308bd302fdce2caabbacc81853a23eff66a788",
+      "tests/test_stage3_e5_pilot10_model_source.py": "7e2f54ad2aea1ff11646723ae9a60c2fa41a8bfd6e63fc9c930d0edf6b3c8edd",
+      "docs/stage3_e5_pilot10_training_protocol.md": "3162ce8da29acb7b667ea344ba4bb5a9a6a691cb7e3020e42d31d3574a93be73"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_pilot10_training.py tests/test_stage3_e5_pilot10_model_source.py tests/test_stage3_e5_training.py tests/test_stage3_e5_pilot10_cost.py tests/test_stage3_e5_model_source.py",
+      "passed": 147,
+      "seconds": 40.53,
+      "warnings": 8,
+      "warning_scope": "existing Transformer nested tensor optimization notices",
+      "first_pass": {
+        "passed": 48,
+        "seconds": 27.82,
+        "warnings": 5
+      },
+      "cli_help": [
+        "uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_training --help",
+        "uv run --frozen python -m htp_reproduction.verify_stage3_e5_pilot10_tokenizer --help"
+      ],
+      "cli_help_passed": true
+    },
+    "policy": "stage234_pilot10_seed42_v1",
+    "seed": 42,
+    "data_fraction": 0.1,
+    "full_dispatch_allowed": false,
+    "test_dispatch_allowed": false,
+    "formal_hypothesis_result": false,
+    "stage2_winner_verified": false,
+    "actual_budget_matched": false,
+    "layouts": [
+      "road_only",
+      "rule_gap0s",
+      "rule_gap15s",
+      "rule_gap30s",
+      "rule_gap60s"
+    ],
+    "architecture": "original E3-c provisional for exploration",
+    "populations": {
+      "chengdu": {
+        "train": 51653,
+        "validation": 2605
+      },
+      "porto": {
+        "train": 51377,
+        "validation": 2422
+      }
+    },
+    "planned_budget": {
+      "epochs": 100,
+      "updates_each_city": 2600,
+      "effective_batch": 2048,
+      "micro_max_trips": 64
+    },
+    "source_contract": "Own completed pilot10 selectedTRAIN cost + passed terminal; original GPS cost replay; canonical IDs and selectedTRAIN normalization; current native-cache manifest and arrays pinned at training; no full-weight warmstart.",
+    "model_contract": "Own100epoch/2600update pilot10 model per layout.100checkpoint SHA/metadata, exact epoch RQ supports, final=model epoch100,CPU FP32 architecture/optimizer/LR/RNG formats; original freshseed42 init diagnostics.",
+    "resource_contract": "Shared perGPU flock + actual argv reservations + <=100MiB/<=1% twice; shared CPUslot for inputs/preflight and terminal; output exclusive; no retry/resume/queue.",
+    "source_closure_counts": {
+      "training": 30,
+      "terminal": 34
+    },
+    "production_e5_training_runs": 0,
+    "production_e5_model_terminals": 0,
+    "production_sft_training_runs": 0,
+    "production_val_raw_runs": 0,
+    "new_queues": 0,
+    "new_experiment_cards": 0,
+    "fixture_limits": [
+      "Real original-architecture CPU single update and exact final reload/forward for five layouts on3 synthetic trips.",
+      "Production city/population/cost/Git authentication substituted in model integration fixtures;100epoch metadata/steps and CUDA RNG synthesized.",
+      "Real synthetic3trip27point cost writer/replayer->training input contract; production authentication fixture; real temporary Git and short /proc worker reservation checks.",
+      "First99 checkpoint tensors not loaded; no numerical training replay/GPU resume or production CUDA validation.",
+      "Same deterministic splitting replay; no independent algorithm or quality/fairness gate."
+    ],
+    "runtime": {
+      "snapshot_utc": "2026-11-14T12:10:09.657589+00:00",
+      "porto_completed_epochs": 63,
+      "porto_optimizer_steps": 1640,
+      "checkpoint": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_063",
+        "actual_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+        "expected_sha256": "d8957b1a4db2f9c431b7435718f8a1e2ce9221df83a7561c8fe0c5c22b2cc47d",
+        "passed": true,
+        "tensor_reload": false
+      },
+      "idle_gpus": [],
+      "queue_launches": [
+        2,
+        11,
+        0
+      ],
+      "cpu_receipts": 11,
+      "pins": [
+        14,
+        70,
+        89
+      ],
+      "all_pins_match": true
+    },
+    "next_steps": [
+      "Keep3 existing E3 queues; do not duplicate owned stages.",
+      "Independent E5 pilot10 safe scheduling/real training and own encoding/SFT/VAL adaptation; do not repeat existing cost/worker/source implementation.",
+      "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
+    ]
+  }
 }
