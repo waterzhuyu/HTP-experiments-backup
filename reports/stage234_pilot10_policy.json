@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T17:49:39.758376+00:00",
+  "updated_utc": "2026-11-14T18:18:47.912934+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -429,7 +429,7 @@
     "source_sha_all_equal": true,
     "terminal_fields": {}
   },
-  "active_run": "stage2_chengdu_e3b_pilot10_prefix80_encoding_seed42_attempt1",
+  "active_run": "stage2_chengdu_e3b_pilot10_destination_corpus_seed42_attempt1",
   "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
   "notion_pages": [
     {
@@ -571,8 +571,8 @@
   "cpu_queue": {
     "queue": "queue_stage2_pilot10_cpu_20261114_attempt2",
     "status": "waiting",
-    "launch_count": 34,
-    "completed_count": 33,
+    "launch_count": 36,
+    "completed_count": 35,
     "process": {
       "pid": 1578424,
       "argv": [
@@ -590,9 +590,9 @@
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T17:45:12.938400+00:00",
-    "active_worker": "stage2_chengdu_e3b_pilot10_prefix80_encoding_seed42_attempt1",
-    "wait_reason": "Original CPU queue owns Chengdu E3-b prefix80 encoding; microtrace deferred by occupied shared CPU slot"
+    "checked_utc": "2026-11-14T18:15:52.329431+00:00",
+    "active_worker": "stage2_chengdu_e3b_pilot10_destination_corpus_seed42_attempt1",
+    "wait_reason": "Original CPU queue owns Chengdu E3-b destination corpus; microtrace deferred by occupied shared CPU slot"
   },
   "cpu_queue_retired": {
     "status": "stopped_engineering_failure_no_resume",
@@ -755,7 +755,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T17:49:39.758376+00:00",
+  "notion_synced_utc": "2026-11-14T18:18:47.912934+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1315,10 +1315,10 @@
     ]
   },
   "active_runs": [
-    "stage2_chengdu_e3b_pilot10_prefix80_encoding_seed42_attempt1"
+    "stage2_chengdu_e3b_pilot10_destination_corpus_seed42_attempt1"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "All six pilot10 tokenizers completed100epoch2600updates/exited. Chengdu E3-b given_route task terminal passed570.595394s and CPU preflight completed199.541152s; originalCPUqueue34launch33receipt automatically started prefix80 encoding. Eight GPUs idle but CPUslot occupied; microtrace registered/not started,52pins/frozen stop unchanged; originalSFT/downstream failed/stopped1/0 and release=false.",
+  "latest_runtime_status": "All six pilot10 tokenizers completed100epoch2600updates/exited. Chengdu E3-b prefix80 encoding completed1581.880141s and independent consumption passed395.800462s; originalCPUqueue36launch35receipt automatically started destination corpus. Eight GPUs idle but CPUslot occupied; microtrace registered/not started,52pins/frozen stop unchanged; originalSFT/downstream failed/stopped1/0 and release=false.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -4447,8 +4447,9 @@
     "automatic_retry_allowed": false,
     "sft_release_allowed": false,
     "registration_correction": "Before any execution, replaced inherited old intended command/test metadata and ownership wording; initial registration commit retained. No output/launch exists and no attempt was executed.",
-    "last_checked_utc": "2026-11-14T17:49:39.758376+00:00"
+    "last_checked_utc": "2026-11-14T18:18:47.912934+00:00"
   },
   "latest_pilot10_chengdu_e3b_task_transition": "reports/stage234_pilot10_chengdu_e3b_task_transition_20261115_0130.json",
-  "latest_pilot10_chengdu_e3b_preflight_transition": "reports/stage234_pilot10_chengdu_e3b_preflight_transition_20261115_0145.json"
+  "latest_pilot10_chengdu_e3b_preflight_transition": "reports/stage234_pilot10_chengdu_e3b_preflight_transition_20261115_0145.json",
+  "latest_pilot10_chengdu_e3b_prefix_transition": "reports/stage234_pilot10_chengdu_e3b_prefix_transition_20261115_0215.json"
 }

@@ -1,3 +1,16 @@
+### Chengdu E3-b 10% prefix80编码及独立消费完成，destination语料接管
+
+<date start="2026-11-15" start-time="02:15" time-zone="Asia/Shanghai" /> prefix80编码于02:08:04.629512+08 completed1581.8801413532346秒并真实退出，Git1c406ec0e15e2ae1d8b55c41dec2c54a9c4e7bae。固定TRAIN51653/VAL2605；TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched，失败全部保留。前缀点2356595/117750、RQ tuples888979/44512。26/2共28JSONL片尾453/557另核SHA，34源码current/producerGit一致。
+
+原CPU自动02:08:22.936042—02:14:58.733699+08完成prefix80独立消费，passed395.8004623167217秒并退出，Gitc774abfa587e46255a5f25b62d6383a04f5df489。全54258 canonical ID、原prefix GPS指纹/route/support/时间/失败/grammar/码本统计与SHA核验，35源码一致；不是encoder/RQ/FMM数值重放或LLM质量。
+
+CPU recovery attempt2现36launch35成功receipt，自动worker02:15:20.444287+08启动destination语料，Gitc774abfa。02:15:52.329431+08完整snapshot真实uv2239208/python2239211，父1578424/2239208、startticks1126880697/1126880699、ROOTcwd/实际--output、空CUDA/OMP MKL OPENBLAS1；41源码current/producerGit一致。只固定TRAIN51653/VAL2605，prefix prompt先构造再读独立road标签，不读端点坐标/全TRAIN class support，42失败保留；原Qwen tokenizer、road+EOS两token、1024+尾。仍running，无完成receipt或任务终态，无1.7B权重forward/optimizer。
+
+六tokenizer全部100epoch2600updates完成退出；tokenizercontroller6launch正常退出，CPU恢复活36/35，原downstream失败退出1/0，14/70/89pin一致。8/8GPU符合空闲门槛，但CPUslot由destination语料占有。已登记microtrace唯一ID仍无output/launch/执行，review SHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52源码pin和原stopSHA不变。只在当前worker退出+receipt落盘、无其他CPUworker/预留且CPUslot/GPU均闲置时显式单次执行，不抢占/隐藏/绕锁/重建登记/复跑旧诊断或恢复失败队列。原根因和release_gate仍false。无完整两轮SFT/VALraw/LLM/GPS质量，TEST封存；E5兼容调度及其余阶段三四、实际tokencompute公平仍待推进。
+
+
+---
+
 ### Chengdu E3-b 10%任务终态、CPU预检完成，prefix80编码接管
 
 <date start="2026-11-15" start-time="01:45" time-zone="Asia/Shanghai" /> Ch E3-b given_route任务独立终态于01:37:16.794887+08 passed570.5953938178718秒并真实退出，固定TRAIN51653/VAL2605全54258行原Qwen text/token/ID/边界/统计重建；43源码current/producerGit一致。不是encoder/RQ/FMM数值重放或LLM质量。
