@@ -1,3 +1,23 @@
+### CPU66链完成与独立microtrace单次启动
+
+<date start="2026-11-15" start-time="06:55" time-zone="Asia/Shanghai" />
+
+Porto E3-a destination任务独立终态：固定TRAIN51377/VAL2422共53799行原Qwen text/token/ID/边界/长度/统计独立重建通过，307/17失败prefix全部保留；43源码current/producerGit一致。原uv2451836/python2451839已退出，非encoder/RQ/FMM数值重放或LLM质量。 started=2026-11-14T22:36:00.051576+00:00；finished=2026-11-14T22:43:35.781488+00:00；elapsed=455.73029793053865秒；exit0 receipt和真实producer退出实核。
+
+Porto E3-a destination SFT CPU预检：102 reader边界、canonical后seed42+epoch两轮完整51377ID排列，各803组尾49；监督102754/轮205508两轮、context7069524/轮。1606更新仅未来预算，无1.7B forward/optimizer，48源码current/producerGit一致，actual_budget_matched=false。 started=2026-11-14T22:44:06.961203+00:00；finished=2026-11-14T22:46:51.539700+00:00；elapsed=164.58180775120854秒；exit0 receipt和真实producer退出实核。
+
+Chengdu E3-c SFT逐micro梯度诊断：已登记唯一新ID单次启动，worker运行中。真实uv2466628/python2466631、父2466627/2466628、startticks1128543611/1128543614，ROOTcwd/实际--output/CUDA0/OMP MKL OPENBLAS2核验。启动前GPU0=1MiB/0%，CPU66完成并退出后共享CPU槽空闲；诊断持CPU槽公开执行。当前尚无完成/replay结论，原rootcause/release_gate=false。 worker started=2026-11-14T22:52:29.907745+00:00；producerGit=0142cf63b2e2bf1874b67d6448f8d90bd311f6e6。
+
+CPU recovery attempt2已completed66launch66成功receipt，controller1578421/1578424真实退出；全66receipt与当前manifest SHA另核。六tokenizer全100epoch2600updates完成退出；原tokenizercontroller退出6launch、原SFTdownstream失败退出1/0；14/70/89pin未改。原两轮SFT/VALraw/LLM/GPS质量仍0，TEST封存。
+
+启动前临时机械检查脚本误用receipt不存在的manifest_path字段，发生在任何launch/output创建前；修正为receipt.job.output对应JSON/run.json，全部SHA校验通过后仅实际启动一次，不是实验失败或重试。未改任何被pin源码、未新增自动queue。下一步监控新microtrace真实终态并从记录定位梯度/clip/optimizer分歧；不可重跑该ID/旧诊断/原SFT队列。CPU66完成后E5兼容约束可重新评估，自己的10%SFT/VAL及其余阶段三四7任务/比例/实际tokencompute公平/数值gate仍待推进。
+
+
+Notion原方案/执行页/E3-a/E3-c/原失败卡/最后终态完成卡及2新增运行卡同步。分页运行100+7，18组+107运行=125唯一ID，has_more=false，{'已完成': 100, '失败': 5, '已取消': 1, '运行中': 1}；工程104/pilot10运行84。无源码变更/新queue；新microtrace已实际单次启动，勿再执行。
+
+
+---
+
 ### Porto E3-a 10% prefix80编码、消费及destination语料完成与终态交接
 
 <date start="2026-11-15" start-time="06:36" time-zone="Asia/Shanghai" />
