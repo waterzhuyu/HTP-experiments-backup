@@ -335,7 +335,7 @@
     "已取消": 1,
     "运行中": 1
   },
-  "last_verified_utc": "2026-11-14T06:14:28.579032+00:00",
+  "last_verified_utc": "2026-11-14T06:28:06.483056+00:00",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -652,6 +652,60 @@
       "失败": 3,
       "已取消": 1,
       "运行中": 1
+    }
+  },
+  "latest_pilot10_sft_verification_component": {
+    "kind": "engineering_component",
+    "status": "implemented_unit_tests_passed",
+    "implementation_revision": "5f603e79c84fbe5991ea64037f156fa01c55eaad",
+    "updated_utc": "2026-11-14T06:28:06.483056+00:00",
+    "protocol": "docs/stage2_pilot10_sft_verification_protocol.md",
+    "code_sha256": {
+      "src/htp_reproduction/stage2_pilot10_sft_source.py": "6970a6b71035eebc017986e01621d5f292a9218cbb37c554a9143da65fc124af",
+      "src/htp_reproduction/verify_stage2_pilot10_sft.py": "0e42c35facfdcadb00a5a628ea0a8531c966c20cfa8cff314a3083b9658f5b89",
+      "tests/test_stage2_pilot10_sft_source.py": "0bbbea0dc743883c8852466fc69dcf5dd58b67f233966ee92d2e353b78928ccf",
+      "docs/stage2_pilot10_sft_verification_protocol.md": "3480003e8c1d4ea4d8f80f60448671d4627c69abd767c4e0ed4097d23cec6871"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_pilot10_sft_source.py tests/test_stage2_pilot10_sft.py tests/test_stage2_sft_source.py tests/test_stage2_sft_core.py tests/test_stage2_sft_data.py",
+      "passed": 127,
+      "failed": 0,
+      "seconds": 21.77,
+      "warnings": 1,
+      "warning_type": "existing Transformer nested-tensor optimization notice",
+      "earlier_check": "38 new-source tests passed11.18s; then real-population synthetic-journal and checkpoint-corruption tests added"
+    },
+    "cli_help_passed": [
+      "htp_reproduction.verify_stage2_pilot10_sft"
+    ],
+    "environment": "uv sync --frozen:96 packages checked; Python3.12.3; no dependency changes",
+    "production_sft_terminal_verifications": 0,
+    "production_runs_added": 0,
+    "formal_hypothesis_result": false,
+    "actual_budget_matched": false,
+    "source_scope": "Explicit city/variant/task/own100epoch10% RQ/population/encoding/task/passed task terminal/matching/labels; actual two selected-TRAIN epochs, canonical logs/token/LR/checkpoints, CPU model and exact final adapter",
+    "limitations": [
+      "Real tiny-Qwen CPU65-row two epochs64+1, genuine producer logs/checkpoints/adapter consumed; source RQ/task/engineering authenticity/city counts/Git and1.7B construction replaced in fixture. CUDA RNG synthetic bytes, no GPU resume.",
+      "Actual city pilot population journal lengths1616/1606 and500/1000/1500+epoch1/2 schedules tested with synthetic target/metric metadata only, no model fit on real trips.",
+      "Earlier checkpoints SHA/metadata only, final state tensor/optimizer/RNG checked; full optimizer layout verified after fixed CPU model construction.",
+      "CPU synthetic forward/cache uses no real trip or target; not destination/generation/GPS quality, fair compute result, full-data result or formal hypothesis.",
+      "No production10% SFT or terminal, no queue/retry/resume.10% VAL and remaining Stage3/4/fairness gates pending. Historical RQ native-cache pin limitation persists."
+    ],
+    "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+    "runtime": {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+      "completed_epochs": 45,
+      "optimizer_steps": 1175,
+      "idle_gpus": [],
+      "queue_launches": 1,
+      "source_sha_equal": true,
+      "checkpoint_check": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_045",
+        "actual_sha256": "ab32bd7f37adf7c29ada776bc20dde2beb992f4836955b7c6376f2654d6c6ea8",
+        "expected_sha256": "ab32bd7f37adf7c29ada776bc20dde2beb992f4836955b7c6376f2654d6c6ea8",
+        "passed": true,
+        "tensor_reload": false
+      }
     }
   }
 }

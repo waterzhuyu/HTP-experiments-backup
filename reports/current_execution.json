@@ -2,20 +2,20 @@
   "goal_status": "active",
   "priority": "Latest user: all Stage2/3/4 experiments only fixed 10% populations, no full-data promotion; skip independent reproduction",
   "workspace": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-  "git_head": "9ab8a848d3923747db8ef90b89d313aa15a9801f",
+  "git_head": "5f603e79c84fbe5991ea64037f156fa01c55eaad",
   "training_run_revision": "07f1ae13910b315a8b9ccc34ab61fe66c643c4b5",
   "training_status": "running_stage2_chengdu_e3c_pilot10_tokenizer",
-  "completed_epochs_at_snapshot": 40,
+  "completed_epochs_at_snapshot": 45,
   "last_epoch": {
-    "epoch": 40,
-    "optimizer_steps": 1040,
+    "epoch": 45,
+    "optimizer_steps": 1170,
     "exact_unique_trips": 51653,
     "microbatches": 908,
-    "epoch_seconds": 181.0744465906173,
-    "lr": 7.024320641103812e-05,
-    "loss": 1.515891312711084,
-    "recon_loss": 1.5105748938784744,
-    "quant_loss": 0.00531642113035319
+    "epoch_seconds": 179.1405730675906,
+    "lr": 6.343215915635762e-05,
+    "loss": 1.4981236224456762,
+    "recon_loss": 1.4914050532735685,
+    "quant_loss": 0.006718570479650475
   },
   "porto_queue_pid": null,
   "porto_queue": {
@@ -45,13 +45,13 @@
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
     "Keep existing pilot10 tokenizer queue; no duplicate/retry/full-data/TEST",
-    "Implement own10% SFT source and CPU terminal verification, then10% VAL; canonical data/preflight/engineering/two-epoch entrypoint now9ab8a84",
-    "After each own100epoch completion authenticate, encode both pilot views and build/verify selected task corpora under new IDs; no downstream queue yet",
-    "Freeze actual-budget comparison and scientific gates; remaining Stage3/4 including7tasks/mixes pending"
+    "Implement10% VAL inference/source/decoding/evaluation adapters; ownSFT source+CPU terminal now5f603e7, runner9ab8a84; no duplicate components",
+    "After each own100epoch completion authenticate, encode native/prefix80, build/verify pilot tasks under new IDs; no downstream queue yet",
+    "Freeze actual-budget comparison/scientific gates and adapt remaining Stage3/4 including7tasks/mixes"
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Fixed 10% whole-trip TRAIN/VAL within original frozen partitions; shared seed42 IDs for all comparisons; TEST sealed",
-  "snapshot_utc": "2026-11-14T06:14:28.579032+00:00",
+  "snapshot_utc": "2026-11-14T06:28:06.483056+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -148,7 +148,7 @@
   },
   "chengdu_rq_launcher_pid_historical_exited": 2240266,
   "resource_observation": {
-    "utc": "2026-11-14T06:14:28.579032+00:00",
+    "utc": "2026-11-14T06:28:06.483056+00:00",
     "free_gpus": [],
     "gpu0": "Own pilot10 ChE3c tokenizer",
     "other_gpus": "busy external tasks",
@@ -210,26 +210,26 @@
     {
       "index": 0,
       "uuid": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46",
-      "memory_mib": 10762,
-      "utilization_percent": 20
+      "memory_mib": 11332,
+      "utilization_percent": 35
     },
     {
       "index": 1,
       "uuid": "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10",
       "memory_mib": 19763,
-      "utilization_percent": 99
+      "utilization_percent": 100
     },
     {
       "index": 2,
       "uuid": "GPU-9b8aea02-3dec-b8fc-177b-2ad84c437536",
       "memory_mib": 16850,
-      "utilization_percent": 80
+      "utilization_percent": 100
     },
     {
       "index": 3,
       "uuid": "GPU-594cd02c-f195-cade-06ca-289083137b58",
       "memory_mib": 19743,
-      "utilization_percent": 96
+      "utilization_percent": 91
     },
     {
       "index": 4,
@@ -241,19 +241,19 @@
       "index": 5,
       "uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
       "memory_mib": 23965,
-      "utilization_percent": 100
+      "utilization_percent": 98
     },
     {
       "index": 6,
       "uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
       "memory_mib": 22632,
-      "utilization_percent": 78
+      "utilization_percent": 100
     },
     {
       "index": 7,
       "uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
       "memory_mib": 22721,
-      "utilization_percent": 100
+      "utilization_percent": 99
     }
   ],
   "single_gpu_validation": {
@@ -10969,7 +10969,7 @@
     },
     "recording_note": "Report writer completed all5 output writes; its final diagnostic print incorrectly used len() on integer unique_ids and raised TypeError. Readback confirms reports and board46 are intact; no production process/attempt affected."
   },
-  "optimizer_steps_at_snapshot": 1060,
+  "optimizer_steps_at_snapshot": 1175,
   "latest_pilot10_sft_component": {
     "kind": "engineering_component",
     "status": "implemented_unit_tests_passed",
@@ -11039,6 +11039,60 @@
         "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_040",
         "actual_sha256": "049ea48b0271cd6f8372a61adfa74fc7dd5967e0ed8269e4fe2c89459f172597",
         "expected_sha256": "049ea48b0271cd6f8372a61adfa74fc7dd5967e0ed8269e4fe2c89459f172597",
+        "passed": true,
+        "tensor_reload": false
+      }
+    }
+  },
+  "latest_pilot10_sft_verification_component": {
+    "kind": "engineering_component",
+    "status": "implemented_unit_tests_passed",
+    "implementation_revision": "5f603e79c84fbe5991ea64037f156fa01c55eaad",
+    "updated_utc": "2026-11-14T06:28:06.483056+00:00",
+    "protocol": "docs/stage2_pilot10_sft_verification_protocol.md",
+    "code_sha256": {
+      "src/htp_reproduction/stage2_pilot10_sft_source.py": "6970a6b71035eebc017986e01621d5f292a9218cbb37c554a9143da65fc124af",
+      "src/htp_reproduction/verify_stage2_pilot10_sft.py": "0e42c35facfdcadb00a5a628ea0a8531c966c20cfa8cff314a3083b9658f5b89",
+      "tests/test_stage2_pilot10_sft_source.py": "0bbbea0dc743883c8852466fc69dcf5dd58b67f233966ee92d2e353b78928ccf",
+      "docs/stage2_pilot10_sft_verification_protocol.md": "3480003e8c1d4ea4d8f80f60448671d4627c69abd767c4e0ed4097d23cec6871"
+    },
+    "tests": {
+      "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage2_pilot10_sft_source.py tests/test_stage2_pilot10_sft.py tests/test_stage2_sft_source.py tests/test_stage2_sft_core.py tests/test_stage2_sft_data.py",
+      "passed": 127,
+      "failed": 0,
+      "seconds": 21.77,
+      "warnings": 1,
+      "warning_type": "existing Transformer nested-tensor optimization notice",
+      "earlier_check": "38 new-source tests passed11.18s; then real-population synthetic-journal and checkpoint-corruption tests added"
+    },
+    "cli_help_passed": [
+      "htp_reproduction.verify_stage2_pilot10_sft"
+    ],
+    "environment": "uv sync --frozen:96 packages checked; Python3.12.3; no dependency changes",
+    "production_sft_terminal_verifications": 0,
+    "production_runs_added": 0,
+    "formal_hypothesis_result": false,
+    "actual_budget_matched": false,
+    "source_scope": "Explicit city/variant/task/own100epoch10% RQ/population/encoding/task/passed task terminal/matching/labels; actual two selected-TRAIN epochs, canonical logs/token/LR/checkpoints, CPU model and exact final adapter",
+    "limitations": [
+      "Real tiny-Qwen CPU65-row two epochs64+1, genuine producer logs/checkpoints/adapter consumed; source RQ/task/engineering authenticity/city counts/Git and1.7B construction replaced in fixture. CUDA RNG synthetic bytes, no GPU resume.",
+      "Actual city pilot population journal lengths1616/1606 and500/1000/1500+epoch1/2 schedules tested with synthetic target/metric metadata only, no model fit on real trips.",
+      "Earlier checkpoints SHA/metadata only, final state tensor/optimizer/RNG checked; full optimizer layout verified after fixed CPU model construction.",
+      "CPU synthetic forward/cache uses no real trip or target; not destination/generation/GPS quality, fair compute result, full-data result or formal hypothesis.",
+      "No production10% SFT or terminal, no queue/retry/resume.10% VAL and remaining Stage3/4/fairness gates pending. Historical RQ native-cache pin limitation persists."
+    ],
+    "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+    "runtime": {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+      "completed_epochs": 45,
+      "optimizer_steps": 1175,
+      "idle_gpus": [],
+      "queue_launches": 1,
+      "source_sha_equal": true,
+      "checkpoint_check": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_045",
+        "actual_sha256": "ab32bd7f37adf7c29ada776bc20dde2beb992f4836955b7c6376f2654d6c6ea8",
+        "expected_sha256": "ab32bd7f37adf7c29ada776bc20dde2beb992f4836955b7c6376f2654d6c6ea8",
         "passed": true,
         "tensor_reload": false
       }
