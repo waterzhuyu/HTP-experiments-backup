@@ -40,7 +40,7 @@
     "exit_code": 0,
     "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42"
   },
-  "notion_record_count": 80,
+  "notion_record_count": 82,
   "notion_protocol_url": "https://app.notion.com/p/416c24a261be813ca2b2d65a55087051",
   "tests": "69 affected tests before BF16 fix;6 vectorization regression after fix;18 training/vector/native tests passed;2 queue threshold/scope tests passed",
   "next_steps": [
@@ -51,7 +51,7 @@
   ],
   "resume_caveat": "Stage2 writes unique epoch model/optimizer/scheduler/RNG checkpoints; resume execution not yet implemented/tested. Never restart old reproduction.",
   "seed_policy": "Fixed 10% whole-trip TRAIN/VAL within original frozen partitions; shared seed42 IDs for all comparisons; TEST sealed",
-  "snapshot_utc": "2026-11-14T15:57:52.907915+00:00",
+  "snapshot_utc": "2026-11-14T16:02:30.610585+00:00",
   "queue_policy": {
     "started_utc": "2026-11-13T07:32:53.550357+00:00",
     "git_revision": "16f13ae28a04ae590d9d14f171b9946cd1e69848",
@@ -101,7 +101,7 @@
   "sft_memory_check": "Historical real1.7B two-step checks passed. InitialPorto fullSFT resourceOOM; Chengdu fullSFT user-cancelled aftercheckpoint500. Old queues disabled; no reproduction retry.",
   "training_gpu_hours": 0.08704548845636761,
   "terminal_RQ_verification": "passed,15source/data hashes,620finite tensors,616exact plus4reset diagnostic counters,613optimizer states at25300 steps; resume execution not tested",
-  "notion_unique_ids": 80,
+  "notion_unique_ids": 82,
   "full_corpus_status": "completed",
   "full_corpus_run": "htp_chengdu_full_corpus_seed42",
   "full_corpus_revision": "87ef01c1a52164f4ddbc7fc36fd86db871b5e738",
@@ -432,7 +432,7 @@
     "interval_minutes": 15,
     "scope": "seven Stage2 queues; E5 source loader implemented/not a research release; 41 Notion IDs"
   },
-  "execution_status": "Porto destination terminal and CPU preflight completed; CPU recovery22launch22receipt live. Both E3-a tokenizer models completed100epoch2600updates and exited; two E3-b workers continue. Single explicitly reviewed diagnostic launched GPU0, two real1.7B continuous updates returned, restore comparison pending. Diagnostic temporarily holds sharedCPUslot; no SFT/VAL release or original queue restart.",
+  "execution_status": "Independent reviewed GPU diagnostic completed with replay_difference:3 physical updates returned;4930 immediate restored numerical leaves exact;23 adapter tensors/9358 elements outside original tolerance. Root cause unestablished,release_gate=false. Both E3-a own10%tokenizers100epoch2600updates completed/exited; Chengdu E3-a CPU terminal passed and originalCPUqueue started native encoding. Two E3-b workers continue. CPU recovery24launch23receipt live; tokenizer controller6launch normalexit; downstream stopped1launch0receipt.",
   "porto_training_status": "completed",
   "porto_training_revision": "f158318273cb2add6c187bb2765ca314930c9138",
   "porto_completed_epochs": 56,
@@ -1142,7 +1142,7 @@
       }
     }
   },
-  "notion_synced_utc": "2026-11-14T16:00:22.100067+00:00",
+  "notion_synced_utc": "2026-11-14T16:10:48.648441+00:00",
   "notion_execution_page": "https://app.notion.com/p/416c24a261be81eb8db1d3ff0bfde406",
   "notion_stage0_page": "https://app.notion.com/p/417c24a261be8128be5ed2ac10216cb3",
   "h1_view_component": {
@@ -8051,7 +8051,7 @@
     }
   },
   "latest_runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
-  "updated_utc": "2026-11-14T16:00:22.100067+00:00",
+  "updated_utc": "2026-11-14T16:10:48.648441+00:00",
   "stage2_remaining_sft_component": {
     "kind": "implementation_component_not_experiment",
     "component": "Remaining ten complete task SFT and terminal verification scheduling",
@@ -9346,7 +9346,7 @@
       }
     }
   ],
-  "last_checked_utc": "2026-11-14T15:57:52.907915+00:00",
+  "last_checked_utc": "2026-11-14T16:02:30.610585+00:00",
   "optimizer_steps": 130,
   "latest_stage3_e5_training_component": "reports/stage3_e5_training_component.json",
   "chengdu_destination_status": {
@@ -9646,29 +9646,114 @@
     }
   },
   "current_primary_run": {
-    "experiment_id": "stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
-    "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/run.json",
+    "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+    "launch": {
+      "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+      "stage": "encode",
+      "job": {
+        "city": "chengdu",
+        "variant": "E3-a",
+        "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "view": "full_native",
+        "task": "given_route",
+        "matching": null,
+        "labels": null,
+        "encoded": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_pilot10_given_route_corpus_seed42_attempt1",
+        "verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_given_route_corpus_terminal_seed42_attempt1.json",
+        "stage": "encode",
+        "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "queue": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "dependencies": [
+          "stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1"
+        ]
+      },
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage2_pilot10_encode_run",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--view",
+        "full_native",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+      ],
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+      "git_revision": "fe18c4ecb512d667e9cd56889049f3b218494d82",
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "queue_pid": 1578424,
+      "started_utc": "2026-11-14T16:02:01.906176+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1/worker.log",
+      "device": "cpu",
+      "pid": 2089184
+    },
+    "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1/run.json",
     "record": {
-      "kind": "pilot10_sft_replay_diagnostic",
+      "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+      "kind": "stage2_pilot10_encoded_corpus",
       "status": "running",
-      "experiment_id": "stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
-      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
-      "git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
+      "city": "chengdu",
+      "variant": "E3-a",
+      "view": "full_native",
+      "seed": 42,
+      "population_policy": "stage234_pilot10_seed42_v1",
+      "data_fraction": 0.1,
+      "git_revision": "fe18c4ecb512d667e9cd56889049f3b218494d82",
+      "device": "cpu",
+      "cpu_threads": 1,
+      "encoder_batch_size": 1,
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false,
+      "formal_hypothesis_result": false,
+      "started_utc": "2026-11-14T16:02:06.820015+00:00",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage2_pilot10_encode_run",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--view",
+        "full_native",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+      ],
       "source_code_sha256": {
-        "pyproject.toml": "39e94f18e4375ba67bb3f9f76629252d9d6521dc7bff920b5c14d1fe0b46e009",
-        "src/htp_reproduction/audit_pilot10_sft_replay.py": "44679c6e9c43ff6eccd0614717dcb5287913ceb238ceec68976174b9eb8e21e3",
         "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
-        "src/htp_reproduction/diagnose_pilot10_sft_replay.py": "0b7862475005f98376986e4b85e9643fdaf05d93dbcd155c740e563b88f7d0d9",
         "src/htp_reproduction/gpu_guard.py": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
         "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
-        "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
         "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
         "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
         "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
         "src/htp_reproduction/stage234_pilot10.py": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
         "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
-        "src/htp_reproduction/stage2_destination.py": "efa83ea1fe68a612550c39ba867c955873a5ee8d693c4891e324ef553bab8eed",
-        "src/htp_reproduction/stage2_destination_labels.py": "c67e3b732febd5d86bbceae4967c0bd2d23fd77b6bd23ec6b71976391e02924d",
         "src/htp_reproduction/stage2_encode_run.py": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
         "src/htp_reproduction/stage2_encoder.py": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
         "src/htp_reproduction/stage2_gpu_check.py": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
@@ -9677,835 +9762,90 @@
         "src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
         "src/htp_reproduction/stage2_native_encode.py": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
         "src/htp_reproduction/stage2_pilot10_encode_run.py": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
-        "src/htp_reproduction/stage2_pilot10_encoded_source.py": "bc203f53cbca2223e0c501c4f937d7ae4a5a0cabbd04445aba9fc7a57ad96c74",
         "src/htp_reproduction/stage2_pilot10_encoding.py": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
         "src/htp_reproduction/stage2_pilot10_model_source.py": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
-        "src/htp_reproduction/stage2_pilot10_sft_data.py": "798f4252c1ed0bed330dac5e842dd6b3ecc95fc3ce0ae9a7272135c1baf3b56a",
-        "src/htp_reproduction/stage2_pilot10_sft_run.py": "8db292772526409c88665fff8d43150e9ae3e3b97b27716cfc82270e2dfd6ce5",
-        "src/htp_reproduction/stage2_pilot10_task_corpus.py": "b88d82a48f9a7fb8107768edb90566042f3a1ad74e2b8e4cae94e1fb14a8e48e",
-        "src/htp_reproduction/stage2_pilot10_task_source.py": "cccef400083cab75a555ba89db0c0fec11c6427dfa90dd882f6f7c10bbcc3d9f",
         "src/htp_reproduction/stage2_pilot10_train.py": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
         "src/htp_reproduction/stage2_prefix.py": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
         "src/htp_reproduction/stage2_rqvae.py": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
         "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
-        "src/htp_reproduction/stage2_sft_core.py": "e13e3244bddd7766b83c0b7c1a239e8b0823e236d478c66888ceed6c9e155e02",
-        "src/htp_reproduction/stage2_sft_data.py": "dbff3bd716620bde2428210b85b45ba336c2a5746e9840010d98146f6be44abc",
-        "src/htp_reproduction/stage2_sft_run.py": "e96a7830a312d67e08cfd87b6ddf4b41092c7b7b0458de4f1005945680129a7f",
-        "src/htp_reproduction/stage2_task_corpus.py": "ce06f0a7e2aadf6b78db3654c33ebb5b2b758da1f6a8b20a0725d00c9e0210ef",
         "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
-        "src/htp_reproduction/stage2_token_budget.py": "85d2b43f9382d6acb14575712fd57a89e8dfb6dd9444f08e16f986b68bd2c4a8",
         "src/htp_reproduction/stage2_train.py": "04e278a40564573a035ee74a8d1d60aae40d352c450a25705b52201b1801a5fe",
         "src/htp_reproduction/stage2_vector_check.py": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
         "src/htp_reproduction/stage3_e5.py": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
         "src/htp_reproduction/stage3_e5_io.py": "817dcb568d07dedc32e1331998c596c87602058df8fb0166ba146016625e8ce8",
         "src/htp_reproduction/stage3_e5_model_source.py": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
         "src/htp_reproduction/stage3_e5_training.py": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
-        "src/htp_reproduction/verify_stage2_pilot10_task_corpus.py": "f2529fd662ad674d44c9548f7d34b0b4e39ebbc5e1c16b0bb05b4a50bb57a77f",
         "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
         "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
         "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
         "third_party/htp/utils.py": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
         "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
-      },
-      "review_sha256": "b1a24cda3498a8170e4beaae06e11b41981b302b8062a866df5d61e0711948c1",
-      "initial_idle": [
-        1,
-        0
-      ],
-      "command": [
-        "uv",
-        "run",
-        "--frozen",
-        "python",
-        "-m",
-        "htp_reproduction.diagnose_pilot10_sft_replay",
-        "--review",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-        "--failed-run",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-        "--gpu",
-        "0",
-        "--output",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-      ],
-      "gpu": 0,
-      "seed": 42,
-      "started_utc": "2026-11-14T15:51:18.525103+00:00",
-      "release_gate": false,
-      "sft_release_allowed": false,
-      "automatic_retry_allowed": false,
-      "test_dispatch_allowed": false,
-      "full_dispatch_allowed": false,
-      "formal_hypothesis_result": false,
-      "original_failure_root_cause_established": false,
-      "source_experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-      "source_git_revision": "93dc0558e0557ca025893e7861c851a125052a0b",
-      "source_inputs_sha256": {
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1/run.json": "8a72dfae642bf713d50f039c451ca306dd4fdb85e6e163aa2f0222940cf931b8",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1/checkpoints/update_000001/state.pt": "90af626d1b4337377a6c73d3bdfa025cb00f1bf0d30f0f3c3b5b7518cdd0c2dc",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_downstream_20261114_attempt1/stopped_engineering_failure_20261114.json": "b077d8bd170cd795926feb25d0aa77197f872ccc8670b7ec4f751ef017376ca7"
-      },
-      "selection": [
-        {
-          "samples": 64,
-          "index_sha256": "db0112e095303acb7a5124badb113886c950b34dec14cb8112dea21aa8d613c2",
-          "traj_ids_sha256": "f3488c82033a870cb81cdac507d472c77dd1cf439519df1e0c029a8d951d3165"
-        },
-        {
-          "samples": 64,
-          "index_sha256": "bbf2c7cb01bbf4a8732b38de41afb9ac1495f7e7a007d1bd593e05b632739ea1",
-          "traj_ids_sha256": "50bdcbcccd52de59dd4f486a4fb58aa1af312b1d31a9a75d1d31eba7463ae343"
-        }
-      ],
-      "contract": {
-        "city": "chengdu",
-        "variant": "E3-c",
-        "task": "given_route",
-        "seed": 42,
-        "population_policy": "stage234_pilot10_seed42_v1",
-        "data_fraction": 0.1,
-        "model_provenance": {
-          "kind": "authenticated_pilot10_tokenizer",
-          "city": "chengdu",
-          "variant": "E3-c",
-          "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
-          "git_revision": "07f1ae13910b315a8b9ccc34ab61fe66c643c4b5",
-          "checkpoint_sha256": "c9f6a97b40464fd7767f70ce2045ab8204f1604529c602e0c5da10f295d4b0a9",
-          "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-          "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
-          "policy": "stage234_pilot10_seed42_v1",
-          "counts": {
-            "train": 51653,
-            "validation": 2605
-          },
-          "epochs_verified": 100,
-          "optimizer_steps": 2600,
-          "quantized_supports_per_epoch": 1030270,
-          "final_state_equals_epoch100": true,
-          "optimizer_check": {
-            "saved_parameter_slots": 613,
-            "parameter_tensors": 615,
-            "absent_slots": 2,
-            "all_present_steps": 2600,
-            "all_present_moments_finite": true,
-            "epoch_lr_schedule_verified": 100
-          },
-          "verified_files": 238,
-          "device": "cpu",
-          "precision": "float32",
-          "full_dispatch_allowed": false,
-          "test_dispatch_allowed": false,
-          "formal_hypothesis_result": false,
-          "limitation": "100 epoch producer metadata/checkpoint SHA and final tensors/optimizer/RNG checked; no independent training replay, GPU RNG replay, resume execution or quality result. Native-cache hashes are rechecked from the current cache manifest, which the producer did not separately pin in run.json; this does not establish historical cache immutability. Parent full RQ is only hashed as inherited data provenance, never loaded as pilot weights."
-        },
-        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-        "data_order": {
-          "policy": "Fixed pilot manifest sorted traj_id before seed42+epoch permutation",
-          "rows": 51653,
-          "canonical_traj_ids_sha256": "98893cc782af21eeeca964ef2988c478dff7ab52d4399eee28942ca446ffc1b2",
-          "canonical_to_physical_sha256": "297de7025f35907485631b0926da7a940b5e6844a8660dcbb3e1c415ca3da033",
-          "prefix_tokens_sha256": "e0fd3ab6b91e374d4c2513c799c583e7fb1c59d8d338d0d2ce5e0c243beec191",
-          "target_tokens_sha256": "8645a4576a1060f3eaca3d8eca9366ee5dcdceec36b118557fa8aa48f6efca6c"
-        },
-        "config": {
-          "seed": 42,
-          "epochs": 2,
-          "microbatch": 2,
-          "effective_batch": 64,
-          "gradient_accumulation": 32,
-          "learning_rate": 0.0005,
-          "weight_decay": 0.0001,
-          "betas": [
-            0.9,
-            0.999
-          ],
-          "eps": 1e-08,
-          "max_grad_norm": 1.0,
-          "warmup_ratio": 0.05,
-          "scheduler": "linear",
-          "lora_r": 16,
-          "lora_alpha": 32,
-          "lora_dropout": 0.05,
-          "lora_targets": [
-            "q_proj",
-            "k_proj",
-            "v_proj",
-            "o_proj",
-            "gate_proj",
-            "up_proj",
-            "down_proj"
-          ],
-          "base_dtype": "bfloat16",
-          "trainable_dtype": "float32",
-          "gradient_checkpointing": "nonreentrant",
-          "resize_mean_resizing": true,
-          "loss": "sum answer+EOS cross entropy / actual supervised tokens across one update",
-          "shuffle": "torch CPU randperm seed42+zero-based epoch; retain incomplete last update"
-        },
-        "budget": {
-          "samples": 51653,
-          "epochs": 2,
-          "updates_per_epoch": 808,
-          "total_updates": 1616,
-          "final_update_samples": 5,
-          "full_samples_over_training": 103306
-        },
-        "source_task_run_sha256": "63ff564210dceed2e708ab3887cc05f18bf60ddbf30a134c1f85bf71f3b62d83",
-        "terminal_verification_sha256": "b35fc3a55e822777f0076bc51786b6d552494249255ada746937dd11c91e310c",
-        "training_token_accounting": {
-          "rows": 51653,
-          "selected_train_only": true,
-          "all_lengths_from_passed_text_token_terminal": true,
-          "per_epoch_supervised_tokens": 8221960,
-          "two_epoch_supervised_tokens": 16443920,
-          "per_epoch_unpadded_context_tokens": 18665314,
-          "actual_budget_matched": false,
-          "limitation": "Own selected population token ledger; no full-TRAIN cost reuse or cross-method compute equivalence. Actual padding/runtime measured by training/inference separately."
-        },
-        "base_model": "/workspace/guozuyu/htp_models/Qwen3-1.7B",
-        "base_model_files_sha256": {
-          "model.safetensors.index.json": "0d660e94b165eb912669a5249dff44b83188c4777a07ddb9611fb78d91b0578d",
-          "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
-          "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
-          "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
-          "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
-          "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
-          "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9",
-          "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
-          "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
-        },
-        "source_code_sha256": {
-          "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
-          "src/htp_reproduction/gpu_guard.py": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
-          "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
-          "src/htp_reproduction/h1_probes.py": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
-          "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
-          "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
-          "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
-          "src/htp_reproduction/stage234_pilot10.py": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
-          "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
-          "src/htp_reproduction/stage2_destination.py": "efa83ea1fe68a612550c39ba867c955873a5ee8d693c4891e324ef553bab8eed",
-          "src/htp_reproduction/stage2_destination_labels.py": "c67e3b732febd5d86bbceae4967c0bd2d23fd77b6bd23ec6b71976391e02924d",
-          "src/htp_reproduction/stage2_encode_run.py": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
-          "src/htp_reproduction/stage2_encoder.py": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
-          "src/htp_reproduction/stage2_gpu_check.py": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
-          "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
-          "src/htp_reproduction/stage2_model_source.py": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
-          "src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
-          "src/htp_reproduction/stage2_native_encode.py": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
-          "src/htp_reproduction/stage2_pilot10_encode_run.py": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
-          "src/htp_reproduction/stage2_pilot10_encoded_source.py": "bc203f53cbca2223e0c501c4f937d7ae4a5a0cabbd04445aba9fc7a57ad96c74",
-          "src/htp_reproduction/stage2_pilot10_encoding.py": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
-          "src/htp_reproduction/stage2_pilot10_model_source.py": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
-          "src/htp_reproduction/stage2_pilot10_sft_data.py": "798f4252c1ed0bed330dac5e842dd6b3ecc95fc3ce0ae9a7272135c1baf3b56a",
-          "src/htp_reproduction/stage2_pilot10_sft_run.py": "8db292772526409c88665fff8d43150e9ae3e3b97b27716cfc82270e2dfd6ce5",
-          "src/htp_reproduction/stage2_pilot10_task_corpus.py": "b88d82a48f9a7fb8107768edb90566042f3a1ad74e2b8e4cae94e1fb14a8e48e",
-          "src/htp_reproduction/stage2_pilot10_task_source.py": "cccef400083cab75a555ba89db0c0fec11c6427dfa90dd882f6f7c10bbcc3d9f",
-          "src/htp_reproduction/stage2_pilot10_train.py": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
-          "src/htp_reproduction/stage2_prefix.py": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
-          "src/htp_reproduction/stage2_rqvae.py": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
-          "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
-          "src/htp_reproduction/stage2_sft_core.py": "e13e3244bddd7766b83c0b7c1a239e8b0823e236d478c66888ceed6c9e155e02",
-          "src/htp_reproduction/stage2_sft_data.py": "dbff3bd716620bde2428210b85b45ba336c2a5746e9840010d98146f6be44abc",
-          "src/htp_reproduction/stage2_sft_run.py": "e96a7830a312d67e08cfd87b6ddf4b41092c7b7b0458de4f1005945680129a7f",
-          "src/htp_reproduction/stage2_task_corpus.py": "ce06f0a7e2aadf6b78db3654c33ebb5b2b758da1f6a8b20a0725d00c9e0210ef",
-          "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
-          "src/htp_reproduction/stage2_token_budget.py": "85d2b43f9382d6acb14575712fd57a89e8dfb6dd9444f08e16f986b68bd2c4a8",
-          "src/htp_reproduction/stage2_train.py": "04e278a40564573a035ee74a8d1d60aae40d352c450a25705b52201b1801a5fe",
-          "src/htp_reproduction/stage2_vector_check.py": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
-          "src/htp_reproduction/stage3_e5.py": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
-          "src/htp_reproduction/stage3_e5_io.py": "817dcb568d07dedc32e1331998c596c87602058df8fb0166ba146016625e8ce8",
-          "src/htp_reproduction/stage3_e5_model_source.py": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
-          "src/htp_reproduction/stage3_e5_training.py": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
-          "src/htp_reproduction/verify_stage2_pilot10_task_corpus.py": "f2529fd662ad674d44c9548f7d34b0b4e39ebbc5e1c16b0bb05b4a50bb57a77f",
-          "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
-          "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
-          "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
-          "third_party/htp/utils.py": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
-          "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
-        },
-        "full_dispatch_allowed": false,
-        "test_dispatch_allowed": false
-      },
-      "original_failed_checkpoint_used": "Evidence binding only; fresh diagnostic step1 is replayed",
-      "cpu_queue_compatibility": "Shared CPU slot held throughout; visible ROOT cwd/argv may defer CPU queue until diagnostic exits",
-      "cuda_before_allocation_idle": [
-        1,
-        0
-      ],
-      "gpu_started_utc": "2026-11-14T15:54:13.212229+00:00",
-      "_gpu_clock": 11260344.82047602,
-      "numerical_environment": {
-        "torch": "2.7.1+cu126",
-        "cuda": "12.6",
-        "cudnn": 90501,
-        "deterministic_algorithms": false,
-        "cudnn_deterministic": false,
-        "cudnn_benchmark": false,
-        "matmul_allow_tf32": false,
-        "cudnn_allow_tf32": true,
-        "sdpa_flash": true,
-        "sdpa_math": true,
-        "sdpa_mem_efficient": true,
-        "cublas_workspace_config": null,
-        "cpu_threads": 2,
-        "gpu_name": "NVIDIA GeForce RTX 4090",
-        "gpu_capability": [
-          8,
-          9
-        ]
-      },
-      "state_files": {
-        "initial": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/initial.pt",
-          "sha256": "1522cd3913cec621af3302c823ed904f4c8d52dc3afa2c557a4906242b3fe924"
-        },
-        "before_continuous_step2": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/before_continuous_step2.pt",
-          "sha256": "68674e222ba81eb8eceb0e5023b863d2efc64a875e2e9f737ed190303d2f37c4"
-        },
-        "after_continuous_step2": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/after_continuous_step2.pt",
-          "sha256": "2d5c171be1ca2fa7c88426862a2a7b50c1b230731866d4ff8f99abe6a53ae85b"
-        }
-      },
-      "dense_answer_only_eval": {
-        "dense": 20.401302337646484,
-        "answer_only": 20.401302337646484,
-        "within_original_tolerance": true
-      },
-      "updates": [
-        {
-          "label": "continuous_step1",
-          "status": "returned",
-          "metrics": {
-            "loss": 20.720826983451843,
-            "supervised_tokens": 36873,
-            "samples": 64,
-            "microbatches": 32,
-            "learning_rate": 0.0,
-            "gradient_norm": 57.487850189208984
-          }
-        },
-        {
-          "label": "continuous_step2",
-          "status": "returned",
-          "metrics": {
-            "loss": 20.66938054561615,
-            "supervised_tokens": 37337,
-            "samples": 64,
-            "microbatches": 32,
-            "learning_rate": 6.172839506172839e-06,
-            "gradient_norm": 57.61838912963867
-          }
-        }
-      ]
+      }
     },
-    "record_sha256": "63aa2fcaa1c39600fe4cacf0bd6ff9c67a276ee0b67f93384ba3edc45ddefbf7",
-    "launch": {
-      "experiment_id": "stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
-      "kind": "explicit_single_reviewed_diagnostic_launch",
-      "git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
-      "command": [
-        "uv",
-        "run",
-        "--frozen",
-        "python",
-        "-m",
-        "htp_reproduction.diagnose_pilot10_sft_replay",
-        "--review",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-        "--failed-run",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-        "--gpu",
-        "0",
-        "--output",
-        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-      ],
-      "wrapper_command": [
-        "bash",
-        "-c",
-        "uv run --frozen python -m htp_reproduction.diagnose_pilot10_sft_replay --review /workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json --failed-run /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1 --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1\nrc=$?\npython3 -c 'import json,sys,datetime,pathlib;pathlib.Path(sys.argv[1]).write_text(json.dumps(dict(exit_code=int(sys.argv[2]),finished_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()))+'\"'\"'\\n'\"'\"')' /tmp/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1.exit.json \"$rc\"\nexit \"$rc\"\n"
-      ],
-      "environment": {
-        "CUDA_VISIBLE_DEVICES": "0",
-        "OMP_NUM_THREADS": "2",
-        "MKL_NUM_THREADS": "2",
-        "OPENBLAS_NUM_THREADS": "2"
-      },
-      "review_sha256": "b1a24cda3498a8170e4beaae06e11b41981b302b8062a866df5d61e0711948c1",
-      "checked_utc": "2026-11-14T15:51:12.916184+00:00",
-      "prelaunch_idle": {
-        "gpu": 0,
-        "memory_used_MiB": 1,
-        "utilization_percent": 0
-      },
-      "cpu_queue_receipts": 22,
-      "cpu_slot_free_before_launch": true,
-      "live_project_modules": [
-        {
-          "pid": 1578421,
-          "argv": [
-            "uv",
-            "run",
-            "--frozen",
-            "python",
-            "-m",
-            "htp_reproduction.queue_stage2_pilot10_cpu_recovery",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1578424,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.queue_stage2_pilot10_cpu_recovery",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1896566,
-          "argv": [
-            "uv",
-            "run",
-            "--frozen",
-            "python",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "4",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1896569,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "4",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897322,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "4",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897323,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "4",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897329,
-          "argv": [
-            "uv",
-            "run",
-            "--frozen",
-            "python",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "5",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897332,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "5",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897856,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "5",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897857,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-b",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "5",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897894,
-          "argv": [
-            "uv",
-            "run",
-            "--frozen",
-            "python",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "7",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1897897,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "7",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1898343,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "7",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1898344,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "chengdu",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "7",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1903191,
-          "argv": [
-            "uv",
-            "run",
-            "--frozen",
-            "python",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "6",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1903194,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "6",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1903557,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "6",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        },
-        {
-          "pid": 1903561,
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.stage2_pilot10_train",
-            "--city",
-            "porto",
-            "--variant",
-            "E3-a",
-            "--manifest",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
-            "--gpu",
-            "6",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
-          ],
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113"
-        }
-      ],
-      "automatic_retry_allowed": false,
-      "sft_release_allowed": false,
-      "handoff_note": "No active CPU worker; reviewed short diagnostic holds shared CPU slot and may defer upcoming E3-a terminal stages; never preempts.",
-      "wrapper_pid": 2078507
-    },
-    "launch_observation": {
-      "checked_utc": "2026-11-14T15:51:47.312193+00:00",
-      "processes": [
-        {
-          "pid": 2078508,
-          "ppid": 2078507,
-          "start_ticks": 1126016452,
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "argv": [
-            "uv",
-            "run",
-            "--frozen",
-            "python",
-            "-m",
-            "htp_reproduction.diagnose_pilot10_sft_replay",
-            "--review",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-            "--failed-run",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-            "--gpu",
-            "0",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-          ]
-        },
-        {
-          "pid": 2078511,
-          "ppid": 2078508,
-          "start_ticks": 1126016454,
-          "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "argv": [
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-            "-m",
-            "htp_reproduction.diagnose_pilot10_sft_replay",
-            "--review",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-            "--failed-run",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-            "--gpu",
-            "0",
-            "--output",
-            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-          ]
-        }
-      ],
-      "run_status": "running",
-      "run_git": "78497c2a613b0248266aaaf383d455500f74c0d8"
-    },
+    "record_sha256": "0d58e436cc05381599d7f9258f047e7ab9a4bcae1e33911a3baf5e74d9b37650",
+    "receipt": null,
+    "receipt_sha256": null,
     "processes": [
       {
-        "pid": 2078508,
+        "pid": 2089184,
         "argv": [
           "uv",
           "run",
           "--frozen",
           "python",
           "-m",
-          "htp_reproduction.diagnose_pilot10_sft_replay",
-          "--review",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-          "--failed-run",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-          "--gpu",
-          "0",
+          "htp_reproduction.stage2_pilot10_encode_run",
+          "--city",
+          "chengdu",
+          "--variant",
+          "E3-a",
+          "--tokenizer",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+          "--manifest",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+          "--view",
+          "full_native",
           "--output",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
         ],
         "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
         "state": "S",
-        "ppid": 2078507,
-        "start_ticks": 1126016452,
-        "module": "htp_reproduction.diagnose_pilot10_sft_replay"
+        "ppid": 1578424,
+        "start_ticks": 1126081351,
+        "module": "htp_reproduction.stage2_pilot10_encode_run"
       },
       {
-        "pid": 2078511,
+        "pid": 2089188,
         "argv": [
           "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
           "-m",
-          "htp_reproduction.diagnose_pilot10_sft_replay",
-          "--review",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-          "--failed-run",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-          "--gpu",
-          "0",
+          "htp_reproduction.stage2_pilot10_encode_run",
+          "--city",
+          "chengdu",
+          "--variant",
+          "E3-a",
+          "--tokenizer",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+          "--manifest",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+          "--view",
+          "full_native",
           "--output",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
         ],
         "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
         "state": "R",
-        "ppid": 2078508,
-        "start_ticks": 1126016454,
-        "module": "htp_reproduction.diagnose_pilot10_sft_replay"
+        "ppid": 2089184,
+        "start_ticks": 1126081353,
+        "module": "htp_reproduction.stage2_pilot10_encode_run"
       }
     ],
     "source_check": {
-      "count": 51,
+      "count": 34,
       "all_equal": true,
       "files": {
-        "pyproject.toml": {
-          "expected": "39e94f18e4375ba67bb3f9f76629252d9d6521dc7bff920b5c14d1fe0b46e009",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/audit_pilot10_sft_replay.py": {
-          "expected": "44679c6e9c43ff6eccd0614717dcb5287913ceb238ceec68976174b9eb8e21e3",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
         "src/htp_reproduction/common.py": {
           "expected": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/diagnose_pilot10_sft_replay.py": {
-          "expected": "0b7862475005f98376986e4b85e9643fdaf05d93dbcd155c740e563b88f7d0d9",
           "current_equal": true,
           "producer_git_equal": true
         },
@@ -10516,11 +9856,6 @@
         },
         "src/htp_reproduction/h1_features.py": {
           "expected": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/h1_probes.py": {
-          "expected": "105e9d09f1118dc6f9e17abe987d88d55136868655aa97c047e2d91a235e7f8f",
           "current_equal": true,
           "producer_git_equal": true
         },
@@ -10546,16 +9881,6 @@
         },
         "src/htp_reproduction/stage2_codec.py": {
           "expected": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_destination.py": {
-          "expected": "efa83ea1fe68a612550c39ba867c955873a5ee8d693c4891e324ef553bab8eed",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_destination_labels.py": {
-          "expected": "c67e3b732febd5d86bbceae4967c0bd2d23fd77b6bd23ec6b71976391e02924d",
           "current_equal": true,
           "producer_git_equal": true
         },
@@ -10599,11 +9924,6 @@
           "current_equal": true,
           "producer_git_equal": true
         },
-        "src/htp_reproduction/stage2_pilot10_encoded_source.py": {
-          "expected": "bc203f53cbca2223e0c501c4f937d7ae4a5a0cabbd04445aba9fc7a57ad96c74",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
         "src/htp_reproduction/stage2_pilot10_encoding.py": {
           "expected": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
           "current_equal": true,
@@ -10611,26 +9931,6 @@
         },
         "src/htp_reproduction/stage2_pilot10_model_source.py": {
           "expected": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_sft_data.py": {
-          "expected": "798f4252c1ed0bed330dac5e842dd6b3ecc95fc3ce0ae9a7272135c1baf3b56a",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_sft_run.py": {
-          "expected": "8db292772526409c88665fff8d43150e9ae3e3b97b27716cfc82270e2dfd6ce5",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_task_corpus.py": {
-          "expected": "b88d82a48f9a7fb8107768edb90566042f3a1ad74e2b8e4cae94e1fb14a8e48e",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_pilot10_task_source.py": {
-          "expected": "cccef400083cab75a555ba89db0c0fec11c6427dfa90dd882f6f7c10bbcc3d9f",
           "current_equal": true,
           "producer_git_equal": true
         },
@@ -10654,33 +9954,8 @@
           "current_equal": true,
           "producer_git_equal": true
         },
-        "src/htp_reproduction/stage2_sft_core.py": {
-          "expected": "e13e3244bddd7766b83c0b7c1a239e8b0823e236d478c66888ceed6c9e155e02",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_sft_data.py": {
-          "expected": "dbff3bd716620bde2428210b85b45ba336c2a5746e9840010d98146f6be44abc",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_sft_run.py": {
-          "expected": "e96a7830a312d67e08cfd87b6ddf4b41092c7b7b0458de4f1005945680129a7f",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_task_corpus.py": {
-          "expected": "ce06f0a7e2aadf6b78db3654c33ebb5b2b758da1f6a8b20a0725d00c9e0210ef",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
         "src/htp_reproduction/stage2_text.py": {
           "expected": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
-        "src/htp_reproduction/stage2_token_budget.py": {
-          "expected": "85d2b43f9382d6acb14575712fd57a89e8dfb6dd9444f08e16f986b68bd2c4a8",
           "current_equal": true,
           "producer_git_equal": true
         },
@@ -10714,11 +9989,6 @@
           "current_equal": true,
           "producer_git_equal": true
         },
-        "src/htp_reproduction/verify_stage2_pilot10_task_corpus.py": {
-          "expected": "f2529fd662ad674d44c9548f7d34b0b4e39ebbc5e1c16b0bb05b4a50bb57a77f",
-          "current_equal": true,
-          "producer_git_equal": true
-        },
         "third_party/htp/model/rq_quant.py": {
           "expected": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
           "current_equal": true,
@@ -10746,7 +10016,12 @@
         }
       }
     },
-    "exit": null
+    "observed_environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
   },
   "latest_stage3_e5_sft_component": "reports/stage3_e5_sft_component.json",
   "stage3_e5_sft_component": {
@@ -12481,8 +11756,8 @@
   "pilot10_cpu_queue": {
     "queue": "queue_stage2_pilot10_cpu_20261114_attempt2",
     "status": "waiting",
-    "launch_count": 22,
-    "completed_count": 22,
+    "launch_count": 24,
+    "completed_count": 23,
     "process": {
       "pid": 1578424,
       "argv": [
@@ -12493,15 +11768,16 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
       ],
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-      "state": "R",
+      "state": "S",
       "ppid": 1578421,
       "start_ticks": 1123655713,
       "module": "htp_reproduction.queue_stage2_pilot10_cpu_recovery"
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T15:57:52.907915+00:00",
-    "wait_reason": "Reviewed visible diagnostic holds shared CPU slot; E3-a terminals remain owned by original CPU queue"
+    "checked_utc": "2026-11-14T16:02:30.610585+00:00",
+    "active_worker": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+    "wait_reason": "Original CPU queue automatically acquired shared CPU slot after independent diagnostic exited; Chengdu E3-a full_native encoding owns slot"
   },
   "pilot10_encoding": {
     "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3c_pilot10_full_native_encoding_seed42_attempt1",
@@ -19764,38 +19040,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 2115,
+        "optimizer_steps": 2170,
         "progress": {
-          "epoch": 82,
-          "optimizer_steps": 2115,
-          "rank_batches_processed": 36,
+          "epoch": 84,
+          "optimizer_steps": 2170,
+          "rank_batches_processed": 48,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 18432,
-          "microbatches_in_epoch": 288,
-          "gradient_norm": 0.7300646901130676,
-          "lr": 1.7781374157644725e-05,
-          "loss": 1.3294844422489405,
-          "recon_loss": 1.3206245163813448,
-          "quant_loss": 0.008859929959762394,
-          "points": 118509,
-          "blocks": 43253,
+          "unique_trips_in_epoch": 24576,
+          "microbatches_in_epoch": 384,
+          "gradient_norm": 0.838222086429596,
+          "lr": 1.626660878482253e-05,
+          "loss": 1.4069604948163033,
+          "recon_loss": 1.3979844704786317,
+          "quant_loss": 0.008976035070480844,
+          "points": 119399,
+          "blocks": 43379,
           "trips": 2048
         },
-        "gpu_seconds": 11348.29549131915,
+        "gpu_seconds": 11640.421561259776,
         "peak_allocated_mib": 5668.2177734375,
-        "completed_epochs": 81,
+        "completed_epochs": 83,
         "last_epoch": {
-          "epoch": 81,
-          "optimizer_steps": 2106,
+          "epoch": 83,
+          "optimizer_steps": 2158,
           "exact_unique_trips": 51653,
           "microbatches": 808,
-          "epoch_seconds": 136.89130653999746,
-          "lr": 1.859423525312737e-05,
-          "loss": 1.4057548185094044,
-          "recon_loss": 1.3968585309409218,
-          "quant_loss": 0.008896291451143888
+          "epoch_seconds": 137.79772552102804,
+          "lr": 1.7005243352409334e-05,
+          "loss": 1.3989327929985638,
+          "recon_loss": 1.3899653971447046,
+          "quant_loss": 0.008967396838358597
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_081"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_083"
       },
       "processes": [
         {
@@ -19842,7 +19118,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "R",
+          "state": "S",
           "ppid": 1896566,
           "start_ticks": 1124916955,
           "module": "htp_reproduction.stage2_pilot10_train"
@@ -19888,7 +19164,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "R",
+          "state": "S",
           "ppid": 1896569,
           "start_ticks": 1124920014,
           "module": "htp_reproduction.stage2_pilot10_train"
@@ -19897,9 +19173,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_081",
-        "actual_sha256": "75da619a00dad197321187ef248600ae30b679928bacfd5be0d6dc697537cfe7",
-        "expected_sha256": "75da619a00dad197321187ef248600ae30b679928bacfd5be0d6dc697537cfe7",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_083",
+        "actual_sha256": "ef6cc7b3a2b8a9fea00c99fb6e39977120b689b19c538314f2afd9d81bc37058",
+        "expected_sha256": "ef6cc7b3a2b8a9fea00c99fb6e39977120b689b19c538314f2afd9d81bc37058",
         "passed": true,
         "tensor_reload": false
       }
@@ -20109,38 +19385,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 2135,
+        "optimizer_steps": 2190,
         "progress": {
-          "epoch": 83,
-          "optimizer_steps": 2135,
-          "rank_batches_processed": 12,
+          "epoch": 85,
+          "optimizer_steps": 2190,
+          "rank_batches_processed": 24,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 6144,
-          "microbatches_in_epoch": 96,
-          "gradient_norm": 12.167398452758789,
-          "lr": 1.7005243352409334e-05,
-          "loss": 1.2090469300746918,
-          "recon_loss": 1.1437133008880136,
-          "quant_loss": 0.0653336240046524,
-          "points": 87675,
-          "blocks": 51757,
+          "unique_trips_in_epoch": 12288,
+          "microbatches_in_epoch": 192,
+          "gradient_norm": 16.342330932617188,
+          "lr": 1.556619939802614e-05,
+          "loss": 1.2064986247569323,
+          "recon_loss": 1.134200616297163,
+          "quant_loss": 0.07229801390311458,
+          "points": 87832,
+          "blocks": 51209,
           "trips": 2048
         },
-        "gpu_seconds": 11319.293745554984,
+        "gpu_seconds": 11609.4291150067,
         "peak_allocated_mib": 4825.43115234375,
-        "completed_epochs": 82,
+        "completed_epochs": 84,
         "last_epoch": {
-          "epoch": 82,
-          "optimizer_steps": 2132,
+          "epoch": 84,
+          "optimizer_steps": 2184,
           "exact_unique_trips": 51377,
           "microbatches": 803,
-          "epoch_seconds": 135.25686185248196,
-          "lr": 1.7781374157644725e-05,
-          "loss": 1.2088290384182563,
-          "recon_loss": 1.1315255134989832,
-          "quant_loss": 0.07730352197662976
+          "epoch_seconds": 135.70539438538253,
+          "lr": 1.626660878482253e-05,
+          "loss": 1.2051042781139796,
+          "recon_loss": 1.1302493573501484,
+          "quant_loss": 0.07485492143621582
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_082"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_084"
       },
       "processes": [
         {
@@ -20210,7 +19486,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "R",
+          "state": "S",
           "ppid": 1897332,
           "start_ticks": 1124922740,
           "module": "htp_reproduction.stage2_pilot10_train"
@@ -20242,9 +19518,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_082",
-        "actual_sha256": "532083071952d09287edf0a7cedd4c9fcaffd10d1024d7972b86d21f7b31d58b",
-        "expected_sha256": "532083071952d09287edf0a7cedd4c9fcaffd10d1024d7972b86d21f7b31d58b",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_084",
+        "actual_sha256": "b20c2dcb71eec287db61e8c314ec24562a504834f03c4c951866f941149cf821",
+        "expected_sha256": "b20c2dcb71eec287db61e8c314ec24562a504834f03c4c951866f941149cf821",
         "passed": true,
         "tensor_reload": false
       }
@@ -22172,57 +21448,16 @@
     "sha256": "b1a24cda3498a8170e4beaae06e11b41981b302b8062a866df5d61e0711948c1",
     "git_revision": "45dcdc37802c93fc6ec3f1d48f967c792602d4db",
     "dispatched": true,
-    "reason": "Already launched once under existing review on idle GPU0 and free sharedCPUslot; no repeat",
-    "checked_utc": "2026-11-14T15:57:52.907915+00:00",
-    "status": "running",
+    "reason": "Executed once and completed with quantified replay differences; original failure root cause not established; no retry/no SFT release",
+    "checked_utc": "2026-11-14T16:02:30.610585+00:00",
+    "status": "diagnostic_completed",
     "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/run.json",
-    "processes": [
-      {
-        "pid": 2078508,
-        "argv": [
-          "uv",
-          "run",
-          "--frozen",
-          "python",
-          "-m",
-          "htp_reproduction.diagnose_pilot10_sft_replay",
-          "--review",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-          "--failed-run",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-          "--gpu",
-          "0",
-          "--output",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-        ],
-        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-        "state": "S",
-        "ppid": 2078507,
-        "start_ticks": 1126016452,
-        "module": "htp_reproduction.diagnose_pilot10_sft_replay"
-      },
-      {
-        "pid": 2078511,
-        "argv": [
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-          "-m",
-          "htp_reproduction.diagnose_pilot10_sft_replay",
-          "--review",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-          "--failed-run",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-          "--gpu",
-          "0",
-          "--output",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-        ],
-        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-        "state": "R",
-        "ppid": 2078508,
-        "start_ticks": 1126016454,
-        "module": "htp_reproduction.diagnose_pilot10_sft_replay"
-      }
-    ]
+    "processes": [],
+    "diagnosis": "replay_difference",
+    "release_gate": false,
+    "automatic_retry_allowed": false,
+    "record_sha256": "3546b997e3d654d67831e9ceb0eaaa9261ccb6815587e2294cd355d7cb2a8301",
+    "receipt_sha256": "3ff26d7408944379dc7b99153f52a87d430384d1932a363aebb03e8630ec6b60"
   },
   "latest_pilot10_porto_encoding_transition": "reports/stage234_pilot10_porto_encoding_transition_20261114_2234.json",
   "pilot10_porto_native_encoding_terminal": {
@@ -39953,7 +39188,7 @@
     "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/run.json",
     "record": {
       "kind": "pilot10_sft_replay_diagnostic",
-      "status": "running",
+      "status": "diagnostic_completed",
       "experiment_id": "stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
       "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
       "git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
@@ -40237,7 +39472,6 @@
         0
       ],
       "gpu_started_utc": "2026-11-14T15:54:13.212229+00:00",
-      "_gpu_clock": 11260344.82047602,
       "numerical_environment": {
         "torch": "2.7.1+cu126",
         "cuda": "12.6",
@@ -40270,6 +39504,18 @@
         "after_continuous_step2": {
           "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/after_continuous_step2.pt",
           "sha256": "2d5c171be1ca2fa7c88426862a2a7b50c1b230731866d4ff8f99abe6a53ae85b"
+        },
+        "before_restore": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/before_restore.pt",
+          "sha256": "327c981dded4e4e72642bc19df8e764bd0fc3d5b2ae6345975ae80f1500909bb"
+        },
+        "after_restore": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/after_restore.pt",
+          "sha256": "257dd395e30aad4904877441dd8763e12ae0a196c279bf6e31274e70c89206e5"
+        },
+        "after_restored_step2": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/after_restored_step2.pt",
+          "sha256": "8a6b0b965e1c5f59ccb0934b3a2ca504bf21656848f5e5ef8f47a947ba8c92bf"
         }
       },
       "dense_answer_only_eval": {
@@ -40301,10 +39547,46 @@
             "learning_rate": 6.172839506172839e-06,
             "gradient_norm": 57.61838912963867
           }
+        },
+        {
+          "label": "restored_step2",
+          "status": "returned",
+          "metrics": {
+            "loss": 20.66938054561615,
+            "supervised_tokens": 37337,
+            "samples": 64,
+            "microbatches": 32,
+            "learning_rate": 6.172839506172839e-06,
+            "gradient_norm": 57.61996841430664
+          }
         }
-      ]
+      ],
+      "raw_restore_modes_match": false,
+      "mode_normalization": "Unmodified train_update calls model.train() before every update",
+      "immediate_restore_all_exact": true,
+      "replay_adapter_within_original_tolerance": false,
+      "replay_loss_within_original_tolerance": true,
+      "replay_all_state_exact": false,
+      "diagnosis": "replay_difference",
+      "gpu_seconds": 312.14965707995,
+      "elapsed_seconds": 486.8370444942266,
+      "finished_utc": "2026-11-14T15:59:25.361920+00:00",
+      "gpu_hours": 0.08670823807776389,
+      "evidence_files_sha256": {
+        "initial.pt": "1522cd3913cec621af3302c823ed904f4c8d52dc3afa2c557a4906242b3fe924",
+        "immediate_restore_comparison.json": "9f17755be48d53b3a3bc58870e80bd2f81e86bb9724be983f154b4193533505c",
+        "replay_all_state_comparison.json": "0c4385ab5e0ffc12d2309c2a647b47d53f8f9d729182f9c097a5acf668fdefc6",
+        "before_continuous_step2.pt": "68674e222ba81eb8eceb0e5023b863d2efc64a875e2e9f737ed190303d2f37c4",
+        "after_continuous_step2.pt": "2d5c171be1ca2fa7c88426862a2a7b50c1b230731866d4ff8f99abe6a53ae85b",
+        "replay_adapter_comparison.json": "0fecc21ea1d9398ee7f71c40da492303f4abaa9f4aa2eaeb1b568ae787b8697e",
+        "before_restore.pt": "327c981dded4e4e72642bc19df8e764bd0fc3d5b2ae6345975ae80f1500909bb",
+        "after_restored_step2.pt": "8a6b0b965e1c5f59ccb0934b3a2ca504bf21656848f5e5ef8f47a947ba8c92bf",
+        "after_restore.pt": "257dd395e30aad4904877441dd8763e12ae0a196c279bf6e31274e70c89206e5",
+        "checkpoints/update_000001/checkpoint.json": "2c1c5ad941002bd9ae1692d80f056532b88eea6e4828e3b61c5b41a9316aceb1",
+        "checkpoints/update_000001/state.pt": "6761b872210e4b1c95cf95f3c2cceea2ac6f7c4f26189bfd31437ed91cb994a8"
+      }
     },
-    "record_sha256": "63aa2fcaa1c39600fe4cacf0bd6ff9c67a276ee0b67f93384ba3edc45ddefbf7",
+    "record_sha256": "3546b997e3d654d67831e9ceb0eaaa9261ccb6815587e2294cd355d7cb2a8301",
     "launch": {
       "experiment_id": "stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
       "kind": "explicit_single_reviewed_diagnostic_launch",
@@ -40741,53 +40023,7 @@
       "run_status": "running",
       "run_git": "78497c2a613b0248266aaaf383d455500f74c0d8"
     },
-    "processes": [
-      {
-        "pid": 2078508,
-        "argv": [
-          "uv",
-          "run",
-          "--frozen",
-          "python",
-          "-m",
-          "htp_reproduction.diagnose_pilot10_sft_replay",
-          "--review",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-          "--failed-run",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-          "--gpu",
-          "0",
-          "--output",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-        ],
-        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-        "state": "S",
-        "ppid": 2078507,
-        "start_ticks": 1126016452,
-        "module": "htp_reproduction.diagnose_pilot10_sft_replay"
-      },
-      {
-        "pid": 2078511,
-        "argv": [
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-          "-m",
-          "htp_reproduction.diagnose_pilot10_sft_replay",
-          "--review",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/configs/stage2_pilot10_sft_replay_diagnostic_review_20261114.json",
-          "--failed-run",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
-          "--gpu",
-          "0",
-          "--output",
-          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1"
-        ],
-        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-        "state": "R",
-        "ppid": 2078508,
-        "start_ticks": 1126016454,
-        "module": "htp_reproduction.diagnose_pilot10_sft_replay"
-      }
-    ],
+    "processes": [],
     "source_check": {
       "count": 51,
       "all_equal": true,
@@ -41049,6 +40285,1101 @@
         }
       }
     },
-    "exit": null
+    "exit": {
+      "exit_code": 0,
+      "finished_utc": "2026-11-14T15:59:34.781004+00:00"
+    },
+    "receipt": {
+      "kind": "explicit_diagnostic_completion_receipt",
+      "status": "completed_with_replay_difference",
+      "experiment_id": "stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1",
+      "checked_utc": "2026-11-14T16:01:19.565344+00:00",
+      "exit_code": 0,
+      "no_matching_process_after_exit": true,
+      "git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
+      "manifest_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_replay_diagnostic_seed42_attempt1/run.json",
+      "manifest_sha256": "3546b997e3d654d67831e9ceb0eaaa9261ccb6815587e2294cd355d7cb2a8301",
+      "evidence_files_count": 11,
+      "evidence_sha_all_equal": true,
+      "source_sha_all_equal": true,
+      "original_stop_sha_equal": true,
+      "diagnosis": "replay_difference",
+      "release_gate": false,
+      "sft_release_allowed": false,
+      "automatic_retry_allowed": false
+    },
+    "receipt_sha256": "3ff26d7408944379dc7b99153f52a87d430384d1932a363aebb03e8630ec6b60",
+    "comparison_summary": {
+      "immediate_all_exact": true,
+      "immediate_leaves": 4930,
+      "raw_restore_modes_match": false,
+      "adapter_leaves": 393,
+      "adapter_not_exact": 197,
+      "adapter_outside_original_tolerance": 23,
+      "adapter_violating_elements": 9358,
+      "adapter_max_abs": 9.708106517791748e-06,
+      "adapter_max_tolerance_ratio": 4.452307558680435,
+      "top_outside_tolerance": [
+        {
+          "path": "/base_model.model.model.embed_tokens.token_adapter.trainable_tokens_delta",
+          "expected": {
+            "shape": [
+              40024,
+              2048
+            ],
+            "dtype": "torch.float32",
+            "sha256": "af144f2a180c1c1d28df214e4e20b870a0a0e65321229cc09d717727b22a00ef"
+          },
+          "actual": {
+            "shape": [
+              40024,
+              2048
+            ],
+            "dtype": "torch.float32",
+            "sha256": "2846911498446604092a3ff88de586c22ced1d935ef1c4cc63a1a1e4582d55fb"
+          },
+          "exact": false,
+          "finite": true,
+          "within_tolerance": false,
+          "max_abs": 9.708106517791748e-06,
+          "violating_elements": 9331,
+          "max_tolerance_ratio": 4.452307558680435
+        },
+        {
+          "path": "/base_model.model.model.layers.2.self_attn.o_proj.lora_B.weight",
+          "expected": {
+            "shape": [
+              2048,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "3d52c3e907e9065ddf5ce7db63a943f1dddae901b76aad4a3766d9a8e4a7380d"
+          },
+          "actual": {
+            "shape": [
+              2048,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "5a281b82f3dcd88c05a33b04a817fe94de78bea0fb93b50315cbb4eb7a7b3298"
+          },
+          "exact": false,
+          "finite": true,
+          "within_tolerance": false,
+          "max_abs": 4.41253985172807e-06,
+          "violating_elements": 1,
+          "max_tolerance_ratio": 2.206007868669366
+        },
+        {
+          "path": "/base_model.model.model.layers.10.mlp.up_proj.lora_B.weight",
+          "expected": {
+            "shape": [
+              6144,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "b58d9a8981524c3d6cfb3d736e35df7db5d14f8b0daa49e7781191f310299190"
+          },
+          "actual": {
+            "shape": [
+              6144,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "c7cba9b21e800e2904742bd5b0e9d2700d06f61678e84d59ae10474cc2ddf955"
+          },
+          "exact": false,
+          "finite": true,
+          "within_tolerance": false,
+          "max_abs": 4.2375886550871655e-06,
+          "violating_elements": 1,
+          "max_tolerance_ratio": 2.1183017571286715
+        },
+        {
+          "path": "/base_model.model.model.layers.15.self_attn.q_proj.lora_B.weight",
+          "expected": {
+            "shape": [
+              2048,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "2685ddec547edb147a897faa322ef64d7c55b8b7cd12d404d8796f4e6bbb1416"
+          },
+          "actual": {
+            "shape": [
+              2048,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "93a380968bfdf88c9cd6f6964446aae070e1a004ef90398af0ef02bf20e30446"
+          },
+          "exact": false,
+          "finite": true,
+          "within_tolerance": false,
+          "max_abs": 3.9305091377173085e-06,
+          "violating_elements": 1,
+          "max_tolerance_ratio": 1.9646942406812087
+        },
+        {
+          "path": "/base_model.model.model.layers.7.mlp.up_proj.lora_B.weight",
+          "expected": {
+            "shape": [
+              6144,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "0e69f66519c9df4ffa498e41a1f3f20bcc0227c880aa9418e8e5ad58f8f51a6c"
+          },
+          "actual": {
+            "shape": [
+              6144,
+              16
+            ],
+            "dtype": "torch.float32",
+            "sha256": "c9708c1564e71e5d2848ac956ccfe2a07abe66d4fbb3e07ebaa97b36113cde09"
+          },
+          "exact": false,
+          "finite": true,
+          "within_tolerance": false,
+          "max_abs": 3.853904985362533e-06,
+          "violating_elements": 2,
+          "max_tolerance_ratio": 1.926873582242913
+        }
+      ],
+      "all_state_by_component": {
+        "adapter": {
+          "leaves": 393,
+          "not_exact": 197,
+          "outside_tolerance": 23
+        },
+        "optimizer": {
+          "leaves": 1585,
+          "not_exact": 394,
+          "outside_tolerance": 1
+        },
+        "scheduler": {
+          "leaves": 5,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "python_rng": {
+          "leaves": 627,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "numpy_rng": {
+          "leaves": 5,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "torch_rng": {
+          "leaves": 1,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "cuda_rng": {
+          "leaves": 1,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "frozen_parameters": {
+          "leaves": 1127,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "buffers": {
+          "leaves": 7,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "module_training": {
+          "leaves": 2395,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        },
+        "trainable_layout": {
+          "leaves": 1179,
+          "not_exact": 0,
+          "outside_tolerance": 0
+        }
+      },
+      "loss_within_original_tolerance": true,
+      "updates": [
+        {
+          "label": "continuous_step1",
+          "status": "returned",
+          "metrics": {
+            "loss": 20.720826983451843,
+            "supervised_tokens": 36873,
+            "samples": 64,
+            "microbatches": 32,
+            "learning_rate": 0.0,
+            "gradient_norm": 57.487850189208984
+          }
+        },
+        {
+          "label": "continuous_step2",
+          "status": "returned",
+          "metrics": {
+            "loss": 20.66938054561615,
+            "supervised_tokens": 37337,
+            "samples": 64,
+            "microbatches": 32,
+            "learning_rate": 6.172839506172839e-06,
+            "gradient_norm": 57.61838912963867
+          }
+        },
+        {
+          "label": "restored_step2",
+          "status": "returned",
+          "metrics": {
+            "loss": 20.66938054561615,
+            "supervised_tokens": 37337,
+            "samples": 64,
+            "microbatches": 32,
+            "learning_rate": 6.172839506172839e-06,
+            "gradient_norm": 57.61996841430664
+          }
+        }
+      ],
+      "numerical_environment": {
+        "torch": "2.7.1+cu126",
+        "cuda": "12.6",
+        "cudnn": 90501,
+        "deterministic_algorithms": false,
+        "cudnn_deterministic": false,
+        "cudnn_benchmark": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "sdpa_flash": true,
+        "sdpa_math": true,
+        "sdpa_mem_efficient": true,
+        "cublas_workspace_config": null,
+        "cpu_threads": 2,
+        "gpu_name": "NVIDIA GeForce RTX 4090",
+        "gpu_capability": [
+          8,
+          9
+        ]
+      },
+      "original_failure_root_cause_established": false,
+      "release_gate": false
+    }
+  },
+  "latest_pilot10_diagnostic_completion_transition": "reports/stage234_pilot10_diagnostic_completion_transition_20261115_0003.json",
+  "pilot10_chengdu_e3a_tokenizer_terminal": {
+    "experiment_id": "stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1",
+    "launch": {
+      "experiment_id": "stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1",
+      "stage": "model",
+      "job": {
+        "city": "chengdu",
+        "variant": "E3-a",
+        "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "stage": "model",
+        "experiment_id": "stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json",
+        "queue": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1",
+        "dependencies": []
+      },
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.verify_stage2_pilot10_tokenizer",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json"
+      ],
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json",
+      "git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "queue_pid": 1578424,
+      "started_utc": "2026-11-14T15:59:41.603685+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1/worker.log",
+      "device": "cpu",
+      "pid": 2087005
+    },
+    "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json",
+    "record": {
+      "kind": "stage2_pilot10_tokenizer_terminal_verification",
+      "status": "passed",
+      "city": "chengdu",
+      "variant": "E3-a",
+      "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+      "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+      "git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
+      "started_utc": "2026-11-14T15:59:44.921319+00:00",
+      "device": "cpu",
+      "threads": 1,
+      "gpu_hours": 0,
+      "formal_hypothesis_result": false,
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.verify_stage2_pilot10_tokenizer",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json"
+      ],
+      "code_sha256": {
+        "verify_stage2_pilot10_tokenizer": "79a6934b4c6cdeda89ea7c5d451676fa0d55738771fa53c39a0250ff1297eddc",
+        "stage2_pilot10_model_source": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
+        "stage2_model_source": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
+        "stage3_e5_model_source": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331"
+      },
+      "provenance": {
+        "kind": "authenticated_pilot10_tokenizer",
+        "city": "chengdu",
+        "variant": "E3-a",
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "93dc0558e0557ca025893e7861c851a125052a0b",
+        "checkpoint_sha256": "60b09e13954dd5ae13922a15e3e83ca5d9d827190f90a36ff6e4475235dad585",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51653,
+          "validation": 2605
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 393926,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 238,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "limitation": "100 epoch producer metadata/checkpoint SHA and final tensors/optimizer/RNG checked; no independent training replay, GPU RNG replay, resume execution or quality result. Native-cache hashes are rechecked from the current cache manifest, which the producer did not separately pin in run.json; this does not establish historical cache immutability. Parent full RQ is only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "source_sha256": {
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/corpus/htp_chengdu_full_corpus_seed42/run.json": "b817fc3e328f4eb43c038df2e8a6f0b5614ee3bc2a04f72ddebfaad6b5ad8ade",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/run.json": "b92018142012b8df034369569ebf2dcf7d3ad9821dcb25740cc47920ad0fd1a9",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/stage1_config.yaml": "007b032078b42eccf95a817072721a73d7e42e2f2da5a1125b753ba99854fd37",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/rqvae/rqvae.pt": "668865ae905e7012829e56ecb51101252e8745d3c08930d816d685792fe52590",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42/checkpoint_check.json": "e880287cd8c94cbbcac0e5ad9bbeba0168ba992adf408a7ce08a14312c357c54",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/run.json": "7589d1f633f427ee4879a363f01052daa66798da1e6046dc7864ac0c7804c6a2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/train_index.npy": "0b84368ea28b999a5332ab7cadccb2f75059f6484de90d6c7c8d3f900608abf0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/validation_index.npy": "e50d909bbd7d633e863c83e1cef2720d7a8ae96a91aac0135c460a71c12fc8af",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/test_index.npy": "bd626a93a0561b037b18561a68c68cf9de3fb45d83ce23ca5478850c5191c049",
+        "/workspace/guozuyu/htp_data/traj_data/chengdu/traj.parquet": "73937a301e74f74465dd69bba51f8837d64f35586dbd3459e97cc4bf4df9cd92",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/data_v2/chengdu/processed_train_traj.pkl": "c4aaa10b652a5a3402bb4c791116aa5d5c6bbd01c0e91808f87b21bd3c81b501",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/run.json": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage234_pilot10.py": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/train_positions.npy": "88f3b5a09ab5699bc22b5888c3e2df2ba6bd594d295200eb7268db21155fa7fa",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/train_raw_rows.npy": "d33e8a491a2accbe00193b48e0200e121d985156eea00c3f7fbe946f46634882",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/train_traj_ids.npy": "d33e8a491a2accbe00193b48e0200e121d985156eea00c3f7fbe946f46634882",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/validation_positions.npy": "f1b93b340833e01e6bf82198fda75521d9e57bb8fb2aee0cc45d8d327dda4283",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/validation_raw_rows.npy": "9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1/validation_traj_ids.npy": "9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/run.json": "60aee4c8a04ffb5470ad845d241d56e4edd366b79a5117f58181a2962a91c30e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_pilot10_train.py": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_encoder.py": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_rqvae.py": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/gpu_guard.py": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_gpu_check.py": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/src/htp_reproduction/stage2_vector_check.py": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/utils.py": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/epochs.jsonl": "70d95a5f9028579205976fdf7b8d12e894b54bd8db583140e6b03a2a42e585ce",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_001/complete.json": "073f96668fd6b66eea752afe9aac5de5f8ab802556ea0c659e9e1779334fa272",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_001/training.pt": "681c429d6b0bc3be64147f0c1e48e6f4df66203a55968e664de0ca08e7023dbe",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_002/complete.json": "e7c0aae185507ea2e03cc6754ee02e83292184f9b014caa10008ab4145efd68c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_002/training.pt": "e87e0f53806116a198e3aaa89891f95f9ef3c4e4dd8790197553363d13d862aa",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_003/complete.json": "97c5c84b2bfb02be193d64fd2ffbecc8ebfb2b95c909720a4872062f2131b50f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_003/training.pt": "9e85d7a76a3be5a828b22500c49bc4a7f9ffd772fbba6d42cb8cb027e8a8edb5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_004/complete.json": "b42d1105783d8e8a3d6804c8c68e70309ce55fca898b17dec25021eeba42df3f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_004/training.pt": "fe20ae36a26ee14d32a5fb81609bdd91c9f8776d9b8b27c12e9e1ce267d7bb0b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_005/complete.json": "2a1ec2b304d8c425794a56f367fead0292b2249a1b8ad1513c0d7c687d3a643c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_005/training.pt": "7bb362cf40388421f4bfc29d89f1bbef18fe4a78a4e3baddb6a76e22abddc6d5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_006/complete.json": "a66627ae3c942406a86c1bb6f9d768ea6cfbe7cd793d21b4aac710072f8f1ffc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_006/training.pt": "f58ae117e6baa9ccec7b7a7b652d74e043211c20def994fcf9c2e804e9ddfbeb",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_007/complete.json": "b8750fa1424f4513e74c23ad36d051ede80a48e6664c571bd6e77f5fd6921bea",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_007/training.pt": "70eb25e75d33079d9f9deecdf0976d1a2c378b771c8535500de52d21c853380b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_008/complete.json": "65e29d502283c61fceaf94cef6b119c0b7ffa912f8a6d700999d2d566ef6863c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_008/training.pt": "bf9db28294c8d2424accbb0f5efe1d046bd873501e88a85adfc7452467bc9da5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_009/complete.json": "fa5540f59da999b17e876dd11383ad084f9bf36c8eea301af1236eeb4ab6580a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_009/training.pt": "0bb8bd038f7b7adaf99538954c3eae820406c624e5abc29b472c665dc45b0253",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_010/complete.json": "1896a081b4e6e35130ee3bf652f7b8b036c151931b7e4d4d64687dac27921322",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_010/training.pt": "99f312267dcd4290f647ba5a23d1481d463ec93053f4c3239c026cde88f7807f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_011/complete.json": "a3cda7f491a5b953d706d137683b82edf65a393036239c56c38e6ccd8f5e1c48",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_011/training.pt": "231bdce37ada649f7032872d41f3602fbda57e53575551b174a140ec5a7c2e7c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_012/complete.json": "d10d24e09b90a50575d76b0a9fd81bddc65d7b906888cedde814ae9edb136b2f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_012/training.pt": "85cf65120007ac553824ffe30bcf20b0896dae23463e48e26ae64cc24c4ecf07",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_013/complete.json": "de471ce39b1cef86295348b19f26611d5260ec77228ecdc0e93fa79281381d69",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_013/training.pt": "9f5d2dd3cf7f31d247757aa3c7085461c297e833ce42cc6b4c94272f521d1912",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_014/complete.json": "6099ed145035e98bf88f293da1a8e91d46063dec6f4cf421773b32becd676b46",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_014/training.pt": "e34e8f9c70f5b5ed204bdd4285b0466e42274884e759afe706f3f829b74263b5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_015/complete.json": "479badda3f866fe6fe36bd7c1be9c663556fbd98ec5a8e27978f04606aa2b9e8",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_015/training.pt": "becb8d1c1db7850ad6d8ec4be291c8c545315b1c507370926a0b74cfd8fef691",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_016/complete.json": "e7fd95e8cf1ae9593fc48f8827fe8381904f98f48e23df131156d2c8a669938c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_016/training.pt": "224f9d7cc3d28c0de3dd6b2f36f37dcb65675a1aba39546210e7fd089fe0fbe3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_017/complete.json": "d7b65db9bc042f0935a2f97383e095a4af474c9d6bcdde3ed57e117c25a20bb2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_017/training.pt": "e6a0cf5b8ac4b85f11fe540c66170a7bbfd34091befb6bce52f167d8d0f76100",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_018/complete.json": "1b730bae494fb15a56d7d54f98f7b9bd6825b359cc718850b03dd7cd2694a286",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_018/training.pt": "2719e16e59e991d5ac8e57b4e6c9107b05a425e9d9be5a71d8c4ed6d13686352",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_019/complete.json": "922d8f82dc845cb7f7b923575b736906d595d5d73168286560236c3cb2360ee8",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_019/training.pt": "a8e56583367c064a59918876b5e15fbb3c13a33303aec0f568b193acfa88e10e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_020/complete.json": "c3fc713c2976a4ac1fbf96e9e44ca099bf8c75e4221f075de401e150c22a13c2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_020/training.pt": "f1a5f7119928db57e2f682e46cd589f3e0de70bffb2e9c77feab462ef4eb2c5e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_021/complete.json": "87b6e82ba137d15de4211f8533f85c2bdadf3a5901b73aadc9d03ebe1a4b2a87",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_021/training.pt": "2308ff6c94ecdbdff3b2a75a23e5bea083f7b727ecf6ab2a46169ea2ed3a81b9",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_022/complete.json": "a9e13b6dc37d8f67870920e8c500dc062ef3340ace581ea6f96d23917ad46169",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_022/training.pt": "0dec69a546115ff5df48ae5feb41142be5ba5e6b8c2ec5b8ab010f1e8557d123",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_023/complete.json": "000c7fa77debdaeaddf8330d732b73a47160fd90a0d9a6eba7147854f692b53b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_023/training.pt": "1fd73e56413499e7f30e690baf383a9dccd369f092f9e10de541e50b6d3e8c9a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_024/complete.json": "0741c22a1c3548e86e5e87bfc24268b3074e015c85af17cd557b553d9b9da2b0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_024/training.pt": "726be1be8470b12ce82f919ca52bc3775ea18c0849af737138340ee74036f67b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_025/complete.json": "852620e1f64189eeb97fd6f50be4ac4fbd62329a91511eacf1e252d89c0ba350",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_025/training.pt": "07850f7a604f58840e72d492971e590e18e0e7166d79f1ea71ae9e3a6a126d31",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_026/complete.json": "f9c3e0ec88ab993fea7dca4d9445d9ee19c94e680edbca9a317998a7d105b6e5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_026/training.pt": "4707525e9fb2a6e71bf95fca8081635e17f34886de61f898b761c4040db8e198",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_027/complete.json": "2b8805cf1604527b10928435c83946766fc7982b9c7161fa268c998e4cfcd209",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_027/training.pt": "6b7f7284f436379a8aa15e0e244240b4e20130abd9759c2b2d1fd22ea04db5a1",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_028/complete.json": "07273813faf0e2f2033363dea6cbdd00a1f60663904efe3511269e7ccfb67fda",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_028/training.pt": "35c3fa0485c6f8968fa179f91ffac4c409b221fb433fe5067f6a2690806ed87e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_029/complete.json": "362afbcfab646158e2259862902032bfe50dae883bad0275bbfe407f86e0f726",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_029/training.pt": "dee51e589526e0b3403893331d9be033dea1d884bd80fb8ea4ddc8f5948f3318",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_030/complete.json": "0ea4883c5de8f6e0020332c28ce7fcd3f2ece9d84dffdf087e5738ff16e5afa8",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_030/training.pt": "605be7b19ce29298256ead872c747c903d025df9e9da71f282ea776fc8ca01ab",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_031/complete.json": "a49301a20ddbce3e4ac586f0e34240779631a6425f343b127878571dc2b65b67",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_031/training.pt": "3314e8110f2fe0232b33626cbaac80d46164f35d989510c6044b2e7363c7b332",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_032/complete.json": "735ea2f8b4f660e4d34d358693ddf7c8bd4e874abe429070570c0232f63acb30",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_032/training.pt": "42e601635d642bc1afad3f548936c87d56d0efb94502734d929593201ba85ff1",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_033/complete.json": "2c069692f2e3302c1e05cc376ca9c3daaa37fbfeea77e41ccfdc2fa6b6e77637",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_033/training.pt": "215139701e706258b9b51e37ec459895f776369a8d5c506f39785d59a5ede128",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_034/complete.json": "1e54d18e7a09ffc470a1bf7cfe184d2c4e0a89e12857f258b39d60b9d714c4d5",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_034/training.pt": "ba6384ff9dfeb22eaa6db92f6467149124f788ed49ed78338ad238d01f7f82f2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_035/complete.json": "a55b344be208e7954157b89a12a60508b7ca3cf05250814ac222b474b4154a08",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_035/training.pt": "559f99301e6720e1a1376ed224e2dfea4765f5e98de302b88911f119f6034680",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_036/complete.json": "fa4636d0b1056785f23091ac00d112d43943a342a9553261563e254d677eb4ca",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_036/training.pt": "b2c8a704fbe927034988c1eafc97a284322e6cab9590c39d8c24ac0fcabb521f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_037/complete.json": "08bab49e1611159907bbd7c35ae4fc930f0d26e84828fb6c5fcf016f4687f819",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_037/training.pt": "07e511eb5c3ae411f18aaf1999395acbac53680c0fb238125f250cf2fdf48f52",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_038/complete.json": "fd156cfb96b78fdbe0c08f0cd27f954bf9cd1f425a9a979bec42a2a3defb6dfd",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_038/training.pt": "33840f633edba848267a77b32327ed299f467808f30b17c4ac972a1f496dc6aa",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_039/complete.json": "8f367cf4ce8355e97ba365550c3f74f12bee79e05e3b655fc98e490de9b6f4ed",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_039/training.pt": "87fd466313a918c66f212a08b8f28249f561a06416e8f6b267357dd663f52d87",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_040/complete.json": "b2085a52d0b3aacffb32474caa61e9180469137f44346cd9b47458dbf8747e14",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_040/training.pt": "41f3b79a779d4f81d1c1435faab11d626533caf34e9fc56db494b81a1426d510",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_041/complete.json": "76977a3a86d6f1a697be0b50872a793ba309c49757d4eab1c41dfb1e7a520062",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_041/training.pt": "582a475937a443419121dfd935d70dd0c4803a24d98a3c1f71dd0d9217891dba",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_042/complete.json": "c0d50fd9007c37db9dbf014da2860d40ba401971f15ab7edd775dde8b76955bc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_042/training.pt": "274c2bea0b8625ba689f1def5a3e5e626ce820ddbe5811ac3fc95bbdc2c0ac1d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_043/complete.json": "01980edfea556b5400b0509e46603fc79188cf61558ad0b77cc4f22e600dde7f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_043/training.pt": "96554ea968d191ab31ebf6840d810c0198f74194a56bb22d5c744ea7cfdb385c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_044/complete.json": "253cae7d3a39a7f3e8cb32193a43a7190cf7220f42e4450da8ab3c47305e2867",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_044/training.pt": "d577b6572c67d56db8efad7bb769b0d32ff6970af579b1a90c509e0d1c76012f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_045/complete.json": "8d4cee01d086e2a4ad8c96a6db04c510a6d28a2bc86e80fde6b86e81acc889ad",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_045/training.pt": "cf4ef32983de9b1394bc77240c26f16f5e33aa2bed05110e351a9153ca99576d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_046/complete.json": "e513eda42652d42e2109f8e893cde22281b330d508f3bace6f1e68d44ece8c4d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_046/training.pt": "b5c48a6bb74c12803df9e78949573e132d9c40095c0354494ab931ec683271fc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_047/complete.json": "de6a917983b5129f955526786dc5a406747a2630f96fbbadb788ac0dac9b09da",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_047/training.pt": "ba9ce6481c6076cb2c8046c88b42b9cc4de9997697da5ed16287bcd4f2ff8a66",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_048/complete.json": "d90a05c3c695ed1de3e983b236f4339f41ec339f94108bec6a5783368f8fb84d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_048/training.pt": "172f619e713107f0f652901b52241c5e632e5c1486c8b1b14f6474060b219531",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_049/complete.json": "4775eb7204552c950623809ca0f703b4323c7c26a9f74d91b4de35a57f03570a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_049/training.pt": "8f5ede73279ed991e9fd664520dca77df9877bac95baef1880f1c8327a9abc08",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_050/complete.json": "7769b4856400c197989ca63d272d97df2c23e3cf6e480ce89a21f90946dc5755",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_050/training.pt": "9e06412c2070f455e5957032dd6084998b56fdc8fe2597d0344b1d6ff235a1a4",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_051/complete.json": "706ab2c0c0c11ca3ea41108e2e2cd09eeaa50404cffde4fffcea9b1d8453de05",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_051/training.pt": "84c3c5a24f52aa03c2a5f3e98daafa088dc82f8b2a06bd4df7f3ea8b35f97bdf",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_052/complete.json": "41830df954b6f9d3d8015ee59b250c888bc67168e1bad86d9a6093f591c5d08c",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_052/training.pt": "b6d6df2ae415b352805f3a7f52ea649dde2c11041934224675b976168d1ac5d4",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_053/complete.json": "0d2847b7ecf411ca8ef9987953b64fda2767e3ab260af22d728f350045b8a0a8",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_053/training.pt": "6209417877ee0ab6d0207df83de8a0e3d46fea74f1b1cd99c62f417a03dc5a18",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_054/complete.json": "7d1397ae6872d01aaedf97e044a39961c2ef92faff063c216cb2a653c11a5937",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_054/training.pt": "830916f8b09a7e74b85fd01664cdf21a249b45085cfede015e8f98d9dfa8be6d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_055/complete.json": "2fc5f921bade513864ec0d5a4d2ffdf96b9ce5a278c6215bf60b762ec9c39686",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_055/training.pt": "eace137295273da1adc01cfe718b223b6d1c78fbec73f4daf696c1e415285810",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_056/complete.json": "992eab86dc691a7edecdaf9d4152b736ba59bd12f9e76d37a415b303e8d845c0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_056/training.pt": "7e56fbc4ae40679a8cbcfe3178aa70565aa454ad43e3ffd1b22b48d7fc25b065",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_057/complete.json": "d75014559a16586a7a75d642e81fd41c8a8eeb19de690427636c255c1ecb54f8",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_057/training.pt": "bd2fcae0ec897331c45a60c5637dc6d245e4b02eee7fe60bcd0d6f982af68ad7",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_058/complete.json": "78824e8b81e011b6dba3940717affaf42e74fdd3e093a2e29d14185bfeb915e0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_058/training.pt": "6e31cb67f6d7247e9d9a035bed0a161b409e225db5da8d3d20efaa380604ae85",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_059/complete.json": "61724cd606cce7a4270327f61f8b0ec244ad859a4053aa237d911d56f14d1200",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_059/training.pt": "6ac5bda7ac22364fa3b056355f2e9c1ee70a7326e0fba1031f6f07cf22b9f51a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_060/complete.json": "5e2ee0c94767a1adf36cd63ed51a1b2932b03fdb82a1b6c318782f1189409636",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_060/training.pt": "e8b328871288b186b2e7445c855f00f40ea54c93341916552fb8510c395e4eab",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_061/complete.json": "6c390beb2eca22c74bd9316dbb51b8a63d720892deacbd9a358d6b9d313c687d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_061/training.pt": "99146a416e0275ddd5120d80021abd86ee68f2df474f7ea5fa54a367bfb10f75",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_062/complete.json": "1dc5b52bc3ae335a96c83aecbf44b188ce8cff18a5298e11a64f7dbd9d092b4e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_062/training.pt": "e9104770b810420a360ba1c8f18d4b99416b98f752ac6b25b252de916a2a50f7",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_063/complete.json": "ca852fb911447ea3213aca893f23ce273f38d5de60b3e97e4eb3ea4d26fe0e0e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_063/training.pt": "6e525f989ffe83a3ff6f0faf62ac8e84a84ae9151529afce47215c6551ac3040",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_064/complete.json": "3e1232e89beccdf8921cc1b90dbc1d1c04801518648e7cb41b8dfeec781ace80",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_064/training.pt": "168d55b2f65d9449657c607f534e3f250b7a366790fca26f9e18e100ff0dd4f0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_065/complete.json": "726e012f875c823dedb7f70f85322d7b4d5697db24a351ab448dee70f21c158f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_065/training.pt": "144bfe4cc1b3c37b51c1d490a307bb906266eaffc0002c4a9c86859b1b6aa5f3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_066/complete.json": "59004505beb1e008d8c9f5fcc5be9eda123ee7006769cbab763acbae0e23f176",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_066/training.pt": "3ca917e62410ac4daea687583ff3c1e8b1fd5065f38250ecb6f2dbf2fca5b4c4",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_067/complete.json": "b08ad88e7ac0650828421479c357221630beebb9abd310bdb25c7c1d4b6daee1",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_067/training.pt": "1e7ffb518840312dba631cd04e32c0b5de7748a10ffb908612b76f77ef8495e0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_068/complete.json": "46d003829f2dabb9e122d0d7a86178d884384ba2e51b9103c4f59c3138cdde0b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_068/training.pt": "1e7fc1c9462a7b1787a20c3272b1f55ad892159e0700cde397efd8a041055dfe",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_069/complete.json": "3cd2f7a084a3d8a7d0784fa0c20517a0b66215358c6e1e9150a7e9654eb73c5b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_069/training.pt": "ea22135dbf15e0acbf99279ab891e5bfe46b6cb9741b9a0abbf4e4b8d9731cf3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_070/complete.json": "4539f01cdda641f27c92eae7310afaf0c7462863501ed871d41002fb5cf97c31",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_070/training.pt": "828443ddc6aee9661baca5db3418058f1cde41787838c08f28ccc1dfcf2e3849",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_071/complete.json": "b8695ddd493a0bddef673793220acb355bbab580fe8d152c3a38544bd9bdd5d7",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_071/training.pt": "d849172189d731f6686e0229a3c498488ad6a19f4fe6845bc5ee62e0a22e6c23",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_072/complete.json": "4ca915d576a064357e0c7d9d9019d723527159b4eeaa004da2a392592f8ea626",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_072/training.pt": "595aba04eda0edb2ccf0b7ea4a8e6d33abfe07ecb486ef67a0571fd8f07478af",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_073/complete.json": "ee94e8764ce6be6c3b546d9536fd5c2a551deed0d3af3789f1bd68a385a4717d",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_073/training.pt": "4a562a70a366aef45d2d5398c8935fc77b9331d68905f2061b033265d7f1bd35",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_074/complete.json": "507171d5c81427d311f5290b4653aa8919b65f5062dff05cd7def75ad3f4003f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_074/training.pt": "0e24987fc3f6e3950921060461885b8652a335bd083c7bd91bd48375d07a5090",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_075/complete.json": "c546046d7da8318678e6f33af8d2030d23a64e0d8ca323a14890229cb95f0c41",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_075/training.pt": "e86de8699a1a406315def1f7fd06e815da5256fcb3e2dac0d86d2f886825f363",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_076/complete.json": "73173bc9b0918fe7808f7c82ef8a6afcfa7c9c4a6b338fda9e8ffbdf6303eea7",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_076/training.pt": "9111a370e18055849b78341df7469b160e5ecda178984bb8f8b6111755c28412",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_077/complete.json": "c1940a11eddf6efc7cb603477015ab529403f250f1e3902d04c22b38cce3ee81",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_077/training.pt": "f91dd29ebc16d9944aa90b219c073da13bcecff1422ba7500ea4a9ee7f165663",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_078/complete.json": "f4f9536e15e6dee50ee6ef6f038a370e09cfe0db87ccd469ade01e35d49ce3cf",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_078/training.pt": "d2cca6330bd2da3230b6325e28c83f440bd0e665110d4de919e5ca3a2c1d6923",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_079/complete.json": "0b51785bf03cf4088f1e710ad76f1931a86370980be5fcea827351e6adc1f3e4",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_079/training.pt": "3cba7dde542656a35689a353aa4b18c212723c98bda83fc8ff7e3c53dfd1c6b1",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_080/complete.json": "358307cd515fcf092dcccd13b4ecb19397c50e554bb4bc0971d939f06a0516e0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_080/training.pt": "5d8292201b6285affdbd9881fdcdfb138e47fed14cd9d96a073be2ecae38dd8a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_081/complete.json": "3052d8733132a0eb58a14cf2e3f373c21885e2f0f0afa27016ab1ef22b53184a",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_081/training.pt": "e7512b4c6e2737979c143c7828dff3a5782be2be9efd9c79819f7c6f748b7e11",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_082/complete.json": "a96ef79aa74ae2aba47ebcbd845c951fc50a701de57e9c7c7b0c709491417d0e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_082/training.pt": "17f7cb7f936b3f9ca2848dd98a54a0450e890908a3a3f9f1a5d6f6aab62f031e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_083/complete.json": "c6c3c1632b35bc704c2641ba4f409d925feb95a2adb47ea6605e0c7e14d61b17",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_083/training.pt": "e160690cd2038bc4a688ef38c4bbc4e65e5e3659daf4477a5ef5a9161f153ed8",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_084/complete.json": "8462d94b13dd7d18f7067d78ed01f20279d29a71c3c764ef7bc65f38410bd0d2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_084/training.pt": "e9e4bfff9e5b3736d7a953d063d262d183cd05b629262c0c896388c45f100d98",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_085/complete.json": "56d19cd14019df17fc37b8286d23aa5380a8a7747d0d36280ab90afa01c42d76",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_085/training.pt": "0322510a675912d0a13751d78b7a9d82d11646192904fde6346b52f9347e56c4",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_086/complete.json": "2d5fa7ecf7d39d5e462ddc0bc4dde77a9b6b1c48e2bfd50c83e5d0ede78d1d29",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_086/training.pt": "32f0d5fa5b4df827190d62d2b79bf487d4443945b41aa54b17161fbe648edac2",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_087/complete.json": "e437cfa898a115ad5b9008589300f8ce7424fe87865d2277c69f98c713a2a260",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_087/training.pt": "5d0812f6f5125ac44e3e23cee142f37545f6dfbb2785d9249961da86dbacd1e4",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_088/complete.json": "e034ca22e33e791153e9b9710bc97df45c96ee2b8cb01e1cc0cc35e36d45d14b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_088/training.pt": "70013e5309bbacce95242da8f125506bab0bc2dbb348654c888f2cb7aa34cbcc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_089/complete.json": "61199d9b2221dba35186f3e0f3a1799678119bc91923a431a4cdeca287f6c8ce",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_089/training.pt": "c0775e2d20d343764724e3b2bf27dd30faad6bc5a807bcbd77a939ef9b9c59a3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_090/complete.json": "59d6cdf45693968473470e73f46164f029ce5d5f36448bbe4d84e1877a8c406b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_090/training.pt": "18932b862ebbedda5d3e5d78377ef03c944765f9a99affbda74a364059879edf",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_091/complete.json": "e02cb58d88b8a1a5c1de927d60e59a74ba7eadf1060c3835fdf92803f375fdcc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_091/training.pt": "2c85b88e37c2bdbb5752c8a7a67a8c29b685c6480abdd024cb43d7d50cd471d3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_092/complete.json": "05be1236959ca64993863466b9e30a9a034a97103c99a5fb4eb1ad3f15073fb3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_092/training.pt": "6cf42d63ad1c0438313468b919821c45cba2e4bc86ad3df4275b428bb5cfd5dc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_093/complete.json": "87c0928ba5d611f8e2bdff1f033eef9a9b79e39d0c68705e7dd68bb79fe96601",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_093/training.pt": "54036006cbf36407b42cb3bef144ea191fda00d15a1a51df85634c2cf25d80d9",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_094/complete.json": "b9b48cac442d7fec091d3ba4e2446851f9f74253e63aa24b6e5d27f04fa268a0",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_094/training.pt": "90aeaf4cc40e7877b9367ca3a87a5a6f25834a0fe21d9583bb03776105cb595e",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_095/complete.json": "23dadcbab57b62f5c112191dce0601d99bd1ddaed497a9ba4b6cce732f30a126",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_095/training.pt": "6462e27db5e4f84962d67adcfbab4829952896f5c18085783eadb7e30228229f",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_096/complete.json": "b5cd0c7b4ddcc596fde0e89707a625af09498c568ec5460d29f6a1ca6cf63108",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_096/training.pt": "ea5778cdf06423b910661bd3b7b5077acc7e7cfb1ad3070a923880fad08fc123",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_097/complete.json": "576ef6aab7c749288f9d7ad4f57391edf935c6093bafe70791991495d91aad54",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_097/training.pt": "21a353bea899424bf88d3ed082ab07cdf985baa6bfc39a535c326d6c686b53ba",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_098/complete.json": "d0f05535b93f1373bb04c743577f5ef50e5a1479cf8ef55b7c29e0ed1d6f740b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_098/training.pt": "5193c0fad521adc0e2b79d6c2f94581c4af92edcadb46bfd3e3b9d9c6ada59d3",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_099/complete.json": "a921712df08547bfdf31f4ba42be8949769638f38ee9059ead7a891e70ca74e9",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_099/training.pt": "bf47b05743b4f0548d4b00588540899d0a46d53819d2a8bf31e3e16a1475d5cc",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_100/complete.json": "671ece1171d7aa75ddd9354e61b1557fd433936f56f76a8abddb3cc44d2e144b",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_100/training.pt": "1877fab27d5a70b1ffd55c3eb2abc3c7f5492045e6c920f625d21a9fb5a76943",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1/model.pt": "60b09e13954dd5ae13922a15e3e83ca5d9d827190f90a36ff6e4475235dad585",
+        "/workspace/guozuyu/htp_data/traj_data/chengdu/road_emb_128d.pt": "40ea1f4248cbb6f71ad4cb6ed3df3796820ef7226b53c0c871578b20a127e7ad"
+      },
+      "loaded_parameter_tensors": 615,
+      "limitations": "100 epoch producer metadata/checkpoint SHA and final tensors/optimizer/RNG checked; no independent training replay, GPU RNG replay, resume execution or quality result. Native-cache hashes are rechecked from the current cache manifest, which the producer did not separately pin in run.json; this does not establish historical cache immutability. Parent full RQ is only hashed as inherited data provenance, never loaded as pilot weights.",
+      "finished_utc": "2026-11-14T16:01:22.501276+00:00",
+      "elapsed_seconds": 97.58037382736802
+    },
+    "record_sha256": "7e20cbb01d417d51b2b476e7dd0b71618682ec21cb90283aa7ef1815b0c43706",
+    "receipt": {
+      "status": "completed",
+      "exit_code": 0,
+      "job": {
+        "city": "chengdu",
+        "variant": "E3-a",
+        "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "stage": "model",
+        "experiment_id": "stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json",
+        "queue": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1",
+        "dependencies": []
+      },
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.verify_stage2_pilot10_tokenizer",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1.json"
+      ],
+      "manifest_sha256": "7e20cbb01d417d51b2b476e7dd0b71618682ec21cb90283aa7ef1815b0c43706",
+      "worker_git_revision": "78497c2a613b0248266aaaf383d455500f74c0d8",
+      "no_matching_process_after_exit": true,
+      "checked_utc": "2026-11-14T16:01:56.868851+00:00",
+      "limitation": "Queue terminal/identity receipt only; actual deep data/model checks are performed by the recorded worker"
+    },
+    "receipt_sha256": "6e3c260a49ef99cdb68db3c8688ad29907363e2cdc35373a69c85ae036ee80f9",
+    "processes": [],
+    "source_check": {
+      "count": 4,
+      "all_equal": true,
+      "files": {
+        "src/htp_reproduction/verify_stage2_pilot10_tokenizer.py": {
+          "expected": "79a6934b4c6cdeda89ea7c5d451676fa0d55738771fa53c39a0250ff1297eddc",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_pilot10_model_source.py": {
+          "expected": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_model_source.py": {
+          "expected": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage3_e5_model_source.py": {
+          "expected": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
+          "current_equal": true,
+          "producer_git_equal": true
+        }
+      }
+    }
+  },
+  "pilot10_chengdu_e3a_full_native_encoding": {
+    "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+    "launch": {
+      "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+      "stage": "encode",
+      "job": {
+        "city": "chengdu",
+        "variant": "E3-a",
+        "tokenizer": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "view": "full_native",
+        "task": "given_route",
+        "matching": null,
+        "labels": null,
+        "encoded": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "corpus": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_pilot10_given_route_corpus_seed42_attempt1",
+        "verification": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_pilot10_given_route_corpus_terminal_seed42_attempt1.json",
+        "stage": "encode",
+        "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "queue": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+        "dependencies": [
+          "stage2_chengdu_e3a_pilot10_tokenizer_terminal_seed42_attempt1"
+        ]
+      },
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage2_pilot10_encode_run",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--view",
+        "full_native",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+      ],
+      "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+      "git_revision": "fe18c4ecb512d667e9cd56889049f3b218494d82",
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "TOKENIZERS_PARALLELISM": "false"
+      },
+      "queue_pid": 1578424,
+      "started_utc": "2026-11-14T16:02:01.906176+00:00",
+      "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1/worker.log",
+      "device": "cpu",
+      "pid": 2089184
+    },
+    "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1/run.json",
+    "record": {
+      "experiment_id": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
+      "kind": "stage2_pilot10_encoded_corpus",
+      "status": "running",
+      "city": "chengdu",
+      "variant": "E3-a",
+      "view": "full_native",
+      "seed": 42,
+      "population_policy": "stage234_pilot10_seed42_v1",
+      "data_fraction": 0.1,
+      "git_revision": "fe18c4ecb512d667e9cd56889049f3b218494d82",
+      "device": "cpu",
+      "cpu_threads": 1,
+      "encoder_batch_size": 1,
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false,
+      "formal_hypothesis_result": false,
+      "started_utc": "2026-11-14T16:02:06.820015+00:00",
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage2_pilot10_encode_run",
+        "--city",
+        "chengdu",
+        "--variant",
+        "E3-a",
+        "--tokenizer",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--view",
+        "full_native",
+        "--output",
+        "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+      ],
+      "source_code_sha256": {
+        "src/htp_reproduction/common.py": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+        "src/htp_reproduction/gpu_guard.py": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
+        "src/htp_reproduction/h1_features.py": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+        "src/htp_reproduction/h1_sources.py": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+        "src/htp_reproduction/h1_view_sources.py": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
+        "src/htp_reproduction/h1_views.py": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+        "src/htp_reproduction/stage234_pilot10.py": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
+        "src/htp_reproduction/stage2_codec.py": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+        "src/htp_reproduction/stage2_encode_run.py": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
+        "src/htp_reproduction/stage2_encoder.py": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
+        "src/htp_reproduction/stage2_gpu_check.py": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
+        "src/htp_reproduction/stage2_matching.py": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+        "src/htp_reproduction/stage2_model_source.py": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
+        "src/htp_reproduction/stage2_native_data.py": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
+        "src/htp_reproduction/stage2_native_encode.py": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
+        "src/htp_reproduction/stage2_pilot10_encode_run.py": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
+        "src/htp_reproduction/stage2_pilot10_encoding.py": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
+        "src/htp_reproduction/stage2_pilot10_model_source.py": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
+        "src/htp_reproduction/stage2_pilot10_train.py": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
+        "src/htp_reproduction/stage2_prefix.py": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
+        "src/htp_reproduction/stage2_rqvae.py": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
+        "src/htp_reproduction/stage2_segments.py": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+        "src/htp_reproduction/stage2_text.py": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+        "src/htp_reproduction/stage2_train.py": "04e278a40564573a035ee74a8d1d60aae40d352c450a25705b52201b1801a5fe",
+        "src/htp_reproduction/stage2_vector_check.py": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
+        "src/htp_reproduction/stage3_e5.py": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
+        "src/htp_reproduction/stage3_e5_io.py": "817dcb568d07dedc32e1331998c596c87602058df8fb0166ba146016625e8ce8",
+        "src/htp_reproduction/stage3_e5_model_source.py": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
+        "src/htp_reproduction/stage3_e5_training.py": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
+        "third_party/htp/model/rq_quant.py": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+        "third_party/htp/model/rqvae.py": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+        "third_party/htp/model/unet.py": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+        "third_party/htp/utils.py": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
+        "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2"
+      }
+    },
+    "record_sha256": "0d58e436cc05381599d7f9258f047e7ab9a4bcae1e33911a3baf5e74d9b37650",
+    "receipt": null,
+    "receipt_sha256": null,
+    "processes": [
+      {
+        "pid": 2089184,
+        "argv": [
+          "uv",
+          "run",
+          "--frozen",
+          "python",
+          "-m",
+          "htp_reproduction.stage2_pilot10_encode_run",
+          "--city",
+          "chengdu",
+          "--variant",
+          "E3-a",
+          "--tokenizer",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+          "--manifest",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+          "--view",
+          "full_native",
+          "--output",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+        ],
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 1578424,
+        "start_ticks": 1126081351,
+        "module": "htp_reproduction.stage2_pilot10_encode_run"
+      },
+      {
+        "pid": 2089188,
+        "argv": [
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
+          "-m",
+          "htp_reproduction.stage2_pilot10_encode_run",
+          "--city",
+          "chengdu",
+          "--variant",
+          "E3-a",
+          "--tokenizer",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
+          "--manifest",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+          "--view",
+          "full_native",
+          "--output",
+          "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
+        ],
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "R",
+        "ppid": 2089184,
+        "start_ticks": 1126081353,
+        "module": "htp_reproduction.stage2_pilot10_encode_run"
+      }
+    ],
+    "source_check": {
+      "count": 34,
+      "all_equal": true,
+      "files": {
+        "src/htp_reproduction/common.py": {
+          "expected": "2c8bbd84b7010b68d3185878caf2e18f5136c82291bd49aab3c810fa67278ca5",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/gpu_guard.py": {
+          "expected": "dd562f6e4ec0a078083838d120578e79258f6804ef05ad85dc27db4a51d7bc82",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/h1_features.py": {
+          "expected": "49e1511b9d38bc45cfae23c987caf4ec7e68c7a323655d653e8fa8082996eeba",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/h1_sources.py": {
+          "expected": "c85e95b19f0cc7a5dbebc26f988ee90ef55eebb54d803ed5f3a83e5520f56626",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/h1_view_sources.py": {
+          "expected": "cabc28d555db6ac70ee947a7eadee20858248ef55aa88bbcbe62477cf1a49086",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/h1_views.py": {
+          "expected": "8a453366fe019bba5ae239b98cd67c575ee19131f5c4fdee332547f7d272aaba",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage234_pilot10.py": {
+          "expected": "9078b4cf4665ea3ef68bfe0296c951e6605098bfad1680a38374ef69c4606a92",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_codec.py": {
+          "expected": "47b594a9f3d3daa6ba4f57772c4b5bbce7b9c19da7dbbe6540c7a5ee102c9c76",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_encode_run.py": {
+          "expected": "f7253464cd0b7597135c78ec642537e13473e54d9c6589f1d205459ebb1d0553",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_encoder.py": {
+          "expected": "b1b4dae324e1764e2eba232d8e7437a6edccda7589c207ad80854ccf4f2211e3",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_gpu_check.py": {
+          "expected": "abb73cbada0a6a0edc0cfc9456890d7ac988b462eeb14e9681a050c6ba657b79",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_matching.py": {
+          "expected": "648b51f3d93abae42cb5c1c732d05e7cb55e36b853b52e1acaec4a4c3809533d",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_model_source.py": {
+          "expected": "eb8b84455a81185c020d66866072d931cb8eebeeb853fc690ff7bc06aaabd359",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_native_data.py": {
+          "expected": "d596c324077bf9a1e130ba9b21c97cf03420c9a966b940bb00e6127cdcbc660f",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_native_encode.py": {
+          "expected": "6dbab895bc6469474da03bdf7213ee8c444d04641e64edb3958bc864312eb1bb",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_pilot10_encode_run.py": {
+          "expected": "dfff2903e23a05e21209dec1430bbb911bb12fa7ed1f4ea9a7ac39ac18ade77d",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_pilot10_encoding.py": {
+          "expected": "b459d1608ce9e68cd3e4385300694e4006b7c91bdb24196436b9d9c582857201",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_pilot10_model_source.py": {
+          "expected": "e13485a3fe58d5ddb021de93aeb90d4b411ef02bba4343d5bfc3b4c0094e4614",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_pilot10_train.py": {
+          "expected": "7aeebfe8f677543522ed28fefc6989020147b720f3bfb24449414161ce9c19d9",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_prefix.py": {
+          "expected": "3ca0df14daffa1b31e93e5e342b878abd3f42a871c4834eb18bab388afdb1e6f",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_rqvae.py": {
+          "expected": "3e3f2433f83287d94bba27f9d195abb37617347c5e6896bd5b0bd80a7234c7c3",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_segments.py": {
+          "expected": "486f30817f662e8ea84fd3996dd883cefdd7bdbad7d84402ed499d5603327b1d",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_text.py": {
+          "expected": "8203bf7e228c7636c18d745001d98f22e5b495298183f0769c66ad2c414e08a1",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_train.py": {
+          "expected": "04e278a40564573a035ee74a8d1d60aae40d352c450a25705b52201b1801a5fe",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage2_vector_check.py": {
+          "expected": "5c66c7aad7a01cc541760511d647993f34d364bc93f748f24572379e6100f022",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage3_e5.py": {
+          "expected": "27726879c9ef8522231ad204c67b8e1c60a32efeee1613b5689f82fc89a93bae",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage3_e5_io.py": {
+          "expected": "817dcb568d07dedc32e1331998c596c87602058df8fb0166ba146016625e8ce8",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage3_e5_model_source.py": {
+          "expected": "51f277738f563e6dbf748c1b7dc59d46cebc2682533fa471f1c9097601abe331",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "src/htp_reproduction/stage3_e5_training.py": {
+          "expected": "bc0d3f2ab5f8dd3025c71f67b0fc1e9880b835f739c8279d9a619fabae5a858c",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "third_party/htp/model/rq_quant.py": {
+          "expected": "a57dac0c1b68429c507552191b887538895aa0932d5cbb46c5871cbb007db43e",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "third_party/htp/model/rqvae.py": {
+          "expected": "8fc38131aff0a1a3cba96a46374fed25754eac780b38a567d760195d43ccd057",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "third_party/htp/model/unet.py": {
+          "expected": "b80e72332b8eb0ff4ef6e77e0f922a8cf922657399a69b990acffaaa1e32a577",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "third_party/htp/utils.py": {
+          "expected": "76eaa111f502595259f749f3a1afe702a3f9e396333615904e80a7f1cbacf40a",
+          "current_equal": true,
+          "producer_git_equal": true
+        },
+        "uv.lock": {
+          "expected": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
+          "current_equal": true,
+          "producer_git_equal": true
+        }
+      }
+    },
+    "observed_environment": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
   }
 }
