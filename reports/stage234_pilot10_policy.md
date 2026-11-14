@@ -1,3 +1,25 @@
+### Porto E3-a 10% prefix80编码、消费及destination语料完成与终态交接
+
+<date start="2026-11-15" start-time="06:36" time-zone="Asia/Shanghai" />
+
+Porto E3-a prefix80真实编码：固定TRAIN51377/VAL2422TRAIN51070matched+307unmatched_disconnected、VAL2405matched+17失败全部保留；prefix原点1748456/80547、RQ tuples237329/10907；28JSONL片26/2尾177/374 SHA另实核，原uv2425280/python2425283退出。先选整trip再取原序列[0:floor(4N/5)]，固定10%人口不变。 status=completed；started=2026-11-14T22:03:00.559568+00:00；finished=2026-11-14T22:23:08.128942+00:00；elapsed=1207.5698267165571秒。
+
+Porto E3-a prefix80编码独立消费：全53799 canonical IDs/原GPS指纹/route/点数/时间/latent支持/失败/grammar/码本统计和来源SHA核验；非encoder/RQ/FMM独立数值重放或LLM质量。 status=passed；started=2026-11-14T22:23:49.914860+00:00；finished=2026-11-14T22:28:42.982692+00:00；elapsed=293.0706834066659秒。
+
+Porto E3-a destination语料：只固定TRAIN51377/VAL2422 canonical IDs，1024分片+尾177/374；prefix prompt先构造，再读取独立road标签；TRAIN307/VAL17失败prefix保留，target为road+EOS两token，原Qwen tokenizer。不加载1.7B权重/forward/optimizer；无截断，actual_budget_matched=false。 status=completed；started=2026-11-14T22:29:02.576659+00:00；finished=2026-11-14T22:35:25.488719+00:00；elapsed=382.9125197157264秒。 train统计={"status": "completed", "expected": 51377, "samples": 51377, "selected_unique_coverage": true, "status_counts": {"matched": 51070, "unmatched_disconnected": 307}, "token_lengths": {"prefix": {"mean": 135.6009498413687, "min": 59, "max": 328, "quantiles": {"0.5": 131.0, "0.9": 170.0, "0.95": 183.0, "0.99": 215.0}}, "target": {"mean": 2.0, "min": 2, "max": 2, "quantiles": {"0.5": 2.0, "0.9": 2.0, "0.95": 2.0, "0.99": 2.0}}, "context": {"mean": 137.6009498413687, "min": 61, "max": 330, "quantiles": {"0.5": 133.0, "0.9": 172.0, "0.95": 185.0, "0.99": 217.0}}}} validation统计={"status": "completed", "expected": 2422, "samples": 2422, "selected_unique_coverage": true, "status_counts": {"matched": 2405, "unmatched_disconnected": 17}, "token_lengths": {"prefix": {"mean": 133.29644921552435, "min": 59, "max": 310, "quantiles": {"0.5": 129.0, "0.9": 167.0, "0.95": 179.0, "0.99": 207.0}}, "target": {"mean": 2.0, "min": 2, "max": 2, "quantiles": {"0.5": 2.0, "0.9": 2.0, "0.95": 2.0, "0.99": 2.0}}, "context": {"mean": 135.29644921552435, "min": 61, "max": 312, "quantiles": {"0.5": 131.0, "0.9": 169.0, "0.95": 181.0, "0.99": 209.0}}}}
+
+Porto E3-a destination任务独立终态：对全53799行原Qwen text/token/ID/边界/长度/统计独立重建，非encoder/RQ/FMM数值重放或LLM质量。 status=running；started=2026-11-14T22:36:00.051576+00:00；finished=尚未结束；elapsed=尚未完成秒。 真实进程：[{'pid': 2451836, 'ppid': 1578424, 'start_ticks': 1128444654, 'cwd': '/workspace/guozuyu/HTP-full-reproduction-20261113', 'safe_environment': {'CUDA_VISIBLE_DEVICES': '', 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}}, {'pid': 2451839, 'ppid': 2451836, 'start_ticks': 1128444657, 'cwd': '/workspace/guozuyu/HTP-full-reproduction-20261113', 'safe_environment': {'CUDA_VISIBLE_DEVICES': '', 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}}]；真实--output已核；没有完成receipt，不能提前放行。
+
+实查snapshot 2026-11-14T22:36:15.775498+00:00：原CPU recovery活65launch/64成功receipt；六tokenizer全部100epoch2600updates完成并退出，tokenizercontroller正常退出6launch，原SFTdownstream失败退出1/0，14/70/89pins一致。8/8GPU空闲，sharedCPUslot由当前任务持有。microtrace唯一新ID仍已登记未执行；finalreview SHA2fc8d10662c03484cf14699dbf9ae979d0f78efbfd4bf70bbc039378ac48e077、52源码/原stop保持。只有当前worker退出+成功receipt落盘、无CPUworker/预留且CPUslot/GPU均闲置才能显式单次执行；不抢占/隐藏argv/绕锁/复跑旧诊断/恢复失败队列。rootcause/release_gate=false。
+
+本次仅原CPU队列真实交接记录，无源码修改、人工实验派发、新queue、完整两轮SFT/VAL raw/LLM/GPS质量或正式结论，TEST封存。继续原CPU66链、已登记microtrace资源窗口、E5自身10%SFT/VAL兼容调度及阶段三四七任务/比例/实际tokencompute公平gate。
+
+
+Notion原方案/执行页/E3-a/Porto prefix80编码完成卡及3新增实际工序卡同步。分页18组+105运行=123唯一ID，has_more=false；{'已完成': 98, '失败': 5, '已取消': 1, '运行中': 1}；工程102，pilot10运行82。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### Porto E3-a 10% given_route终态/CPU预检完成与prefix80交接
 
 <date start="2026-11-15" start-time="06:04" time-zone="Asia/Shanghai" />
