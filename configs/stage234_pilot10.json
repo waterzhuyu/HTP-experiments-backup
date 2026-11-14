@@ -1,0 +1,250 @@
+{
+  "policy": "stage234_pilot10_seed42_v1",
+  "scope": "exploratory_10pct_only",
+  "fraction": 0.1,
+  "seed": 42,
+  "selection": "rank SHA256(policy|city|split|traj_id), choose floor(N/10), store in ascending traj_id order",
+  "counts": {
+    "chengdu": {
+      "train": 51653,
+      "validation": 2605
+    },
+    "porto": {
+      "train": 51377,
+      "validation": 2422
+    }
+  },
+  "test_dispatch_allowed": false,
+  "full_dispatch_allowed": false,
+  "all_views_share_trip_ids": true,
+  "fit_statistics": "selected TRAIN only",
+  "tokenizer_epochs": 100,
+  "sft_epochs": 2,
+  "sft_microbatch": 2,
+  "sft_effective_batch": 64,
+  "sft_steps": {
+    "chengdu": 1616,
+    "porto": 1606
+  },
+  "tokenizer_effective_batch": 2048,
+  "tokenizer_steps_per_city": 2600,
+  "tokenizer_initialization": "original seed42 constructor + static Node2Vec; no full-trained RQ checkpoint",
+  "experiment_groups": [
+    {
+      "experiment_id": "plan_s2_e3a_20261114",
+      "name": "E3-a",
+      "stage": "阶段二｜最小版本",
+      "notion_id": "417c24a2-61be-811a-ae38-f4381fc798bd",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "tokenizer_entry_ready_downstream_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s2_e3b_20261114",
+      "name": "E3-b",
+      "stage": "阶段二｜最小版本",
+      "notion_id": "417c24a2-61be-81ed-b29a-f46971358e5a",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "tokenizer_entry_ready_downstream_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s2_e3c_20261114",
+      "name": "E3-c",
+      "stage": "阶段二｜最小版本",
+      "notion_id": "417c24a2-61be-81c1-bd98-dd75c488d311",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "tokenizer_entry_ready_downstream_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_e5_20261114",
+      "name": "E5 切分",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-81e9-b1ca-f54481cf0df4",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_residual_20261114",
+      "name": "E3′ 残差韵律",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-817e-98be-da09bab7de39",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_quant_20261114",
+      "name": "E-quant",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-81fa-ba3e-f2bda075e8e7",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_meaning_20261114",
+      "name": "E4 意义",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-8123-aed8-ff7c1ed90582",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_style_20261114",
+      "name": "E-style",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-81b0-8575-fc34220fe47d",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_detail_20261114",
+      "name": "E-detail",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-8171-ac9b-ef8565f6c170",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_content_20261114",
+      "name": "E2 内容",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-81f6-b628-d06421be5acf",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s3_poi_20261114",
+      "name": "E-POI",
+      "stage": "阶段三｜逐个加模块",
+      "notion_id": "417c24a2-61be-811c-9519-c787a513fa38",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_g_20261114",
+      "name": "G-only",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-8177-95db-ed5315187327",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_u_20261114",
+      "name": "U-only",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-8142-a21a-e1209f3aed1f",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_joint_20261114",
+      "name": "Joint",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-81be-b32a-d16157c59fe7",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_continuous_20261114",
+      "name": "输入连续、输出离散",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-8104-bad6-e158d3cf1663",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_pretrain_20261114",
+      "name": "随机初始化 vs 预训练",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-81a0-9c68-e76e3790a10b",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_tokeninit_20261114",
+      "name": "新token初始化",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-8190-8eb7-de330043cc20",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    },
+    {
+      "experiment_id": "plan_s4_shuffle_20261114",
+      "name": "条件文本打乱",
+      "stage": "阶段四｜统一多任务",
+      "notion_id": "417c24a2-61be-8100-ab7e-d753c1b6301d",
+      "data_policy": "stage234_pilot10_seed42_v1",
+      "training_fraction": 0.1,
+      "validation_fraction": 0.1,
+      "implementation_status": "pilot_adapter_pending",
+      "full_dispatch_allowed": false,
+      "test_dispatch_allowed": false
+    }
+  ]
+}
