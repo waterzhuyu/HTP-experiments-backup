@@ -1,0 +1,97 @@
+{
+  "kind": "implementation_component_not_experiment",
+  "component": "E5 exact terminal gate, full VAL generation/destination inference, complete prediction source and independent destination evaluation",
+  "status": "implemented_tested_no_actual_e5_production_inference",
+  "git_revision": "8638c5b1430de2624b83c75bbf8c44beacce2b39",
+  "updated_utc": "2026-11-14T00:36:42.421Z",
+  "protocol": "docs/stage3_e5_inference_protocol.md",
+  "tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e5_inference.py tests/test_stage2_inference_core.py tests/test_stage2_inference_inputs.py tests/test_stage2_destination_evaluate.py tests/test_verify_stage3_e5_cost.py",
+    "passed": 52,
+    "seconds": 8.04,
+    "warnings": [],
+    "coverage": "Exact E5 gate controls; full TRAIN-only common cap; real tiny-Qwen17 generation with hidden-answer invariance and1025 destination rows with147 failures/tails; whole prediction reader and separate destination scoring; rehashed identity/route/text/prefix/batch-accounting corruption rejection"
+  },
+  "cli_help_verified": [
+    "htp_reproduction.stage3_e5_inference_run",
+    "htp_reproduction.stage3_e5_destination_evaluate"
+  ],
+  "source_files": [
+    "src/htp_reproduction/stage3_e5_inference_source.py",
+    "src/htp_reproduction/stage3_e5_inference_run.py",
+    "src/htp_reproduction/stage3_e5_prediction_source.py",
+    "src/htp_reproduction/stage3_e5_destination_evaluate.py",
+    "tests/test_stage3_e5_inference.py",
+    "docs/stage3_e5_inference_protocol.md"
+  ],
+  "actual_e5_training_runs": 0,
+  "actual_e5_full_sft_runs": 0,
+  "actual_e5_inference_runs": 0,
+  "actual_e5_destination_evaluation_runs": 0,
+  "formal_e5_result": false,
+  "actual_budget_matched": false,
+  "formal_test_dispatch_allowed": false,
+  "learned_boundaries_released": false,
+  "train_cost_maxima": {
+    "chengdu": {
+      "road_only": 816,
+      "rule_gap0s": 866,
+      "rule_gap15s": 866,
+      "rule_gap30s": 856,
+      "rule_gap60s": 831
+    },
+    "porto": {
+      "road_only": 751,
+      "rule_gap0s": 828,
+      "rule_gap15s": 828,
+      "rule_gap30s": 828,
+      "rule_gap60s": 761
+    }
+  },
+  "derived_common_cap": 1024,
+  "limitations": [
+    "Only synthetic tiny-Qwen/Arrow component tests executed; complete SFT authentication, city counts, codec vocabulary and labels substituted explicitly.",
+    "Production cap helper rechecks existing full TRAIN cost/ID/hash/statistics only; no VAL/TEST target-length cap tuning and no original point-boundary replay.",
+    "Prediction consumer verifies saved identity/text/config/accounting, not independent replay of logits or sampling.",
+    "No actual complete E5 RQ/task/SFT/production inference or destination result exists yet; no added run card.",
+    "E5 GPS decoder run/quality integration, formal TEST release, paired fair budget/numeric gate and remaining Stage3/4 experiments remain incomplete."
+  ],
+  "runtime_snapshot": "reports/stage3_e5_inference_runtime_snapshot.json",
+  "notion_sync": {
+    "checked_utc": "2026-11-14T00:34:26.343Z",
+    "group_count": 18,
+    "run_count": 23,
+    "unique_ids": 41,
+    "duplicates": [],
+    "run_status_counts": {
+      "已完成": 21,
+      "失败": 1,
+      "运行中": 1
+    },
+    "has_more": [
+      false,
+      false
+    ],
+    "new_run_cards": 0,
+    "pages": [
+      "417c24a261be81e9b1caf54481cf0df4",
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "417c24a261be819da057ef713fe09ca5"
+    ]
+  },
+  "automation": {
+    "id": "4090s-gpu",
+    "status": "ACTIVE",
+    "interval_minutes": 15,
+    "scope": "seven existing Stage2 queues; E5 raw VAL/destination implemented but no production inference; 41 Notion IDs"
+  },
+  "source_code_sha256": {
+    "src/htp_reproduction/stage3_e5_inference_source.py": "4fb51c83256f765472ba9bf1055b4b88c3412503686205e18e55628e7036a90d",
+    "src/htp_reproduction/stage3_e5_inference_run.py": "227a2a352bf3f3da02f756147e7b5cdb3009914fc7f5e089f37c5668e2e2556a",
+    "src/htp_reproduction/stage3_e5_prediction_source.py": "d53587f0a2cbf5d58709c7045c40879617e1238c980076c7953e01f011c4d5a8",
+    "src/htp_reproduction/stage3_e5_destination_evaluate.py": "b8a56a8bab85da577d179c0752a977449e8ab0c191ec766f21fae3130fcaab2a",
+    "tests/test_stage3_e5_inference.py": "5ed48604610eea9cb06f6b3d1df7d5584a88793b77d817ed3c99b0e3c9c4f777",
+    "docs/stage3_e5_inference_protocol.md": "66189a64bcccaadf732964a383b7eb24a892867fb6da8bae84d365e8465bd90c"
+  }
+}

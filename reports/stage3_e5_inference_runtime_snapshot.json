@@ -1,0 +1,651 @@
+{
+  "checked_utc": "2026-11-14T00:34:26.384815+00:00",
+  "git_head": "8638c5b1430de2624b83c75bbf8c44beacce2b39",
+  "git_clean": true,
+  "queues": [
+    {
+      "queue": "queue_stage2_encoding_20261114_attempt1",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:34:12.401976+00:00",
+      "process": {
+        "pid": 506986,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_encoding --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_encoding_20261114_attempt1/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 506982
+      },
+      "process_verified": true,
+      "launch_count": 2,
+      "launches": [
+        {
+          "experiment_id": "stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+          "pid": 679371,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.stage2_encode_run",
+            "--city",
+            "porto",
+            "--variant",
+            "E3-a",
+            "--view",
+            "prefix80",
+            "--tokenizer",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/htp_porto_full_seed42",
+            "--cpu-threads",
+            "1",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+            "--matching",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_porto_prefix80_full_matching_seed42_attempt1"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1/worker.log",
+          "git_revision": "697e36d09a30437ab763e149e94092ddda84342a",
+          "queue_pid": 506986,
+          "device": "cpu",
+          "started_utc": "2026-11-13T21:00:52.592279+00:00",
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          }
+        },
+        {
+          "experiment_id": "stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+          "pid": 712845,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.stage2_encode_run",
+            "--city",
+            "chengdu",
+            "--variant",
+            "E3-a",
+            "--view",
+            "prefix80",
+            "--tokenizer",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/htp_chengdu_full_seed42",
+            "--cpu-threads",
+            "1",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+            "--matching",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1/worker.log",
+          "git_revision": "7b04ff76e96d5d16bc141e87092b3b1ecb824b76",
+          "queue_pid": 506986,
+          "device": "cpu",
+          "started_utc": "2026-11-13T21:35:25.912102+00:00",
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          }
+        }
+      ],
+      "existing_attempts": [
+        "stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+        "stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1"
+      ],
+      "source_files_checked": 20,
+      "source_sha_all_equal": true
+    },
+    {
+      "queue": "queue_stage2_remaining_sft_20261114_attempt2",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:34:00.523154+00:00",
+      "process": {
+        "pid": 727559,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_remaining_sft --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_remaining_sft_20261114_attempt2/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 727555
+      },
+      "process_verified": true,
+      "launch_count": 0,
+      "launches": [],
+      "existing_attempts": [],
+      "source_files_checked": 26,
+      "source_sha_all_equal": true
+    },
+    {
+      "queue": "queue_stage2_sft_20261114_attempt1",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:33:56.918819+00:00",
+      "process": {
+        "pid": 613579,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_sft --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_sft_20261114_attempt1/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 613575
+      },
+      "process_verified": true,
+      "launch_count": 0,
+      "launches": [],
+      "existing_attempts": null,
+      "source_files_checked": 20,
+      "source_sha_all_equal": true
+    },
+    {
+      "queue": "queue_stage2_sft_verification_20261114_attempt1",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:34:15.124846+00:00",
+      "process": {
+        "pid": 640257,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_sft_verification --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_sft_verification_20261114_attempt1/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 640254
+      },
+      "process_verified": true,
+      "launch_count": 0,
+      "launches": [],
+      "existing_attempts": [],
+      "source_files_checked": 21,
+      "source_sha_all_equal": true
+    },
+    {
+      "queue": "queue_stage2_tasks_20261114_attempt1",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:34:04.033263+00:00",
+      "process": {
+        "pid": 713025,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_tasks --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tasks_20261114_attempt1/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 713021
+      },
+      "process_verified": true,
+      "launch_count": 6,
+      "launches": [
+        {
+          "experiment_id": "stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+          "stage": "corpus",
+          "pid": 723918,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.stage2_task_corpus",
+            "--city",
+            "porto",
+            "--variant",
+            "E3-a",
+            "--task",
+            "destination",
+            "--encoded",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_porto_e3a_prefix80_full_encoding_seed42_attempt1",
+            "--model",
+            "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+            "--labels",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_destination/stage2_porto_full_destination_labels_seed42_attempt1",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_porto_e3a_destination_full_corpus_seed42_attempt1"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_destination_full_corpus_seed42_attempt1/worker.log",
+          "git_revision": "d41ce9785a417533b80306d4cfecff887fd5032a",
+          "queue_pid": 713025,
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          },
+          "started_utc": "2026-11-13T21:48:16.683166+00:00",
+          "device": "cpu"
+        },
+        {
+          "experiment_id": "stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1",
+          "stage": "verification",
+          "pid": 731293,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.verify_stage2_task_corpus",
+            "--corpus",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1.json"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1/worker.log",
+          "git_revision": "645f39bdab2bc8a2c810e9e4a2d7fa3cab9f4249",
+          "queue_pid": 713025,
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          },
+          "started_utc": "2026-11-13T21:56:47.560087+00:00",
+          "device": "cpu"
+        },
+        {
+          "experiment_id": "stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+          "stage": "preflight",
+          "pid": 739519,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.stage2_sft_run",
+            "--city",
+            "porto",
+            "--variant",
+            "E3-a",
+            "--task",
+            "destination",
+            "--mode",
+            "preflight",
+            "--corpus",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+            "--verification",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1/worker.log",
+          "git_revision": "3aeb03c7f311de4652aec0947ba7b92e7eb3e4b9",
+          "queue_pid": 713025,
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          },
+          "started_utc": "2026-11-13T22:06:18.664306+00:00",
+          "device": "cpu"
+        },
+        {
+          "experiment_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+          "stage": "corpus",
+          "pid": 797250,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.stage2_task_corpus",
+            "--city",
+            "chengdu",
+            "--variant",
+            "E3-a",
+            "--task",
+            "destination",
+            "--encoded",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3a_prefix80_full_encoding_seed42_attempt1",
+            "--model",
+            "/workspace/guozuyu/htp_models/Qwen3-1.7B",
+            "--labels",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_destination/stage2_chengdu_full_destination_labels_seed42_attempt1",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1/worker.log",
+          "git_revision": "5dd8ac4ce1e5d7ba1e4ccb2f85f84008dacce747",
+          "queue_pid": 713025,
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          },
+          "started_utc": "2026-11-13T22:37:21.835303+00:00",
+          "device": "cpu"
+        },
+        {
+          "experiment_id": "stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1",
+          "stage": "verification",
+          "pid": 804962,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.verify_stage2_task_corpus",
+            "--corpus",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1.json"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1/worker.log",
+          "git_revision": "4edef80223a1b9b1797127f9fec5452d8fc5b0db",
+          "queue_pid": 713025,
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          },
+          "started_utc": "2026-11-13T22:45:52.875387+00:00",
+          "device": "cpu"
+        },
+        {
+          "experiment_id": "stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+          "stage": "preflight",
+          "pid": 855634,
+          "command": [
+            "uv",
+            "run",
+            "--frozen",
+            "python",
+            "-m",
+            "htp_reproduction.stage2_sft_run",
+            "--city",
+            "chengdu",
+            "--variant",
+            "E3-a",
+            "--task",
+            "destination",
+            "--mode",
+            "preflight",
+            "--corpus",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+            "--verification",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+            "--output",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1"
+          ],
+          "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+          "log": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1/worker.log",
+          "git_revision": "648502fb077f7fdbfc595657d1915990cf64e9f1",
+          "queue_pid": 713025,
+          "environment": {
+            "CUDA_VISIBLE_DEVICES": "",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false"
+          },
+          "started_utc": "2026-11-13T22:55:23.921188+00:00",
+          "device": "cpu"
+        }
+      ],
+      "existing_attempts": [
+        {
+          "experiment_id": "stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+          "history": [
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3a_destination_full_corpus_seed42_attempt1"
+          ]
+        },
+        {
+          "experiment_id": "stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1",
+          "history": [
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_destination_task_corpus_terminal_verification_attempt1"
+          ]
+        },
+        {
+          "experiment_id": "stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+          "history": [
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_chengdu_e3a_destination_sft_cpu_preflight_seed42_attempt1"
+          ]
+        },
+        {
+          "experiment_id": "stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+          "history": [
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_destination_full_corpus_seed42_attempt1",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_porto_e3a_destination_full_corpus_seed42_attempt1"
+          ]
+        },
+        {
+          "experiment_id": "stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1",
+          "history": [
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1.json",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_destination_task_corpus_terminal_verification_attempt1"
+          ]
+        },
+        {
+          "experiment_id": "stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+          "history": [
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1",
+            "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/stage2_porto_e3a_destination_sft_cpu_preflight_seed42_attempt1"
+          ]
+        }
+      ],
+      "source_files_checked": 22,
+      "source_sha_all_equal": true
+    },
+    {
+      "queue": "queue_stage2_tokenizers_20261114_attempt1",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:34:04.737205+00:00",
+      "process": {
+        "pid": 401499,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_tokenizers --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 401495
+      },
+      "process_verified": true,
+      "launch_count": 0,
+      "launches": [],
+      "existing_attempts": [],
+      "source_files_checked": 8,
+      "source_sha_all_equal": true
+    },
+    {
+      "queue": "queue_stage2_validation_20261114_attempt1",
+      "status": "waiting",
+      "checked_utc": "2026-11-14T00:34:00.658098+00:00",
+      "process": {
+        "pid": 739061,
+        "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_validation --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_validation_20261114_attempt1/runtime ",
+        "executable": "python3",
+        "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+        "state": "S",
+        "ppid": 739057
+      },
+      "process_verified": true,
+      "launch_count": 0,
+      "launches": [],
+      "existing_attempts": [],
+      "source_files_checked": 45,
+      "source_sha_all_equal": true
+    }
+  ],
+  "tokenizer": {
+    "status": "running",
+    "git_revision": "83ecaeb305a7e41c688956775a059730ea76c19e",
+    "completed_epochs": 14,
+    "optimizer_steps": 3635,
+    "last_epoch": {
+      "epoch": 14,
+      "optimizer_steps": 3542,
+      "exact_unique_trips": 516534,
+      "microbatches": 9079,
+      "epoch_seconds": 1698.8895863909274,
+      "lr": 9.629895815577916e-05,
+      "loss": 1.3100441131375458,
+      "recon_loss": 1.3000729917311704,
+      "quant_loss": 0.00997112248549865
+    },
+    "progress": {
+      "epoch": 15,
+      "optimizer_steps": 3635,
+      "rank_batches_processed": 372,
+      "rank_batches_in_epoch": 1009,
+      "unique_trips_in_epoch": 190464,
+      "microbatches_in_epoch": 3348,
+      "gradient_norm": 1.114654302597046,
+      "lr": 9.571721736097089e-05,
+      "loss": 1.3358613555319607,
+      "recon_loss": 1.3257991755297547,
+      "quant_loss": 0.010062194655137288,
+      "points": 116264,
+      "blocks": 39986,
+      "trips": 2048
+    },
+    "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1/checkpoints/epoch_014"
+  },
+  "tokenizer_process": {
+    "pid": 398399,
+    "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+    "executable": "python3",
+    "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+    "state": "R",
+    "ppid": 398396
+  },
+  "project_module_processes": [
+    {
+      "pid": 398399,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "R",
+      "ppid": 398396
+    },
+    {
+      "pid": 398953,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 398399
+    },
+    {
+      "pid": 398954,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.stage2_train --city chengdu --variant E3-c --gpu 0 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1 ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 398399
+    },
+    {
+      "pid": 401499,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_tokenizers --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tokenizers_20261114_attempt1/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 401495
+    },
+    {
+      "pid": 506986,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_encoding --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_encoding_20261114_attempt1/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 506982
+    },
+    {
+      "pid": 613579,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_sft --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_sft_20261114_attempt1/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 613575
+    },
+    {
+      "pid": 640257,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_sft_verification --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_sft_verification_20261114_attempt1/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 640254
+    },
+    {
+      "pid": 713025,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_tasks --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_tasks_20261114_attempt1/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 713021
+    },
+    {
+      "pid": 727559,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_remaining_sft --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_remaining_sft_20261114_attempt2/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 727555
+    },
+    {
+      "pid": 739061,
+      "argv": "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3 -m htp_reproduction.queue_stage2_validation --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_validation_20261114_attempt1/runtime ",
+      "executable": "python3",
+      "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
+      "state": "S",
+      "ppid": 739057
+    }
+  ],
+  "gpu": [
+    "0, 11880, 15",
+    "1, 19763, 96",
+    "2, 16850, 82",
+    "3, 19743, 92",
+    "4, 19338, 80",
+    "5, 23965, 88",
+    "6, 22632, 80",
+    "7, 22721, 88"
+  ],
+  "gpu_processes": [
+    "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46, 398399, /workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3, 11870",
+    "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10, 169661, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16028",
+    "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10, 219372, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3714",
+    "GPU-9b8aea02-3dec-b8fc-177b-2ad84c437536, 169662, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16838",
+    "GPU-594cd02c-f195-cade-06ca-289083137b58, 169663, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 16080",
+    "GPU-594cd02c-f195-cade-06ca-289083137b58, 219373, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642",
+    "GPU-bef93edb-6d77-cf0f-8176-5a752d6b0665, 138584, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 19324",
+    "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94, 138585, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 20302",
+    "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94, 219374, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642",
+    "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474, 138586, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 22620",
+    "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d, 138587, /workspace/zhangjun/LMTrajectory/experiments/meter_training_setup/runtime/bin/python, 19058",
+    "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d, 219375, /home/lutianyou/miniconda3/envs/exp/bin/python3.10, 3642"
+  ],
+  "idle_gpus": [],
+  "latest_checkpoint_verification": {
+    "epoch": 14,
+    "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_full_tokenizer_seed42_attempt1/checkpoints/epoch_014/training.pt",
+    "bytes": 167325961,
+    "sha256": "b4c9c5ee322f136df79bff333dfd415e350590bf2b84d6e17e7494a9214a8455",
+    "manifest_sha256": "734e0e3f18eb5b628ff9a2a5a9483e6f61fc43829e4440e9874ece96336ceb06",
+    "sha_equal": true,
+    "content_sha_verified_utc": "2026-11-14T00:34:26.129380+00:00",
+    "scope": "Actual bytes vs manifest; no resume/tensor reload claim"
+  }
+}
