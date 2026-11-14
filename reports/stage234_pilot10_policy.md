@@ -1,3 +1,19 @@
+### 两城E5 rule_gap15s独立10%训练已显式单次启动
+
+<date start="2026-11-15" start-time="07:55" time-zone="Asia/Shanghai" />
+
+复核所有历史attempt/现有四E5 worker/proc/共享锁后，先提交两ID登记883b8c0aeff5e1bb2e7f3f1a67745f34ba67a3e7，再依次显式启动Chengdu GPU4和Porto GPU5。各自固定10%人口/成本/终态，freshseed42、100epoch2600update预算，无旧权重warmstart。Porto只在Chgap15来源预检结束、实际GPU更新且共享CPUslot释放后启动；真实argv/ROOTcwd/父/startticks和running run.json已核。无新自动队列或重试。
+
+原road_only和gap0四训练在GPU0–3正常继续。新增gap15保留stop≤.5m/s状态变化或jump≥3m/s触发规则，要求闭块≥2点且t_i−t_start≥15s才在当前点前切；抑制不回填、road变化强制切、短尾和全部原点保留。这是最短经过时间限制，不是固定15秒窗口。相较gap0，Ch每epoch非空块1391867→1390125，Po仍1465115；相同总数不能证明逐点布局、数值轨迹或质量相同。
+
+每城gap30/60仍未登记/派发，fixed8仅成本诊断。E3-c固定探索架构非阶段二赢家；未配平实际tokencompute预算，无VAL/LLM/GPS质量或正式假设结论。CPU66已完成退出；SFT工程/下游仍失败停止，microtrace完成replay_difference不可复跑、rootcause/release_gate=false；TEST封存。
+
+
+Notion原方案/执行页/E5组及两张新运行卡已同步；分页100+13运行，18组+113运行=131唯一ID、has_more=false；101完成5失败1政策取消6运行，工程105/pilot10运行90。30源码与旧14/70/89pin一致；报告写入前2026-11-14T23:57:12.149563+00:00真实/proc及running run再次核验。
+
+
+---
+
 ### 两城E5 rule_gap0s独立10%训练已显式单次启动
 
 <date start="2026-11-15" start-time="07:40" time-zone="Asia/Shanghai" />
