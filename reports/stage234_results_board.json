@@ -3,7 +3,7 @@
   "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
   "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
   "group_count": 18,
-  "run_count": 32,
+  "run_count": 34,
   "pages": [
     {
       "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
@@ -358,12 +358,24 @@
       "experiment_id": "stage2_chengdu_e3c_pilot10_full_native_encoding_seed42_attempt1",
       "id": "418c24a261be8104b159f00e7eff1a0d",
       "url": "https://app.notion.com/p/418c24a261be8104b159f00e7eff1a0d",
-      "status": "运行中"
+      "status": "已完成"
     },
     {
       "experiment_id": "stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2",
       "id": "418c24a261be81459605c70a0bc26113",
       "url": "https://app.notion.com/p/418c24a261be81459605c70a0bc26113",
+      "status": "运行中"
+    },
+    {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_full_native_encoding_terminal_seed42_attempt1",
+      "id": "418c24a261be818680c8e280e2cede04",
+      "url": "https://app.notion.com/p/418c24a261be818680c8e280e2cede04",
+      "status": "已完成"
+    },
+    {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_corpus_seed42_attempt1",
+      "id": "418c24a261be81f29b98eccca52cd022",
+      "url": "https://app.notion.com/p/418c24a261be81f29b98eccca52cd022",
       "status": "运行中"
     }
   ],
@@ -373,15 +385,15 @@
   "preprocessing_run_count": 6,
   "cost_diagnostic_run_count": 2,
   "task_corpus_run_count": 4,
-  "unique_ids": 50,
+  "unique_ids": 52,
   "formal_h2_conclusions": 0,
   "run_status_counts": {
-    "已完成": 25,
+    "已完成": 27,
     "失败": 4,
     "已取消": 1,
     "运行中": 2
   },
-  "last_verified_utc": "2026-11-14T09:30:00.195882+00:00",
+  "last_verified_utc": "2026-11-14T10:10:49.650453+00:00",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -684,13 +696,18 @@
     }
   },
   "latest_board_check": {
-    "utc": "2026-11-14T09:51:54.789983+00:00",
+    "utc": "2026-11-14T10:10:49.650453+00:00",
     "group_rows": 18,
-    "run_rows": 32,
-    "unique_ids": 50,
+    "run_rows": 34,
+    "unique_ids": 52,
     "has_more": false,
-    "added_records": 0,
-    "normalization": "Backslash normalization only for ID dedup; native rich text unchanged"
+    "status_counts": {
+      "已完成": 27,
+      "失败": 4,
+      "已取消": 1,
+      "运行中": 2
+    },
+    "added_records": 2
   },
   "latest_pilot10_sft_verification_component": {
     "kind": "engineering_component",
@@ -1028,5 +1045,6 @@
     "implementation_revision": "3460a0629d830f46462aea5e39c09d26c1ed82fc",
     "status": "implemented_tested_controller_waiting",
     "production_runs_added": 0
-  }
+  },
+  "latest_pilot10_encoding_transition": "reports/stage234_pilot10_encoding_transition_20261114_1800.json"
 }

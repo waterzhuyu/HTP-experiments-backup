@@ -1,3 +1,20 @@
+# 最新编码和任务语料交接
+
+## 独立消费已通过
+
+2026-11-14 18:04 +08 完成，303.689630秒。TRAIN51653/VAL2605完整canonical ID、原GPS指纹/点数/路由/时间支持、codes/text语法、逐层统计和SHA核验通过；实际uv1632539/python1632542退出，既有CPU队列exit0同源receipt通过。terminal SHA `699760364859df8c38fd477de4f50db1111d876eddd0348425b95c0d6fc1076e`，receipt SHA `14d927751ef7154e44cea5bbd762319cf283ddd9c0b324ca7058ff9a8f681ecf`。
+
+这是实际10%编码的数据终态，不是encoder/RQ独立数值重放、重构或LLM质量结果，无resume证明。原队列随后自动启动given_route任务语料；未手动派发。
+
+2026-11-14 18:05 +08 已自动启动 [10% given_route任务语料](https://app.notion.com/p/418c24a261be81f29b98eccca52cd022)：Git4b0ae68，uv1636921/python1636924，实际argv/cwd/ppid/start_ticks与running run.json通过。固定TRAIN51653/VAL2605；只读旧公共desc、不读旧answer，答案来自自己的10%编码，原Qwen tokenizer构建文本/token，未加载1.7B权重或进行SFT。
+
+原CPU队列4launch/3receipt，新下游仍0launch。更新后的看板18组+34运行=52唯一ID：27工程/数据完成、4工程失败、1政策取消、2运行（Porto训练、Ch任务语料）。无生产SFT/VAL/LLM/GPS质量结论，TEST封存。
+
+
+详细证据：`reports/stage234_pilot10_encoding_transition_20261114_1800.json/md`。
+
+---
+
 # Pilot10 下游调度组件及等待队列
 
 实现 `3460a0629d830f46462aea5e39c09d26c1ed82fc`；记录时间 2026-11-14T09:51:54.789983+00:00。166项测试36.56秒通过，14条既有Transformer优化提示，CLI帮助通过。详细方法/12项差异/完整命令见 `docs/stage2_pilot10_downstream_pipeline.md`；测试真实CPU边界与替代范围见JSON，非1.7B/CUDA生产结果。
