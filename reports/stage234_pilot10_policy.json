@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T16:10:48.648441+00:00",
+  "updated_utc": "2026-11-14T16:19:04.141258+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -583,14 +583,12 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime"
       ],
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-      "state": "S",
       "ppid": 1578421,
-      "start_ticks": 1123655713,
-      "module": "htp_reproduction.queue_stage2_pilot10_cpu_recovery"
+      "start_ticks": 1123655713
     },
     "source_count": 70,
     "source_sha_all_equal": true,
-    "checked_utc": "2026-11-14T16:02:30.610585+00:00",
+    "checked_utc": "2026-11-14T16:14:13.220487+00:00",
     "active_worker": "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1",
     "wait_reason": "Original CPU queue automatically acquired shared CPU slot after independent diagnostic exited; Chengdu E3-a full_native encoding owns slot"
   },
@@ -755,7 +753,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-14T16:10:48.648441+00:00",
+  "notion_synced_utc": "2026-11-14T16:19:04.141258+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -1320,7 +1318,7 @@
     "stage2_chengdu_e3a_pilot10_full_native_encoding_seed42_attempt1"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "Independent reviewed GPU diagnostic completed with replay_difference:3 physical updates returned;4930 immediate restored numerical leaves exact;23 adapter tensors/9358 elements outside original tolerance. Root cause unestablished,release_gate=false. Both E3-a own10%tokenizers100epoch2600updates completed/exited; Chengdu E3-a CPU terminal passed and originalCPUqueue started native encoding. Two E3-b workers continue. CPU recovery24launch23receipt live; tokenizer controller6launch normalexit; downstream stopped1launch0receipt.",
+  "latest_runtime_status": "Two E3-b pilot10 tokenizers continue; Chengdu E3-a CPU native encoding owns original CPU queue slot; CPU24launch23receipt. Read-only saved replay JSON analysis identifies 196 unchanged LoRA A tensors,196 nonexact LoRA B tensors,1 nonexact token tensor; differences already observed in pre-optimizer gradient norm. No first divergent operator/root cause established, no new model execution or attempt, SFT release=false.",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -1581,24 +1579,24 @@
   "latest_verified_training_progress": [
     {
       "experiment_id": "stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1",
-      "completed_epochs": 83,
-      "updates": 2170,
+      "completed_epochs": 88,
+      "updates": 2300,
       "checkpoint": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_083",
-        "actual_sha256": "ef6cc7b3a2b8a9fea00c99fb6e39977120b689b19c538314f2afd9d81bc37058",
-        "expected_sha256": "ef6cc7b3a2b8a9fea00c99fb6e39977120b689b19c538314f2afd9d81bc37058",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_088",
+        "actual_sha256": "e091d8227bc5308e7b23921ff855a1dd54872d8796752426342b119ffa93b8ea",
+        "expected_sha256": "e091d8227bc5308e7b23921ff855a1dd54872d8796752426342b119ffa93b8ea",
         "passed": true,
         "tensor_reload": false
       }
     },
     {
       "experiment_id": "stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1",
-      "completed_epochs": 84,
-      "updates": 2190,
+      "completed_epochs": 89,
+      "updates": 2320,
       "checkpoint": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_084",
-        "actual_sha256": "b20c2dcb71eec287db61e8c314ec24562a504834f03c4c951866f941149cf821",
-        "expected_sha256": "b20c2dcb71eec287db61e8c314ec24562a504834f03c4c951866f941149cf821",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3b_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_089",
+        "actual_sha256": "014495d1ff1c6354b3f6f0dd11fecbf71d434c38a70ff16609ed2dda3f244073",
+        "expected_sha256": "014495d1ff1c6354b3f6f0dd11fecbf71d434c38a70ff16609ed2dda3f244073",
         "passed": true,
         "tensor_reload": false
       }
@@ -3678,5 +3676,6 @@
       "original_failure_root_cause_established": false,
       "release_gate": false
     }
-  }
+  },
+  "latest_pilot10_saved_replay_analysis": "reports/stage234_pilot10_saved_replay_analysis_20261115_0015.json"
 }
