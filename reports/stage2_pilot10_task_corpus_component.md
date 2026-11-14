@@ -79,3 +79,5 @@ given_route传自己的native编码，省略matching/labels。a/b和Porto用各�
 测试使用真实随机原尺寸RQ CPU编码三variant、真实Qwen tokenizer和parquet writer/reader；两split共3条合成trip，生产100epoch模型/城市计数/native cache或FMM及集成Git来源认证由夹具替代。实际encoded consumer仍从合成GPS重建input_contract。独立源码inventory/producer Git字节验证另测。1025行尾分片测试是合成任务，不是生产实验。坏prompt/answer/token/boundary/order/summary/vocabulary/model/额外TEST/显式来源不符必须拒绝；label坐标故意不可反序列化证明未读取。旧answer污染不能进入输出，label变化不能进入prompt，缺ID/超context直接失败。
 
 没有真实10%生产语料或terminal、真实1.7B forward/SFT/VAL、阶段二赢家或阶段三/四结果，不新增运行卡。10% SFT、VAL及其余阶段三/四仍需适配；科学主指标和公平配对协议仍须在对应正式实验前冻结。
+
+记录脚本最后的统计打印把整数unique_ids用于len()而报TypeError；之前5个报告均已写入。读回确认46唯一ID及全部报告有效，无生产attempt变化。
