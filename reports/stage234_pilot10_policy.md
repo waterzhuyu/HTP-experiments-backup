@@ -72,3 +72,8 @@ Chengdu E3-c固定10% TRAIN51653/VAL2605任务语料完成498.638344秒；54分�
 ## 2026-11-14 19:10+08真实交接
 
 Chengdu prefix80编码1803.355829秒完成，固定TRAIN51653/VAL2605，28片SHA实核，TRAIN42匹配失败保留、VAL0；独立消费413.712991秒passed并退出。原CPU队列9launch/8receipt自动启动destination语料uv1732915/python1732918，尚未完成/终态。Porto41/100epoch1080updates（checkpoint SHAonly）；三队列2/9/0launch，0/8idle，14/70/89源码pin一致。Notion18+39=57唯一ID；无代码改动/新queue/人工派发/生产SFT或质量结果。详见 stage234_pilot10_prefix_transition_20261114_1910.json/md。
+
+
+## 2026-11-14 19:25+08真实交接
+
+Chengdu destination语料571.043774秒完成、真实退出，固定TRAIN51653/VAL2605，54片SHA另实核，TRAIN42失败prefix保留、VAL0；target均2、context最大665/666，不配平实际预算。原CPU队列10launch/9receipt自动启动独立任务终态uv1742893/python1742896，尚running，无passed。Porto46/100epoch1215updates（epoch46 SHAonly）；三队列2/10/0launch，0/8idle，14/70/89pin一致。Notion18+40=58唯一ID；无代码改动/新queue/人工派发/生产SFT或质量。详见 stage234_pilot10_destination_transition_20261114_1925.json/md。
