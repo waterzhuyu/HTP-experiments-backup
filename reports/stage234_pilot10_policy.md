@@ -1,3 +1,17 @@
+## 2026-11-14 21:43+08｜独立GPU回放诊断组件，尚未派发
+
+实现 `7dc3322dd0ef274dd7466fe6faac80478181703c`，只新增独立模块、测试和方法文档3文件；原14/70/89pin逐项相同。52项相关CPU测试10.97秒通过，无warnings，CLI帮助通过（首轮37项11.34秒通过）。无新reviewed ID、GPU诊断执行、生产attempt、实验卡或队列。
+
+新 diagnose_pilot10_sft_replay 具备显式review准入，重新认证旧失败所绑定的完整own10%来源/固定TRAIN两组/任务/模型/base/合同及停止审计。以freshseed42执行连续两步，再恢复本诊断自己的step1做第三次回放；原failed step1只绑定证据，不写入或恢复旧attempt。原容差rtol2e-4/atol2e-6不变。六阶段远端状态保存adapter/optimizer/scheduler/Python、NumPy、CPU、CUDA RNG；冻结参数/全部buffer逐tensor byteSHA、layout/raw training flags。立即恢复的数值状态不exact则先保存差异再停止，raw mode另存，因为原train_update会model.train()；回放逐tensor保存maxabs、超阈值元素数、maxratio、actual/expected SHA，先写证据再报告。每次update进入/返回分别记账。
+
+未来运行必须先审阅并提交明确新ID及全部sourceSHA，原failed/controller退出、冻结失败/停止凭据不变，sharedGPU锁+真实argv预留+启动/首次CUDA前闲卡复查；整个诊断持有共享CPUslot、真实ROOTcwd可见，可能暂缓E3CPU队列，须审阅交接时机。没有自动派发或SFT放行，无resume；诊断未发现失配也不能证明原GPU根因或恢复成功。snapshot/hash/I/O改变时间安排是明确局限。
+
+测试是2层40词表tinyQwen、3合成token序列的FP32/BF16 CPU真实两步保存恢复第三步，六文件读回/SHA/状态一致；adapter/optimizer/scheduler/RNG/冻结参数/dtype篡改和第三步失配保存通过，异常entered日志保留。GPU预留用真实/proc子进程，idle为stub；review/停止绑定为临时夹具。无生产人口→1.7B/CUDA整链测试，未重复实际CPU审计。原工程attempt1仍failed，downstream仍stopped_requires_review/1launch0receipt且退出，不放行两轮SFT/VAL。
+
+21:43:18+08完整snapshot：PoE3c97/100epoch2540更新（epoch97 SHA d1a4889236415349e04e6e9e2c4a8a42f8a5607701554b817aa7b12c20033a25通过）；Cha28epoch740、Chb23epoch610、Poa26epoch680、Pob23epoch610。五真实训练worker和最新checkpointSHA均核验，仅SHA不tensor重载。tokenizer controller6launch正常退出，CPUrecovery11launch11receipt仍活，downstream已停，0/8idle，Gitclean时采样。生产两轮SFT/VALraw/LLM/GPS质量仍0，TEST封存。Notion仍18组+50运行=68唯一ID，39完成/5失败/1取消/5运行，分页has_more=false。
+
+---
+
 ## 2026-11-14 21:25+08｜失败SFT checkpoint只读CPU审计
 
 独立实现 `c6f5ff584fdcb0052b70b98b83c6feb65eb7de0f`，18项相关CPU测试7.20秒通过，无warnings，CLI帮助通过。只新增audit模块、测试和方法文档，原14/70/89pin未改；无新队列、GPU派发、自动重试或实验卡。
