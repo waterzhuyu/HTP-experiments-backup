@@ -1,3 +1,20 @@
+### Porto E3-b 10%编码与消费完成，原CPU自动交接任务语料
+
+<date start="2026-11-15" start-time="03:20" time-zone="Asia/Shanghai" />
+
+full_native编码 started 2026-11-14T18:41:25.547829+00:00，status completed，finished 2026-11-14T19:12:21.191391+00:00，elapsed 1855.6440299805254秒。固定TRAIN51377/VAL2422全部encoded，missing_match_input=0；原点2211241/101905，RQ tuples1299317/59792；28JSONL片26/2、尾177/374全部SHA另实核。full_native仅视图名，仍10%。 34源码current/producerGit一致。exit0成功receipt及真实producer退出已核。
+
+full_native编码独立终态 started 2026-11-14T19:12:41.847681+00:00，status passed，finished 2026-11-14T19:16:50.832734+00:00，elapsed 248.98785891756415秒。全部53799条canonical ID/原GPS指纹/route/点数/时间/块支持/失败/grammar/码本统计及来源SHA核验；非encoder/RQ/FMM独立数值重放，不是LLM质量。 35源码current/producerGit一致。exit0成功receipt及真实producer退出已核。
+
+given_route任务语料 started 2026-11-14T19:17:19.888747+00:00，status running，finished 尚未完成，elapsed 未完成秒。原CPU队列自动接管；固定TRAIN51377/VAL2422，公开route desc不读旧answer、自己的10%codes目标，原Qwen tokenizer、1024+尾177/374。真实uv2291521/python2291524、ROOTcwd/父/startticks/实际--output/空CUDA/OMP MKL OPENBLAS1核验。未完成、无任务独立终态；无1.7B权重/forward/optimizer。 41源码current/producerGit一致。当前无完成receipt。
+
+六tokenizer全100epoch2600updates完成退出；原tokenizercontroller6launch正常退出，CPU恢复队列42launch41成功receipt仍活，原SFT下游失败退出1/0，14/70/89pin相等。8/8GPU空闲，但sharedCPUslot已被任务占用。microtrace新ID已登记未执行，52pin/reviewSHA与原stop未改；不抢占或重复派发。rootcause/release_gate=false；没有完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。
+
+Notion原方案/执行页/E3-b/原编码完成卡与新增编码消费、任务语料卡同步。分页18组+82运行=100唯一ID，has_more=false；{'已完成': 75, '失败': 5, '已取消': 1, '运行中': 1}；工程79，pilot10运行59。本轮无源码改动/人工实验派发/新queue，诊断未执行，TEST封存。
+
+
+---
+
 ### 10% destination终态/预检完成与Porto E3-b编码交接
 
 Ch E3-b destination CPU预检02:35:38.210410—02:39:21.934102+08 completed 223.72697383351624秒且真实退出。48源码current/producerGit一致；102 reader边界、canonical后seed42+epoch两轮完整51653ID，各808组尾5通过。每轮监督103306/context10272659，两轮监督206612；1616更新仅未来预算，无1.7B forward/optimizer，actual_budget_matched=false。Git `a07897c0d2da08ed90bcbef6592280b76c8859d7`；runSHA `2595471646fda84ed422510b11af42019f07ddba7d29a3df9152a97001cb9d7c`；exit0receiptSHA `ac30f9cc88984c3156b94ed96313cb17c92af90442d6087980ffd7b87f36a206`。
