@@ -1,8 +1,8 @@
 {
-  "checked_utc": "2026-11-14T12:26:31.696736+00:00",
+  "checked_utc": "2026-11-14T12:45:03.771647+00:00",
   "policy": "10pct_only",
   "previous_tracked_snapshot": "/workspace/guozuyu/HTP-full-reproduction-20261113/reports/stage234_pilot10_runtime_snapshot.json",
-  "git_head": "9a4404141cc8a506c34046f829639f77b9e85ce6",
+  "git_head": "62ce97c4bd1bc986e616ffc2007ad1f4fcd78ceb",
   "git_clean": true,
   "queues": [
     {
@@ -243,16 +243,16 @@
           "stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
           "stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
         ],
-        "checked_utc": "2026-11-14T12:26:15.906166+00:00",
+        "checked_utc": "2026-11-14T12:44:55.079129+00:00",
         "resource_snapshot": [
-          "0, 10856, 11",
-          "1, 16038, 99",
-          "2, 16850, 94",
-          "3, 16162, 81",
-          "4, 19338, 100",
-          "5, 20314, 76",
-          "6, 22632, 98",
-          "7, 20356, 79"
+          "0, 10856, 33",
+          "1, 16038, 81",
+          "2, 16850, 81",
+          "3, 16162, 84",
+          "4, 19338, 15",
+          "5, 20314, 15",
+          "6, 22632, 15",
+          "7, 20356, 15"
         ],
         "reserved_gpus": [
           0
@@ -6543,7 +6543,7 @@
         "sft_training_dispatch_allowed": false,
         "no_retries": true,
         "started_utc": "2026-11-14T09:17:45.955567+00:00",
-        "checked_utc": "2026-11-14T12:26:15.901670+00:00",
+        "checked_utc": "2026-11-14T12:44:50.768291+00:00",
         "verified_processes": [
           {
             "pid": 1193006,
@@ -6629,7 +6629,7 @@
             ],
             "module": "htp_reproduction.stage2_pilot10_train",
             "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2",
-            "state": "S"
+            "state": "R"
           },
           {
             "pid": 1558990,
@@ -11783,7 +11783,7 @@
         "no_retries": true,
         "formal_hypothesis_result": false,
         "started_utc": "2026-11-14T09:49:59.591796+00:00",
-        "checked_utc": "2026-11-14T12:26:07.507529+00:00",
+        "checked_utc": "2026-11-14T12:44:38.733273+00:00",
         "verified_processes": [
           {
             "pid": 1193006,
@@ -11893,7 +11893,7 @@
             ],
             "module": "htp_reproduction.stage2_pilot10_train",
             "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2",
-            "state": "R"
+            "state": "S"
           },
           {
             "pid": 1558993,
@@ -11917,7 +11917,7 @@
             ],
             "module": "htp_reproduction.stage2_pilot10_train",
             "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2",
-            "state": "R"
+            "state": "S"
           },
           {
             "pid": 1578421,
@@ -11953,44 +11953,6 @@
             "module": "htp_reproduction.queue_stage2_pilot10_cpu_recovery",
             "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage2_pilot10_cpu_20261114_attempt2/runtime",
             "state": "S"
-          },
-          {
-            "pid": 1801811,
-            "ppid": 1801810,
-            "start_ticks": 1124780697,
-            "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-            "argv": [
-              "uv",
-              "run",
-              "--frozen",
-              "pytest",
-              "-q",
-              "tests/test_stage3_e5_pilot10_encoding.py",
-              "tests/test_stage3_e5_encoding.py",
-              "tests/test_stage2_pilot10_encoding.py",
-              "tests/test_stage3_e5_pilot10_model_source.py"
-            ],
-            "module": null,
-            "output": null,
-            "state": "S"
-          },
-          {
-            "pid": 1801814,
-            "ppid": 1801811,
-            "start_ticks": 1124780699,
-            "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-            "argv": [
-              "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-              "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/pytest",
-              "-q",
-              "tests/test_stage3_e5_pilot10_encoding.py",
-              "tests/test_stage3_e5_encoding.py",
-              "tests/test_stage2_pilot10_encoding.py",
-              "tests/test_stage3_e5_pilot10_model_source.py"
-            ],
-            "module": null,
-            "output": null,
-            "state": "R"
           },
           {
             "pid": 1624317,
@@ -15640,86 +15602,47 @@
           }
         ],
         "active_outputs": [],
-        "cpu_blockers": [
-          {
-            "pid": 1801811,
-            "ppid": 1801810,
-            "start_ticks": 1124780697,
-            "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-            "argv": [
-              "uv",
-              "run",
-              "--frozen",
-              "pytest",
-              "-q",
-              "tests/test_stage3_e5_pilot10_encoding.py",
-              "tests/test_stage3_e5_encoding.py",
-              "tests/test_stage2_pilot10_encoding.py",
-              "tests/test_stage3_e5_pilot10_model_source.py"
-            ],
-            "module": null,
-            "output": null,
-            "state": "S"
-          },
-          {
-            "pid": 1801814,
-            "ppid": 1801811,
-            "start_ticks": 1124780699,
-            "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-            "argv": [
-              "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/python3",
-              "/workspace/guozuyu/HTP-full-reproduction-20261113/.venv/bin/pytest",
-              "-q",
-              "tests/test_stage3_e5_pilot10_encoding.py",
-              "tests/test_stage3_e5_encoding.py",
-              "tests/test_stage2_pilot10_encoding.py",
-              "tests/test_stage3_e5_pilot10_model_source.py"
-            ],
-            "module": null,
-            "output": null,
-            "state": "R"
-          }
-        ],
+        "cpu_blockers": [],
         "gpu_snapshot": [
           [
             0,
             10856,
-            20
+            43
           ],
           [
             1,
             16038,
-            80
+            88
           ],
           [
             2,
             16850,
-            69
+            96
           ],
           [
             3,
             16162,
-            81
+            80
           ],
           [
             4,
             19338,
-            85
+            15
           ],
           [
             5,
             20314,
-            99
+            15
           ],
           [
             6,
             22632,
-            100
+            15
           ],
           [
             7,
             20356,
-            100
+            15
           ]
         ],
         "reserved_gpus": [
@@ -16339,38 +16262,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 1795,
+        "optimizer_steps": 1976,
         "progress": {
-          "epoch": 70,
-          "optimizer_steps": 1795,
-          "rank_batches_processed": 4,
+          "epoch": 76,
+          "optimizer_steps": 1975,
+          "rank_batches_processed": 100,
           "rank_batches_in_epoch": 101,
-          "unique_trips_in_epoch": 2048,
-          "microbatches_in_epoch": 36,
-          "gradient_norm": 2.6658804416656494,
-          "lr": 2.970624799665412e-05,
-          "loss": 1.256549303419888,
-          "recon_loss": 1.1982193372667418,
-          "quant_loss": 0.058329961192507294,
-          "points": 88746,
-          "blocks": 51786,
+          "unique_trips_in_epoch": 51200,
+          "microbatches_in_epoch": 894,
+          "gradient_norm": 6.617205619812012,
+          "lr": 2.3180194846605367e-05,
+          "loss": 1.1652921331115067,
+          "recon_loss": 1.1094736956023856,
+          "quant_loss": 0.05581843543695224,
+          "points": 88377,
+          "blocks": 51603,
           "trips": 2048
         },
-        "gpu_seconds": 11793.52901580371,
+        "gpu_seconds": 12914.208129603416,
         "peak_allocated_mib": 5069.7001953125,
-        "completed_epochs": 69,
+        "completed_epochs": 76,
         "last_epoch": {
-          "epoch": 69,
-          "optimizer_steps": 1794,
+          "epoch": 76,
+          "optimizer_steps": 1976,
           "exact_unique_trips": 51377,
-          "microbatches": 900,
-          "epoch_seconds": 161.2202433552593,
-          "lr": 3.088779422594514e-05,
-          "loss": 1.207038662072871,
-          "recon_loss": 1.1439444157919083,
-          "quant_loss": 0.06309425085937609
+          "microbatches": 897,
+          "epoch_seconds": 163.2577545121312,
+          "lr": 2.3180194846605367e-05,
+          "loss": 1.1840905066212424,
+          "recon_loss": 1.130840778803527,
+          "quant_loss": 0.0532497256613843
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_069"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_076"
       },
       "processes": [
         {
@@ -16463,7 +16386,7 @@
             "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2"
           ],
           "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-          "state": "S",
+          "state": "R",
           "ppid": 1558691,
           "start_ticks": 1123606275,
           "module": "htp_reproduction.stage2_pilot10_train"
@@ -16472,9 +16395,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_069",
-        "actual_sha256": "ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c",
-        "expected_sha256": "ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_076",
+        "actual_sha256": "911f9e2e5ad8d96ba4e1fabfd36c964d8945a6ccb611e853434e90a328466387",
+        "expected_sha256": "911f9e2e5ad8d96ba4e1fabfd36c964d8945a6ccb611e853434e90a328466387",
         "passed": true,
         "tensor_reload": false
       }
@@ -16604,7 +16527,7 @@
         "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2"
       ],
       "cwd": "/workspace/guozuyu/HTP-full-reproduction-20261113",
-      "state": "S",
+      "state": "R",
       "ppid": 1558691,
       "start_ticks": 1123606275,
       "module": "htp_reproduction.stage2_pilot10_train"
@@ -16683,19 +16606,19 @@
       "index": 0,
       "uuid": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46",
       "memory_mib": 10856,
-      "utilization_percent": 22
+      "utilization_percent": 31
     },
     {
       "index": 1,
       "uuid": "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10",
       "memory_mib": 16038,
-      "utilization_percent": 79
+      "utilization_percent": 92
     },
     {
       "index": 2,
       "uuid": "GPU-9b8aea02-3dec-b8fc-177b-2ad84c437536",
       "memory_mib": 16850,
-      "utilization_percent": 79
+      "utilization_percent": 99
     },
     {
       "index": 3,
@@ -16707,25 +16630,25 @@
       "index": 4,
       "uuid": "GPU-bef93edb-6d77-cf0f-8176-5a752d6b0665",
       "memory_mib": 19338,
-      "utilization_percent": 99
+      "utilization_percent": 16
     },
     {
       "index": 5,
       "uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
       "memory_mib": 20314,
-      "utilization_percent": 89
+      "utilization_percent": 15
     },
     {
       "index": 6,
       "uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
       "memory_mib": 22632,
-      "utilization_percent": 89
+      "utilization_percent": 15
     },
     {
       "index": 7,
       "uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
       "memory_mib": 20356,
-      "utilization_percent": 80
+      "utilization_percent": 16
     }
   ],
   "reserved_gpus": [

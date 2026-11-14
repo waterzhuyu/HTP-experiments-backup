@@ -1,3 +1,7 @@
+独立E5 10%任务语料/消费/终态组件 62ce97c4bd1bc986e616ffc2007ad1f4fcd78ceb 已提交；104相关测试120.1秒通过、3既有Transformer提示，两CLI帮助通过。新增5文件，既有14/70/89pin未改。五layout自己的100epoch模型+passed模型/编码终态，canonical1024+尾、先prefix prompt后独立road标签、原Qwen tokenizer逐行text/token核验。无生产E5任务/SFT/VAL或新队列/卡。Porto 76/100epoch、1976updates，epoch76 SHA 911f9e2e5ad8d96ba4e1fabfd36c964d8945a6ccb611e853434e90a328466387 passed（仅SHA，无tensor重载/resume）；三队列2/11/0launch、CPU11receipt、0/8idle。看板18组+45运行=63唯一ID、has_more=false。
+
+最新完整方法/12项差异：docs/stage3_e5_pilot10_task_corpus_protocol.md。E5安全调度存在既有CPU控制器识别约束，尚无新队列；实际训练、自己的SFT/VAL仍待推进。
+
 20:26+08：独立E5 10%编码/消费组件 9a4404141cc8a506c34046f829639f77b9e85ce6 已提交；122相关测试45.77秒通过、22既有Transformer提示，两CLI帮助通过。新增5文件，既有14/70/89pin未改。五layout自己的100epoch10%模型+passedCPU终态，CPU1FP32batch1真实native/prefix新编码、独立原输入/Git/SHA消费；只有组件测试，无生产E5训练/编码/终态或新队列/卡。Porto 69/100epoch、1795updates，epoch69 SHA ef18475bf6f3b2b2fddd68821055732aa676e9e43ef5bf7a359cd20dda660a8c passed（仅SHA，无tensor重载/resume）；原三队列2/11/0launch、CPU11receipt、0/8idle。看板18组+45运行=63唯一ID、has_more=false；无SFT/VAL raw/LLM/GPS质量。
 
 最新完整方法/12项差异：docs/stage3_e5_pilot10_encoding_protocol.md。E5安全调度/实际训练、自己的任务语料/SFT/VAL仍待推进；已有worker/模型来源/编码不重复开发。
