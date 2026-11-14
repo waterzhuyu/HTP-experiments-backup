@@ -1,8 +1,8 @@
 {
-  "checked_utc": "2026-11-14T06:46:38.304122+00:00",
+  "checked_utc": "2026-11-14T07:01:07.504460+00:00",
   "policy": "10pct_only",
   "previous_tracked_snapshot": "/workspace/guozuyu/HTP-full-reproduction-20261113/reports/stage234_pilot10_runtime_snapshot.json",
-  "git_head": "f03b87181caa2b954556407d41c770be4059e413",
+  "git_head": "fa7ebdd836eb64d290c0edbefee3e7bfe2b5701b",
   "git_clean": true,
   "queues": [
     {
@@ -213,16 +213,16 @@
           "stage2_chengdu_e3a_pilot10_tokenizer_seed42_attempt1",
           "stage2_porto_e3a_pilot10_tokenizer_seed42_attempt1"
         ],
-        "checked_utc": "2026-11-14T06:46:18.360803+00:00",
+        "checked_utc": "2026-11-14T07:00:55.920490+00:00",
         "resource_snapshot": [
-          "0, 11332, 19",
-          "1, 19763, 100",
-          "2, 16850, 81",
+          "0, 11332, 34",
+          "1, 19763, 99",
+          "2, 16850, 100",
           "3, 19743, 100",
           "4, 19338, 100",
-          "5, 23965, 88",
+          "5, 23965, 85",
           "6, 22632, 100",
-          "7, 22721, 89"
+          "7, 22721, 86"
         ],
         "reserved_gpus": [
           0
@@ -518,38 +518,38 @@
         "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
         "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
         "expected_optimizer_steps": 2600,
-        "optimizer_steps": 1335,
+        "optimizer_steps": 1465,
         "progress": {
-          "epoch": 52,
-          "optimizer_steps": 1335,
+          "epoch": 57,
+          "optimizer_steps": 1465,
           "rank_batches_processed": 36,
           "rank_batches_in_epoch": 101,
           "unique_trips_in_epoch": 18432,
           "microbatches_in_epoch": 324,
-          "gradient_norm": 1.1294164657592773,
-          "lr": 5.358651584148423e-05,
-          "loss": 1.4176511634141207,
-          "recon_loss": 1.4090405871811285,
-          "quant_loss": 0.008610565846145623,
-          "points": 117481,
-          "blocks": 40889,
+          "gradient_norm": 0.7788427472114563,
+          "lr": 4.65678408436424e-05,
+          "loss": 1.4226966323330998,
+          "recon_loss": 1.4121971531237916,
+          "quant_loss": 0.010499482697758597,
+          "points": 118266,
+          "blocks": 41043,
           "trips": 2048
         },
-        "gpu_seconds": 9279.205554926768,
+        "gpu_seconds": 10158.775584802032,
         "peak_allocated_mib": 4896.7392578125,
-        "completed_epochs": 51,
+        "completed_epochs": 56,
         "last_epoch": {
-          "epoch": 51,
-          "optimizer_steps": 1326,
+          "epoch": 56,
+          "optimizer_steps": 1456,
           "exact_unique_trips": 51653,
           "microbatches": 908,
-          "epoch_seconds": 177.33651058003306,
-          "lr": 5.5e-05,
-          "loss": 1.4649162984166582,
-          "recon_loss": 1.456555367561928,
-          "quant_loss": 0.008360926009344037
+          "epoch_seconds": 174.17607684619725,
+          "lr": 4.796044907318961e-05,
+          "loss": 1.4472269069161625,
+          "recon_loss": 1.4372941754844837,
+          "quant_loss": 0.009932729429263931
         },
-        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_051"
+        "latest_checkpoint": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_056"
       },
       "processes": [
         {
@@ -643,9 +643,9 @@
       "source_comparison_note": "Current files; expected to differ for failed historical revisions after committed repair",
       "source_sha_all_equal": true,
       "checkpoint_check": {
-        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_051",
-        "actual_sha256": "dabd8fa49cda9d04ee865a57d51698a5d2328756fb010f44ed55eaf08c935b9d",
-        "expected_sha256": "dabd8fa49cda9d04ee865a57d51698a5d2328756fb010f44ed55eaf08c935b9d",
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_056",
+        "actual_sha256": "43599e895dfaf9b0b00f57720b0ac3838c453ee834ac68536a7d7a22c61a4adc",
+        "expected_sha256": "43599e895dfaf9b0b00f57720b0ac3838c453ee834ac68536a7d7a22c61a4adc",
         "passed": true,
         "tensor_reload": false
       }
@@ -833,13 +833,13 @@
       "index": 0,
       "uuid": "GPU-a5ffae56-8d37-2a92-6e89-5c6173b05e46",
       "memory_mib": 11332,
-      "utilization_percent": 17
+      "utilization_percent": 20
     },
     {
       "index": 1,
       "uuid": "GPU-94fb09e4-76ed-0350-ac9b-4d03a777ff10",
       "memory_mib": 19763,
-      "utilization_percent": 88
+      "utilization_percent": 98
     },
     {
       "index": 2,
@@ -851,31 +851,31 @@
       "index": 3,
       "uuid": "GPU-594cd02c-f195-cade-06ca-289083137b58",
       "memory_mib": 19743,
-      "utilization_percent": 99
+      "utilization_percent": 100
     },
     {
       "index": 4,
       "uuid": "GPU-bef93edb-6d77-cf0f-8176-5a752d6b0665",
       "memory_mib": 19338,
-      "utilization_percent": 98
+      "utilization_percent": 100
     },
     {
       "index": 5,
       "uuid": "GPU-04da9e24-d1d5-cc15-b0ad-d411680faf94",
       "memory_mib": 23965,
-      "utilization_percent": 87
+      "utilization_percent": 100
     },
     {
       "index": 6,
       "uuid": "GPU-9e251df5-21b7-67a9-0e8e-1aab63b38474",
       "memory_mib": 22632,
-      "utilization_percent": 100
+      "utilization_percent": 89
     },
     {
       "index": 7,
       "uuid": "GPU-a7aa503c-daee-bda4-87b3-3c43975ed70d",
       "memory_mib": 22721,
-      "utilization_percent": 95
+      "utilization_percent": 99
     }
   ],
   "reserved_gpus": [

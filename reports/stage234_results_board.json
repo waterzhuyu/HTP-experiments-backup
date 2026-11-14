@@ -335,7 +335,7 @@
     "已取消": 1,
     "运行中": 1
   },
-  "last_verified_utc": "2026-11-14T06:46:38.304122+00:00",
+  "last_verified_utc": "2026-11-14T07:01:07.504460+00:00",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -766,6 +766,69 @@
         "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_051",
         "actual_sha256": "dabd8fa49cda9d04ee865a57d51698a5d2328756fb010f44ed55eaf08c935b9d",
         "expected_sha256": "dabd8fa49cda9d04ee865a57d51698a5d2328756fb010f44ed55eaf08c935b9d",
+        "passed": true,
+        "tensor_reload": false
+      }
+    }
+  },
+  "latest_pilot10_generation_component": {
+    "kind": "engineering_component",
+    "status": "implemented_unit_tests_passed",
+    "implementation_revision": "fa7ebdd836eb64d290c0edbefee3e7bfe2b5701b",
+    "updated_utc": "2026-11-14T07:01:07.504460+00:00",
+    "protocol": "docs/stage2_pilot10_generation_protocol.md",
+    "code_sha256": {
+      "src/htp_reproduction/stage2_pilot10_generation_decode_run.py": "0f6b62f3f44b0a0c0da684ad032bc3f8d2c22f18beea6967f195c37ccf6bd010",
+      "src/htp_reproduction/stage2_pilot10_decoded_source.py": "b2f7b31f79b3fb1e2e1c5126ba7b7e42b2c9bdbe21659322e538f61f5b777c83",
+      "src/htp_reproduction/stage2_pilot10_generation_evaluate.py": "d8610008d3bd0a67e7b96889be9de351b9ca84ff8dd061e503dfdee2d876ce70",
+      "tests/test_stage2_pilot10_generation.py": "042b22f7c9ad92e1ef1332978a089caa2b9f0b7909aeeb4c5538ae1f397bd127",
+      "docs/stage2_pilot10_generation_protocol.md": "83dff8be25dee06559e7bb992d044a1d4c419968cf9f99fb498431ca889d89f3"
+    },
+    "tests": {
+      "command": "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' uv run --frozen pytest -q tests/test_stage2_pilot10_generation.py tests/test_stage2_generation_decode.py tests/test_stage2_generation_metrics.py tests/test_stage2_codec.py tests/test_stage2_pilot10_inference.py",
+      "passed": 107,
+      "failed": 0,
+      "seconds": 16.23,
+      "warnings": 20,
+      "warning_kind": "Existing original Transformer nested-tensor optimization hint",
+      "initial_component_check": "12 passed,1 failed in10.94s: fixture referenced undefined variant in engineering-exception test; fixed before passing final suite; no production attempt affected"
+    },
+    "cli_help_passed": [
+      "htp_reproduction.stage2_pilot10_generation_decode_run",
+      "htp_reproduction.stage2_pilot10_generation_evaluate"
+    ],
+    "environment": "uv sync --frozen:96 packages checked; Python3.12.3; no dependency changes",
+    "population_policy": "stage234_pilot10_seed42_v1",
+    "data_fraction": 0.1,
+    "seed": 42,
+    "production_decode_runs": 0,
+    "production_generation_evaluations": 0,
+    "production_runs_added": 0,
+    "formal_hypothesis_result": false,
+    "actual_budget_matched": false,
+    "test_dispatch_allowed": false,
+    "full_dispatch_allowed": false,
+    "source_scope": "Own explicit pilot10 raw/SFT/passedCPU/model/population/encoding/task/terminal; selected TRAIN normalization; selected VAL only",
+    "limitations": [
+      "Actual original random CPU RQ decode for E3-a/b/c, each2valid+1023invalid synthetic requests and1024+1 shards; real independent consumer and shared quality metrics exercised. Production RQ/SFT/raw/population/Git authentication explicitly substituted, not real city10% or1.7B production.",
+      "17 all-invalid synthetic requests preserve complete failure mass and null spatial metrics. Multiple-road packets, zero-time and wrong support/ID/accounting tested; no production model quality inference.",
+      "Selected physical VAL indices/IDs and source SHA checked; parent Parquet row groups may physically include unselected data, but only selected references are constructed/scored. TEST split rejected.",
+      "Immutable saved GPS/support/road agreement/accounting verification is not independent decoder numerical replay; valid-token numerical failures also not independently rerun. Raw consumer does not replay logits.",
+      "Uses authenticated selected TRAIN normalization, never old full z_score.json. Original matching/split and historical native-cache training-time pin limitations remain.",
+      "No new queue/retry/resume. Remaining10% downstream scheduling, Stage3/4 adaptation and scientific actual-budget/numerical gates still pending."
+    ],
+    "runtime_snapshot": "reports/stage234_pilot10_runtime_snapshot.json",
+    "runtime": {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2",
+      "completed_epochs": 56,
+      "optimizer_steps": 1465,
+      "idle_gpus": [],
+      "queue_launches": 1,
+      "source_sha_equal": true,
+      "checkpoint_check": {
+        "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_056",
+        "actual_sha256": "43599e895dfaf9b0b00f57720b0ac3838c453ee834ac68536a7d7a22c61a4adc",
+        "expected_sha256": "43599e895dfaf9b0b00f57720b0ac3838c453ee834ac68536a7d7a22c61a4adc",
         "passed": true,
         "tensor_reload": false
       }
