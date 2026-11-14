@@ -4,7 +4,7 @@ import pytest
 import torch
 import yaml
 from htp_reproduction.stage234_pilot10 import select_positions, fit_normalization, CITY_COUNTS
-from htp_reproduction.stage2_pilot10_train import TrainingCollator, MicrobatchPolicy, weighted_micro_loss
+from htp_reproduction.stage2_pilot10_train import TrainingCollator, MicrobatchPolicy, weighted_micro_loss, construct_model
 from htp_reproduction.stage2_rqvae import Stage2BlockRQVAE
 from htp_reproduction.common import UPSTREAM, load_upstream
 load_upstream()
@@ -52,7 +52,8 @@ def fixture_rows():
 def test_real_original_model_cpu_update_and_loss_denominators(variant):
     torch.set_num_threads(1);torch.manual_seed(42)
     cfg=yaml.safe_load((UPSTREAM/'config/chengdu/stage1_config.yaml').read_text());cfg['dropout']=0.
-    base=RQVAE(cfg,torch.randn(2,128));model=base if variant=='E3-a' else Stage2BlockRQVAE(base)
+    base,model=construct_model(cfg,torch.randn(2,128),variant)
+    assert base.encoder.num_resolution == 3 and len(cfg['Unet']['ch_multi']) == 4
     rows=fixture_rows();z=fit_normalization([r['record'] for r in rows])
     bank=torch.tensor([[[.1,.2],[.2,.3]],[[.2,.3],[.4,.5]]]);lengths=torch.tensor([2,2])
     coll=TrainingCollator(variant,dict(min_lon=0,min_lat=0,max_lon=1,max_lat=1),z,bank,lengths,MicrobatchPolicy(max_trips=1))
@@ -78,3 +79,12 @@ def test_pilot_tail_budget():
         assert math.ceil(ranks/4)*100==2600
     assert math.ceil(51653/64)*2==1616
     assert math.ceil(51377/64)*2==1606
+
+@pytest.mark.parametrize('city',['chengdu','porto'])
+def test_real_city_configuration_uses_actual_encoder_depth(city):
+    cfg=yaml.safe_load((UPSTREAM/f'config/{city}/stage1_config.yaml').read_text())
+    for variant in ['E3-a','E3-b','E3-c']:
+        base,model=construct_model(cfg,torch.zeros(2,128),variant)
+        assert base.encoder.num_resolution==3
+    cfg['Unet']['ch_multi']=[1,2,4]
+    with pytest.raises(ValueError):construct_model(cfg,torch.zeros(2,128),'E3-c')

@@ -144,6 +144,13 @@ def atomic_torch_save(obj, path):
     tmp.replace(path)
 
 
+def construct_model(cfg, embedding, variant):
+    base = RQVAE(cfg, embedding)
+    if base.encoder.num_resolution != 3:
+        raise ValueError('Expected original encoder with three actual downsampling modules')
+    return base, base if variant == 'E3-a' else Stage2BlockRQVAE(base)
+
+
 def execute(args, record):
     record['initial_idle'] = idle(args.gpu)
     dataset = PilotNativeDataset(args.city, args.manifest, 'train')
@@ -151,7 +158,6 @@ def execute(args, record):
     cfg = source['cfg']
     if cfg['batch_size'] != 512 or cfg['optimizer']['n_epochs'] != 100:
         raise ValueError('Expected original batch512/100epoch budget')
-    if len(cfg['Unet']['ch_multi']) != 3: raise ValueError('E3-a latent count assumes original three downsampling stages')
     bank, bank_lengths = geometry_bank(source)
     policy = MicrobatchPolicy()
     record['capacity_preflight'] = audit_single_trip_capacity(dataset, args.variant, policy)
@@ -160,7 +166,7 @@ def execute(args, record):
     # from the completed baseline or the two-step engineering checkpoint.
     random.seed(42); np.random.seed(42); torch.manual_seed(42)
     emb = torch.load(source['data'] / 'road_emb_128d.pt', map_location='cpu', weights_only=True)
-    base = RQVAE(cfg, emb)
+    base, wrapper = construct_model(cfg, emb, args.variant)
     initial_encoder = base.encoder.conv_in.weight.detach().clone()
     initial_book = base.rq_quant.codebooks[0].codebook.weight.detach().clone()
     record.update(training_dataset_rows=len(dataset), pilot_train_population_verified=len(dataset), population_manifest=str(dataset.manifest),
@@ -174,7 +180,7 @@ def execute(args, record):
         cudnn_deterministic=torch.backends.cudnn.deterministic, cudnn_benchmark=torch.backends.cudnn.benchmark)
     record['launch_idle_recheck'] = idle(args.gpu)
     torch.cuda.manual_seed_all(42)
-    model = (base if args.variant == 'E3-a' else Stage2BlockRQVAE(base)).train().cuda()
+    model = wrapper.train().cuda()
     optimizer = get_optimizer(model.parameters(), cfg['optimizer'])
     scheduler = get_scheduler(optimizer, cfg['optimizer'])
     record['optimizer'] = dict(type=type(optimizer).__name__, defaults=optimizer.defaults,

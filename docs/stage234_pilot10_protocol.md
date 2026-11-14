@@ -56,3 +56,7 @@ uv run --frozen python -m htp_reproduction.queue_stage2_pilot10 --output artifac
 ```
 
 每个GPU worker的具体CUDA_VISIBLE_DEVICES/manifest/output在其launch.json和run.json记录。当前26项测试13.25秒通过（3条既有Transformer提示），包含真实原RQVAE三变体CPU更新、精确样本数/顺序无关性/不改变原数组和损失分母；不是完整100epoch/GPU或SFT验证。实际运行另记真实产物。
+
+## 工程失败与显式修复
+
+生产6bcf6aa的两城E3-c pilot10 attempt1均在模型构造/CUDA前失败：depth guard把len(ch_multi)=4误当成三个实际下采样阶段；真实Encoder.num_resolution=len(ch_multi)-1=3。无优化器更新，无模型质量结论。两个失败run/log原样保留。修复改为构造真实模型后检查encoder.num_resolution，补两城真实配置回归、原CPU三变体更新仍经过该构造函数。修复先Git提交，再显式E3-c attempt2（b/a仍未运行attempt1）；新queue attempt2遇任一子任务失败停止派发，不自动递增attempt。manifest生产代码不变、ID/统计/SHA不变。

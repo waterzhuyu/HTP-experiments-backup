@@ -13,14 +13,15 @@ from .gpu_guard import claim_gpus
 from .stage2_gpu_check import idle
 from .queue_stage2_tokenizers import eligible_gpus
 
-JOBS=[('chengdu','E3-c'),('porto','E3-c'),('chengdu','E3-b'),('porto','E3-b'),('chengdu','E3-a'),('porto','E3-a')]
+# Explicit repair attempts: both E3-c attempt1 failed before CUDA due to a depth guard.
+JOBS=[('chengdu','E3-c',2),('porto','E3-c',2),('chengdu','E3-b',1),('porto','E3-b',1),('chengdu','E3-a',1),('porto','E3-a',1)]
 SOURCES=['src/htp_reproduction/'+n+'.py' for n in ['queue_stage2_pilot10','stage2_pilot10_train',
     'stage234_pilot10','stage2_encoder','stage2_rqvae','stage2_native_data','stage2_segments',
     'stage2_vector_check','stage2_gpu_check','gpu_guard','common','h1_sources','queue_stage2_tokenizers']] + ['uv.lock']
 
 
-def paths(city,variant):
-    name=f'stage2_{city}_{variant.lower().replace("-", "")}_pilot10_tokenizer_seed42_attempt1'
+def paths(city,variant,attempt=1):
+    name=f'stage2_{city}_{variant.lower().replace("-", "")}_pilot10_tokenizer_seed42_attempt{attempt}'
     return name,ROOT/'artifacts/runs'/city/name,ROOT/'artifacts/queues'/name
 
 
@@ -58,9 +59,15 @@ def main():
         while True:
             if any(sha256(ROOT/n)!=h for n,h in source.items()):
                 state.update(status='stopped_source_changed');dump_json(a.output/'state.json',state);return
+            # A new engineering failure stops admission, never attempts an automatic retry.
+            for launch in state['launches']:
+                rp=Path(launch['output'])/'run.json'
+                if rp.exists() and json.loads(rp.read_text()).get('status')=='failed':
+                    state.update(status='stopped_child_failed',failed_experiment_id=launch['experiment_id'])
+                    dump_json(a.output/'state.json',state);return
             pending=[]
-            for city,variant in JOBS:
-                name,out,q=paths(city,variant)
+            for city,variant,attempt in JOBS:
+                name,out,q=paths(city,variant,attempt)
                 if out.exists() or q.exists():
                     if name not in state['existing_attempts']:state['existing_attempts'].append(name)
                 else:pending.append((city,variant,name,out,q))
