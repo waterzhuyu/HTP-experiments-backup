@@ -1,3 +1,17 @@
+### 两城E5 rule_gap0s独立10%训练已显式单次启动
+
+<date start="2026-11-15" start-time="07:40" time-zone="Asia/Shanghai" />
+
+CPU66链和microtrace已完成退出；实时/proc核验后已解除旧CPU控制器兼容阻塞。本次先提交两ID登记57ca4691c86a658f175575b189e056c65c2c8ed3，再依次显式启动Chengdu GPU2和Porto GPU3，无新自动队列。各自自己的固定10%人口/成本/终态，freshseed42、100epoch2600update预算，不加载旧全量或E3-c权重。Porto在Chengdu已进入GPU更新并释放CPU来源slot后才启动。全部实际argv/ROOTcwd/父进程/startticks和running run.json已核验。
+
+现有road_only两组GPU0/1正常继续，本次新增两城rule_gap0s；每城gap15/30/60三布局仍未登记/派发。冻结gap0规则只改变road内分块；原点不缩、新增块支持和计算成本不能冒充实际token配平。固定E3-c是探索架构，不是阶段二赢家；成本相同/同epoch不等于实际tokencompute公平。原SFT工程与下游保持失败停止，已完成microtrace不可复跑，rootcause/release_gate=false。当前无完整两轮SFT、VALraw、LLM/GPS质量或TEST/full派发。
+
+
+Notion原方案/执行页/E5组及两张新运行卡已同步；分页100+11运行，18组+111运行=129唯一ID、has_more=false；101完成5失败1政策取消4运行，工程105/pilot10运行88。30源码与旧14/70/89pin一致；报告写入前2026-11-14T23:43:57.238857+00:00真实/proc及running run再次核验。
+
+
+---
+
 ### 两城E5 road_only独立10%训练已显式单次启动
 
 <date start="2026-11-15" start-time="07:25" time-zone="Asia/Shanghai" />
