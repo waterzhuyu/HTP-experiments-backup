@@ -30,16 +30,18 @@ for p in Path('/proc').iterdir():
  if not p.name.isdigit():continue
  try:
   argv=[x.decode() for x in p.joinpath('cmdline').read_bytes().split(b'\0') if x]
-  cwd=p.joinpath('cwd').resolve();stat=p.joinpath('stat').read_text().split(') ',1)[1].split()
-  if cwd==ROOT and any('htp_reproduction.' in x for x in argv):
-   processes.append(dict(pid=int(p.name),argv=argv,cwd=str(cwd),state=stat[0],ppid=int(stat[1])))
+  cwd=p.joinpath('cwd').resolve();stat=p.joinpath('stat').read_text().rsplit(')',1)[1].split()
+  module=argv[argv.index('-m')+1] if '-m' in argv and argv.index('-m')+1<len(argv) else None
+  controller=(module=='htp_reproduction.queue_stage2_pilot10_downstream' and cwd.is_relative_to(ROOT/'artifacts/queues'))
+  if (cwd==ROOT or controller) and any('htp_reproduction.' in x for x in argv):
+   processes.append(dict(pid=int(p.name),argv=argv,cwd=str(cwd),state=stat[0],ppid=int(stat[1]),start_ticks=int(stat[19]),module=module))
  except (OSError,UnicodeError):pass
 for q in queues:
  target=q['launch'].get('output');matches=[p for p in processes if p['pid']==q['state'].get('queue_pid') and target in p['argv']]
  q['process_verified']=bool(matches and matches[0]['ppid']==q['launch'].get('pid'))
  q['source_sha_all_equal']=all(digest(ROOT/n)==h for n,h in q['state'].get('source_code_sha256',{}).items())
 for x in runs:
- r=x['record'];matches=[p for p in processes if x['path'] in p['argv'] and p['state']!='Z']
+ r=x['record'];matches=[p for p in processes if p.get('module')=='htp_reproduction.stage2_pilot10_train' and '--output' in p['argv'] and p['argv'][p['argv'].index('--output')+1]==x['path'] and p['state']!='Z']
  x['processes']=matches
  x['source_comparison_note']='Current files; expected to differ for failed historical revisions after committed repair'
  x['source_sha_all_equal']=all(digest(ROOT/n)==h for n,h in r.get('source_code_sha256',{}).items())
