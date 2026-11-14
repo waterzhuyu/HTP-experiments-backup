@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T10:10:49.650453+00:00",
+  "updated_utc": "2026-11-14T10:18:41.551921+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -679,15 +679,15 @@
     "Training native-cache manifest not separately pinned; terminal cannot prove historical immutability."
   ],
   "latest_verified_progress": {
-    "checked_utc": "2026-11-14T10:09:55.046872+00:00",
+    "checked_utc": "2026-11-14T10:17:28.335402+00:00",
     "city": "porto",
-    "completed_epochs": 20,
-    "updates": 535,
+    "completed_epochs": 23,
+    "updates": 600,
     "epoch_unique_trips": 51377,
     "checkpoint": {
-      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_020",
-      "actual_sha256": "ce6656484b93318bb0dc38051f40b921ed066f2a763890a93ddab7da71d4cb13",
-      "expected_sha256": "ce6656484b93318bb0dc38051f40b921ed066f2a763890a93ddab7da71d4cb13",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2/checkpoints/epoch_023",
+      "actual_sha256": "a288150d5853adb2a605a7193e5d9816b61291e794e6ce57fac60d4fed56e0ec",
+      "expected_sha256": "a288150d5853adb2a605a7193e5d9816b61291e794e6ce57fac60d4fed56e0ec",
       "passed": true,
       "tensor_reload": false
     }
@@ -699,8 +699,8 @@
   "cpu_queue": {
     "status": "waiting",
     "queue_pid": 1578424,
-    "launches": 4,
-    "completed": 3,
+    "launches": 5,
+    "completed": 4,
     "source_pin_count": 70,
     "process_verified": true,
     "source_sha_all_equal": true
@@ -892,5 +892,12 @@
     }
   },
   "latest_downstream_component": "reports/stage2_pilot10_downstream_pipeline_component.json",
-  "latest_encoding_transition": "reports/stage234_pilot10_encoding_transition_20261114_1800.json"
+  "latest_encoding_transition": "reports/stage234_pilot10_encoding_transition_20261114_1800.json",
+  "latest_task_transition": {
+    "report": "reports/stage234_pilot10_encoding_transition_20261114_1800.json",
+    "task_status": "completed",
+    "task_terminal_status": "running",
+    "task_terminal_id": "stage2_chengdu_e3c_pilot10_given_route_corpus_terminal_seed42_attempt1",
+    "notion_unique_ids": 53
+  }
 }

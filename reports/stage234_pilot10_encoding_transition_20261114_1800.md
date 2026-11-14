@@ -176,3 +176,44 @@ uv run --frozen python -m htp_reproduction.stage2_pilot10_task_corpus --city che
 ```
 
 本轮未修改源码，未新增组件测试或人工派发。首次报告准备时终态由running转passed，写入前状态断言停止；随后按新事实更新，未产生生产失败/重试。编码分布是诊断，不是重构/LLM/GPS质量或正式科学结论。
+
+
+## 18:14+08 追加：任务语料完成、独立任务终态接管
+
+## 实际启动与来源
+<date start="2026-11-14" start-time="18:14" time-zone="Asia/Shanghai" />
+既有CPU恢复队列attempt2自动启动，uv1644248/python1644251，父1578424/1644248，cwd `/workspace/guozuyu/HTP-full-reproduction-20261113`，真实argv与running终态JSON已核验。Git `e132b232898b20323ff41289bf8d25e66ad31991`；CPU1/空CUDA，共享CPU槽，无新人工派发。
+自己的Chengdu E3-c 100epoch/2600updates的10%模型、passed模型终态、native编码及passed独立编码消费，来源语料producer `4b0ae68062bdad56bc26ffd7017a91a19f93fe57`，语料run SHA `63ff564210dceed2e708ab3887cc05f18bf60ddbf30a134c1f85bf71f3b62d83`。语料498.638344秒完成，TRAIN51653/VAL2605，51/3片，尾453/557，54片SHA另实核。工程核验不是额外模型实验，不改数据分母。
+
+## 精确方法与12项差异
+
+| 项目 | 本次具体方法 | 相对旧全量来源 |
+|---|---|---|
+| 样本单元 | seed42固定10%整trip，TRAIN51653/VAL2605；同城固定ID | 数量与模型来源变化 |
+| 视图与对齐 | 先选trip，full_native全点；canonical traj_id；1024+尾全保留 | native语义不变；无TEST |
+| 输入与单位 | 自己10%codes+旧公开desc；道路名/长度、起始时间/时长秒和城市cadence | 不读旧answer/token数组，不拟合全TRAIN统计 |
+| encoder/downsampling | 本核验不执行；消费E3-c每road occurrence自己的100epoch模型编码 | 仅认证，不独立RQ数值重放 |
+| token支持 | 每road occurrence四层tuple，empty保留，incoming interval固定log dur0..15 | 支持语义不变 |
+| quantizer/codebooks | 32/64/128/256×64，自己10%FP32冻结来源 | 参数来源改为10% |
+| decoder与GPS锚点 | 本核验不执行decoder/GPS重建 | 不适用，无坐标质量 |
+| 初始化/冻结 | 从原Qwen3-1.7B base重建tokenizer语义，比较完整vocab/special/backend；无LLM权重训练 | 不加载旧全量训练权重 |
+| 重建/VQ loss | 本工序无loss/optimizer/update | 不适用 |
+| 新增loss/权重 | 无 | 不适用 |
+| 数据/超参数/边界 | CPU1，seed42，重新逐行构造公共条件prompt和自身answer；prefix全mask，answer+EOS监督，无截断 | 仅固定TRAIN/VAL；不是token预算匹配 |
+| 核验与指标 | 独立逐行重建text/token/边界/ID/长度统计/完整来源与产物SHA；失败不丢分母 | 通过前不可用于SFT；不是RQ/FMM/logits数值重放 |
+
+## 命令与配置
+
+```sh
+uv run --frozen python -m htp_reproduction.verify_stage2_pilot10_task_corpus --city chengdu --variant E3-c --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1 --encoded /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_encoded/stage2_chengdu_e3c_pilot10_full_native_encoding_seed42_attempt1 --task given_route --corpus /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_tasks/stage2_chengdu_e3c_pilot10_given_route_corpus_seed42_attempt1 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage2_chengdu_e3c_pilot10_given_route_corpus_terminal_seed42_attempt1.json
+```
+
+显式base默认 `/workspace/guozuyu/htp_models/Qwen3-1.7B`；source context capacity40960/vocabulary191693。TRAIN最大prefix503/target712/context1171，VAL452/750/1144，均保留；统计为语料工程账目，不是训练或质量结论。
+
+## 状态、标准与局限
+
+当前运行中，尚无passed终态。须全部54258行完整重建一致、所有SHA/Git合同通过、child exit0与真实argv退出，队列receipt有效后才放行CPU预检。任一失败保留输出并停派发，无自动重试/resume。
+原native-cache历史未单独pin局限保留；模型前99checkpoint仅SHA/metadata及CUDA RNG格式，不证明训练数值重放。给定route/time是条件生成语料；无生产SFT、VAL raw、LLM/GPS质量或阶段二赢家。方法源码协议 `docs/stage2_pilot10_task_corpus_protocol.md`；18组全部10%政策继续有效。
+
+
+看板已分页核验18组+35运行=53唯一ID，28完成/4失败/1政策取消/2运行，has_more=false。固定10%语料完成是工程数据证据，不是生产SFT或LLM质量。此追加未修改源码或人工派发，CPU70与downstream89源码/配置pin一致。

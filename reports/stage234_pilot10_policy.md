@@ -57,3 +57,8 @@ Chengdu E3-c（stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2）已完成1
 下一步：持续监控真实10%训练；继续适配自己的10% tokenizer编码、SFT、VAL和阶段三/四，沿原科学比较与泄漏控制。SFT预期Ch1616/Po1606更新，两轮micro2/有效64；并未实际启动。相同epoch或cap不表示相同实际token成本。Notion新看板18组+28运行=46唯一ID，23工程/数据完成、3工程失败、1全量取消、1pilot训练运行；正式假设结论0。
 
 终次核验：2026-11-14T04:15:29.549682+00:00，已完成1/100epoch、30更新；epoch1 producer完整覆盖51653条，实际checkpoint SHA与manifest一致；本次未独立重放训练/重载tensor或验证resume。
+
+
+### 2026-11-14T10:18:41.551921+00:00：given_route任务语料完成与独立核验启动
+
+Chengdu E3-c固定10% TRAIN51653/VAL2605任务语料完成498.638344秒；54分片SHA及exit0 receipt通过，旧构建进程退出。原CPU恢复队列自动启动stage2_chengdu_e3c_pilot10_given_route_corpus_terminal_seed42_attempt1，uv1644248/python1644251，producer e132b232898b20323ff41289bf8d25e66ad31991；running JSON/argv/cwd/parent一致。CPU队列5launch/4receipt，下游0launch。Porto 23/100epoch、600updates（仅checkpointSHA，未tensor重载/resume）。Notion18+35=53唯一ID；没有SFT/VAL/LLM质量。方法/12项差异/命令与来源见reports/stage234_pilot10_encoding_transition_20261114_1800.md。
