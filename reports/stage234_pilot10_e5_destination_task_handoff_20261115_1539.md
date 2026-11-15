@@ -1,0 +1,26 @@
+# E5 pilot10 destination corpus / independent terminal: 2026-11-15 15:39+08
+
+2026-11-15 15:39+08实核：Chengdu E5 road_only pilot10 destination语料于15:38:13.151009+08 completed并真实退出，834.8414570968598秒，Git b0f58338d2a5c35d50cb0fa18ed756676170f325；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605，51/3共54 parquet片、尾453/557 SHA另实核。TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched，失败全保留；target全road+EOS两token。TRAIN/VAL prefix均值194.3805393684781/193.16775431861805、contextmax665/666，无截断，actual_budget_matched=false，无1.7B权重forward/optimizer。runSHA 93adf0f15e0b5aed454bfa4af12f7b0f18ce4b826739011c8fcaf6661735943f；exit0receiptSHA e2367180853053e978d621e8c1405912b9ec598f28ac24024157192cafdf855d。
+
+恢复CPU88 attempt2自动15:38:39.600745+08启动 stage3_chengdu_e5_road_only_pilot10_destination_corpus_terminal_seed42_attempt1，Git cf6623cc5e43cecd6c131087728aba9a158af7a1。15:39:20完整snapshot核验真实uv2937116/python2937119、父2853959/2937116、startticks1131700582/1131700585、ROOTcwd/完整--output/空CUDA/线程1；57完整源码current+producerGit相等。将重新用原Qwen tokenizer逐行构建全部54258行prompt/answer/text/token/ID/边界/长度/统计，42失败prefix保留；仍running，无passed或receipt，非encoder/RQ/FMM数值重放或LLM/GPS质量，不能直接SFT。
+
+恢复队列7新launch/6新receipt+3已有接纳，78ID尚未派发。原attempt1仍stopped3/2、旧第三receipt不存在，独立adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a及23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins相等。8GPU均1MiB0%，CPUslot由任务终态持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60仍未登记。六E3/CPU66/八E5训练全完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
+| 项目 | 本次具体方法与同步变化 |
+|---|---|
+| 1 样本单位/划分 | Chengdu冻结TRAIN/VAL内部seed42固定整trip floor(N/10)，TRAIN51653/VAL2605，共用同城canonical IDs、用户隔离；先选trip再prefix，原GPS点不重采样，TEST封存。 |
+| 2 视图/对齐 | prefix=[0:floor(4N/5)]；自己的100epoch10% road_only模型已真实重编码，开放尾块重做；独立prefix matching按SHA复用。逐trip ID/原GPS指纹/route/点数/时间/support已passed消费；42条TRAIN unmatched_disconnected保留，不丢弃。 |
+| 3 特征/单位 | 本独立终态重建task文本/token，并核对自己的prefix codes及公开route/stride/n/duration语法。上游encoder输入MBR归一化lonlat和长度；selectedTRAIN统计，dxy仅decoder目标，road_only无速度边界。任务先构造prefix prompt后才加载独立road标签，不访问端点坐标或全TRAIN class support。 |
+| 4 Encoder/降采样 | 本终态不重新encoder forward；上游E3-c探索架构为3次stride2与road-block attention，自己的10%模型和CPU终态认证；不是阶段二赢家。 |
+| 5 token支持 | road_only每非空road occurrence一个64维tuple。prefix目标支持由全前缀重新编码确定；E3-a奇偶bit不适用。prompt使用自己的prefix codes，answer为独立目的地road token+EOS。 |
+| 6 量化器/码本 | 上游4级RQ码本32/64/128/256、dim64；自己的成本、100epoch模型/CPU终态、编码/独立消费同源，拒绝旧full模型或其他layout。task不执行RQ forward/更新。 |
+| 7 Decoder/重建 | 本工序不执行GPS decoder或重建；上游dxy decoder语义保持，不用真实终点修复生成。仅文本任务语料，非LLM输出/预测/质量。 |
+| 8 初始化/冻结 | 生产模型来自freshseed42独立10%训练，无E3/full/其他layout warmstart。原Node2Vec road embedding在训练freeze=False；本终态来源认证CPU加载冻结eval模型，Qwen tokenizer原始文件语义与SHA认证，无1.7B权重forward。 |
+| 9 损失/权重 | 不适用：task terminal没有loss/backward/optimizer。上游pointmean重建+blockmean RQ均权重1；没有新增objective。 |
+| 10 参数/批次 | CPU1、空CUDA、OMP/MKL/OPENBLAS/RAYON1；逐行重建已完成writer的canonical TRAIN/VAL，54个parquet片（51/3、尾453/557），重新用原Qwen3-1.7B tokenizer检查完整prompt/answer/text/token/ID/原子邻接/answer+EOS边界、长度和统计及完整tokenizer语义；不截断。 |
+| 11 评价/门槛 | 本终态passed须全部54258条重新构建一致、57完整源码current+producerGit/来源/产物SHA和完整同源合同，exit0/实际producer退出后队列才写receipt并放行CPU预检。当前running不能当passed。前驱writer闭包55与本终态57明确区分；不进行FMM/RQ数值重放、LLM推理或GPS评分。 |
+| 12 对照/同时变化/局限 | E5固定E3-c探索架构，road_only对照gap0/15/30/60；本次是destination任务语料独立终态工程链。相比given_route同时改变prefix输入、prompt、road标签与两token目标，不是单纯token数量对照。同epochs/steps不等于实际token/算力预算，actual_budget_matched=false。没有SFT释放、resume或正式科学结论。 |
+
+```sh
+uv run --frozen python -m htp_reproduction.verify_stage3_e5_pilot10_task_corpus --city chengdu --layout road_only --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1 --cost-run /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_e5/stage3_chengdu_e5_pilot10_train_cost_seed42_attempt1 --cost-terminal /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_pilot10_train_cost_terminal_seed42_attempt1 --model-terminal /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_road_only_pilot10_tokenizer_terminal_seed42_attempt1 --encoded /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_e5_encoded/stage3_chengdu_e5_road_only_pilot10_prefix80_encoding_seed42_attempt1 --task destination --encoded-terminal /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_road_only_pilot10_prefix80_encoding_terminal_seed42_attempt1 --corpus /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_e5_tasks/stage3_chengdu_e5_road_only_pilot10_destination_corpus_seed42_attempt1 --matching /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_prefix/stage2_chengdu_prefix80_full_matching_seed42_attempt1 --labels /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage2_destination/stage2_chengdu_full_destination_labels_seed42_attempt1 --output /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_road_only_pilot10_destination_corpus_terminal_seed42_attempt1
+```

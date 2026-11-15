@@ -1,3 +1,11 @@
+## 2026-11-15 15:39+08 E5 destination corpus / independent terminal
+
+2026-11-15 15:39+08实核：Chengdu E5 road_only pilot10 destination语料于15:38:13.151009+08 completed并真实退出，834.8414570968598秒，Git b0f58338d2a5c35d50cb0fa18ed756676170f325；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605，51/3共54 parquet片、尾453/557 SHA另实核。TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched，失败全保留；target全road+EOS两token。TRAIN/VAL prefix均值194.3805393684781/193.16775431861805、contextmax665/666，无截断，actual_budget_matched=false，无1.7B权重forward/optimizer。runSHA 93adf0f15e0b5aed454bfa4af12f7b0f18ce4b826739011c8fcaf6661735943f；exit0receiptSHA e2367180853053e978d621e8c1405912b9ec598f28ac24024157192cafdf855d。
+
+恢复CPU88 attempt2自动15:38:39.600745+08启动 stage3_chengdu_e5_road_only_pilot10_destination_corpus_terminal_seed42_attempt1，Git cf6623cc5e43cecd6c131087728aba9a158af7a1。15:39:20完整snapshot核验真实uv2937116/python2937119、父2853959/2937116、startticks1131700582/1131700585、ROOTcwd/完整--output/空CUDA/线程1；57完整源码current+producerGit相等。将重新用原Qwen tokenizer逐行构建全部54258行prompt/answer/text/token/ID/边界/长度/统计，42失败prefix保留；仍running，无passed或receipt，非encoder/RQ/FMM数值重放或LLM/GPS质量，不能直接SFT。
+
+恢复队列7新launch/6新receipt+3已有接纳，78ID尚未派发。原attempt1仍stopped3/2、旧第三receipt不存在，独立adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a及23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins相等。8GPU均1MiB0%，CPUslot由任务终态持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60仍未登记。六E3/CPU66/八E5训练全完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 15:31+08 E5 prefix independent consumption / destination corpus
 
 2026-11-15 15:31+08实核：Chengdu E5 road_only pilot10 prefix80独立消费于15:23:58 passed并真实退出，626.2731649801135秒，Git ab4bc09b02bdcf2dcc15965c207c78793cc2efda。46完整源码current+producerGit一致；全部TRAIN51653/VAL2605共54258 canonical IDs、原prefix GPS指纹、route、点数/时间/块支持、失败、grammar、码本统计与来源SHA核验通过，TRAIN42失败prefix全部保留。runSHA d4aa190e98ecf7feda2d591cd57337ddfdf5d32f1244a4432a67044ebbb5be0b；exit0receiptSHA d77c655d1976f2cda2989f9908fb8159bc7d04d89443cd72668afbc82b8468ab。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
