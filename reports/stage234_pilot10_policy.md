@@ -1,3 +1,13 @@
+## 2026-11-15 16:04+08 E5 destination CPU preflight completion / Porto model terminal
+
+2026-11-15 16:01+08实核：Chengdu E5 road_only pilot10 destination任务独立终态于15:55:26.435939+08 passed并真实退出，1006.8358029425144秒，Git cf6623cc5e43cecd6c131087728aba9a158af7a1；57完整源码current+producerGit一致。全部TRAIN51653/VAL2605共54258行原Qwen prompt/answer/text/token/ID/边界/长度/统计重建通过，TRAIN42失败prefix保留。runSHA 0ed5caf24d2410a258a354e34f461261abbbe72d9bb61ba4057274138b504917；exit0receiptSHA e9112a016b670eb17d09bf9bc33f03654775d87b23caf97b1292c369e79aa3dc。非encoder/RQ/FMM数值重放或LLM/GPS质量。
+
+自己的destination SFT CPU预检于16:03:32.742503+08 completed并真实退出，477.56473950855434秒，Git2cd86263715f7c4025ed1c3f5c9f162782d538b5；63完整源码current+producerGit一致。102个reader分片边界，两轮各51653 canonical ID完整排列、每轮808组尾5；监督103306/轮、206612两轮，未padding context10143644/轮。1616更新只是未来预算，最长context64/target64仅选择，无1.7B权重forward/optimizer、actual_budget_matched=false。runSHA e79794fe211c2ad738c43d3760b2b46d797e2947fbde51b93d8d05bdaaaa5670，exit0receiptSHA80f8ea95b6d264a461cbc1681ad8acfd8790ae0b85925fad2b1748fa097ddbf2。
+
+恢复CPU88 attempt2现9新launch/8新receipt+3已有接纳，76ID尚未派发；Ch road_only全部11 CPU工序已完成（旧native消费通过独立adoption，原receipt不补造）。队列自动16:03:46.653276+08启动stage3_porto_e5_road_only_pilot10_tokenizer_terminal_seed42_attempt1，Git2cd86263715f7c4025ed1c3f5c9f162782d538b5。16:04:11 snapshot真实uv2963120/python2963124、父2853959/2963120、startticks1131851319/1131851321、ROOTcwd/完整--output/空CUDA/线程1；34完整源码current+producerGit一致。检查自己的100epoch2600updates、每epoch51377完整TRAIN/1288862RQ支持、100checkpoint SHA/metadata/final=epoch100及真实CPU FP32原架构/optimizer槽/LR/RNG结构；记录时running，无passed/receipt，不提前编码。前99checkpoint只SHA/metadata，CUDA RNG只格式，非resume/质量。
+
+旧attempt1仍stopped3/2、第三旧receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a、23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins未改。8GPU均1MiB0%，sharedCPUslot由模型终态持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66/八E5训练均完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 15:39+08 E5 destination corpus / independent terminal
 
 2026-11-15 15:39+08实核：Chengdu E5 road_only pilot10 destination语料于15:38:13.151009+08 completed并真实退出，834.8414570968598秒，Git b0f58338d2a5c35d50cb0fa18ed756676170f325；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605，51/3共54 parquet片、尾453/557 SHA另实核。TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched，失败全保留；target全road+EOS两token。TRAIN/VAL prefix均值194.3805393684781/193.16775431861805、contextmax665/666，无截断，actual_budget_matched=false，无1.7B权重forward/optimizer。runSHA 93adf0f15e0b5aed454bfa4af12f7b0f18ce4b826739011c8fcaf6661735943f；exit0receiptSHA e2367180853053e978d621e8c1405912b9ec598f28ac24024157192cafdf855d。
