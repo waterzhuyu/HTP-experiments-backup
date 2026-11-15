@@ -1,3 +1,29 @@
+## 2026-11-15 12:39+08 追加真实交接（覆盖上段实时状态）
+
+E5现7/8训练均已100epoch/2600updates并真实退出/机械exit0：两城road_only、两城gap0、两城gap15、Porto gap30。仅Chengdu gap30在此快照仍98epoch/2548updates，GPU6预留，其余7卡空闲。每epoch完整10% TRAIN、全部原点、freshseed42，30源码current+producerGit及100条epoch/最终模型/epoch100 SHA通过；TRAIN loss仅诊断，无质量结论。
+
+Ch road_only native编码已完成并退出，TRAIN51653/VAL2605全encoded，原点2971708/148462、RQtuples1030270/51674，28分片26/2、尾453/557 SHA另实核，45源码一致。CPU88自动3launch/2成功receipt，现为全54258条编码独立消费，真实uv2774697/python2774700/ROOTcwd/argv/父/startticks核验，46源码一致；尚无passed/完成receipt。模型CPU终态226.9279秒passed不变。full_native仍为10%视图。
+
+<mention url="https://app.notion.com/p/419c24a261be81b49440c6da61180fb1?pvs=204">Ch road_only native独立消费</mention>。
+
+共享CPU槽仍由CPU88工序占有；activation已审阅登记但未执行、55pins/reviewSHA及空history通过，不抢CPU交接；gap60仍未登记未派发。原失败SFTqueue退出1/0不恢复、已完成诊断/分析不重跑；rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
+## 2026-11-15 12:24+08 E5训练完成与CPU88真实交接
+
+5项自己的10%模型已100epoch/2600updates并真实退出/机械exit0：两城road_only、两城rule_gap0s、Porto rule_gap15s。每epoch同城固定TRAIN51653/51377全部trip，原点保留，freshseed42独立初始化；30源码current+producerGit、100条epoch完整人口、最终模型及epoch100 checkpoint SHA逐项核验。TRAIN loss仅训练诊断，不是VAL/LLM/GPS质量或阶段二赢家。
+
+Chengdu road_only自己的CPU模型终态已passed226.927907679秒并真实退出；34完整源码与272来源SHA实核，100checkpoint SHA/metadata/coverage、615FP32参数、613AdamW槽2无槽及LR通过，final=epoch100。前99checkpoint仅SHA/metadata，CUDA RNG仅字节格式，无resume。E5训练开始时native-cache已pin。
+
+CPU88自动接管Chengdu road_only full_native编码，worker11:59:36+08开始，uv2741885/python2741888真实ROOTcwd/argv/父/startticks已核。只固定TRAIN51653/VAL2605、全部原点，CPU1 FP32batch1，2048+尾453/557；45源码一致。full_native仅视图名，尚无完成receipt/独立消费，不提前当编码完成。CPU88现2launch/1receipt，继续拥有全部88工序；其他模型等待现有队列接管，禁止人工重复。
+
+12:24:44+08来源/proc/nvidia快照：其余Ch gap15 96epoch2500updates、Ch gap30 92/2400、Po gap30 95/2475继续运行；GPU0/1/2/3/5空闲，4/6/7预留。共享CPU槽由编码持有；已登记activation诊断仍未执行，同ID无history/output，reviewSHA c917a40d190021211842743a051c751931b41a36ff2b88d0eabe016be431e9a7与55pins不变。不能争抢CPU88交接或忙槽启动。gap60未登记/派发。
+
+六E3与CPU66已完成退出；原SFT失败queue退出1launch0receipt不恢复，已完成诊断/microtrace/CPU审计/保存边界分析不重跑。原rootcause/release/SFT=false；仍无完整两轮SFT、VAL raw、LLM/GPS质量，TEST封存。继续E5两轮释放协议/自身SFT CPU终态/VAL及阶段三四7任务、1:1/2:1/1:2同总步数、实际tokencompute公平/科学选择。
+
+<mention url="https://app.notion.com/p/419c24a261be8142b33ac31b4628d6f7?pvs=204">Ch road_only模型CPU终态</mention>；<mention url="https://app.notion.com/p/419c24a261be81458c40f3d63bb26543?pvs=204">Ch road_only native编码</mention>。
+
+详见 reports/stage234_pilot10_e5_completion_cpu_handoff_20261115_1239.md。
+
 # 2026-11-15 10:22+08 独立activation诊断review已登记，未执行
 
 Git d2d7e218f2a900555ad647bad821a31a4ecc2c2c；reviewSHA c917a40d190021211842743a051c751931b41a36ff2b88d0eabe016be431e9a7。唯一ID stage2_chengdu_e3c_pilot10_sft_activation_diagnostic_seed42_attempt1，无output/launch/attempt。55当前源码、52源码/22microtrace证据及4源码/3CPU分析结果/退出凭据认证通过，旧PT只SHA，无模型/forward/optimizer/CUDA。本轮无新测试/代码/运行卡。八E5训练健康、GPU全部预留，CPU88 waiting0/0；原数值gate=false。只在未来合法idleGPU/共享CPU槽窗口显式单次执行，勿重建登记或重跑旧完成诊断。详见 reports/stage234_pilot10_activation_review_20261115_1022.md。
