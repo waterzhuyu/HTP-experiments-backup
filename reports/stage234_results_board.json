@@ -3,7 +3,7 @@
   "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
   "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
   "group_count": 18,
-  "run_count": 115,
+  "run_count": 116,
   "pages": [
     {
       "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
@@ -157,7 +157,7 @@
     "results": "417c24a2-61be-819e-a963-000c70a69df6"
   },
   "formal_run_count": 0,
-  "engineering_run_count": 105,
+  "engineering_run_count": 106,
   "run_pages": [
     {
       "experiment_id": "stage2_chengdu_e3c_gpu_engineering_seed42_attempt1",
@@ -859,23 +859,29 @@
       "experiment_id": "stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
       "page_id": "419c24a261be8118ae17cc8f802ee045",
       "url": "https://app.notion.com/p/419c24a261be8118ae17cc8f802ee045?pvs=204"
+    },
+    {
+      "experiment_id": "stage2_chengdu_e3c_pilot10_saved_boundary_cpu_analysis_seed42_attempt1",
+      "id": "419c24a261be81e88062d957b04e62c2",
+      "url": "https://app.notion.com/p/419c24a261be81e88062d957b04e62c2",
+      "status": "已完成"
     }
   ],
   "completed_formal_run_count": 0,
   "running_formal_run_count": 0,
-  "verified_utc": "2026-11-15T00:12:14.664984+00:00",
+  "verified_utc": "2026-11-15T01:35:27.425Z",
   "preprocessing_run_count": 6,
   "cost_diagnostic_run_count": 2,
   "task_corpus_run_count": 4,
-  "unique_ids": 133,
+  "unique_ids": 134,
   "formal_h2_conclusions": 0,
   "run_status_counts": {
-    "已完成": 101,
+    "已完成": 102,
     "失败": 5,
     "已取消": 1,
     "运行中": 8
   },
-  "last_verified_utc": "2026-11-15T01:19:15.780Z",
+  "last_verified_utc": "2026-11-15T01:35:27.425Z",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -939,7 +945,7 @@
   },
   "latest_stage3_e5_generation_component": "reports/stage3_e5_generation_component.json",
   "latest_pilot10_policy": "reports/stage234_pilot10_policy.json",
-  "pilot10_run_count": 92,
+  "pilot10_run_count": 93,
   "data_policy": "10pct_only",
   "latest_pilot10_model_source_component": {
     "kind": "engineering_component",
@@ -1178,29 +1184,29 @@
     }
   },
   "latest_board_check": {
-    "unique_ids": 133,
-    "runs": 115,
+    "unique_ids": 134,
+    "runs": 116,
     "groups": 18,
     "has_more": false,
     "pagination": {
       "runs": [
         100,
-        15
+        16
       ],
       "groups": [
         18
       ]
     },
     "statuses": {
-      "已完成": 101,
+      "已完成": 102,
       "失败": 5,
       "已取消": 1,
       "运行中": 8
     },
-    "engineering": 105,
-    "pilot10": 92,
-    "verified_utc": "2026-11-15T01:19:15.780Z",
-    "notion_synced_utc": "2026-11-15T01:20:39.975Z"
+    "engineering": 106,
+    "pilot10": 93,
+    "verified_utc": "2026-11-15T01:35:27.425Z",
+    "notion_synced_utc": "2026-11-15T01:35:27.425Z"
   },
   "latest_pilot10_sft_verification_component": {
     "kind": "engineering_component",
@@ -1618,7 +1624,7 @@
     "tests_passed": 147,
     "new_cards": 0
   },
-  "notion_synced_utc": "2026-11-15T01:20:39.975Z",
+  "notion_synced_utc": "2026-11-15T01:35:27.425Z",
   "latest_stage3_e5_pilot10_encoding_component": {
     "report": "reports/stage3_e5_pilot10_encoding_component.json",
     "implementation_revision": "9a4404141cc8a506c34046f829639f77b9e85ce6",
@@ -1635,7 +1641,7 @@
   "latest_pagination": {
     "runs": [
       100,
-      15
+      16
     ],
     "groups": [
       18
@@ -1701,5 +1707,17 @@
     "tests_passed": 128,
     "new_cards": 0,
     "new_attempts": 0
+  },
+  "latest_pilot10_saved_boundary_analysis": {
+    "report": "reports/stage234_pilot10_saved_boundary_analysis_20261115_0935.json",
+    "experiment_id": "stage2_chengdu_e3c_pilot10_saved_boundary_cpu_analysis_seed42_attempt1",
+    "status": "analysis_completed",
+    "run_sha256": "be509563e11b5063e4cde9a1d9dbebeb8868fa46aadc3f6c6bbd2d10403a340a",
+    "receipt_sha256": "48b3c18b2fbeca02e35637f9bcb6bbdeeb228be1be2a13bd1d763eb4bce9f43d",
+    "producer_git": "5b7c813774092d8604ac196f6322899a6efd0541",
+    "implementation_revision": "a6c71430004dd6b5a096aa02baa1d39b52a383eb",
+    "elapsed_seconds": 81.21279472485185,
+    "notion_page": "https://app.notion.com/p/419c24a261be81e88062d957b04e62c2",
+    "summary": "CPU saved-norm FP32 clip exact; paired FP64 parameter-difference residual maxabs7.301266e-9. rootcause/release=false."
   }
 }

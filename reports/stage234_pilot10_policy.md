@@ -1,3 +1,7 @@
+# 2026-11-15 09:35+08 实际保存边界分析完成
+
+CPU saved-norm FP32 clip exact; paired FP64 parameter-difference residual maxabs7.301266e-9. rootcause/release=false. 单次81.2128秒/exit0；0模型/forward/optimizer.step。完整启动/完成、12项方法、SHA、命令/Git/指标及局限见 reports/stage234_pilot10_saved_boundary_analysis_20261115_0935.md。八E5训练健康、0idle；CPU88继续waiting0/0，94pin未改。无SFT/VAL释放、TEST封存；禁止重跑本ID或旧诊断。
+
 ## 2026-11-15 09:22+08 保存边界独立CPU参考组件
 
 实现 `a6c71430004dd6b5a096aa02baa1d39b52a383eb`，128相关测试22.25秒/无warnings、CLIhelp通过；仅3新增文件/4源码闭包，不改14/70/89/8×30/CPU88×94pins。CPU float64 clip/AdamW方程和配对梯度差值参考；source52/22证据/原stop认证、只8边界PT weights_only+mmap，所有gate始终false。无新review或生产分析，不能当根因修复/算子等价/旧诊断重跑。八训练正常、0/8GPU闲，CPU88已接管waiting0/0。下一步新独立review与ID先提交，明确无CPU88worker且共享槽空闲才执行；不重建现有组件或旧队列。详见 `reports/stage2_pilot10_saved_boundary_analysis_component.json/md`。

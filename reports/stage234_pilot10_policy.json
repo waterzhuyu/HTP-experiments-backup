@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-15T01:22:35.899242+00:00",
+  "updated_utc": "2026-11-15T01:36:49.755003+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -766,8 +766,8 @@
     "Training native-cache manifest not separately pinned; terminal cannot prove historical immutability."
   ],
   "latest_verified_progress": {
-    "checked_utc": "2026-11-15T00:10:48.085129+00:00",
-    "e5_road_only_rule_gap0s_rule_gap15s_rule_gap30s": [
+    "checked_utc": "2026-11-15T01:34:13.061237+00:00",
+    "e5_training": [
       {
         "experiment_id": "stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1",
         "status": "running",
@@ -777,28 +777,15 @@
         "git_revision": "c08de90ae4ef631d199e080f022a1a57633ea5f4",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-14T23:20:02.369149+00:00",
-        "optimizer_steps": 468,
-        "completed_epochs": 18,
+        "optimizer_steps": 1255,
+        "completed_epochs": 48,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51653,
         "quantized_supports_per_epoch": 1030270,
         "observed_points_per_epoch": 2971708,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
-        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
-        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "ab1144d26fb329db365959e16301eacaec6a3db4fd228fb09d77ed10660bc97d",
+        "record_sha256_at_snapshot": "d3839bf5e3dffb3f31cdb776aac90becc2344a8752677b6c08b3fd272df1d9ff",
         "processes": [
           {
             "pid": 2491877,
@@ -966,18 +953,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_018",
-          "sha256": "8a81b6d78ef5c7868109cd5548af6624d05d0b255c7d93a768ce19e946e31326",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 18
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_048",
+          "sha256": "2669d82ee7323e87a041d0a02d698348aa6eb1946b348bd331ce9911ad8b5075",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 48
+        }
       },
       {
         "experiment_id": "stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1",
@@ -988,28 +973,15 @@
         "git_revision": "c08de90ae4ef631d199e080f022a1a57633ea5f4",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-14T23:23:51.735038+00:00",
-        "optimizer_steps": 420,
-        "completed_epochs": 16,
+        "optimizer_steps": 1190,
+        "completed_epochs": 45,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51377,
         "quantized_supports_per_epoch": 1288862,
         "observed_points_per_epoch": 2211241,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
-        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
-        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "e2eaf06dcef7c3e90cc4b940568611b818d858906eda3a399826a6197141556f",
+        "record_sha256_at_snapshot": "df2a8520aeb27d0802732cd9d135c719b4b30fd238469a68ab87bf887b78d9e2",
         "processes": [
           {
             "pid": 2495165,
@@ -1177,18 +1149,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_016",
-          "sha256": "c4d2a91871a66bb2f6b12933eb4dc3d09fb42fa95bd3c0c742cd54e5d247eb9a",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 16
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_045",
+          "sha256": "06c16e3b1b9370d8002f3acc626d5a947b0a819c9d4c6fae87ef476301639516",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 45
+        }
       },
       {
         "experiment_id": "stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
@@ -1199,28 +1169,15 @@
         "git_revision": "57ca4691c86a658f175575b189e056c65c2c8ed3",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-14T23:36:10.784233+00:00",
-        "optimizer_steps": 286,
-        "completed_epochs": 11,
+        "optimizer_steps": 1045,
+        "completed_epochs": 40,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51653,
         "quantized_supports_per_epoch": 1391867,
         "observed_points_per_epoch": 2971708,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
-        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
-        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "f3edcf8cd5c64893a380041f380d222856e8654e86788b1a076f441b1705bad6",
+        "record_sha256_at_snapshot": "d7d7d15155c4c47b17ccfc088fe940205f665dee5f965a403028be5dcb8a3d08",
         "processes": [
           {
             "pid": 2506724,
@@ -1388,18 +1345,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_011",
-          "sha256": "fb77fe442cfcd75ba848ca9d84d78b3e22e649ae40acdaaf1405ab31753ef9c6",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 11
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_040",
+          "sha256": "26fa3e5603969ba54c1b7f6e2dc6b09a9cbbd11b4557b2d0b3455ccdc6291ae0",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 40
+        }
       },
       {
         "experiment_id": "stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
@@ -1410,28 +1365,15 @@
         "git_revision": "57ca4691c86a658f175575b189e056c65c2c8ed3",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-14T23:39:18.352860+00:00",
-        "optimizer_steps": 295,
-        "completed_epochs": 11,
+        "optimizer_steps": 1105,
+        "completed_epochs": 42,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51377,
         "quantized_supports_per_epoch": 1465115,
         "observed_points_per_epoch": 2211241,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
-        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
-        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "59585e879508e0055a54fd4ff965a0a8d709867e7490b62eb48e94d04a4538e2",
+        "record_sha256_at_snapshot": "53551b297f3bddd77a4bd7962bbe3f1628bb5c37eb9939902aa72a321fde1d26",
         "processes": [
           {
             "pid": 2509872,
@@ -1599,18 +1541,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_011",
-          "sha256": "340d87072eb9391ca83d8c6acb93a3efd108fbcc02f3b5f913ee9598db446a59",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 11
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_042",
+          "sha256": "b1e35bedb09a94067e25a5530056f6e75dcfacde3a3263aa16d2e992f6e95de9",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 42
+        }
       },
       {
         "experiment_id": "stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
@@ -1621,28 +1561,15 @@
         "git_revision": "883b8c0aeff5e1bb2e7f3f1a67745f34ba67a3e7",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-14T23:48:16.298498+00:00",
-        "optimizer_steps": 175,
-        "completed_epochs": 6,
+        "optimizer_steps": 936,
+        "completed_epochs": 36,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51653,
         "quantized_supports_per_epoch": 1390125,
         "observed_points_per_epoch": 2971708,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
-        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
-        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "5020edebb19e52a46d9dbbc08d6bde2ef4ba786d96a002789e2b74cdc2637638",
+        "record_sha256_at_snapshot": "a9456a7eda631338de34cf3f07f77cc5f14a4055cf2a9b39839137f07dca8d10",
         "processes": [
           {
             "pid": 2518476,
@@ -1810,18 +1737,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_006",
-          "sha256": "1bfd752a62acc5d2e42cba2409d18a1610718c5c77722f16c0e3b761cc19dd52",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 6
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_036",
+          "sha256": "6384551197a3ed877c4a28d478eca14f80a0857bf18358e4de11ea0aea6a21ef",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 36
+        }
       },
       {
         "experiment_id": "stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
@@ -1832,28 +1757,15 @@
         "git_revision": "883b8c0aeff5e1bb2e7f3f1a67745f34ba67a3e7",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-14T23:52:16.705091+00:00",
-        "optimizer_steps": 156,
-        "completed_epochs": 6,
+        "optimizer_steps": 995,
+        "completed_epochs": 38,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51377,
         "quantized_supports_per_epoch": 1465115,
         "observed_points_per_epoch": 2211241,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
-        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
-        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "a552a557a8aa3c8814ee6b743b63b20cbd860caa4339a43e7ed4631ca3d8d068",
+        "record_sha256_at_snapshot": "3a183e6abeec1dcaa1b8daef8ac75f26045f8192f01ac9f1565f937c43b03eee",
         "processes": [
           {
             "pid": 2521966,
@@ -2021,18 +1933,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_006",
-          "sha256": "5084802062c93b3ed3dfc7fc524a4cb340900cc79da6642217cb0074937c2349",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 6
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_038",
+          "sha256": "65cc98c2cdd93d6f4d39ced67edc0bb4c579bb1f205a0fdf4f77964b5cbe2329",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 38
+        }
       },
       {
         "experiment_id": "stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
@@ -2043,28 +1953,15 @@
         "git_revision": "a87885317e44375e80fd3175cfd020cc1300a7fe",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-15T00:03:57.600120+00:00",
-        "optimizer_steps": 35,
-        "completed_epochs": 1,
+        "optimizer_steps": 806,
+        "completed_epochs": 31,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51653,
         "quantized_supports_per_epoch": 1247776,
         "observed_points_per_epoch": 2971708,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
-        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
-        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "c833fcb6d5c0acad184dd828c8fac41d0e9f26cee2a6bdbcfd3a47794fa2391b",
+        "record_sha256_at_snapshot": "271e2c140b9f3f9856e7ccd37bd69d1bda37440b647832c8006ec72cd06855e6",
         "processes": [
           {
             "pid": 2533047,
@@ -2232,18 +2129,16 @@
             }
           }
         ],
-        "latest_checkpoint_check": {
-          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_001",
-          "sha256": "b58d3c07c87f3bb58a7c8e57b50f56587f5a18f8f4f9c7af27ccf21638e0c807",
-          "mode": "SHA only; no tensor reload/resume",
-          "epoch": 1
+        "source_check": {
+          "count": 30,
+          "all_equal": true
         },
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_031",
+          "sha256": "b12f0ffc7409e06f2b9ea7ed8dfa3ec173e60142f6494d9c0abc9e91a88aeb79",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 31
+        }
       },
       {
         "experiment_id": "stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
@@ -2254,28 +2149,15 @@
         "git_revision": "a87885317e44375e80fd3175cfd020cc1300a7fe",
         "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
         "started_utc": "2026-11-15T00:07:38.768307+00:00",
-        "optimizer_steps": 5,
-        "completed_epochs": null,
+        "optimizer_steps": 806,
+        "completed_epochs": 31,
         "expected_optimizer_steps": 2600,
         "training_dataset_rows": 51377,
         "quantized_supports_per_epoch": 1465115,
         "observed_points_per_epoch": 2211241,
-        "initial_idle": [
-          1,
-          0
-        ],
-        "launch_idle_recheck": [
-          1,
-          0
-        ],
-        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
-        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
-        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
-        "initial_encoder_sha256": "e0bbfde6e5158cce790c27db62119383622165e4ec314d059d4d37a96c36c522",
-        "initial_codebook_sha256": "5e744715d51a2fb66b6123840f8bbc867cc8b8b484704a78cc03da7b8be347c2",
-        "snapshot_utc": "2026-11-15T00:10:48.085129+00:00",
+        "snapshot_utc": "2026-11-15T01:34:13.337339+00:00",
         "record_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1/run.json",
-        "record_sha256_at_snapshot": "e07a540e3b47f986f9d9a674dfe766bab31d11a6846f37a093fada6b186c9025",
+        "record_sha256_at_snapshot": "a4b6e30d47c29dca9f2d0a67d30a4e45fdfa138af0a4288eb9561189d947dbac",
         "processes": [
           {
             "pid": 2536994,
@@ -2443,18 +2325,38 @@
             }
           }
         ],
-        "latest_checkpoint_check": null,
-        "source_count": 30,
-        "source_sha_all_equal": true,
-        "automatic_retry_allowed": false,
-        "resume_allowed": false,
-        "formal_hypothesis_result": false,
-        "actual_budget_matched": false
+        "source_check": {
+          "count": 30,
+          "all_equal": true
+        },
+        "latest_checkpoint_check": {
+          "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1/checkpoints/epoch_031",
+          "sha256": "5a9be33229b2efb8bd74542694a3abdaab6e7c664796c14f4c3f1d217fbeca5d",
+          "mode": "SHA only; no tensor reload/resume",
+          "epoch": 31
+        }
       }
     ],
-    "all_six_e3_tokenizers_completed": true
+    "e5_cpu_queue": {
+      "status": "waiting",
+      "launches": 0,
+      "receipts": 0,
+      "source_pins": 94
+    },
+    "completed_saved_boundary_analysis": {
+      "report": "reports/stage234_pilot10_saved_boundary_analysis_20261115_0935.json",
+      "experiment_id": "stage2_chengdu_e3c_pilot10_saved_boundary_cpu_analysis_seed42_attempt1",
+      "status": "analysis_completed",
+      "run_sha256": "be509563e11b5063e4cde9a1d9dbebeb8868fa46aadc3f6c6bbd2d10403a340a",
+      "receipt_sha256": "48b3c18b2fbeca02e35637f9bcb6bbdeeb228be1be2a13bd1d763eb4bce9f43d",
+      "producer_git": "5b7c813774092d8604ac196f6322899a6efd0541",
+      "implementation_revision": "a6c71430004dd6b5a096aa02baa1d39b52a383eb",
+      "elapsed_seconds": 81.21279472485185,
+      "notion_page": "https://app.notion.com/p/419c24a261be81e88062d957b04e62c2",
+      "summary": "CPU saved-norm FP32 clip exact; paired FP64 parameter-difference residual maxabs7.301266e-9. rootcause/release=false."
+    }
   },
-  "latest_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
+  "latest_transition": "reports/stage234_pilot10_saved_boundary_analysis_20261115_0935.json",
   "completed_pilot10_training": [
     "stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2"
   ],
@@ -18137,5 +18039,17 @@
       "Original failed SFTqueue remains stopped1launch0receipt; completeddiagnostic/microtrace/CPUaudit never rerun. Continue evidence-driven independent numerical repair design with unchanged thresholds and new reviewed ID before any new diagnostic.",
       "Continue remaining stage3/4 own10% sources,seven tasks,1:1/2:1/1:2 equal total steps,scientific selection and actual token/compute fairness gates. TEST sealed."
     ]
+  },
+  "latest_saved_boundary_cpu_analysis": {
+    "report": "reports/stage234_pilot10_saved_boundary_analysis_20261115_0935.json",
+    "experiment_id": "stage2_chengdu_e3c_pilot10_saved_boundary_cpu_analysis_seed42_attempt1",
+    "status": "analysis_completed",
+    "run_sha256": "be509563e11b5063e4cde9a1d9dbebeb8868fa46aadc3f6c6bbd2d10403a340a",
+    "receipt_sha256": "48b3c18b2fbeca02e35637f9bcb6bbdeeb228be1be2a13bd1d763eb4bce9f43d",
+    "producer_git": "5b7c813774092d8604ac196f6322899a6efd0541",
+    "implementation_revision": "a6c71430004dd6b5a096aa02baa1d39b52a383eb",
+    "elapsed_seconds": 81.21279472485185,
+    "notion_page": "https://app.notion.com/p/419c24a261be81e88062d957b04e62c2",
+    "summary": "CPU saved-norm FP32 clip exact; paired FP64 parameter-difference residual maxabs7.301266e-9. rootcause/release=false."
   }
 }
