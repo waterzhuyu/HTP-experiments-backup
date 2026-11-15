@@ -1,3 +1,11 @@
+## 2026-11-15 16:07+08 E5 Porto model terminal completion / native encoding
+
+2026-11-15 16:07+08实核：Porto E5 road_only pilot10模型CPU终态于16:06:48 passed并真实退出，181.5561839863658秒，Git 2cd86263715f7c4025ed1c3f5c9f162782d538b5。34完整源码current+producerGit一致，worker认证268来源文件；100epoch/2600updates、每epoch51377完整TRAIN和1288862 RQ支持、100checkpoint SHA/metadata、final=epoch100，615 FP32参数/613 AdamW槽/2无槽、2600step与100epoch LR通过。runSHA 45a49a01ee53bf2e6911b1c95a237ea60748b39c0bb5b4e733587c37c520a0e2；exit0receiptSHA b539777fc50bd119e8a5f3258c8caac22437501bca7c692b79d57a763dd7b2ec。前99checkpoint仅SHA/metadata、CUDA RNG仅格式，非数值训练重放或resume；E5训练起点nativecache有pin，不补证旧E3历史。
+
+CPU88 recovery attempt2自动16:07:22.578965+08启动 stage3_porto_e5_road_only_pilot10_full_native_encoding_seed42_attempt1，Git 933f65e1903a7d5d8b87124f90d5523acbdce667。16:07:28完整snapshot核验真实uv2967616/python2967619、父2853959/2967616、startticks1131872897/1131872899、ROOTcwd/完整--output/空CUDA/线程1，45完整源码current+producerGit相等。仅固定TRAIN51377/VAL2422，自己的100epoch10%road_only模型+passedCPU终态，CPU1 FP32 batch1重新全原点encoder/RQ forward，2048分片+尾177/374，失败保留；full_native仅视图名。仍running，无completed/独立消费/receipt，不提前放行。
+
+恢复队列10新launch/9新receipt+3已有接纳，75ID尚未派发。Chengdu road_only的11个CPU工序全完成；旧attempt1仍stopped3/2且第三旧receipt缺失，独立adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a及23冻结机械SHA/316来源并集不变。原14/70/89/94、八训练各30与新96pin未改；8GPU均1MiB0%、compute-process空，CPUslot由编码持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66及八E5训练全完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 16:04+08 E5 destination CPU preflight completion / Porto model terminal
 
 2026-11-15 16:01+08实核：Chengdu E5 road_only pilot10 destination任务独立终态于15:55:26.435939+08 passed并真实退出，1006.8358029425144秒，Git cf6623cc5e43cecd6c131087728aba9a158af7a1；57完整源码current+producerGit一致。全部TRAIN51653/VAL2605共54258行原Qwen prompt/answer/text/token/ID/边界/长度/统计重建通过，TRAIN42失败prefix保留。runSHA 0ed5caf24d2410a258a354e34f461261abbbe72d9bb61ba4057274138b504917；exit0receiptSHA e9112a016b670eb17d09bf9bc33f03654775d87b23caf97b1292c369e79aa3dc。非encoder/RQ/FMM数值重放或LLM/GPS质量。
