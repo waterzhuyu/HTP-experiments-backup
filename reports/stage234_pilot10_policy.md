@@ -1,3 +1,15 @@
+## 2026-11-15 18:47+08 E5 Porto road_only CPU11 completed / Chengdu gap0 model passed and native encoding running
+
+2026-11-15 18:47+08实核：Porto E5 road_only destination任务独立终态于18:35:02 passed并真实退出，888.4268587902188秒，57完整源码current+producerGit一致；全TRAIN51377/VAL2422共53799行原Qwen text/token/ID/边界/统计重建，TRAIN307/VAL17失败保留。runSHA 6635ca5f367e6b1197fccec59ae87c81966e5e8ef70effdf8921a5c58b361dcc，exit0receiptSHA 1eb8b8f74015a583e8d02ccbb0cd79ccbd8b360178d3468127695be609e44abf。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
+
+随后自己的destination SFT CPU预检于18:41:59 completed并退出，380.09645860642195秒，Git3c8e2d555b7a8ba4c7330b2bcaef4a0d615d1b58，63完整源码相等；102 reader边界、两轮各51377完整canonical ID排列/803组尾49，监督102754/轮205508两轮、context13103918/轮。1606更新仅未来预算，无1.7B权重forward/optimizer，actual_budget_matched=false。runSHA 28dce839659bdf54cafe49b316ceb2234795637bd16bf185010700b08758e8d7，receiptSHA f30513fabc2b23539c044787632b512a54fdbf1acf22c1a1ce2266321739b69b。两城road_only各11个CPU工序现均完成，不是SFT释放。
+
+Chengdu E5 rule_gap0s模型CPU终态于18:47:10 passed并退出，291.7112384606153秒，Git3c8e2d555b7a8ba4c7330b2bcaef4a0d615d1b58，34完整源码相等；worker认证268来源文件，100epoch/2600updates、每epoch51653完整TRAIN及1391867 RQ支持，final=epoch100、615FP32参数613AdamW槽2无槽、LR通过。runSHA bd9d836d33dd3f94e03af2c5879c27fba71b7aeeb3013e8b4e52f9fcdf33ae15，receiptSHA 2361d9464cc6e8f3a377b0bd8e15bf69f96499bec5b9ea7073e831d6c4c767e0；modelSHA2554b201209f0ba124b5e8ed5599c87fee3db879cdcea0351b451f74c9d59a82。前99checkpoint仅SHA/metadata、CUDA RNG仅格式，非数值训练重放/resume。E5训练起点nativecache有pin，不补证旧E3历史。
+
+CPU88 recovery attempt2自动18:47:28.175140+08启动自己的rule_gap0s full_native编码，Git3c8e2d555b7a8ba4c7330b2bcaef4a0d615d1b58。18:47:30完整snapshot核验uv3134015/python3134018、父2853959/3134015、startticks1132833423/1132833425、ROOTcwd/完整--output/空CUDA/线程1，45完整源码current+producerGit一致。固定TRAIN51653/VAL2605、自己的100epoch10%模型+passedCPU终态，CPU1 FP32 batch1按gap0规则重新全原点encoder/RQ forward，2048+尾453/557，失败保留；full_native仅视图名。仍running，无completed/独立消费/receipt。
+
+恢复队列21新launch/20新receipt+3已有接纳，64ID尚未派发。旧attempt1仍stopped3/2、旧第三receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a与23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins未改。8GPU各9662MiB被其他任务占用、0idle，共享CPUslot由编码持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66/八E5训练全部完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 18:31+08 E5 Porto destination corpus completed / independent task terminal running
 
 2026-11-15 18:31+08实核：Porto E5 road_only pilot10 destination语料于18:19:36 completed并真实退出，762.9538628552109秒，Git47ffb3dcb777645cec854a210aef60284c82b4c9；55完整源码current+producerGit一致。固定TRAIN51377/VAL2422，51/3共54 parquet片尾177/374 SHA另实核，TRAIN51070matched+307失败、VAL2405matched+17失败全部保留；target全road+EOS两token，TRAIN/VALprefix均值253.0541682075637/245.89099917423616，contextmax693/650，无截断/1.7B权重forward/optimizer，actual_budget_matched=false。runSHAe75294699276b7bfd3d34f617397b8271ffb4617afb138c74c869c4f18f6c55d，exit0receiptSHAc92c6f5d4329df9e6079aedef0801c307bb28bbd38807d66cb4570d32df63dbe。
