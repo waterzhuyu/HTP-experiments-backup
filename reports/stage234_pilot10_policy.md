@@ -1,3 +1,13 @@
+## 2026-11-15 20:16+08 E5 Chengdu gap0 given_route terminal and CPU preflight completed / prefix80 encoding running
+
+2026-11-15 20:16+08实核：Chengdu E5 rule_gap0s pilot10 given_route任务独立终态于20:07:40 passed并真实退出，990.2921967338771秒，Git066bf79b864216d1b0c7d25c2467d1d608a5fd3d；57完整源码current+producerGit一致，全部TRAIN51653/VAL2605共54258行原Qwen text/token/ID/边界/统计重建通过。runSHA d8edbe872c9fb6b49223551ced9e4eafec9769a0e010f2bc541a93b557f598c7，exit0receiptSHA 158878a2d8ac63f765cc683599159d0b9b65af0feacb6ca7e51505cd4ef17b59。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
+
+自己的given_route SFT CPU预检于20:15:41 completed并真实退出，452.61140402033925秒，Git32c89f778739c5e71a2640320baa34871f71c22f；63完整源码相等。102 reader边界、两轮各51653完整canonical ID排列/808组尾5，每轮监督10029945、context20473299，两轮监督20059890；逐ID目标长度与自己的gap0 TRAIN成本一致。1616更新仅未来预算，无1.7B权重forward/optimizer，actual_budget_matched=false。runSHA cf6281338ff10774c3f8bcb595f21031813c9b1324249b721db72303601c9e54，exit0receiptSHA 81d2731e4796683a6bb8c146d2beec55c2b82ae6954324d51575083c2029057d。
+
+CPU88 recovery attempt2自动20:15:49.735879+08启动自己的prefix80编码，Git32c89f778739c5e71a2640320baa34871f71c22f。20:16:18完整snapshot核验uv3225940/python3225943、父2853959/3225940、startticks1133363628/1133363631、ROOTcwd/完整--output/空CUDA/线程1；45完整源码current+producerGit一致。固定TRAIN51653/VAL2605先抽trip再原点[0:floor(4N/5)]prefix，own100epoch10%模型+passedCPU终态，CPU1 FP32 batch1重新encoder/RQ forward和开放尾块；旧独立prefix匹配按SHA复用、失败保留、2048+尾453/557。仍running，无completed/独立消费/receipt。
+
+恢复队列26新launch/25新receipt+3已有接纳，59ID尚未派发。旧attempt1仍stopped3/2且第三旧receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a与23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins未改。本次8GPU均1MiB0%、compute-process实际空，但sharedCPUslot由prefix编码持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66/八E5训练全部完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false；TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 20:01+08 E5 Chengdu gap0 given_route corpus completed / task terminal running
 
 2026-11-15 20:01+08实核：Chengdu E5 rule_gap0s pilot10 given_route语料于19:50:38.483754+08 completed并真实退出，831.5077871475369秒，Git ddea4504731c930f1fa0b6c76cf4018585f72f6f；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605，51/3共54 parquet片、尾453/557 SHA另实核。TRAIN target均值194.1793313069909/max822、contextmax1281；VAL target均值192.9619961612284/max850、contextmax1224，无截断。只读公开route desc不读旧answer，自己的10% native codes目标；无1.7B权重forward/optimizer，actual_budget_matched=false。runSHA24bf457e52d5b3f7e90a88b7c7a0429e6fe7acdc3b9c36aaa4c9ede3d63c2231，exit0receiptSHA3a3ab7a2dfe2c210a3d91a2c9063d366785c15d4b4a6233b2c4411925a377e44。

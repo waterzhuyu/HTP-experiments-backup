@@ -3,7 +3,7 @@
   "database_id": "8d739fde-69a0-41ec-a9f5-0761c1646b5a",
   "data_source_id": "de91d16e-b997-4d61-9471-f1890c9e5c09",
   "group_count": 18,
-  "run_count": 143,
+  "run_count": 145,
   "pages": [
     {
       "id": "417c24a2-61be-811a-ae38-f4381fc798bd",
@@ -157,7 +157,7 @@
     "results": "417c24a2-61be-819e-a963-000c70a69df6"
   },
   "formal_run_count": 0,
-  "engineering_run_count": 133,
+  "engineering_run_count": 135,
   "run_pages": [
     {
       "experiment_id": "stage2_chengdu_e3c_gpu_engineering_seed42_attempt1",
@@ -1032,24 +1032,36 @@
       "experiment_id": "stage3_chengdu_e5_rule_gap0s_pilot10_given_route_corpus_terminal_seed42_attempt1",
       "page_id": "419c24a261be81a2a5aae08727f7082a",
       "url": "https://app.notion.com/p/419c24a261be81a2a5aae08727f7082a?pvs=204",
+      "status": "\u5df2\u5b8c\u6210"
+    },
+    {
+      "experiment_id": "stage3_chengdu_e5_rule_gap0s_pilot10_given_route_sft_cpu_preflight_seed42_attempt1",
+      "page_id": "419c24a261be8135adfae9125370c9ae",
+      "url": "https://app.notion.com/p/419c24a261be8135adfae9125370c9ae?pvs=204",
+      "status": "\u5df2\u5b8c\u6210"
+    },
+    {
+      "experiment_id": "stage3_chengdu_e5_rule_gap0s_pilot10_prefix80_encoding_seed42_attempt1",
+      "page_id": "419c24a261be81c7acb1ff83208b27b4",
+      "url": "https://app.notion.com/p/419c24a261be81c7acb1ff83208b27b4?pvs=204",
       "status": "\u8fd0\u884c\u4e2d"
     }
   ],
   "completed_formal_run_count": 0,
   "running_formal_run_count": 0,
-  "verified_utc": "2026-11-15T12:06:33.633151+00:00",
+  "verified_utc": "2026-11-15T12:22:08.922862+00:00",
   "preprocessing_run_count": 6,
   "cost_diagnostic_run_count": 2,
   "task_corpus_run_count": 4,
-  "unique_ids": 161,
+  "unique_ids": 163,
   "formal_h2_conclusions": 0,
   "run_status_counts": {
-    "\u5df2\u5b8c\u6210": 136,
+    "\u5df2\u5b8c\u6210": 138,
     "\u5931\u8d25": 5,
     "\u5df2\u53d6\u6d88": 1,
     "\u8fd0\u884c\u4e2d": 1
   },
-  "last_verified_utc": "2026-11-15T12:06:33.633151+00:00",
+  "last_verified_utc": "2026-11-15T12:22:08.922862+00:00",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -1113,7 +1125,7 @@
   },
   "latest_stage3_e5_generation_component": "reports/stage3_e5_generation_component.json",
   "latest_pilot10_policy": "reports/stage234_pilot10_policy.json",
-  "pilot10_run_count": 120,
+  "pilot10_run_count": 122,
   "data_policy": "10pct_only",
   "latest_pilot10_model_source_component": {
     "kind": "engineering_component",
@@ -1797,7 +1809,7 @@
     "tests_passed": 147,
     "new_cards": 0
   },
-  "notion_synced_utc": "2026-11-15T12:06:33.633151+00:00",
+  "notion_synced_utc": "2026-11-15T12:22:08.922862+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "report": "reports/stage3_e5_pilot10_encoding_component.json",
     "implementation_revision": "9a4404141cc8a506c34046f829639f77b9e85ce6",
@@ -1818,7 +1830,7 @@
         "has_more": true
       },
       {
-        "count": 43,
+        "count": 45,
         "has_more": false
       }
     ],
@@ -2253,6 +2265,19 @@
     "existing_adopted_jobs": 3,
     "remaining_unlaunched": 61,
     "active_run": "stage3_chengdu_e5_rule_gap0s_pilot10_given_route_corpus_terminal_seed42_attempt1",
+    "release_gate": false,
+    "activation_executed": false
+  },
+  "latest_pilot10_e5_gap0_task_preflight_prefix_handoff": {
+    "report": "reports/stage234_pilot10_e5_gap0_task_preflight_prefix_handoff_20261115_2016.json",
+    "snapshot_utc": "2026-11-15T12:16:18.806718+00:00",
+    "controller": "queue_stage3_e5_pilot10_cpu_20261115_attempt2",
+    "status": "waiting",
+    "new_launches": 26,
+    "new_receipts": 25,
+    "existing_adopted_jobs": 3,
+    "remaining_unlaunched": 59,
+    "active_run": "stage3_chengdu_e5_rule_gap0s_pilot10_prefix80_encoding_seed42_attempt1",
     "release_gate": false,
     "activation_executed": false
   }
