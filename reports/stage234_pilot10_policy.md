@@ -1,3 +1,11 @@
+## 2026-11-15 14:20 E5 task handoff
+
+2026-11-15 14:19+08新增真实交接：Chengdu E5 road_only pilot10 given_route语料于14:17:51.031887+08 completed，746.3322726208717秒；原uv2854833/python2854836已退出，生产Git 3bb747200a0d9d0f8d4add8b5c2f7f3431ef13b9。固定TRAIN51653/VAL2605，共51/3个parquet分片、尾453/557，54片SHA另实核，55源码current+producerGit一致。TRAINtarget均值159.1768145122258/max712、contextmax1171；VALtarget均值158.60690978886757/max750、contextmax1144，无截断，actual_budget_matched=false。runSHA d4af371950a897757887026fb36b500436d196c1856270ddb5a7d8d024fa37ec；新exit0receiptSHA a7c353c3264e64100088171123c732ff1f9f2076dfe8bb94eeb9c6e112ed673e。无1.7B权重forward/optimizer或质量结论。
+
+新CPU88 recovery attempt2现2launch/1新成功receipt，另3已有工序通过原2receipt+独立adoption接纳。已自动14:18:13.546832+08启动 stage3_chengdu_e5_road_only_pilot10_given_route_corpus_terminal_seed42_attempt1，生产Git b89ca78f5692f9433e330a20afaa88690b5e4f23，真实uv2865858/python2865861、父2853959/2865858、startticks1131217977/1131217979、ROOTcwd/完整--output/空CUDA/线程1核验，57源码current+producerGit一致。14:19:49快照仍running，尚无passed或receipt，将原Qwen tokenizer逐行重建全部54258行text/token/ID/边界/长度/统计；非encoder/RQ/FMM数值重放。不得提前放行SFT或重复派发。
+
+原attempt1仍停止3launch/2receipt、第三旧receipt缺失；独立adoption未重跑worker。旧14/70/89/94、八训练30及新96pins不变；8GPU均1MiB0%，CPUslot由新任务终态持有。activation原review未执行，gap60未登记。SFT原rootcause/release仍false；TEST封存，无两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 14:07 independent CPU88 recovery
 
 2026-11-15 14:07+08 CPU88独立恢复已实际接管：实现de45615ab455b4618a12bce9448432602911b5e1；明确review/producer Git 3bb747200a0d9d0f8d4add8b5c2f7f3431ef13b9。新queue_stage3_e5_pilot10_cpu_20261115_attempt2于14:04:51+08启动，真实uv2853956/python2853959、ROOTcwd/完整argv/父/start_ticks已核，96源码/config运行pin。旧attempt1仍stopped_requires_review、3launch/2receipt并退出；旧控制器、计划、worker与缺失第三receipt状态未改。
