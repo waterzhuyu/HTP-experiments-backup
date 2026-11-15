@@ -1,3 +1,15 @@
+## 2026-11-15 14:07 independent CPU88 recovery
+
+2026-11-15 14:07+08 CPU88独立恢复已实际接管：实现de45615ab455b4618a12bce9448432602911b5e1；明确review/producer Git 3bb747200a0d9d0f8d4add8b5c2f7f3431ef13b9。新queue_stage3_e5_pilot10_cpu_20261115_attempt2于14:04:51+08启动，真实uv2853956/python2853959、ROOTcwd/完整argv/父/start_ticks已核，96源码/config运行pin。旧attempt1仍stopped_requires_review、3launch/2receipt并退出；旧控制器、计划、worker与缺失第三receipt状态未改。
+
+新入口逐种从实际执行entry计算34/45/46/55/57/63完整源码，精确字典认证；不是子集放宽。旧23机械文件SHA不变，前三工序共同316来源文件只读重hash、current+producerGit和真实exit0通过，未加载PT/构建模型/forward/optimizer或重跑consumer。新独立adoption凭据SHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a，位于新controller/reviewed_existing_worker_adoption.json；旧第三completion_receipt继续不存在。两个原成功receipt+一个独立adoption可供新队列依赖验收，其余85ID未改。
+
+14:06:56+08快照：新controller1launch/0新receipt、3已有工序已接纳，已自动启动Chengdu road_only 10% given_route语料，uv2854833/python2854836，14:05:24.700323+08开始，status running。55源码current/producerGit相同，ROOTcwd/实际--output/父/startticks、空CUDA与线程1核验；没有完成receipt或逐行task终态，不提前SFT。八个E5模型均100epoch/2600updates完成并真实exit0；8GPU此快照均1MiB0%。CPUslot由语料worker持有，activation原review未执行，不能争抢现有队列已拥有的CPU工序。
+
+141项相关测试89.78秒全部通过，3条既有Transformer优化提示，CLIhelp通过；新增39项是真实临时Git/字节SHA/proc/pipe/flock/接纳与停止测试，城市/100epoch/模型证据为明确合成fixture。回归含三合成trip随机原架构CPU RQ+真实Qwen tokenizer，不代表生产1.7B/CUDA质量。新恢复controller/测试/接纳凭据不新增实验卡，仅实际新语料工序新增1卡。新失败/未知历史/来源变化仍立即停，不自动重试，不重启旧队列。
+
+原SFT工程失败、numerical rootcause/release/SFT仍false；没有完整两轮SFT/VALraw/LLM/GPS质量，TEST封存。gap60仍未登记派发。原CPU66完成退出；已完成diagnostic/microtrace/保存边界CPU分析/CPUcheckpoint审计不重跑。
+
 2026-11-15 13:15+08 实查：八项E5 10%训练全部100epoch/2600updates完成且真实退出；Chengdu rule_gap30s于12:44:54+08完成。Ch road_only native编码独立核验于12:47:43+08 passed/exit0，但CPU88在12:47:46验收源码清单时停止并退出，3launch/2成功receipt。计划encoding_check列45文件，实际46文件，多出核验入口自身src/htp_reproduction/stage3_e5_pilot10_encoded_source.py；无缺失项、无公共SHA差异，全部46当前及producer Git相同。是控制器metadata验收失败，不把passed worker改写成数值/数据失败。其completion_receipt仍缺失，未放行task或其他85工序。停止审计已冻结10文件SHA，原queue/worker输出全保留，不恢复原queue、不重跑consumer、不补造原成功receipt。本轮无源码修改/新实验派发。
 
 13:15全部8GPU为1MiB/0%，无训练、CPU88 controller或worker存活；13:16共享CPUslot空闲。此次新失败后停止进一步派发，activation原review保留未执行，gap60未登记。下一步独立恢复模块需完整46文件精确认证既有passed/exit0产物及新review后交接，不能放宽为子集比较或重跑已完成工序。SFT原数值gate/rootcause/release仍false；TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
