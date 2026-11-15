@@ -1,3 +1,13 @@
+## 2026-11-15 19:37+08 E5 Chengdu gap0 native encoding and consumer completed / given_route corpus running
+
+2026-11-15 19:37+08实核：Chengdu E5 rule_gap0s pilot10 native编码于19:26:47.630127+08 completed并真实退出，2359.4555513914675秒，Git3c8e2d555b7a8ba4c7330b2bcaef4a0d615d1b58；45完整源码current+producerGit一致。固定TRAIN51653/VAL2605全部encoded，missing_match_input0；原点2971708/148462、RQ tuples1391867/69573。26/2共28 JSONL分片、尾453/557 SHA另实核。runSHA e7a7444f2aeff2d09453e01484cdca74b98a14e68ee8f7daf9238ad0c75f7d34，exit0receiptSHA fdf46111fc114a3427c009ee43daa17fce84084ee2aa2164477412359e13b72a。full_native仅视图名，仍固定10%，自己的100epoch10%模型真实CPU encoder/RQ forward，无旧全量codes替代。
+
+native编码独立消费于19:36:18.551009+08 passed并真实退出，557.9057985395193秒，Gitddea4504731c930f1fa0b6c76cf4018585f72f6f；46完整源码current+producerGit相等。全部54258 canonical IDs/原GPS指纹/route/点数/时间/同规则块支持/失败/grammar/码本统计及来源SHA核验。runSHA9ef045a93da78dc734ab7ddc6a1fdafb776457327a66fcd414aa70625a8074b5，exit0receiptSHA89abf173426f9bd5b9de74b4827a7b87a04f80f0714a352d241da7e31c683f2b；非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
+
+CPU88 recovery attempt2自动19:36:46.976447+08启动Chengdu gap0 given_route任务语料，Gitddea4504731c930f1fa0b6c76cf4018585f72f6f。19:37:25完整snapshot核验uv3186227/python3186230、父2853959/3186227、startticks1133129293/1133129295、ROOTcwd/完整--output/空CUDA/线程1；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605，canonical1024+尾，旧公开route desc只读、不读旧answer，自己的10% native codes为target，原Qwen tokenizer；仍running，无completed/任务独立终态/receipt，无1.7B权重forward/optimizer。
+
+恢复队列23新launch/22新receipt+3已有接纳，62ID尚未派发。旧attempt1仍stopped3/2且旧第三receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a与23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins未改。8GPU各9662MiB被其他任务占用、0idle，共享CPUslot由任务持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66/八E5训练全部完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false；TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 18:47+08 E5 Porto road_only CPU11 completed / Chengdu gap0 model passed and native encoding running
 
 2026-11-15 18:47+08实核：Porto E5 road_only destination任务独立终态于18:35:02 passed并真实退出，888.4268587902188秒，57完整源码current+producerGit一致；全TRAIN51377/VAL2422共53799行原Qwen text/token/ID/边界/统计重建，TRAIN307/VAL17失败保留。runSHA 6635ca5f367e6b1197fccec59ae87c81966e5e8ef70effdf8921a5c58b361dcc，exit0receiptSHA 1eb8b8f74015a583e8d02ccbb0cd79ccbd8b360178d3468127695be609e44abf。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。

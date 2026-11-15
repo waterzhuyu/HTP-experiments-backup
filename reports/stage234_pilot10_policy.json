@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-15T10:53:49.508613+00:00",
+  "updated_utc": "2026-11-15T11:39:14.602551+00:00",
   "policy": {
     "policy": "stage234_pilot10_seed42_v1",
     "scope": "exploratory_10pct_only",
@@ -1573,7 +1573,7 @@
       "Other stage3/4 selected10% sources,7tasks and1:1/2:1/1:2 sameupdate schedules,stage2 scientific selection, actual token/compute fairness and numeric gates remain."
     ]
   },
-  "notion_synced_utc": "2026-11-15T10:53:49.508613+00:00",
+  "notion_synced_utc": "2026-11-15T11:39:14.602551+00:00",
   "latest_stage3_e5_pilot10_encoding_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -2133,10 +2133,10 @@
     ]
   },
   "active_runs": [
-    "stage3_chengdu_e5_rule_gap0s_pilot10_full_native_encoding_seed42_attempt1"
+    "stage3_chengdu_e5_rule_gap0s_pilot10_given_route_corpus_seed42_attempt1"
   ],
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
-  "latest_runtime_status": "E5 CPU88 recovery21/20 plus3 adopted; both road_only CPU11 completed; Chengdu gap0 model terminal passed and native encoding running",
+  "latest_runtime_status": "E5 CPU88 recovery23/22 plus3 adopted; Chengdu gap0 native encoding and consumer completed, given_route corpus running",
   "sft_engineering_failure": {
     "experiment_id": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
     "launch": {
@@ -5875,7 +5875,7 @@
   "latest_pilot10_e5_rule_gap0s_launch": "reports/stage234_pilot10_e5_rule_gap0s_launch_20261115_0740.json",
   "latest_pilot10_e5_rule_gap15s_launch": "reports/stage234_pilot10_e5_rule_gap15s_launch_20261115_0755.json",
   "latest_pilot10_e5_rule_gap30s_launch": "reports/stage234_pilot10_e5_rule_gap30s_launch_20261115_0810.json",
-  "last_checked_utc": "2026-11-15T10:47:30.962979+00:00",
+  "last_checked_utc": "2026-11-15T11:37:25.266501+00:00",
   "latest_stage3_e5_pilot10_sft_preflight_component": {
     "kind": "engineering_component",
     "status": "implemented_tests_passed_not_dispatched",
@@ -11582,19 +11582,19 @@
       "uv.lock": "7ed690a672df6ea70a8f2f0feaab620d1cc7d748f7a7580a835f81fca9ed71b2",
       "configs/stage3_e5_pilot10_cpu_recovery_20261115.json": "0f75e8de2bcf8e0f8146962dd44a0ebb9d0f9a9dbe7f171408e89f457c0fb8f4"
     },
-    "launches": 21,
-    "successful_receipts": 20,
+    "launches": 23,
+    "successful_receipts": 22,
     "adopted_existing_count": 3,
     "adopted_receipt_path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/queues/queue_stage3_e5_pilot10_cpu_20261115_attempt2/reviewed_existing_worker_adoption.json",
     "adopted_receipt_sha256": "3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a",
     "existing_source_files_rehashed": 316,
     "active_outputs": [
-      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_e5_encoded/stage3_chengdu_e5_rule_gap0s_pilot10_full_native_encoding_seed42_attempt1"
+      "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_e5_tasks/stage3_chengdu_e5_rule_gap0s_pilot10_given_route_corpus_seed42_attempt1"
     ],
     "controller_live": true,
     "interval_seconds": 30,
     "max_cpu_workers": 1,
-    "checked_utc": "2026-11-15T10:47:30.962979+00:00",
+    "checked_utc": "2026-11-15T11:37:25.266501+00:00",
     "review_sha256": "0f75e8de2bcf8e0f8146962dd44a0ebb9d0f9a9dbe7f171408e89f457c0fb8f4",
     "automatic_retry_allowed": false,
     "snapshot_note": "New receipts count excludes two old receipts and one reviewed existing-worker adoption; old third receipt remains absent."
@@ -13997,6 +13997,19 @@
     "existing_adopted_jobs": 3,
     "remaining_unlaunched": 64,
     "active_run": "stage3_chengdu_e5_rule_gap0s_pilot10_full_native_encoding_seed42_attempt1",
+    "release_gate": false,
+    "activation_executed": false
+  },
+  "latest_pilot10_e5_gap0_native_task_handoff": {
+    "report": "reports/stage234_pilot10_e5_gap0_native_task_handoff_20261115_1938.json",
+    "snapshot_utc": "2026-11-15T11:37:25.266501+00:00",
+    "controller": "queue_stage3_e5_pilot10_cpu_20261115_attempt2",
+    "status": "waiting",
+    "new_launches": 23,
+    "new_receipts": 22,
+    "existing_adopted_jobs": 3,
+    "remaining_unlaunched": 62,
+    "active_run": "stage3_chengdu_e5_rule_gap0s_pilot10_given_route_corpus_seed42_attempt1",
     "release_gate": false,
     "activation_executed": false
   }
