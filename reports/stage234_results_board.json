@@ -875,7 +875,7 @@
     "已取消": 1,
     "运行中": 8
   },
-  "last_verified_utc": "2026-11-15T00:25:51.198Z",
+  "last_verified_utc": "2026-11-15T00:42:08.240Z",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -1178,33 +1178,30 @@
     }
   },
   "latest_board_check": {
-    "verified_utc": "2026-11-15T00:25:51.198Z",
-    "run_count": 115,
-    "group_count": 18,
+    "verified_utc": "2026-11-15T00:42:08.240Z",
+    "notion_synced_utc": "2026-11-15T00:42:59.585Z",
+    "groups": 18,
+    "runs": 115,
     "unique_ids": 133,
-    "run_status_counts": {
+    "duplicates": 0,
+    "has_more": false,
+    "pagination": {
+      "runs": [
+        100,
+        15
+      ],
+      "groups": [
+        18
+      ]
+    },
+    "status_counts": {
       "已完成": 101,
       "失败": 5,
       "已取消": 1,
       "运行中": 8
     },
-    "engineering_run_count": 105,
-    "pilot10_run_count": 92,
-    "pagination": {
-      "run_pages": [
-        100,
-        15
-      ],
-      "group_pages": [
-        18
-      ],
-      "has_more": false
-    },
-    "new_mapping": [],
-    "original_plan_synced": true,
-    "execution_page_synced": true,
-    "e5_group_synced": true,
-    "notion_synced_utc": "2026-11-15T00:29:32.047Z"
+    "engineering_count": 105,
+    "pilot10_count": 92
   },
   "latest_pilot10_sft_verification_component": {
     "kind": "engineering_component",
@@ -1622,7 +1619,7 @@
     "tests_passed": 147,
     "new_cards": 0
   },
-  "notion_synced_utc": "2026-11-15T00:29:32.047Z",
+  "notion_synced_utc": "2026-11-15T00:42:59.585Z",
   "latest_stage3_e5_pilot10_encoding_component": {
     "report": "reports/stage3_e5_pilot10_encoding_component.json",
     "implementation_revision": "9a4404141cc8a506c34046f829639f77b9e85ce6",
@@ -1637,14 +1634,13 @@
   },
   "latest_pilot10_gpu_transition": "reports/stage234_pilot10_gpu_transition_20261114_2105.json",
   "latest_pagination": {
-    "run_pages": [
+    "runs": [
       100,
       15
     ],
-    "group_pages": [
+    "groups": [
       18
-    ],
-    "has_more": false
+    ]
   },
   "latest_pilot10_sft_checkpoint_audit": "reports/stage2_pilot10_sft_checkpoint_audit_component.json",
   "latest_pilot10_sft_replay_diagnostic": "reports/stage2_pilot10_sft_replay_diagnostic_component.json",
@@ -1683,5 +1679,12 @@
     "implementation_revision": "6026d052098bf40eced3c82b6d5ff122a5b545ef",
     "tests_passed": 147,
     "new_cards": 0
+  },
+  "latest_stage3_e5_pilot10_sft_engineering_component": {
+    "report": "reports/stage3_e5_pilot10_sft_engineering_component.json",
+    "implementation_revision": "e874d31fcf6269f46f479c2dbbfa1a7434f58e16",
+    "tests_passed": 203,
+    "new_cards": 0,
+    "production_full_available": false
   }
 }
