@@ -1,3 +1,11 @@
+## 2026-11-15 15:31+08 E5 prefix independent consumption / destination corpus
+
+2026-11-15 15:31+08实核：Chengdu E5 road_only pilot10 prefix80独立消费于15:23:58 passed并真实退出，626.2731649801135秒，Git ab4bc09b02bdcf2dcc15965c207c78793cc2efda。46完整源码current+producerGit一致；全部TRAIN51653/VAL2605共54258 canonical IDs、原prefix GPS指纹、route、点数/时间/块支持、失败、grammar、码本统计与来源SHA核验通过，TRAIN42失败prefix全部保留。runSHA d4aa190e98ecf7feda2d591cd57337ddfdf5d32f1244a4432a67044ebbb5be0b；exit0receiptSHA d77c655d1976f2cda2989f9908fb8159bc7d04d89443cd72668afbc82b8468ab。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
+
+CPU88 recovery attempt2自动15:24:18.310032+08启动 stage3_chengdu_e5_road_only_pilot10_destination_corpus_seed42_attempt1，Git b0f58338d2a5c35d50cb0fa18ed756676170f325。15:31:13完整snapshot核验uv2924083/python2924086、父2853959/2924083、startticks1131614469/1131614472、ROOTcwd/完整--output/空CUDA/线程1；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605、canonical1024+尾；先从自己的10%prefix构造prompt，再读独立road标签，不读端点坐标/全TRAIN class support，42失败prefix保留，target为road+EOS两token。仍running，无完成receipt/任务独立终态；无1.7B权重forward/optimizer，不提前放行SFT。
+
+恢复队列6新launch/5新receipt，另3已有工序由原2receipt+独立adoption接纳，79ID尚未派发。旧attempt1仍stopped3/2且旧第三receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a不变。23机械冻结SHA/316来源并集、原14/70/89/94、八训练各30与新96pin未改；8GPU均1MiB0%、compute-process实际空，sharedCPUslot由任务worker持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66及八E5训练均完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 15:16+08 E5 prefix encoding / independent consumption
 
 2026-11-15 15:16+08实核：Chengdu E5 road_only pilot10 prefix80编码于15:12:59 completed并真实退出，1902.7362615689635秒，Git 00886d79d1674c502e319a64058d615d101cf89f；45完整源码current+producerGit一致。固定TRAIN51653/VAL2605，TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched全部保留；prefix原点2356595/117750，RQ tuples863176/43206。28 JSONL分片26/2、尾453/557 SHA另实核；runSHA 61ab5d9a834a0137b2982b1f157bbffba00108e68300e163b95a7ad5b9603772，exit0receiptSHA 9f21e780d37b322a88883270a42eea5439ee28e5cbaae45ae44be58c437c6a27。
