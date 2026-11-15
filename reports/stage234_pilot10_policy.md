@@ -1,3 +1,7 @@
+## 2026-11-15 09:22+08 保存边界独立CPU参考组件
+
+实现 `a6c71430004dd6b5a096aa02baa1d39b52a383eb`，128相关测试22.25秒/无warnings、CLIhelp通过；仅3新增文件/4源码闭包，不改14/70/89/8×30/CPU88×94pins。CPU float64 clip/AdamW方程和配对梯度差值参考；source52/22证据/原stop认证、只8边界PT weights_only+mmap，所有gate始终false。无新review或生产分析，不能当根因修复/算子等价/旧诊断重跑。八训练正常、0/8GPU闲，CPU88已接管waiting0/0。下一步新独立review与ID先提交，明确无CPU88worker且共享槽空闲才执行；不重建现有组件或旧队列。详见 `reports/stage2_pilot10_saved_boundary_analysis_component.json/md`。
+
 ## 2026-11-15 09:03+08 E5 CPU88调度已实际接管等待
 
 实现 `8ddf2f089838a67d1bc9cab7e550dce8c5e96242`，151相关测试通过，94源码/config闭包；新增独立模块/测试/协议/固定88项计划，原pin未改。`queue_stage3_e5_pilot10_cpu_20261115_attempt1`已真实启动0launch0receipt，8模型各11项，只own100epoch/退出后模型CPU终态→两view编码/消费/task/文本终态/预检。不要重复启动或手动派发它拥有的工序。原monitor只枚举E3队列，下次须额外读此E5queue state/launch/history并/proc验证。失败/未知终态/历史/源码变化停止；无GPU工程/SFT/VAL/TEST/full，原数值releasefalse，已完成诊断不复跑。八训练仍running、GPU全占，gap60未登记未派发。详见 `reports/stage3_e5_pilot10_cpu_pipeline_component.json/md` 和 `docs/stage3_e5_pilot10_cpu_pipeline.md`。
