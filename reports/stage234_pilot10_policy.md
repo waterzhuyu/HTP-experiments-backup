@@ -1,3 +1,7 @@
+## 2026-11-15 09:03+08 E5 CPU88调度已实际接管等待
+
+实现 `8ddf2f089838a67d1bc9cab7e550dce8c5e96242`，151相关测试通过，94源码/config闭包；新增独立模块/测试/协议/固定88项计划，原pin未改。`queue_stage3_e5_pilot10_cpu_20261115_attempt1`已真实启动0launch0receipt，8模型各11项，只own100epoch/退出后模型CPU终态→两view编码/消费/task/文本终态/预检。不要重复启动或手动派发它拥有的工序。原monitor只枚举E3队列，下次须额外读此E5queue state/launch/history并/proc验证。失败/未知终态/历史/源码变化停止；无GPU工程/SFT/VAL/TEST/full，原数值releasefalse，已完成诊断不复跑。八训练仍running、GPU全占，gap60未登记未派发。详见 `reports/stage3_e5_pilot10_cpu_pipeline_component.json/md` 和 `docs/stage3_e5_pilot10_cpu_pipeline.md`。
+
 ## 2026-11-15 08:43+08 E5独立工程回放/CPU两轮内核组件
 
 实现 `e874d31fcf6269f46f479c2dbbfa1a7434f58e16`；203测试76.76秒/2既有提示、CLIhelp通过，74源码闭包，原pin未改。独立工程CLI要求自己的100epoch10%模型/编码/任务/预检完整凭据及明确新ID审阅；回放证据先落盘、原阈值不变。两轮内核仅CPU组件验证，生产full入口无条件拒绝，自己的SFT CPU终态和VAL仍待做。无新review/attempt/queue/卡。八E5训练持续运行占8GPU，gap60未派发；CPU66完成退出，旧SFTqueue失败停止1/0，已完成诊断不复跑。详见 `reports/stage3_e5_pilot10_sft_engineering_component.json/md` 和 `docs/stage3_e5_pilot10_sft_engineering_protocol.md`。
