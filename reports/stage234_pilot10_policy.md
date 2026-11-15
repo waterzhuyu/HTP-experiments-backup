@@ -1,3 +1,11 @@
+## 2026-11-15 20:01+08 E5 Chengdu gap0 given_route corpus completed / task terminal running
+
+2026-11-15 20:01+08实核：Chengdu E5 rule_gap0s pilot10 given_route语料于19:50:38.483754+08 completed并真实退出，831.5077871475369秒，Git ddea4504731c930f1fa0b6c76cf4018585f72f6f；55完整源码current+producerGit一致。固定TRAIN51653/VAL2605，51/3共54 parquet片、尾453/557 SHA另实核。TRAIN target均值194.1793313069909/max822、contextmax1281；VAL target均值192.9619961612284/max850、contextmax1224，无截断。只读公开route desc不读旧answer，自己的10% native codes目标；无1.7B权重forward/optimizer，actual_budget_matched=false。runSHA24bf457e52d5b3f7e90a88b7c7a0429e6fe7acdc3b9c36aaa4c9ede3d63c2231，exit0receiptSHA3a3ab7a2dfe2c210a3d91a2c9063d366785c15d4b4a6233b2c4411925a377e44。
+
+CPU88 recovery attempt2自动19:51:10.657471+08启动自己的given_route任务独立终态，Git066bf79b864216d1b0c7d25c2467d1d608a5fd3d。20:01:26完整snapshot核验uv3204634/python3204637、父2853959/3204634、startticks1133215631/1133215634、ROOTcwd/完整--output/空CUDA/线程1；57完整源码current+producerGit相等。将用原Qwen tokenizer逐行重建全部54258行prompt/answer/text/token/ID/监督边界/长度/统计及SHA；仍running，无passed或receipt，非encoder/RQ/FMM独立数值重放或LLM/GPS质量，不提前SFT。
+
+恢复队列24新launch/23新receipt+3已有接纳，61ID尚未派发。旧attempt1仍stopped3/2且旧第三receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a与23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30及新96pins未改。8GPU各9662MiB被其他任务占用、0idle，共享CPUslot由任务终态持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66及八E5训练全部完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false；TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 19:37+08 E5 Chengdu gap0 native encoding and consumer completed / given_route corpus running
 
 2026-11-15 19:37+08实核：Chengdu E5 rule_gap0s pilot10 native编码于19:26:47.630127+08 completed并真实退出，2359.4555513914675秒，Git3c8e2d555b7a8ba4c7330b2bcaef4a0d615d1b58；45完整源码current+producerGit一致。固定TRAIN51653/VAL2605全部encoded，missing_match_input0；原点2971708/148462、RQ tuples1391867/69573。26/2共28 JSONL分片、尾453/557 SHA另实核。runSHA e7a7444f2aeff2d09453e01484cdca74b98a14e68ee8f7daf9238ad0c75f7d34，exit0receiptSHA fdf46111fc114a3427c009ee43daa17fce84084ee2aa2164477412359e13b72a。full_native仅视图名，仍固定10%，自己的100epoch10%模型真实CPU encoder/RQ forward，无旧全量codes替代。
