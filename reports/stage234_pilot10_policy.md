@@ -1,3 +1,11 @@
+2026-11-15 13:15+08 实查：八项E5 10%训练全部100epoch/2600updates完成且真实退出；Chengdu rule_gap30s于12:44:54+08完成。Ch road_only native编码独立核验于12:47:43+08 passed/exit0，但CPU88在12:47:46验收源码清单时停止并退出，3launch/2成功receipt。计划encoding_check列45文件，实际46文件，多出核验入口自身src/htp_reproduction/stage3_e5_pilot10_encoded_source.py；无缺失项、无公共SHA差异，全部46当前及producer Git相同。是控制器metadata验收失败，不把passed worker改写成数值/数据失败。其completion_receipt仍缺失，未放行task或其他85工序。停止审计已冻结10文件SHA，原queue/worker输出全保留，不恢复原queue、不重跑consumer、不补造原成功receipt。本轮无源码修改/新实验派发。
+
+13:15全部8GPU为1MiB/0%，无训练、CPU88 controller或worker存活；13:16共享CPUslot空闲。此次新失败后停止进一步派发，activation原review保留未执行，gap60未登记。下一步独立恢复模块需完整46文件精确认证既有passed/exit0产物及新review后交接，不能放宽为子集比较或重跑已完成工序。SFT原数值gate/rootcause/release仍false；TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
+停止证据：artifacts/queues/queue_stage3_e5_pilot10_cpu_20261115_attempt1/stopped_engineering_failure_20261115.json；SHA15a6fb504ff913e4964378bd89242380a25b42026cef0fa59688b884f33b5485。源计划及运行中/下游认证pin源码未改。
+
+reports/stage234_pilot10_e5_cpu_stop_20261115_1315.md
+
 ## 2026-11-15 12:39+08 追加真实交接（覆盖上段实时状态）
 
 E5现7/8训练均已100epoch/2600updates并真实退出/机械exit0：两城road_only、两城gap0、两城gap15、Porto gap30。仅Chengdu gap30在此快照仍98epoch/2548updates，GPU6预留，其余7卡空闲。每epoch完整10% TRAIN、全部原点、freshseed42，30源码current+producerGit及100条epoch/最终模型/epoch100 SHA通过；TRAIN loss仅诊断，无质量结论。
