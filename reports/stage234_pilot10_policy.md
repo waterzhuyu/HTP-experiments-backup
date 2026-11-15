@@ -1,3 +1,11 @@
+## 2026-11-15 15:16+08 E5 prefix encoding / independent consumption
+
+2026-11-15 15:16+08实核：Chengdu E5 road_only pilot10 prefix80编码于15:12:59 completed并真实退出，1902.7362615689635秒，Git 00886d79d1674c502e319a64058d615d101cf89f；45完整源码current+producerGit一致。固定TRAIN51653/VAL2605，TRAIN51611 matched+42 unmatched_disconnected、VAL2605 matched全部保留；prefix原点2356595/117750，RQ tuples863176/43206。28 JSONL分片26/2、尾453/557 SHA另实核；runSHA 61ab5d9a834a0137b2982b1f157bbffba00108e68300e163b95a7ad5b9603772，exit0receiptSHA 9f21e780d37b322a88883270a42eea5439ee28e5cbaae45ae44be58c437c6a27。
+
+CPU88 recovery attempt2自动15:13:32.545262+08启动 stage3_chengdu_e5_road_only_pilot10_prefix80_encoding_terminal_seed42_attempt1，Git ab4bc09b02bdcf2dcc15965c207c78793cc2efda，uv2914565/python2914568、父2853959/2914565、startticks1131549891/1131549894，ROOTcwd/完整--output/空CUDA/线程1与46完整源码current+producerGit一致。15:16:10快照仍running、无passed或receipt；将核验全部54258 canonical IDs、原prefix GPS指纹、route、点数/时间/块支持、失败、grammar、码本统计及来源SHA，不独立重跑encoder/RQ/FMM数值或LLM质量。
+
+恢复队列5新launch/4新receipt，另3已完成工序由原2receipt+独立adoption接纳，80ID尚未派发；原attempt1仍stopped3/2且旧第三receipt缺失。23冻结机械SHA/316来源并集、原14/70/89/94、八训练各30与新96pin未改。8GPU均1MiB0%，sharedCPUslot由消费worker持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66/八E5训练均完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 14:46+08 E5 CPU preflight / prefix encoding
 
 2026-11-15 14:46+08实核：Chengdu E5 road_only pilot10 given_route SFT CPU预检于14:40:42 completed并真实退出，425.9392663165927秒，Git b512781588508b66c253d256837326b5af9893bb。63完整源码current+producerGit一致，102个reader分片边界、两轮各51653 canonical ID完整排列、每轮808组尾5通过；监督8221960/轮、16443920两轮，context18665314/轮，全部逐ID目标长度与own road_only TRAIN成本一致。1616更新仅未来预算，无1.7B权重forward/optimizer，actual_budget_matched=false。runSHA35f26fbab09529795ef87572d2198bbfa6b4494b09743773b5dd23e60902dc4c；exit0receiptSHAe080657c5d64b60195bcb5238abbf705a6abababddf7c67db4682c24c7b57179。
