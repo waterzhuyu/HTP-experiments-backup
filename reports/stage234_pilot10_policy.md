@@ -1,3 +1,13 @@
+## 2026-11-15 17:31+08 E5 Porto task terminal passed / CPU preflight completed / prefix80 encoding
+
+2026-11-15 17:31+08实核：Porto E5 road_only pilot10 given_route任务独立终态于17:19:26.357519+08 passed并真实退出，847.9027067199349秒，Git b1b66a61018bd17a97eaec378fd49092cc3b5cde；57完整源码current+producerGit一致。全部TRAIN51377/VAL2422共53799行原Qwen prompt/answer/text/token/ID/监督边界/长度/统计重建通过。runSHA c58f64e1bb742a93494f4596c11196f84a68c994ee7a1fdc80cd7e00ec72b51b，exit0receiptSHA 9de0630403f66db36e14559b18a2c0f0a9d5f5a670f185a3e0b3328711e5c1c5。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
+
+Porto stage3_porto_e5_road_only_pilot10_given_route_sft_cpu_preflight_seed42_attempt1于17:25:18.173522+08 completed并真实退出，337.93189418129623秒，Git 6e6a8e86945873d7f735feb5d10119e6bef12a4e；63完整源码current+producerGit一致。102 reader分片边界、两轮各51377完整canonical ID排列、每轮803组尾49通过；监督12108002/轮、24216004两轮，context25936171/轮，逐ID目标长度与自己的road_only TRAIN成本一致。1606更新仅未来预算，无1.7B权重forward/optimizer，actual_budget_matched=false。runSHA 00f46d8f416ceff04dd4c38c1991b17087d286377b0d2df2cf1b4fd44cafc87e，exit0receiptSHA 95fd8a31560b8cefaf067a173d7175feff206a8f7155bb5f3ebc3ccdcb24f170。
+
+CPU88 recovery attempt2自动17:25:48.913439+08启动 stage3_porto_e5_road_only_pilot10_prefix80_encoding_seed42_attempt1，Git 6e6a8e86945873d7f735feb5d10119e6bef12a4e。17:31:14完整snapshot核验真实uv3036779/python3036782、父2853959/3036779、startticks1132343551/1132343554、ROOTcwd/完整--output/空CUDA/线程1；45完整源码current+producerGit相等。固定TRAIN51377/VAL2422先抽整trip再原点[0:floor(4N/5)]prefix，自己的100epoch10%road_only模型+passedCPU终态，CPU1 FP32 batch1重新encoder/RQ forward和开放尾块；旧独立prefix匹配按SHA复用，失败保留，2048+尾177/374。仍running，无completed/独立消费/receipt，不提前放行。
+
+恢复队列15新launch/14新receipt+3已有接纳，70ID尚未派发。旧attempt1仍stopped3/2且旧第三receipt缺失，adoptionSHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a及23冻结机械SHA/316来源并集不变；原14/70/89/94、八训练各30与新96pins未改。8GPU均1MiB0%、compute-process空，sharedCPUslot由prefix编码worker持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66及八E5训练全完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false；TEST封存，无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 17:06+08 E5 Porto native consumer passed / task completed / task terminal
 
 2026-11-15 17:01+08实核：Porto E5 road_only pilot10 native编码独立消费于16:52:18.118340+08 passed并真实退出，450.87876788526773秒，Git 8b1984bbdee5c261210b57e9755b747627b8f523；46完整源码current+producerGit一致。全TRAIN51377/VAL2422共53799 canonical IDs、原GPS指纹、route、点数/时间/块支持、失败、grammar、码本统计及来源SHA核验通过。runSHA34f5c0ab505718cbc39db85e0ef642074f22ec41f14a9a9b3d3714fb9c65992b，exit0receiptSHA24473cd1a832b8c8d5c06e85bb8d480c93db6d181797bacf0116491dc526d854。非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
