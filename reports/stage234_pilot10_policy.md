@@ -1,3 +1,7 @@
+## 2026-11-15 08:27+08 E5 SFT数据/CPU预检组件
+
+实现 `6026d052098bf40eced3c82b6d5ff122a5b545ef`；147测试116.51秒/3既有提示、CLIhelp通过，63源码闭包。自己的100epoch10%模型/编码/任务与passed终态后才可CPU预检。canonical TRAIN+两轮排列+同布局目标成本；无LLM forward/optimizer。无生产预检/新queue/卡，SFT工程/两轮/自身CPU终态/VAL适配仍待做；原回放gate=false。八训练继续占用8GPU，gap60待新ID/资源，CPU66已完成退出。详见 `reports/stage3_e5_pilot10_sft_preflight_component.json/md` 和 `docs/stage3_e5_pilot10_sft_preflight_protocol.md`。
+
 ### 两城E5 rule_gap30s独立10%训练已显式单次启动
 
 <date start="2026-11-15" start-time="08:10" time-zone="Asia/Shanghai" />
