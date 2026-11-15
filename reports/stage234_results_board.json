@@ -869,7 +869,7 @@
   ],
   "completed_formal_run_count": 0,
   "running_formal_run_count": 0,
-  "verified_utc": "2026-11-15T02:09:44.723Z",
+  "verified_utc": "2026-11-15T02:20:03.502Z",
   "preprocessing_run_count": 6,
   "cost_diagnostic_run_count": 2,
   "task_corpus_run_count": 4,
@@ -881,7 +881,7 @@
     "已取消": 1,
     "运行中": 8
   },
-  "last_verified_utc": "2026-11-15T02:09:44.723Z",
+  "last_verified_utc": "2026-11-15T02:20:03.502Z",
   "latest_sft_verification_component": {
     "updated_utc": "2026-11-13T20:27:43.001635+00:00",
     "report": "reports/stage2_sft_verification_component.json",
@@ -1184,16 +1184,18 @@
     }
   },
   "latest_board_check": {
-    "verified_utc": "2026-11-15T02:09:44.723Z",
-    "unique_ids": 134,
+    "verified_utc": "2026-11-15T02:20:03.502Z",
     "run_count": 116,
     "group_count": 18,
+    "unique_ids": 134,
     "statuses": {
       "已完成": 102,
       "失败": 5,
       "已取消": 1,
       "运行中": 8
     },
+    "engineering_run_count": 106,
+    "pilot10_run_count": 93,
     "pagination": {
       "runs": [
         {
@@ -1210,8 +1212,17 @@
         "has_more": false
       }
     },
-    "duplicate_ids": [],
-    "notion_synced_utc": "2026-11-15T02:10:20.798Z"
+    "new_run_cards": 0,
+    "notion_synced_utc": "2026-11-15T02:23:03.646Z",
+    "notion_pages_updated": [
+      "416c24a261be813ca2b2d65a55087051",
+      "416c24a261be81eb8db1d3ff0bfde406",
+      "417c24a261be81c1bd98dd75c488d311",
+      "418c24a261be81b8b666ebccf3f3ccff",
+      "418c24a261be813b8f76f942c3c070eb",
+      "419c24a261be81e88062d957b04e62c2"
+    ],
+    "notion_readback_verified": true
   },
   "latest_pilot10_sft_verification_component": {
     "kind": "engineering_component",
@@ -1629,7 +1640,7 @@
     "tests_passed": 147,
     "new_cards": 0
   },
-  "notion_synced_utc": "2026-11-15T02:10:20.798Z",
+  "notion_synced_utc": "2026-11-15T02:23:03.646Z",
   "latest_stage3_e5_pilot10_encoding_component": {
     "report": "reports/stage3_e5_pilot10_encoding_component.json",
     "implementation_revision": "9a4404141cc8a506c34046f829639f77b9e85ce6",
@@ -1755,6 +1766,22 @@
     "production_executed": false,
     "new_reviews": 0,
     "new_production_attempts": 0,
+    "new_run_cards": 0,
+    "release_gate": false
+  },
+  "latest_pilot10_activation_review": {
+    "report": "reports/stage234_pilot10_activation_review_20261115_1022.json",
+    "status": "explicit_review_registered_awaiting_idle_gpu_and_cpu_handoff",
+    "review": "configs/stage2_pilot10_sft_activation_review_20261115.json",
+    "review_revision": "d2d7e218f2a900555ad647bad821a31a4ecc2c2c",
+    "review_sha256": "c917a40d190021211842743a051c751931b41a36ff2b88d0eabe016be431e9a7",
+    "new_diagnostic_id": "stage2_chengdu_e3c_pilot10_sft_activation_diagnostic_seed42_attempt1",
+    "output": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage2_chengdu_e3c_pilot10_sft_activation_diagnostic_seed42_attempt1",
+    "implementation_revision": "d1f4b53b0fafef7a6c211d0998e73bf53926dde5",
+    "source_closure_count": 55,
+    "production_execution_started": false,
+    "new_production_attempts": 0,
+    "new_queues": 0,
     "new_run_cards": 0,
     "release_gate": false
   }
