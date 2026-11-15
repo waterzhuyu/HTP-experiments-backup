@@ -1,3 +1,11 @@
+## 2026-11-15 18:31+08 E5 Porto destination corpus completed / independent task terminal running
+
+2026-11-15 18:31+08实核：Porto E5 road_only pilot10 destination语料于18:19:36 completed并真实退出，762.9538628552109秒，Git47ffb3dcb777645cec854a210aef60284c82b4c9；55完整源码current+producerGit一致。固定TRAIN51377/VAL2422，51/3共54 parquet片尾177/374 SHA另实核，TRAIN51070matched+307失败、VAL2405matched+17失败全部保留；target全road+EOS两token，TRAIN/VALprefix均值253.0541682075637/245.89099917423616，contextmax693/650，无截断/1.7B权重forward/optimizer，actual_budget_matched=false。runSHAe75294699276b7bfd3d34f617397b8271ffb4617afb138c74c869c4f18f6c55d，exit0receiptSHAc92c6f5d4329df9e6079aedef0801c307bb28bbd38807d66cb4570d32df63dbe。
+
+CPU88 recovery attempt2自动18:20:14.316780+08启动自己的destination任务独立终态，Gitf329f52cfeca7431d8f6a8657aca4fa9261a9131，uv3103902/python3103905，父2853959/3103902、startticks1132670034/1132670037、ROOTcwd/完整argv/空CUDA/线程1核验；57完整源码current+producerGit一致。18:31:23快照仍running，无passed或receipt，将原Qwen tokenizer逐行重建53799行text/token/ID/边界/统计，307/17失败保留；非encoder/RQ/FMM独立数值重放或LLM/GPS质量。
+
+恢复队列18新launch/17新receipt+3已有接纳，67ID尚未派发。旧attempt1仍stopped3/2、第三旧receipt缺失；独立adoption SHA3921ebbdfeac98d28c38149d4f1b6128f475b1b3f1df44b5d11fe4135596933a与23冻结机械SHA/316来源并集不变，原14/70/89/94、八训练各30与新96pins未改。8GPU各9662MiB被其他任务占用、0idle，共享CPUslot由任务终态持有。activation已登记未执行，不与当前或ready CPU88争抢；gap60未登记。六E3/CPU66/八E5训练均完成退出，原SFTdownstream失败退出1/0不恢复，rootcause/release/SFT=false，TEST封存；无完整两轮SFT/VALraw/LLM/GPS质量。
+
 ## 2026-11-15 18:07+08 E5 Porto prefix80 encoding completed / independent consumer passed / destination corpus
 
 2026-11-15 18:01+08实核：Porto E5 road_only pilot10 prefix80编码于17:56:51.871751+08 completed并真实退出，1862.9588788487017秒，Git 6e6a8e86945873d7f735feb5d10119e6bef12a4e；45完整源码current+producerGit相等。固定TRAIN51377/VAL2422，TRAIN51070 matched+307 unmatched_disconnected、VAL2405 matched+17失败全保留；前缀原点1748456/80547、RQ tuples1066949/48455。26/2共28 JSONL分片尾177/374 SHA另实核。runSHA 9f51e98e3d4d9af5334ae26c250d3ba8ad9f329bec6aa266698a94cbfa602a45，exit0receiptSHA 0a0e8f60e34aa8d0685fb1f1c70d2c5c109d2e40a15a57ebea591e71c856d018。
