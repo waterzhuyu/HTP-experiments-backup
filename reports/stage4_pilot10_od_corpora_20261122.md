@@ -26,3 +26,24 @@
 | 评估／对齐 | canonical ID、独立输入字段、答案端点与序列、Qwen 边界和各 split 完整覆盖 |
 
 运行 `bash scripts/run_stage4_pilot10_od_conditions_20261122.sh 1` 后，再用 `bash scripts/run_stage4_pilot10_od_corpora_20261122.sh 1 <条件脚本PID>`。后者等各城真实终态并锁定对应 run SHA，再依次写 E3-a、E3-c、E3-b。两类 artifact 分别位于 `artifacts/diagnostics`、`artifacts/stage4_tasks`，逐运行保存命令、源码 SHA、验证凭据、文件 SHA 和实际 token 计数。
+
+## 首批实际验收
+
+两城起终点条件表均完成并从磁盘独立加载验收。固定模式只含五字段，不携带完整路线。
+
+| 城市 | TRAIN / VAL | 不合法的原路线数（TRAIN / VAL） | 条件 run.json SHA256 |
+| --- | ---: | ---: | --- |
+| chengdu | 51,653 / 2,605 | 0 / 0 | `ddfd5fd94f98302e9f5c1b65fb5419df5e3a1aab321e90f9c754ae73284d3457` |
+| porto | 51,377 / 2,422 | 0 / 0 | `8590c1aa8a3d76ddc0f58b35e9cde9de2566a360b9f14aa15329d662963c11e5` |
+
+成都 E3-a 的 51,653 条 TRAIN 和 2,605 条 VAL 已全部写出并逐行复算 prompt、答案、EOS、真实 token IDs 和监督边界。
+
+| split | 输入 token/条 | 答案 token/条（含 EOS） | 最大答复 token | 实际监督 token 总量 |
+| --- | ---: | ---: | ---: | ---: |
+| train | 102.00 | 93.48 | 326 | 4,828,286 |
+| validation | 102.00 | 92.83 | 332 | 241,823 |
+
+- 成都 E3-a 语料 run SHA `b342586acfb8246884e6fb8ed766e3526acb9bdba870b4988e5388f22b8c2719`。验收 SHA `1d8307d9334b5a82d71b5a781272f3ecd3fc53953a3ded097f3c06d3b7bc0711`。
+- 六组各一条真实 native 编码与既有 Qwen tokenizer 的快速联调均通过。7 项相关单测通过，包含直接用冻结解码器从先前发出的道路与 RQ tokens 生成 GPS。
+- 成都和 Porto 条件及语料调度持续有效。两个原进程在共享磁盘启动读阶段从 idle I/O 调到最低 best-effort 档，继续同一运行。
+- 其余五组语料按队列生成和逐行验收。当前进度为语料与评估链路，实际 OD 模型生成尚待 SFT。
