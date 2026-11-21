@@ -63,7 +63,8 @@ def load_final_adapter(path, record, evidence):
     return adapter, exported, vocabulary
 
 
-def check_checkpoints(path, r, audit, e, adapter):
+def check_checkpoints(path, r, audit, e, adapter, *, binding=None):
+    binding = contract(r) if binding is None else binding
     root = path / 'checkpoints'
     progression = audit['checkpoint_progress']
     if set(progression) != {p.name for p in root.iterdir()}:
@@ -71,7 +72,7 @@ def check_checkpoints(path, r, audit, e, adapter):
     for name, progress in progression.items():
         folder = root / name
         manifest = e.record(folder / 'checkpoint.json')
-        if (manifest.get('kind') != 'stage2_sft_training_checkpoint' or manifest.get('contract') != contract(r)
+        if (manifest.get('kind') != 'stage2_sft_training_checkpoint' or manifest.get('contract') != binding
                 or manifest.get('progress') != progress or manifest.get('saved_base_weights') is not False):
             raise ValueError('Unexpected E2 checkpoint progress, source or contents')
         pin_owned_files(e, folder, {'checkpoint.json': e.hashes[str(folder / 'checkpoint.json')],
