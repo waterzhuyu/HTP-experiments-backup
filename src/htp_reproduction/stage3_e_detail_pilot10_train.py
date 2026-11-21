@@ -148,7 +148,8 @@ def main():
         parser.error('CPU runner requires no visible GPUs and unique heads')
     torch.set_num_threads(1)
     git = revision()
-    source_files = set(code_paths(__file__)) | {'third_party/htp/stage3_traj_generation.py'}
+    source_files = set(code_paths(__file__)) | {'third_party/htp/stage3_traj_generation.py',
+                                                   'third_party/htp/stage4_evaluation.py'}
     hashes = {name: sha256(ROOT / name) for name in sorted(source_files)}
     out = owned(args.output)
     with cpu_slot():
