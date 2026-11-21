@@ -1,10 +1,13 @@
 """Move the reviewed pilot10 activation inputs, then replay on an idle GPU."""
 import argparse
+from contextlib import nullcontext
 from datetime import datetime, timezone
+from hashlib import sha256 as sha256_bytes
 import json
 import math
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -13,6 +16,7 @@ import traceback
 from types import SimpleNamespace
 
 import torch
+from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from .common import ROOT, dump_json, revision, sha256
 from .diagnose_pilot10_sft_activation import SOURCES, trace_probe, validate_review, verify_predecessors
@@ -25,7 +29,8 @@ from .stage2_sft_run import index_digest
 from .stage2_text import TaskCollator
 from .stage3_e5_pilot10_cost import cpu_slot
 
-SOURCE_PATHS = sorted(set(SOURCES + [str(Path(__file__).resolve().relative_to(ROOT))]))
+ENTRY = str(Path(__file__).resolve().relative_to(ROOT))
+SOURCE_PATHS = sorted(set(SOURCES + [ENTRY]))
 KIND = 'pilot10_sft_portable_activation_inputs'
 
 
@@ -90,15 +95,26 @@ def export_inputs(args, record):
         source_review_sha256=sha256(args.review), test_dispatch_allowed=False)
 
 
+def verify_producer(payload, consumer_hashes):
+    producer_git = payload['producer_git']
+    producer_hashes = payload['source_code_sha256']
+    if (payload['kind'] != KIND or not re.fullmatch(r'[0-9a-f]{40}', producer_git)
+            or set(producer_hashes) != set(consumer_hashes)):
+        raise ValueError('Unexpected bundle provenance')
+    subprocess.run(['git', 'merge-base', '--is-ancestor', producer_git, 'HEAD'], cwd=ROOT, check=True)
+    producer_entry = subprocess.check_output(['git', 'show', f'{producer_git}:{ENTRY}'], cwd=ROOT)
+    if sha256_bytes(producer_entry).hexdigest() != producer_hashes[ENTRY]:
+        raise ValueError('Bundled exporter source does not match its Git revision')
+    if any(consumer_hashes[name] != producer_hashes[name] for name in SOURCES):
+        raise ValueError('Shared producer and consumer code differ')
+
+
 def run_probe(args, record):
     if sha256(args.inputs) != args.inputs_sha256:
         raise ValueError('Transferred inputs do not match the producer SHA')
     payload = json.loads(args.inputs.read_text())
     hashes = fingerprints()
-    if payload['kind'] != KIND or payload['source_code_sha256'] != hashes:
-        raise ValueError('Producer and consumer code differ')
-    if subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip() != payload['producer_git']:
-        raise ValueError('Producer and consumer commits differ')
+    verify_producer(payload, hashes)
     contract = payload['checkpoint_contract']
     rows,ids,groups = (payload[k] for k in ('rows','sample_ids','indices'))
     selection = [dict(samples=len(g), index_sha256=index_digest(g), traj_ids_sha256=index_digest(t))
@@ -110,6 +126,7 @@ def run_probe(args, record):
     if files != contract['base_model_files_sha256']:
         raise ValueError('Qwen base model bytes do not match the original experiment')
     record.update(input_sha256=args.inputs_sha256, producer_git=payload['producer_git'],
+        source_code_sha256=hashes, sdpa_backend=args.sdpa_backend,
         predecessor_binding=payload['predecessor_binding'], source_failed_run_sha256=payload['failed_run_sha256'],
         original_framework_configuration=contract['config'], sample_selection=selection,
         train_population=contract['budget'].get('samples',51653), original_optimizer_budget=contract['budget'],
@@ -129,6 +146,7 @@ def run_probe(args, record):
         matmul_allow_tf32=torch.backends.cuda.matmul.allow_tf32,cudnn_allow_tf32=torch.backends.cudnn.allow_tf32,
         sdpa_flash=torch.backends.cuda.flash_sdp_enabled(),sdpa_math=torch.backends.cuda.math_sdp_enabled(),
         sdpa_mem_efficient=torch.backends.cuda.mem_efficient_sdp_enabled(),
+        sdpa_cudnn=torch.backends.cuda.cudnn_sdp_enabled(),
         cublas_workspace_config=os.environ.get('CUBLAS_WORKSPACE_CONFIG'),cpu_threads=torch.get_num_threads())
 
     def factory():
@@ -168,6 +186,7 @@ def main():
     parser.add_argument('--inputs',type=Path)
     parser.add_argument('--inputs-sha256')
     parser.add_argument('--gpu',type=int)
+    parser.add_argument('--sdpa-backend', choices=('default', 'math'), default='default')
     args = parser.parse_args()
     args.output = path_in_artifacts(args.output)
     threads = 1 if args.mode == 'export' else 2
@@ -176,8 +195,8 @@ def main():
         parser.error('Explicit matching CPU thread limits required')
     if os.environ.get('CUDA_VISIBLE_DEVICES') != expected_cuda:
         parser.error('Explicit CUDA_VISIBLE_DEVICES required')
-    if args.mode == 'export' and not args.review:
-        parser.error('Export requires the existing SHA-pinned diagnostic review')
+    if args.mode == 'export' and (not args.review or args.sdpa_backend != 'default'):
+        parser.error('Export requires the existing review and does not run SDPA')
     if args.mode == 'replay' and (args.gpu is None or args.gpu < 0 or not args.inputs or not args.inputs_sha256):
         parser.error('Replay requires a GPU, the exported inputs, and their SHA')
     torch.set_num_threads(threads)
@@ -194,7 +213,12 @@ def main():
             test_dispatch_allowed=False,sft_release_allowed=False)
         dump_json(args.output/'run.json',record)
         try:
-            (export_inputs if args.mode == 'export' else run_probe)(args,record)
+            if args.mode == 'export':
+                export_inputs(args, record)
+            else:
+                backend = sdpa_kernel(SDPBackend.MATH) if args.sdpa_backend == 'math' else nullcontext()
+                with backend:
+                    run_probe(args, record)
             record['status'] = 'completed'
         except BaseException:
             record.update(status='failed',error=traceback.format_exc())
@@ -206,4 +230,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
