@@ -61,11 +61,54 @@ print(json.dumps(dict(inference=str(folder),verification=str(terminal),
     transfer_manifest_sha256=run['transfer_manifest_sha256'],files=files)))
 """
 
-VERIFY=REMOTE_CHECKS+r"""
-p=json.load(sys.stdin)
-for name,d in p['files'].items():
-    if digest(regular(name))!=d:
-        raise ValueError('Transferred file differs: '+name)
+RECEIVE=REMOTE_CHECKS+r"""
+
+import os, shutil, tarfile, tempfile
+
+plan=json.loads(sys.argv[1])
+expected=plan['files']
+os.umask(0o077)
+
+def destination(name):
+    rel=Path(name)
+    p=root/rel
+    if (rel.is_absolute() or '..' in rel.parts or not rel.parts or rel.parts[0]!='artifacts'
+            or p.resolve()!=p or p.is_symlink()):
+        raise ValueError('Unexpected transfer destination: '+str(p))
+    return p
+
+for name, sha in expected.items():
+    p=destination(name)
+    if p.exists() and digest(regular(name))!=sha:
+        raise ValueError('Refusing to replace different destination bytes: '+str(p))
+
+# Verify the entire incoming stream before publishing any new artifact.
+with tempfile.TemporaryDirectory(prefix='.val-transfer-',dir=root/'artifacts') as temp:
+    staged={}
+    with tarfile.open(fileobj=sys.stdin.buffer,mode='r|') as stream:
+        for entry in stream:
+            name=entry.name
+            if name not in expected or name in staged or not entry.isreg():
+                raise ValueError('Unexpected transfer archive member: '+name)
+            path=Path(temp)/str(len(staged))
+            with stream.extractfile(entry) as source, path.open('xb') as dest:
+                shutil.copyfileobj(source,dest)
+            if digest(path)!=expected[name]:
+                raise ValueError('Incoming artifact differs: '+name)
+            staged[name]=path
+    if set(staged)!=set(expected):
+        raise ValueError('Incomplete transfer archive')
+    for name, path in staged.items():
+        dest=destination(name)
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        try:
+            os.link(path,dest)
+        except FileExistsError:
+            if digest(regular(name))!=expected[name]:
+                raise
+    for name, sha in expected.items():
+        if digest(regular(name))!=sha:
+            raise ValueError('Published artifact differs: '+name)
 """
 
 
@@ -87,15 +130,13 @@ def main():
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
         ['tar','--verbatim-files-from','--no-recursion','-cf','-','--',*plan['files']])
-    dest='cd '+shlex.quote(ROOT)+' && umask 077 && tar --keep-old-files --no-same-owner -xf -'
     with subprocess.Popen(['ssh','-T','-o','BatchMode=yes','3090s',source],stdout=subprocess.PIPE) as export:
         try:
-            subprocess.run(['ssh','-T','-o','BatchMode=yes','4090s',dest],stdin=export.stdout,check=True)
+            remote('4090s',['python3','-c',RECEIVE,raw],stdin=export.stdout)
         finally:
             export.stdout.close()
         if export.wait()!=0:
             raise RuntimeError('Source stream failed')
-    remote('4090s',['python3','-c',VERIFY],input=raw)
     plan.update(status='verified',source_host='3090s',destination_host='4090s',
         verified_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
     print(json.dumps(plan,indent=2))
