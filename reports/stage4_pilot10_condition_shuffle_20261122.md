@@ -22,3 +22,12 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 ```
 
 [Notion 输入验收](https://app.notion.com/p/41fc24a261be813788ecf047fbdbec39)
+
+## 生产入口升级后的可用置换清单
+
+H4 推理增加随机骨干恢复路径后，用同一冻结公众提示重新执行置换预检。两个城市、两项任务的供体文件与首次运行逐字节一致，预算和输入验收结果一致。正式配对推理读取以下 attempt2 清单。更新后的入口也支持经独立核验的随机和预训练骨干。
+
+| 城市 | 当前计划相对目录 | run.json SHA256 |
+| --- | --- | --- |
+| Chengdu | `artifacts/checks/stage4_chengdu_pilot10_condition_shuffle_seed42_20261122_attempt2` | `888b1f83476bcc32c95feb48226b27418b693c5a1f20bad367428b26b7c8c63e` |
+| Porto | `artifacts/checks/stage4_porto_pilot10_condition_shuffle_seed42_20261122_attempt2` | `4d5583ad6694fb5e295cf3c1780f697268a277e74dcb60d59450897fe8df69b2` |
