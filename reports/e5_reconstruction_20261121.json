@@ -1,0 +1,1229 @@
+{
+  "scope": "descriptive_oracle_native_validation",
+  "reporting_git_revision": "2622ec0f56655a90fae094cde59848cdadafd79f",
+  "porto_gap_working_points_identical": true,
+  "runs": [
+    {
+      "city": "chengdu",
+      "layout": "road_only",
+      "experiment_id": "e5_chengdu_road_only_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_chengdu_road_only_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "162dd91bc9bd3a2096151d84c783ff0b7bd1363580f7c80ecac6a0a60d4e4538",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "chengdu",
+        "layout": "road_only",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "c08de90ae4ef631d199e080f022a1a57633ea5f4",
+        "checkpoint_sha256": "c9f6a97b40464fd7767f70ce2045ab8204f1604529c602e0c5da10f295d4b0a9",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51653,
+          "validation": 2605
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1030270,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": null,
+        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
+        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2605,
+      "metrics": {
+        "gps": {
+          "points": 148462,
+          "mean_m": 362.71741268314673,
+          "rmse_m": 622.7388546455087,
+          "quantiles_m": {
+            "0.5": 199.14806578757623,
+            "0.9": 863.2257231447387,
+            "0.95": 1280.3198297085967,
+            "0.99": 2432.897235177308,
+            "1.0": 10242.231873204159
+          },
+          "equal_trip_mean_m": 290.88488457299144
+        },
+        "true_target_oracle": {
+          "points": 148462,
+          "mean_m": 2.93384379162027e-07,
+          "rmse_m": 1.663605029163846e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0027600128911144106
+          },
+          "equal_trip_mean_m": 2.7373411749434273e-07
+        },
+        "s_rmse_m": 224.58723473314808,
+        "l_rmse_m": 244.82653545300562,
+        "standardized_percent_mse": 0.5085384127470245,
+        "standardized_dxy_mse": 0.9025319060516639,
+        "mean_target_tokens": 158.60690978886757,
+        "total_target_tokens": 413171,
+        "codebook_statistics": [
+          {
+            "tuples": 51674,
+            "used_codes": 22,
+            "vocabulary_size": 32,
+            "perplexity": 7.724000503815891,
+            "maximum_code_share": 0.2535704609668305
+          },
+          {
+            "tuples": 51674,
+            "used_codes": 53,
+            "vocabulary_size": 64,
+            "perplexity": 27.9407886318632,
+            "maximum_code_share": 0.08278824940976119
+          },
+          {
+            "tuples": 51674,
+            "used_codes": 121,
+            "vocabulary_size": 128,
+            "perplexity": 86.34248615728308,
+            "maximum_code_share": 0.02283546851414638
+          },
+          {
+            "tuples": 51674,
+            "used_codes": 255,
+            "vocabulary_size": 256,
+            "perplexity": 209.47456340167687,
+            "maximum_code_share": 0.013836745752215815
+          }
+        ]
+      },
+      "elapsed_seconds": 208.40182320401073,
+      "decode_and_score_seconds": 157.96289114281535,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "chengdu",
+        "--layout",
+        "road_only",
+        "--tokenizer",
+        "artifacts/runs/chengdu/stage3_chengdu_e5_road_only_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_chengdu_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_chengdu_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_chengdu_e5_road_only_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_chengdu_e5_road_only_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_chengdu_road_only_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "d4af371950a897757887026fb36b500436d196c1856270ddb5a7d8d024fa37ec",
+      "per_trip_sha256": "b3d27e867c3ffb1fef83b7e7d8c61d35bb113683915fed452879a99281050855",
+      "relative_to_road_only_percent": {
+        "target_tokens": 0.0,
+        "gps_rmse": 0.0
+      }
+    },
+    {
+      "city": "chengdu",
+      "layout": "rule_gap0s",
+      "experiment_id": "e5_chengdu_rule_gap0s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_chengdu_rule_gap0s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "9d7dd4e8de5cd815135b5246523293eb2b1c8119ede78d88f092af8e63fe70e2",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "chengdu",
+        "layout": "rule_gap0s",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "57ca4691c86a658f175575b189e056c65c2c8ed3",
+        "checkpoint_sha256": "2554b201209f0ba124b5e8ed5599c87fee3db879cdcea0351b451f74c9d59a82",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51653,
+          "validation": 2605
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1391867,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": {
+          "stop_speed_mps": 0.5,
+          "speed_jump_mps": 3,
+          "min_block_seconds": 0,
+          "min_closed_points": 2
+        },
+        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
+        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2605,
+      "metrics": {
+        "gps": {
+          "points": 148462,
+          "mean_m": 456.814352184979,
+          "rmse_m": 745.2756319233639,
+          "quantiles_m": {
+            "0.5": 265.40215608003143,
+            "0.9": 1073.5069475263638,
+            "0.95": 1539.82741456057,
+            "0.99": 2911.8192404613515,
+            "1.0": 8447.795644552078
+          },
+          "equal_trip_mean_m": 368.6999787090726
+        },
+        "true_target_oracle": {
+          "points": 148462,
+          "mean_m": 2.93384379162027e-07,
+          "rmse_m": 1.663605029163846e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0027600128911144106
+          },
+          "equal_trip_mean_m": 2.7373411749434273e-07
+        },
+        "s_rmse_m": 237.42937532067015,
+        "l_rmse_m": 306.7161302643898,
+        "standardized_percent_mse": 0.6186012771024594,
+        "standardized_dxy_mse": 0.9097843587528077,
+        "mean_target_tokens": 192.9619961612284,
+        "total_target_tokens": 502666,
+        "codebook_statistics": [
+          {
+            "tuples": 69573,
+            "used_codes": 14,
+            "vocabulary_size": 32,
+            "perplexity": 5.874454414099465,
+            "maximum_code_share": 0.35257930519023184
+          },
+          {
+            "tuples": 69573,
+            "used_codes": 39,
+            "vocabulary_size": 64,
+            "perplexity": 26.54736679486162,
+            "maximum_code_share": 0.0664625645005965
+          },
+          {
+            "tuples": 69573,
+            "used_codes": 124,
+            "vocabulary_size": 128,
+            "perplexity": 85.76588026391568,
+            "maximum_code_share": 0.032038290716226124
+          },
+          {
+            "tuples": 69573,
+            "used_codes": 254,
+            "vocabulary_size": 256,
+            "perplexity": 197.35813125711243,
+            "maximum_code_share": 0.011168125565952309
+          }
+        ]
+      },
+      "elapsed_seconds": 180.36465806886554,
+      "decode_and_score_seconds": 160.13926810398698,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "chengdu",
+        "--layout",
+        "rule_gap0s",
+        "--tokenizer",
+        "artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_chengdu_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_chengdu_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_chengdu_e5_rule_gap0s_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_chengdu_e5_rule_gap0s_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_chengdu_rule_gap0s_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "24bf457e52d5b3f7e90a88b7c7a0429e6fe7acdc3b9c36aaa4c9ede3d63c2231",
+      "per_trip_sha256": "2ac83ec72bd96d064de1d04808c5b1c68cfbed2fc924a91c73e9bd0adf181fd3",
+      "relative_to_road_only_percent": {
+        "target_tokens": 21.660523124807884,
+        "gps_rmse": 19.677072718966393
+      }
+    },
+    {
+      "city": "chengdu",
+      "layout": "rule_gap15s",
+      "experiment_id": "e5_chengdu_rule_gap15s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_chengdu_rule_gap15s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "c509a6ed95865b7f7abd5414747051921fe5257ce8797389ac81ed76bd5d632f",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "chengdu",
+        "layout": "rule_gap15s",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "883b8c0aeff5e1bb2e7f3f1a67745f34ba67a3e7",
+        "checkpoint_sha256": "502d0d8306f9f932c77c10308b75eafb70126f51899535743500536dd4befe7c",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51653,
+          "validation": 2605
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1390125,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": {
+          "stop_speed_mps": 0.5,
+          "speed_jump_mps": 3,
+          "min_block_seconds": 15,
+          "min_closed_points": 2
+        },
+        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
+        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2605,
+      "metrics": {
+        "gps": {
+          "points": 148462,
+          "mean_m": 463.51866380656827,
+          "rmse_m": 760.4775379721372,
+          "quantiles_m": {
+            "0.5": 266.74834587802275,
+            "0.9": 1087.2382536368234,
+            "0.95": 1577.0769558167449,
+            "0.99": 2955.1043481458373,
+            "1.0": 8915.044287096805
+          },
+          "equal_trip_mean_m": 372.69416584407537
+        },
+        "true_target_oracle": {
+          "points": 148462,
+          "mean_m": 2.93384379162027e-07,
+          "rmse_m": 1.663605029163846e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0027600128911144106
+          },
+          "equal_trip_mean_m": 2.7373411749434273e-07
+        },
+        "s_rmse_m": 237.90090313634346,
+        "l_rmse_m": 314.4559315988436,
+        "standardized_percent_mse": 0.6270733461850249,
+        "standardized_dxy_mse": 0.9095399598721176,
+        "mean_target_tokens": 192.77197696737045,
+        "total_target_tokens": 502171,
+        "codebook_statistics": [
+          {
+            "tuples": 69474,
+            "used_codes": 12,
+            "vocabulary_size": 32,
+            "perplexity": 6.495576844200859,
+            "maximum_code_share": 0.31866597576071626
+          },
+          {
+            "tuples": 69474,
+            "used_codes": 35,
+            "vocabulary_size": 64,
+            "perplexity": 23.653445350733136,
+            "maximum_code_share": 0.10452831275009355
+          },
+          {
+            "tuples": 69474,
+            "used_codes": 121,
+            "vocabulary_size": 128,
+            "perplexity": 84.81311306958276,
+            "maximum_code_share": 0.02208020266574546
+          },
+          {
+            "tuples": 69474,
+            "used_codes": 256,
+            "vocabulary_size": 256,
+            "perplexity": 200.567988524299,
+            "maximum_code_share": 0.016265077582980684
+          }
+        ]
+      },
+      "elapsed_seconds": 176.20122088305652,
+      "decode_and_score_seconds": 158.1963316705078,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "chengdu",
+        "--layout",
+        "rule_gap15s",
+        "--tokenizer",
+        "artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_chengdu_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_chengdu_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_chengdu_e5_rule_gap15s_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_chengdu_e5_rule_gap15s_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_chengdu_rule_gap15s_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "64f2a35f6b45e8910591b7a0fce694963b816147652ac9b6442282e7520a948f",
+      "per_trip_sha256": "b354a6dd57d72db1694bb5cbfb935eb1b64f6ef59a2c422816270c6efea23e1f",
+      "relative_to_road_only_percent": {
+        "target_tokens": 21.54071800779822,
+        "gps_rmse": 22.11820931023094
+      }
+    },
+    {
+      "city": "chengdu",
+      "layout": "rule_gap30s",
+      "experiment_id": "e5_chengdu_rule_gap30s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_chengdu_rule_gap30s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "3258b86d2e5614a49ff531319bd8eadf72ca07ff52df717486969adae983b34d",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "chengdu",
+        "layout": "rule_gap30s",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "a87885317e44375e80fd3175cfd020cc1300a7fe",
+        "checkpoint_sha256": "ceaf62a1d83ac944e5e3e8912e07b4e4a1143bef0b31a9063c9b1f574dc9fe47",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "f5b582f4bc7cbc37d77d5787205b9009e6652b5e378acfb9e61cc1b373a08ab6",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51653,
+          "validation": 2605
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1247776,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": {
+          "stop_speed_mps": 0.5,
+          "speed_jump_mps": 3,
+          "min_block_seconds": 30,
+          "min_closed_points": 2
+        },
+        "cost_run_sha256": "9ae971a5074860d79c9a2e80c7cc6f14bd6df508a2db38c110bda4252009354d",
+        "cost_terminal_sha256": "5369797e406be86df21af821f59846503d8fc201dc2db436e37520eafd71cd9e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2605,
+      "metrics": {
+        "gps": {
+          "points": 148462,
+          "mean_m": 428.7070324063642,
+          "rmse_m": 722.4105531900035,
+          "quantiles_m": {
+            "0.5": 241.80563937481813,
+            "0.9": 1009.7809480662594,
+            "0.95": 1509.6660984568434,
+            "0.99": 2782.7796947645734,
+            "1.0": 10128.464190400015
+          },
+          "equal_trip_mean_m": 336.74865925823065
+        },
+        "true_target_oracle": {
+          "points": 148462,
+          "mean_m": 2.93384379162027e-07,
+          "rmse_m": 1.663605029163846e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0027600128911144106
+          },
+          "equal_trip_mean_m": 2.7373411749434273e-07
+        },
+        "s_rmse_m": 234.15460586216727,
+        "l_rmse_m": 296.1363621439587,
+        "standardized_percent_mse": 0.5790546992682338,
+        "standardized_dxy_mse": 0.9083493309693516,
+        "mean_target_tokens": 179.3362763915547,
+        "total_target_tokens": 467171,
+        "codebook_statistics": [
+          {
+            "tuples": 62474,
+            "used_codes": 11,
+            "vocabulary_size": 32,
+            "perplexity": 5.401354516347698,
+            "maximum_code_share": 0.3524826327752345
+          },
+          {
+            "tuples": 62474,
+            "used_codes": 41,
+            "vocabulary_size": 64,
+            "perplexity": 25.993773909753234,
+            "maximum_code_share": 0.07977718730992092
+          },
+          {
+            "tuples": 62474,
+            "used_codes": 122,
+            "vocabulary_size": 128,
+            "perplexity": 83.02779557414011,
+            "maximum_code_share": 0.03526266927041649
+          },
+          {
+            "tuples": 62474,
+            "used_codes": 253,
+            "vocabulary_size": 256,
+            "perplexity": 197.16455946086768,
+            "maximum_code_share": 0.01551045234817684
+          }
+        ]
+      },
+      "elapsed_seconds": 172.82159573212266,
+      "decode_and_score_seconds": 154.69493700936437,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "chengdu",
+        "--layout",
+        "rule_gap30s",
+        "--tokenizer",
+        "artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_chengdu_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_chengdu_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_chengdu_e5_rule_gap30s_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_chengdu_e5_rule_gap30s_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_chengdu_rule_gap30s_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "9f600438c7e7260eebc518201e29e927df7af0cf5621fa6f67b8a973a0317ead",
+      "per_trip_sha256": "229eb9ef58ec4a9cd49d3e93efb7d6fbc837f0c598c04bde133316e737ee73f3",
+      "relative_to_road_only_percent": {
+        "target_tokens": 13.069649128326999,
+        "gps_rmse": 16.005376539614268
+      }
+    },
+    {
+      "city": "porto",
+      "layout": "road_only",
+      "experiment_id": "e5_porto_road_only_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_porto_road_only_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "a06ec8df4bf9d59f2334856be32657d63c79eddd61fa2c65787aa09c708a05d0",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "porto",
+        "layout": "road_only",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "c08de90ae4ef631d199e080f022a1a57633ea5f4",
+        "checkpoint_sha256": "f3140a578b21dca3b11ecfbd4870d277971e469693ad100d585c218d64db91b6",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51377,
+          "validation": 2422
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1288862,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": null,
+        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
+        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2422,
+      "metrics": {
+        "gps": {
+          "points": 101905,
+          "mean_m": 241.8684311916541,
+          "rmse_m": 351.0803736521031,
+          "quantiles_m": {
+            "0.5": 162.55503805084746,
+            "0.9": 562.8485130196045,
+            "0.95": 740.364422544714,
+            "0.99": 1195.3739533267233,
+            "1.0": 3214.3407146548334
+          },
+          "equal_trip_mean_m": 226.08874479949716
+        },
+        "true_target_oracle": {
+          "points": 101905,
+          "mean_m": 8.464856826917951e-07,
+          "rmse_m": 2.356926179528956e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0013244294095210824
+          },
+          "equal_trip_mean_m": 8.840954417317018e-07
+        },
+        "s_rmse_m": 131.6355413680514,
+        "l_rmse_m": 166.54230590749367,
+        "standardized_percent_mse": 0.42878379328004423,
+        "standardized_dxy_mse": 0.7319177107038563,
+        "mean_target_tokens": 229.88852188274154,
+        "total_target_tokens": 556790,
+        "codebook_statistics": [
+          {
+            "tuples": 59306,
+            "used_codes": 17,
+            "vocabulary_size": 32,
+            "perplexity": 8.81844841507146,
+            "maximum_code_share": 0.2137389134320305
+          },
+          {
+            "tuples": 59306,
+            "used_codes": 35,
+            "vocabulary_size": 64,
+            "perplexity": 21.057547005959705,
+            "maximum_code_share": 0.12701918861497993
+          },
+          {
+            "tuples": 59306,
+            "used_codes": 89,
+            "vocabulary_size": 128,
+            "perplexity": 69.71077330349557,
+            "maximum_code_share": 0.033150102856372037
+          },
+          {
+            "tuples": 59306,
+            "used_codes": 185,
+            "vocabulary_size": 256,
+            "perplexity": 157.24529731137162,
+            "maximum_code_share": 0.014703402691127373
+          }
+        ]
+      },
+      "elapsed_seconds": 236.49554939195514,
+      "decode_and_score_seconds": 169.87948673404753,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "porto",
+        "--layout",
+        "road_only",
+        "--tokenizer",
+        "artifacts/runs/porto/stage3_porto_e5_road_only_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_porto_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_porto_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_porto_e5_road_only_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_porto_e5_road_only_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_porto_road_only_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "09b24ba1ee3914b4f1f0f718bb6fc9c3ef6d28de76200cd05937c79ff80de2c3",
+      "per_trip_sha256": "9a370003dba2aff20a4e2bb47f82b0f40f405faaa8ee4fc6f160b2d9391c79fe",
+      "relative_to_road_only_percent": {
+        "target_tokens": 0.0,
+        "gps_rmse": 0.0
+      }
+    },
+    {
+      "city": "porto",
+      "layout": "rule_gap0s",
+      "experiment_id": "e5_porto_rule_gap0s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_porto_rule_gap0s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "d70cd166a1894d76599a480b19d60a930e0738ed3149dc67dcc1d475abe99c32",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "porto",
+        "layout": "rule_gap0s",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "57ca4691c86a658f175575b189e056c65c2c8ed3",
+        "checkpoint_sha256": "fee176d53bfef06696076af363e2890fdb2439927d03570fdb9bb0ccfdc37897",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51377,
+          "validation": 2422
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1465115,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": {
+          "stop_speed_mps": 0.5,
+          "speed_jump_mps": 3,
+          "min_block_seconds": 0,
+          "min_closed_points": 2
+        },
+        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
+        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2422,
+      "metrics": {
+        "gps": {
+          "points": 101905,
+          "mean_m": 262.76607756648883,
+          "rmse_m": 383.12815965716993,
+          "quantiles_m": {
+            "0.5": 176.61273027558522,
+            "0.9": 602.5684438907405,
+            "0.95": 795.5379612974153,
+            "0.99": 1314.9845735016747,
+            "1.0": 3210.3571307944053
+          },
+          "equal_trip_mean_m": 244.11446877658958
+        },
+        "true_target_oracle": {
+          "points": 101905,
+          "mean_m": 8.464856826917951e-07,
+          "rmse_m": 2.356926179528956e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0013244294095210824
+          },
+          "equal_trip_mean_m": 8.840954417317018e-07
+        },
+        "s_rmse_m": 136.58308807221965,
+        "l_rmse_m": 184.82705414654995,
+        "standardized_percent_mse": 0.44737749868258614,
+        "standardized_dxy_mse": 0.756028654091512,
+        "mean_target_tokens": 246.7279108175062,
+        "total_target_tokens": 597575,
+        "codebook_statistics": [
+          {
+            "tuples": 67463,
+            "used_codes": 17,
+            "vocabulary_size": 32,
+            "perplexity": 7.211272949081499,
+            "maximum_code_share": 0.2370632791307828
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 32,
+            "vocabulary_size": 64,
+            "perplexity": 16.084695086089614,
+            "maximum_code_share": 0.16201473400234204
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 76,
+            "vocabulary_size": 128,
+            "perplexity": 49.27212243976104,
+            "maximum_code_share": 0.04853030550079303
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 140,
+            "vocabulary_size": 256,
+            "perplexity": 107.47849145703913,
+            "maximum_code_share": 0.03068348576256615
+          }
+        ]
+      },
+      "elapsed_seconds": 182.58727465756238,
+      "decode_and_score_seconds": 167.38789243251085,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "porto",
+        "--layout",
+        "rule_gap0s",
+        "--tokenizer",
+        "artifacts/runs/porto/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_porto_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_porto_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_porto_e5_rule_gap0s_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_porto_e5_rule_gap0s_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_porto_rule_gap0s_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "a89b3933ce2e509f6b45a073f33481f14690786200aad3c56a157cadb5169b58",
+      "per_trip_sha256": "fe0102b9b5cd9554703a15b03d3f0185161bc4da27dbd96522f9c6c89c1507cc",
+      "relative_to_road_only_percent": {
+        "target_tokens": 7.325023797122787,
+        "gps_rmse": 9.128333114064645
+      }
+    },
+    {
+      "city": "porto",
+      "layout": "rule_gap15s",
+      "experiment_id": "e5_porto_rule_gap15s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_porto_rule_gap15s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "c3754a52500db9ecc04dd8974de77111ecd7939164eda218261aeddfd60ee1be",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "porto",
+        "layout": "rule_gap15s",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "883b8c0aeff5e1bb2e7f3f1a67745f34ba67a3e7",
+        "checkpoint_sha256": "fee176d53bfef06696076af363e2890fdb2439927d03570fdb9bb0ccfdc37897",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51377,
+          "validation": 2422
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1465115,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": {
+          "stop_speed_mps": 0.5,
+          "speed_jump_mps": 3,
+          "min_block_seconds": 15,
+          "min_closed_points": 2
+        },
+        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
+        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2422,
+      "metrics": {
+        "gps": {
+          "points": 101905,
+          "mean_m": 262.76607756648883,
+          "rmse_m": 383.12815965716993,
+          "quantiles_m": {
+            "0.5": 176.61273027558522,
+            "0.9": 602.5684438907405,
+            "0.95": 795.5379612974153,
+            "0.99": 1314.9845735016747,
+            "1.0": 3210.3571307944053
+          },
+          "equal_trip_mean_m": 244.11446877658958
+        },
+        "true_target_oracle": {
+          "points": 101905,
+          "mean_m": 8.464856826917951e-07,
+          "rmse_m": 2.356926179528956e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0013244294095210824
+          },
+          "equal_trip_mean_m": 8.840954417317018e-07
+        },
+        "s_rmse_m": 136.58308807221965,
+        "l_rmse_m": 184.82705414654995,
+        "standardized_percent_mse": 0.44737749868258614,
+        "standardized_dxy_mse": 0.756028654091512,
+        "mean_target_tokens": 246.7279108175062,
+        "total_target_tokens": 597575,
+        "codebook_statistics": [
+          {
+            "tuples": 67463,
+            "used_codes": 17,
+            "vocabulary_size": 32,
+            "perplexity": 7.211272949081499,
+            "maximum_code_share": 0.2370632791307828
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 32,
+            "vocabulary_size": 64,
+            "perplexity": 16.084695086089614,
+            "maximum_code_share": 0.16201473400234204
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 76,
+            "vocabulary_size": 128,
+            "perplexity": 49.27212243976104,
+            "maximum_code_share": 0.04853030550079303
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 140,
+            "vocabulary_size": 256,
+            "perplexity": 107.47849145703913,
+            "maximum_code_share": 0.03068348576256615
+          }
+        ]
+      },
+      "elapsed_seconds": 176.6624532006681,
+      "decode_and_score_seconds": 162.22941085882485,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "porto",
+        "--layout",
+        "rule_gap15s",
+        "--tokenizer",
+        "artifacts/runs/porto/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_porto_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_porto_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_porto_e5_rule_gap15s_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_porto_e5_rule_gap15s_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_porto_rule_gap15s_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "08f183af5bfa9d99043300c9542e5b19401e9ab669a67b8137c0c7b7eb36f546",
+      "per_trip_sha256": "fe0102b9b5cd9554703a15b03d3f0185161bc4da27dbd96522f9c6c89c1507cc",
+      "relative_to_road_only_percent": {
+        "target_tokens": 7.325023797122787,
+        "gps_rmse": 9.128333114064645
+      }
+    },
+    {
+      "city": "porto",
+      "layout": "rule_gap30s",
+      "experiment_id": "e5_porto_rule_gap30s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "path": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/e5_porto_rule_gap30s_pilot10_reconstruction_seed42_20261121_attempt3",
+      "git_revision": "22d133cdfb212a61ced91c13c5671c6ad1bac478",
+      "run_sha256": "8f0b75518d6451cc896e096def7b84f6b234050ee38c0869552a7b05c3fd76c0",
+      "model": {
+        "kind": "authenticated_e5_pilot10_tokenizer",
+        "city": "porto",
+        "layout": "rule_gap30s",
+        "architecture": "E3-c",
+        "stage2_winner_verified": false,
+        "actual_budget_matched": false,
+        "training_run": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
+        "git_revision": "a87885317e44375e80fd3175cfd020cc1300a7fe",
+        "checkpoint_sha256": "fee176d53bfef06696076af363e2890fdb2439927d03570fdb9bb0ccfdc37897",
+        "population_manifest": "/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "population_manifest_sha256": "48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25",
+        "policy": "stage234_pilot10_seed42_v1",
+        "counts": {
+          "train": 51377,
+          "validation": 2422
+        },
+        "epochs_verified": 100,
+        "optimizer_steps": 2600,
+        "quantized_supports_per_epoch": 1465115,
+        "final_state_equals_epoch100": true,
+        "optimizer_check": {
+          "saved_parameter_slots": 613,
+          "parameter_tensors": 615,
+          "absent_slots": 2,
+          "all_present_steps": 2600,
+          "all_present_moments_finite": true,
+          "epoch_lr_schedule_verified": 100
+        },
+        "verified_files": 268,
+        "device": "cpu",
+        "precision": "float32",
+        "full_dispatch_allowed": false,
+        "test_dispatch_allowed": false,
+        "formal_hypothesis_result": false,
+        "rule": {
+          "stop_speed_mps": 0.5,
+          "speed_jump_mps": 3,
+          "min_block_seconds": 30,
+          "min_closed_points": 2
+        },
+        "cost_run_sha256": "37c90e30bf5c14ed872b7fc9ab60bf577abb71ba6df545d90d47c286805df815",
+        "cost_terminal_sha256": "4053ae2887ce2c4d153febe9fb9facd8742ec0070887ce179733e4f0e473721e",
+        "protocol_sha256": "a292ef71215442a5903f953238df3e7cbaebd4d75ce6f9167b9cd0f2ecba1df3",
+        "native_cache_pinned_at_training": true,
+        "limitation": "100 checkpoint SHA/metadata and final tensors/optimizer/RNG formats checked, not numerical training replay or resume. First99 checkpoint tensors not reloaded; CUDA RNG format only. Same deterministic cost/rule replay, no independent splitting algorithm, distortion, LLM/GPS quality, winner selection or actual-token/compute fairness. Parent full RQ only hashed as inherited data provenance, never loaded as pilot weights."
+      },
+      "samples": 2422,
+      "metrics": {
+        "gps": {
+          "points": 101905,
+          "mean_m": 262.76607756648883,
+          "rmse_m": 383.12815965716993,
+          "quantiles_m": {
+            "0.5": 176.61273027558522,
+            "0.9": 602.5684438907405,
+            "0.95": 795.5379612974153,
+            "0.99": 1314.9845735016747,
+            "1.0": 3210.3571307944053
+          },
+          "equal_trip_mean_m": 244.11446877658958
+        },
+        "true_target_oracle": {
+          "points": 101905,
+          "mean_m": 8.464856826917951e-07,
+          "rmse_m": 2.356926179528956e-05,
+          "quantiles_m": {
+            "0.5": 0.0,
+            "0.9": 0.0,
+            "0.95": 0.0,
+            "0.99": 0.0,
+            "1.0": 0.0013244294095210824
+          },
+          "equal_trip_mean_m": 8.840954417317018e-07
+        },
+        "s_rmse_m": 136.58308807221965,
+        "l_rmse_m": 184.82705414654995,
+        "standardized_percent_mse": 0.44737749868258614,
+        "standardized_dxy_mse": 0.756028654091512,
+        "mean_target_tokens": 246.7279108175062,
+        "total_target_tokens": 597575,
+        "codebook_statistics": [
+          {
+            "tuples": 67463,
+            "used_codes": 17,
+            "vocabulary_size": 32,
+            "perplexity": 7.211272949081499,
+            "maximum_code_share": 0.2370632791307828
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 32,
+            "vocabulary_size": 64,
+            "perplexity": 16.084695086089614,
+            "maximum_code_share": 0.16201473400234204
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 76,
+            "vocabulary_size": 128,
+            "perplexity": 49.27212243976104,
+            "maximum_code_share": 0.04853030550079303
+          },
+          {
+            "tuples": 67463,
+            "used_codes": 140,
+            "vocabulary_size": 256,
+            "perplexity": 107.47849145703913,
+            "maximum_code_share": 0.03068348576256615
+          }
+        ]
+      },
+      "elapsed_seconds": 174.28915812075138,
+      "decode_and_score_seconds": 160.46915514580905,
+      "command": [
+        "uv",
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "htp_reproduction.stage3_e5_pilot10_reconstruction",
+        "--city",
+        "porto",
+        "--layout",
+        "rule_gap30s",
+        "--tokenizer",
+        "artifacts/runs/porto/stage3_porto_e5_rule_gap30s_pilot10_tokenizer_seed42_attempt1",
+        "--manifest",
+        "artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1",
+        "--cost-run",
+        "artifacts/stage3_e5/stage3_porto_e5_pilot10_train_cost_seed42_attempt1",
+        "--cost-terminal",
+        "artifacts/checks/stage3_porto_e5_pilot10_train_cost_terminal_seed42_attempt1",
+        "--model-terminal",
+        "artifacts/checks/stage3_porto_e5_rule_gap30s_pilot10_tokenizer_terminal_seed42_attempt1",
+        "--encoded",
+        "artifacts/stage3_e5_encoded/stage3_porto_e5_rule_gap30s_pilot10_full_native_encoding_seed42_attempt1",
+        "--output",
+        "artifacts/diagnostics/e5_porto_rule_gap30s_pilot10_reconstruction_seed42_20261121_attempt3"
+      ],
+      "corpus_run_sha256": "ab4946bfdd06eb5f98224001a1c7adfd6d60396ba8163d3dc49c699f2b6a6fb2",
+      "per_trip_sha256": "fe0102b9b5cd9554703a15b03d3f0185161bc4da27dbd96522f9c6c89c1507cc",
+      "relative_to_road_only_percent": {
+        "target_tokens": 7.325023797122787,
+        "gps_rmse": 9.128333114064645
+      }
+    }
+  ]
+}
