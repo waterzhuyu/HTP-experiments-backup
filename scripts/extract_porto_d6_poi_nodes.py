@@ -47,14 +47,16 @@ def main():
     p.add_argument('--pbf', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
-    digest = hashlib.file_digest(a.pbf.open('rb'), 'sha256').hexdigest()
+    with a.pbf.open('rb') as file:
+        digest = hashlib.file_digest(file, 'sha256').hexdigest()
+    extractor_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     handler = Nodes()
     handler.apply_file(a.pbf, locations=False)
     if not handler.poi or len({row['id'] for row in handler.poi}) != len(handler.poi):
         raise ValueError('Expected unique, timestamped historical POI nodes')
     obj = dict(kind='porto_d6_geofabrik_pre_cutoff_poi_nodes', status='completed',
                source_url=SOURCE_URL, source_pbf_sha256=digest, source_pbf_bytes=a.pbf.stat().st_size,
-               extractor_osmium=importlib.metadata.version('osmium'),
+               extractor_osmium=importlib.metadata.version('osmium'), extractor_sha256=extractor_sha,
                bounding_box_wgs84=BOX, cutoff_exclusive_utc=CUTOFF.isoformat(), tag_keys=KEYS,
                counts=dict(handler.counts), tag_counts=dict(handler.classes),
                nodes=sorted(handler.poi, key=lambda r: r['id']),
