@@ -31,3 +31,26 @@
 | 新增损失 | 无；定值收缩 n/(n+20) |
 | 超参和数据 | seed42 只用于原 split，统计确定性，单 CPU；时间桶 96、速度有效范围 0–60 m/s |
 | 评估对齐 | canonical ID；同表 TRAIN/VAL 覆盖和低速/相对速度标签完整性，无模型质量结论 |
+
+## 两城终态复核
+
+两次正式统计 attempt2 均完成，并独立重新核对了冻结统计、SHA 和全部标签 ID。训练提交 8194fb07da54b2f34a77b76c01c8f2ae3e82a708，固定 10%、seed42、CPU 单线程。
+
+| 城市 | TRAIN / VAL trip | 使用 / 排除训练间隔 | VAL 未见道路×时段间隔占比 | VAL 少于20样本间隔占比 |
+| --- | ---: | ---: | ---: | ---: |
+| chengdu | 51,653 / 2,605 | 2,919,319 / 736 | 19.94% | 76.99% |
+| porto | 51,377 / 2,422 | 2,159,864 / 0 | 6.63% | 49.53% |
+
+覆盖率分母是该城 VAL 的正时长间隔，稀疏道路×时段通过层级收缩回退。两城所有选中轨迹都有正时间。该工序未训练 tokenizer 或探测器。
+
+成都 attempt1 在写输出清单时因缺少 SPLITS 导入失败。已保留产物。修复只改变终态清单和可复现调度，成都 attempt2 的统计表、TRAIN 标签和 VAL 标签均与第一次写出的文件逐字节相同。
+
+| 城市 | 耗时 (秒) | 统计表 SHA256 | run.json SHA256 | 核验收据 SHA256 |
+| --- | ---: | --- | --- | --- |
+| chengdu | 121.73 | `477704c159fde7b477e4e78c6706e187935e5a0d4a8e54cade3acbb0edb265a5` | `f95c9bf0dc532c90307a7dc4cddb182fb26a2a85240651183f88badfe32bc7a2` | `d7c3cc4134083b1211dd455d709451ae036b638a0035d492043e57fab6d0949b` |
+| porto | 201.49 | `a4df5621ca1b4683ae650adf4766edac5b4230f8125c9f2946ca1b744b2941a0` | `dc273e97f4254a056f235f5a09f830a9a313f70fbbfb18c0fe5054303eeccf78` | `7464458d01b8b0d1e971a66ec5fde8808d094312f02fb44373796192d65a16de` |
+
+- chengdu 的运行 `artifacts/diagnostics/stage3_chengdu_e3prime_pilot10_train_prior_seed42_20261122_attempt2/run.json`，验收 `artifacts/checks/stage3_chengdu_e3prime_pilot10_train_prior_seed42_20261122_attempt2_verified.json`，验收 Git `0fb019723a1079d679112db8b6802b2f8abffc3c`。
+- porto 的运行 `artifacts/diagnostics/stage3_porto_e3prime_pilot10_train_prior_seed42_20261122_attempt2/run.json`，验收 `artifacts/checks/stage3_porto_e3prime_pilot10_train_prior_seed42_20261122_attempt2_verified.json`，验收 Git `39cdd71dccdd1672b12d82b5da63040a0268496b`。
+
+终态写出和配对数据组件的 8 项测试通过。
