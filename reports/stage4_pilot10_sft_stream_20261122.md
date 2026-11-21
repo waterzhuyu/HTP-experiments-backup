@@ -72,3 +72,141 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 ```sh
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage4_pilot10_joint_sft_run.py tests/test_stage4_pilot10_train_stream.py
 ```
+
+## E3-b 与 E3-c 的双城训练输入
+
+2026-11-22 在 4090s 完成四条依赖链，每条执行排程、训练包和 CPU 重放。数据沿用两城固定 10% 整 trip、seed42。五臂在同城保持同样的请求数、更新数和混合比例，VARIANT 变化带来已编码的长度及单位变化，具体 E3 方法沿用原版语料。E3-b 监督序列使用块长度，E3-c 使用时长；E3-a 使用旧按点分组。排程、文件格式、实际张量边界和验收方法同上。此次核对每个配置的绝对 token 账本，城市性能、H4 决策和 tokenizer 最终选择均待真实训练与评估。
+
+| 方法组成 | 对照 | 本次设置 | 变化 |
+| --- | --- | --- | --- |
+| 样本物理单元 | 两城 E3-a 训练输入预检 | 整 trip 按任务构成一个监督样本。以 (task_index, canonical trip ID) 作为身份，七项任务允许使用同一 trip 的各自答案。 | 流水线相同 |
+| 视图构造与覆盖 | 两城 E3-a 训练输入预检 | 继承各任务已验收的整 trip、原 route/OD 提示及理解任务规定的前缀。按任务读取已生成序列，不取额外视图、不重采样、不改变原索引或时间范围。次道路沿用已核验的 prefix 规则及可用标签。 | 流水线相同 |
+| 输入特征与单位 | 两城 E3-a 训练输入预检 | 输入为不带物理单位的 Qwen 整数 ID。包中记录逐任务排序 trip ID、int32 扁平 ID、int64 offsets 与 assistant prefix 长度。批张量为 [B,Lmax]，右侧 padding，padding 与 prompt 的标签为 -100，assistant 部分含 EOS。 | 流水线相同 |
+| encoder/downsampling | 两城 E3-a 训练输入预检 | E3-b/c 使用源语料的按道路块模型，继承各自已认证的 encoder 层、上下文和下采样。 | 沿用不同已训练 tokenizer |
+| token 时间/空间支持 | 两城 E3-a 训练输入预检 | E3-b 保留源块点数；E3-c 保留源时长。量化轨迹结构保留原规则。 | 沿用不同已训练 tokenizer |
+| quantizer/codebook | 两城 E3-a 训练输入预检 | 沿用 E3-b/c 各自已拟合的源 RQ 模型与同城 Qwen 静态词表，完整 tuple 与词表顺序保持原样。 | 沿用不同已训练 tokenizer |
+| decoder 与输出时间锚点 | 两城 E3-a 训练输入预检 | 保留原语料 assistant 答案和 EOS。CPU 校验未执行 GPS 解码，输出点、时间锚点和 GPS 误差不适用。 | 流水线相同 |
+| 初始化与冻结模块 | 两城 E3-a 训练输入预检 | 包生成和 CPU 重放均未加载模型或执行参数更新。模型初始化与冻结不适用。三项单元测试另含微型 CPU Qwen LoRA checkpoint 恢复。 | 流水线相同 |
+| reconstruction/VQ loss | 两城 E3-a 训练输入预检 | 未计算重建、VQ 或 SFT 损失。 | 流水线相同 |
+| 新增 loss 与权重 | 两城 E3-a 训练输入预检 | 无。本次只校验 assistant mask 与预算。 | 流水线相同 |
+| 训练数据与超参数 | 两城 E3-a 训练输入预检 | 固定两城 seed42 的 10% 整 trip TRAIN。只取五套排程使用的七项任务行。2 个 epoch，有效 batch 64，保留尾批。优化器、学习率与精度不适用于 CPU 重放。 | 流水线相同 |
+| 评估对齐与指标 | 两城 E3-a 训练输入预检 | 逐 batch 按 task 和 trip ID 回放原 token、assistant 边界及次数，逐组核对真实 sample/target/context 合计；每轮首尾调用实际训练 collator。VAL 未用于训练输入，TEST 封存，H4 任务表现未检验。 | 流水线相同 |
+
+| 城市 | 变体 | arm | 样本数 | 批次 | 监督 token | 上下文 token |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| chengdu | E3-b | g_only | 103308 | 1616 | 16899864 | 32612097 |
+| chengdu | E3-b | u_only | 103308 | 1616 | 206616 | 22662641 |
+| chengdu | E3-b | joint_1_1 | 103308 | 1616 | 8593722 | 27681817 |
+| chengdu | E3-b | joint_2_1 | 103308 | 1616 | 11362302 | 29337966 |
+| chengdu | E3-b | joint_1_2 | 103308 | 1616 | 5805358 | 26029248 |
+| chengdu | E3-c | g_only | 103308 | 1616 | 16444254 | 32156487 |
+| chengdu | E3-c | u_only | 103308 | 1616 | 206616 | 22284406 |
+| chengdu | E3-c | joint_1_1 | 103308 | 1616 | 8364917 | 27264307 |
+| chengdu | E3-c | joint_2_1 | 103308 | 1616 | 11057762 | 28907341 |
+| chengdu | E3-c | joint_1_2 | 103308 | 1616 | 5652433 | 25623603 |
+| porto | E3-b | g_only | 102756 | 1606 | 24321072 | 43338708 |
+| porto | E3-b | u_only | 102756 | 1606 | 205512 | 29304162 |
+| porto | E3-b | joint_1_1 | 102756 | 1606 | 12259213 | 36323536 |
+| porto | E3-b | joint_2_1 | 102756 | 1606 | 16273987 | 38653399 |
+| porto | E3-b | joint_1_2 | 102756 | 1606 | 8234695 | 33973608 |
+| porto | E3-c | g_only | 102756 | 1606 | 24216522 | 43234158 |
+| porto | E3-c | u_only | 102756 | 1606 | 205512 | 29223072 |
+| porto | E3-c | joint_1_1 | 102756 | 1606 | 12206898 | 36231241 |
+| porto | E3-c | joint_2_1 | 102756 | 1606 | 16204242 | 38557044 |
+| porto | E3-c | joint_1_2 | 102756 | 1606 | 8199455 | 33884768 |
+
+新增 32,220 个 CPU 训练输入批次，40 个首尾批次做实际 collator 检查。合计两城三变体共 48,330 个 CPU 批次。每项训练包无 VAL 或 TEST；物理 SFT 更新为 0。分步运行 ID、哈希与命令如下。
+
+### chengdu E3-b
+
+按任务打包的唯一对数为 `given_route` 51653、`origin_destination` 51653、`destination` 20661、`next_road` 20662、`travel_type` 20662、`congestion` 20662、`abnormal_stop` 20661。
+
+- 权威结果 `artifacts/diagnostics/stage4_chengdu_e3b_pilot10_joint_schedule_seed42_20261122_attempt1/run.json`，运行 Git `752b4fafbc721caada01e281f92739a0844faaeb`，SHA-256 `fc5ef39c8d83af43e38b6b421154092eef7dea8aa961e7c21bae8aaf87198991`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_joint_preflight --city chengdu --variant E3-b --u-verification artifacts/checks/stage4_chengdu_e3b_pilot10_u_corpora_seed42_20261122_attempt1_verified.json --u-verification-sha256 d9498b1aa61da9195e34712963829fefd5f9731368534d5dfbcdf85bc59cb482 --od-verification artifacts/checks/stage4_chengdu_e3b_pilot10_od_corpus_seed42_20261122_attempt1_verified.json --od-verification-sha256 283b98dbeacb2cacff9bf43a1d272e37507e8e2ee3af9c2f02a4f9acc314754c --examples-per-epoch 51654 --effective-batch 64 --epochs 2 --output artifacts/diagnostics/stage4_chengdu_e3b_pilot10_joint_schedule_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/stage4_train_packets/stage4_chengdu_e3b_pilot10_train_packet_seed42_20261122_attempt1/run.json`，运行 Git `752b4fafbc721caada01e281f92739a0844faaeb`，SHA-256 `20534bc1ec67c42e83e2f1c5be0f90a02cc588453c39649ef7c2f77375383e68`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_train_packet --plan artifacts/diagnostics/stage4_chengdu_e3b_pilot10_joint_schedule_seed42_20261122_attempt1 --plan-sha256 fc5ef39c8d83af43e38b6b421154092eef7dea8aa961e7c21bae8aaf87198991 --output artifacts/stage4_train_packets/stage4_chengdu_e3b_pilot10_train_packet_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/checks/stage4_chengdu_e3b_pilot10_sft_stream_preflight_seed42_20261122_attempt1/run.json`，运行 Git `4a710f35e4af184a18cd50aa81434d2c991458bf`，SHA-256 `fc3bfbdf2032da5581c2643246e4ca0431c6a6d44b28ba0763164176a09db5d9`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_sft_stream_preflight --packet artifacts/stage4_train_packets/stage4_chengdu_e3b_pilot10_train_packet_seed42_20261122_attempt1 --packet-sha256 20534bc1ec67c42e83e2f1c5be0f90a02cc588453c39649ef7c2f77375383e68 --output artifacts/checks/stage4_chengdu_e3b_pilot10_sft_stream_preflight_seed42_20261122_attempt1
+```
+
+### chengdu E3-c
+
+按任务打包的唯一对数为 `given_route` 51653、`origin_destination` 51653、`destination` 20661、`next_road` 20662、`travel_type` 20662、`congestion` 20662、`abnormal_stop` 20661。
+
+- 权威结果 `artifacts/diagnostics/stage4_chengdu_e3c_pilot10_joint_schedule_seed42_20261122_attempt1/run.json`，运行 Git `4a710f35e4af184a18cd50aa81434d2c991458bf`，SHA-256 `5d5371811bb166ae8331ac182666c93cb69f75c022c45d95ce872ddf4df7dbd4`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_joint_preflight --city chengdu --variant E3-c --u-verification artifacts/checks/stage4_chengdu_e3c_pilot10_u_corpora_seed42_20261122_attempt1_verified.json --u-verification-sha256 22d040a373e43b3bdeaea4c4db20070372ff820627a3be3bd5e0ead1fac275e3 --od-verification artifacts/checks/stage4_chengdu_e3c_pilot10_od_corpus_seed42_20261122_attempt1_verified.json --od-verification-sha256 4767909501227038fc691f14e407498ffb93de77bebeed536ed4a905cabe297a --examples-per-epoch 51654 --effective-batch 64 --epochs 2 --output artifacts/diagnostics/stage4_chengdu_e3c_pilot10_joint_schedule_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/stage4_train_packets/stage4_chengdu_e3c_pilot10_train_packet_seed42_20261122_attempt1/run.json`，运行 Git `4a710f35e4af184a18cd50aa81434d2c991458bf`，SHA-256 `6435a11e2eb94468aba79c351e0ffda83501907add271e48d3df95e7414f81e5`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_train_packet --plan artifacts/diagnostics/stage4_chengdu_e3c_pilot10_joint_schedule_seed42_20261122_attempt1 --plan-sha256 5d5371811bb166ae8331ac182666c93cb69f75c022c45d95ce872ddf4df7dbd4 --output artifacts/stage4_train_packets/stage4_chengdu_e3c_pilot10_train_packet_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/checks/stage4_chengdu_e3c_pilot10_sft_stream_preflight_seed42_20261122_attempt1/run.json`，运行 Git `564e45225d0ad2f1fc7cc6421134f33ed6e808ab`，SHA-256 `a80477608093dabb291e2ecd250f6a7f25e75fe12093db81b93e9a3a24e39cac`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_sft_stream_preflight --packet artifacts/stage4_train_packets/stage4_chengdu_e3c_pilot10_train_packet_seed42_20261122_attempt1 --packet-sha256 6435a11e2eb94468aba79c351e0ffda83501907add271e48d3df95e7414f81e5 --output artifacts/checks/stage4_chengdu_e3c_pilot10_sft_stream_preflight_seed42_20261122_attempt1
+```
+
+### porto E3-b
+
+按任务打包的唯一对数为 `given_route` 51377、`origin_destination` 51377、`destination` 20551、`next_road` 20552、`travel_type` 20552、`congestion` 20551、`abnormal_stop` 20550。
+
+- 权威结果 `artifacts/diagnostics/stage4_porto_e3b_pilot10_joint_schedule_seed42_20261122_attempt1/run.json`，运行 Git `752b4fafbc721caada01e281f92739a0844faaeb`，SHA-256 `f41cecebb35d459a118afb4320a9fda24b9b25005089e834c6d7389d32ad4a61`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_joint_preflight --city porto --variant E3-b --u-verification artifacts/checks/stage4_porto_e3b_pilot10_u_corpora_seed42_20261122_attempt1_verified.json --u-verification-sha256 5d5384d53798e457fd4f78fab65eda0b035d53b43fe770383cd9557d34d93ef1 --od-verification artifacts/checks/stage4_porto_e3b_pilot10_od_corpus_seed42_20261122_attempt1_verified.json --od-verification-sha256 48296a677fda1a979d8717d36e237ff2e9aafbf9d2c609eeb2aafb27ca54ddfb --examples-per-epoch 51378 --effective-batch 64 --epochs 2 --output artifacts/diagnostics/stage4_porto_e3b_pilot10_joint_schedule_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/stage4_train_packets/stage4_porto_e3b_pilot10_train_packet_seed42_20261122_attempt1/run.json`，运行 Git `752b4fafbc721caada01e281f92739a0844faaeb`，SHA-256 `16325ebce88662ce026f2d69ec86586918d598158e71481fe453c6ed2fcb6610`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_train_packet --plan artifacts/diagnostics/stage4_porto_e3b_pilot10_joint_schedule_seed42_20261122_attempt1 --plan-sha256 f41cecebb35d459a118afb4320a9fda24b9b25005089e834c6d7389d32ad4a61 --output artifacts/stage4_train_packets/stage4_porto_e3b_pilot10_train_packet_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/checks/stage4_porto_e3b_pilot10_sft_stream_preflight_seed42_20261122_attempt1/run.json`，运行 Git `4a710f35e4af184a18cd50aa81434d2c991458bf`，SHA-256 `e61918040aa3f486ed058f5d53fd1aba4c83f531711699186cf3e4e866284f4e`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_sft_stream_preflight --packet artifacts/stage4_train_packets/stage4_porto_e3b_pilot10_train_packet_seed42_20261122_attempt1 --packet-sha256 16325ebce88662ce026f2d69ec86586918d598158e71481fe453c6ed2fcb6610 --output artifacts/checks/stage4_porto_e3b_pilot10_sft_stream_preflight_seed42_20261122_attempt1
+```
+
+### porto E3-c
+
+按任务打包的唯一对数为 `given_route` 51377、`origin_destination` 51377、`destination` 20551、`next_road` 20552、`travel_type` 20552、`congestion` 20551、`abnormal_stop` 20550。
+
+- 权威结果 `artifacts/diagnostics/stage4_porto_e3c_pilot10_joint_schedule_seed42_20261122_attempt1/run.json`，运行 Git `4a710f35e4af184a18cd50aa81434d2c991458bf`，SHA-256 `82317d7f79e18c8a9aebb33baae3625393d0eaf4f9ae1005224a9ac7e8557b85`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_joint_preflight --city porto --variant E3-c --u-verification artifacts/checks/stage4_porto_e3c_pilot10_u_corpora_seed42_20261122_attempt1_verified.json --u-verification-sha256 963039a68b88caf7e999b789fd6aacc9d91c6094dd718841fac74c190d07a755 --od-verification artifacts/checks/stage4_porto_e3c_pilot10_od_corpus_seed42_20261122_attempt1_verified.json --od-verification-sha256 ffa8bd913420feb12d0d527d55a6dcb68ac325bf24e3288cb197c172576af10b --examples-per-epoch 51378 --effective-batch 64 --epochs 2 --output artifacts/diagnostics/stage4_porto_e3c_pilot10_joint_schedule_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/stage4_train_packets/stage4_porto_e3c_pilot10_train_packet_seed42_20261122_attempt1/run.json`，运行 Git `4a710f35e4af184a18cd50aa81434d2c991458bf`，SHA-256 `9f9a4f628b039c388b1bc94047cbc1d135ae75932a469918e2a1411498a3ad41`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_train_packet --plan artifacts/diagnostics/stage4_porto_e3c_pilot10_joint_schedule_seed42_20261122_attempt1 --plan-sha256 82317d7f79e18c8a9aebb33baae3625393d0eaf4f9ae1005224a9ac7e8557b85 --output artifacts/stage4_train_packets/stage4_porto_e3c_pilot10_train_packet_seed42_20261122_attempt1
+```
+
+- 权威结果 `artifacts/checks/stage4_porto_e3c_pilot10_sft_stream_preflight_seed42_20261122_attempt1/run.json`，运行 Git `564e45225d0ad2f1fc7cc6421134f33ed6e808ab`，SHA-256 `a71cbb03278127bf56a5b166b5a96455e984d5684189e61f50afe6f10bab1501`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage4_pilot10_sft_stream_preflight --packet artifacts/stage4_train_packets/stage4_porto_e3c_pilot10_train_packet_seed42_20261122_attempt1 --packet-sha256 9f9a4f628b039c388b1bc94047cbc1d135ae75932a469918e2a1411498a3ad41 --output artifacts/checks/stage4_porto_e3c_pilot10_sft_stream_preflight_seed42_20261122_attempt1
+```
+
+## 推理和理解评分入口
+
+七项 VAL 结果统一用经 CPU 终态验收的真实 LoRA adapter，使用相同模型输入列和实际 token/time 账本。训练/推理仍为独立 run。微型随机 Qwen 在 CPU 覆盖七条推理和写盘路径，相关 10 项测试通过。真实推理的阶段四冻结预检绑定验证双城三个变体，E3-a 的现有 TRAIN 和 VAL 词表文件逐个哈希相同。五项理解标签亦完成六个实际包的 identity 覆盖核对，选中 TRAIN 未见的目的地有 Chengdu 192 条、Porto 80 条。此步骤只验收来源，无该 adapter 的模型预测。
+
+推理入口 `uv run --frozen python -m htp_reproduction.stage4_pilot10_val_inference --help`，可用 GPU 的完整调用参数见实现。已完成七项推理的结果可交给 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot10_u_score_run --inference <推理目录> --inference-sha256 <run.json的SHA-256> --output <独立结果JSON>`，使用独立评分数组和冻结口径。
