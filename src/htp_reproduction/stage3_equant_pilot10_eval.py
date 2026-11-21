@@ -27,13 +27,13 @@ from .stage3_e5_pilot10_training import code_paths, verify_code
 from .stage3_equant_pilot10_train import CODE_COUNT, EPOCHS, METHODS, SAVE_EPOCHS, VARIANTS, models
 
 
-def load_arm(a, data):
+def load_arm(a, data, val_ids):
     e, cfg = data['evidence'], data['cfg']
     base = owned(a.tokenizer)
     rq, original, proof = load_terminal_pilot10(base, city=a.city, variant=a.variant, manifest_path=a.manifest)
     pin(e, original['evidence'].hashes)
     baseline = e.record(base / 'run.json')
-    if (not np.array_equal(original['ids']['validation'], data['ids']['validation'])
+    if (not np.array_equal(original['ids']['validation'], val_ids)
             or original['prepared']['normalization'] != data['prepared']['normalization']):
         raise ValueError('Original RQ uses a different fixed VAL or TRAIN-only normalization')
     if a.equant_run is None:
@@ -120,7 +120,8 @@ def empirical_bits(counts):
 def execute(a, output, record):
     val = PilotNativeDataset(a.city, a.manifest, 'validation')
     s = val.source
-    model, method, proof = load_arm(a, s)
+    val_ids = np.asarray([int(row['traj_id']) for row in val.records], dtype=np.int64)
+    model, method, proof = load_arm(a, s, val_ids)
     base = model if a.variant == 'E3-a' else model.backbone
     sizes = base.rq_quant.n_embed
     bits = sum(math.ceil(math.log2(n)) for n in sizes)
@@ -156,7 +157,7 @@ def execute(a, output, record):
             if len(ids) % 256 == 0:
                 journal.flush()
                 print(json.dumps(dict(quantizer=method, val_trips=len(ids))), flush=True)
-    if not np.array_equal(ids, s['ids']['validation']):
+    if not np.array_equal(ids, val_ids):
         raise ValueError('Exact canonical validation IDs required')
     distortion = np.concatenate(local)
     count = sum(joint_counts.values())
