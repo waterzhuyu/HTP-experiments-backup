@@ -50,8 +50,8 @@ class SemanticHeads(nn.Module):
 def check_slots(hidden, supervision):
     prefix = supervision.prefix_lengths
     slots = supervision.road_positions
-    if (prefix.shape!=(hidden.shape[0],) or prefix.dtype!=torch.long or slots.ndim!=2
-            or slots.shape[1]!=2 or slots.dtype!=torch.long or hidden.ndim!=3):
+    if (hidden.ndim!=3 or prefix.shape!=(hidden.shape[0],) or prefix.dtype!=torch.long or slots.ndim!=2
+            or slots.shape[1]!=2 or slots.dtype!=torch.long):
         raise ValueError('Expected prefix lengths and [batch, token] road slots')
     if (torch.any((prefix<=0)|(prefix>hidden.shape[1])) or
             torch.any((slots[:,0]<0)|(slots[:,0]>=len(prefix)))):
@@ -97,7 +97,7 @@ def semantic_losses(hidden, heads, s, d):
                 or torch.any((classes<0)|(classes>=heads.weak.out_features))):
             raise ValueError('Expected exact TRAIN weak trip rows and ontology')
         counts = torch.bincount(ids,minlength=hidden.shape[0])
-        if not torch.equal(rows,torch.flatnonzero(counts)):
+        if not torch.equal(rows,torch.nonzero(counts,as_tuple=False).flatten()):
             raise ValueError('Only generation rows with scoped road states support the TRAIN weak head')
         sums = torch.zeros((hidden.shape[0],hidden.shape[-1]),dtype=torch.float32,device=hidden.device)
         sums.index_add_(0,ids,road)
