@@ -51,3 +51,34 @@ Flow 在 2,605 条冻结 VAL、148,462 点的 oracle 重建上完成 8,075 次�
 - 配对门槛 `paired_gates.json`，SHA-256 `1cc54be481aeafc79386768ceb644c38cc2abd5d8f15f71769f4a4e657aa3fb8`；Flow 指标 SHA-256 `292b3d52539aa54086ee9f5766167ebc218b9b3e0c9a86676889c87c8358b850`。
 
 独立复算四个头的完整样本与点数、终态哈希、GPS 数组形状与有限值及配对门槛，均一致。生成端仍需要实际生成 token 的独立检查。
+
+## Porto 四头配对终态
+
+Porto 四个头均已在 4090s CPU 完成 8,030 步及 2,422 条冻结 VAL 共 101,905 个原始点的评分，2026-11-22 03:23:26 CST 结束。验证每个头的 run、指标、权重、历史及输出数组哈希，并复算配对门槛。偏移、时间与解码方法见上表。
+
+| 头 | 横向 W (m) | PR-W (m) | ACF1 绝对误差 | GPS RMSE (m) | 速度 JS | 最长停车 JS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| regression | 4.108472 | 4.141436 | 0.104175 | 351.164059 | 0.032256 | 0.153522 |
+| gaussian | 1.917225 | 1.884233 | 0.681593 | 351.176454 | 0.053275 | 0.277859 |
+| ar1 | 2.105350 | 2.088680 | 0.098617 | 351.181387 | 0.044220 | 0.194374 |
+| flow | 0.381367 | 0.402849 | 0.000455 | 351.172810 | 0.038114 | 0.159118 |
+
+- 高斯相对回归通过。横向 W 与 PR-W 下降 53.33%、54.50%；均值 GPS RMSE 增幅 0.00353%。
+- AR(1) 相对高斯的 ACF1 误差下降 85.53%，但横向 W 和 PR-W 分别上升 9.81% 和 10.85%，超过各自 5% 保护线，配对未通过。
+- Flow 相对 AR(1) 通过。ACF1、横向 W、PR-W 分别下降 99.54%、81.89%、80.71%，速度、最长停车 JS 分别下降 13.81%、18.14%，均值 GPS RMSE 下降 0.00244%。Flow 在两城均通过与 AR(1) 的对比，AR(1) 这一步未在两城同时通过。
+
+目前评分使用真实道路、点数、原时间及冻结 tokenizer 的 codes。下一步使用阶段二的实际生成 token 验证迁移；本轮只支持相同条件下的重建比较。
+
+运行 Git `59ea3c2569fbb9abbf10847ad147cafdd7ccbb99`。原 E3-c 100 轮冻结 tokenizer checkpoint SHA-256 `f3140a578b21dca3b11ecfbd4870d277971e469693ad100d585c218d64db91b6`。固定 population SHA-256 `48133cc4b11794044318fdf5ea21f481630619e52813b707a6652409a9285c25`。在 `4090s:/workspace/guozuyu/HTP-full-reproduction-20261113` 执行：
+
+```bash
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  uv run --frozen python -m htp_reproduction.stage3_e_detail_pilot10_train --city porto --features artifacts/diagnostics/stage3_porto_e_detail_pilot10_features_seed42_20261122_attempt1 --features-sha256 9d29c33f0284f9b46c7b7ef53f67397ff94cca326d7521d50164fa78ef975eb8 --output artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1
+```
+
+总回执 `artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1/run.json` SHA-256 `4a56154446cb6a9095c167beb45d6b28bd57f6888adad9a3101972aa2576b3ed`；配对门槛 `artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1/paired_gates.json` SHA-256 `257816682ff148face3625797a7a06ec1400d4a647469fc4279a94fac956bde0`。各头产物位于对应子目录。
+
+- `artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1/regression/metrics.json` SHA-256 `43b87a08fb274e8af3d5596e7ad7007809413092b39a2b073a8ba7215793bd23`。
+- `artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1/gaussian/metrics.json` SHA-256 `86db971f772f7596ac639ccb91bccf418003e7d054ff69aeb0258dc6e3d59cac`。
+- `artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1/ar1/metrics.json` SHA-256 `a7f5ab013ee196038720c2cf1657c7544fa927764c3e8a297c262ef6a0a535da`。
+- `artifacts/diagnostics/stage3_porto_e_detail_pilot10_heads_seed42_20261122_attempt1/flow/metrics.json` SHA-256 `2f9cdc7f0bb3e73ce73879f9062c3a2f16507b921f8663fc3bdf4614ee82681c`。
