@@ -1,0 +1,165 @@
+{
+  "execution_hosts": {
+    "export": "4090s",
+    "replay": "3090s"
+  },
+  "original_4090s_experiment": "stage2_chengdu_e3c_pilot10_given_route_sft_engineering_seed42_attempt1",
+  "code_revision": "a527ca6836cb2377d73766b3a7442dda99687c41",
+  "seed": 42,
+  "cpu_export": {
+    "status": "completed",
+    "finished_utc": "2026-11-21T11:16:06.982361+00:00",
+    "elapsed_seconds": 338.4349155444652,
+    "input_sha256": "8d389dbf4bb74f282c79f5a3ac3ca15baeedc81c83d97532c0f130a815469c27",
+    "error": null
+  },
+  "replay": {
+    "status": "completed",
+    "started_utc": "2026-11-21T11:17:20.845804+00:00",
+    "finished_utc": "2026-11-21T11:28:10.471567+00:00",
+    "git_revision": "a527ca6836cb2377d73766b3a7442dda99687c41",
+    "command": [
+      "uv",
+      "run",
+      "--frozen",
+      "python",
+      "-m",
+      "htp_reproduction.portable_pilot10_sft_activation",
+      "replay",
+      "--inputs",
+      "artifacts/diagnostics/stage2_chengdu_e3c_activation_inputs_3090s_seed42_attempt1/inputs.json",
+      "--inputs-sha256",
+      "8d389dbf4bb74f282c79f5a3ac3ca15baeedc81c83d97532c0f130a815469c27",
+      "--gpu",
+      "0",
+      "--output",
+      "artifacts/diagnostics/stage2_chengdu_e3c_sft_activation_3090s_seed42_attempt1"
+    ],
+    "updates": [
+      {
+        "label": "continuous_step1",
+        "status": "returned",
+        "metrics": {
+          "loss": 20.71523427963257,
+          "supervised_tokens": 36873,
+          "samples": 64,
+          "microbatches": 32,
+          "learning_rate": 0,
+          "gradient_norm": 57.5346565246582
+        }
+      },
+      {
+        "label": "continuous_step2",
+        "status": "returned",
+        "metrics": {
+          "loss": 20.661659121513367,
+          "supervised_tokens": 37337,
+          "samples": 64,
+          "microbatches": 32,
+          "learning_rate": 0.000006172839506172839,
+          "gradient_norm": 57.4824333190918
+        }
+      },
+      {
+        "label": "restored_step2",
+        "status": "returned",
+        "metrics": {
+          "loss": 20.661659121513367,
+          "supervised_tokens": 37337,
+          "samples": 64,
+          "microbatches": 32,
+          "learning_rate": 0.000006172839506172839,
+          "gradient_norm": 57.48040008544922
+        }
+      }
+    ],
+    "dense_answer_only_eval": {
+      "dense": 20.42037582397461,
+      "answer_only": 20.420379638671875,
+      "within_original_tolerance": true
+    },
+    "immediate_restore_all_exact": true,
+    "raw_restore_modes_match": false,
+    "replay_adapter_within_original_tolerance": false,
+    "replay_loss_within_original_tolerance": true,
+    "replay_all_state_exact": false,
+    "diagnosis": "replay_difference",
+    "numerical_environment": {
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "cudnn": 90501,
+      "gpu_name": "NVIDIA GeForce RTX 3090",
+      "capability": [
+        8,
+        6
+      ],
+      "deterministic_algorithms": false,
+      "cudnn_deterministic": false,
+      "cudnn_benchmark": false,
+      "matmul_allow_tf32": false,
+      "cudnn_allow_tf32": true,
+      "sdpa_flash": true,
+      "sdpa_math": true,
+      "sdpa_mem_efficient": true,
+      "cublas_workspace_config": null,
+      "cpu_threads": 2
+    },
+    "error": null,
+    "elapsed_seconds": 649.625822013244,
+    "gpu_hours": 0.17889690076207948,
+    "boundary": {
+      "first_observed_event_difference": 136,
+      "all_recorded_tensors_and_events_exact": false,
+      "rng_after_forward_equal": true,
+      "rng_after_backward_equal": true,
+      "events": 694,
+      "event": {
+        "kind": "output_gradient",
+        "site": "layer_026",
+        "call_id": "layer_026:0",
+        "phase": "backward"
+      },
+      "leaves": [
+        {
+          "max_abs": 2.3283064365386963e-10,
+          "violating_elements": 0,
+          "within_tolerance": true,
+          "expected": {
+            "shape": [
+              2,
+              1171,
+              2048
+            ],
+            "dtype": "torch.bfloat16",
+            "sha256": "802d700a70a04ad78f711a1f68d46627f210fc58ff473131e9723c7d26227c64"
+          }
+        }
+      ]
+    },
+    "adapter_stats": {
+      "count": 393,
+      "nonexact": 197,
+      "outside_tolerance": 46,
+      "violating_elements": 19806,
+      "max_abs": 0.000010023359209299088
+    },
+    "immediate_restore_leaves": 4930,
+    "artifact_sha256": {
+      "run.json": "31ba97c159d8456746449ad26a14c56719fc6797254b0a8f4270c1ed73ee19d7",
+      "replay_adapter_comparison.json": "6cfa934d33a19abdab1892f3e75332ec2ad2b867f416864e0b6ecf04617e1db7",
+      "microtrace_comparison.json": "23d10617848a54e6ba58d93159d611076e2359b068ef6182c913941227f0f495",
+      "activation_boundary_comparison.json": "4bb64a407835ae1c46c821db2a707dbb3f66c9dee1aae09e3762360bed75fe12",
+      "immediate_restore_comparison.json": "428c571b479d480623f0acea2a29d20b17efe18253dbbab5cb26b2062f7e2eee"
+    }
+  },
+  "tests": {
+    "passed": 88,
+    "seconds": 55.96,
+    "command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_pilot10_sft_activation.py tests/test_pilot10_sft_activation_boundaries.py"
+  },
+  "notion": {
+    "cpu_export": "https://app.notion.com/p/41fc24a261be81388643e68d75ad78ec?pvs=204",
+    "replay": "https://app.notion.com/p/41fc24a261be81cd9bc8e4eb29b2b33b?pvs=204"
+  },
+  "next": "Validate the causal backend difference with a controlled replay before releasing SFT."
+}
