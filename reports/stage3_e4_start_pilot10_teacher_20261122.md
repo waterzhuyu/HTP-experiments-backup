@@ -57,3 +57,27 @@ uv run --frozen python -m htp_reproduction.stage3_e4_start_pilot10_teacher --cit
 正式入口为 `htp_reproduction.stage3_e4_start_pilot10_teacher --mode full`，使用经过认证的 attempt2 数据 SHA 和空闲的物理 GPU。
 
 [成都记录](https://app.notion.com/p/41fc24a261be812096baf4fc593646f1) · [Porto 记录](https://app.notion.com/p/41fc24a261be8188a402f24a8c11568f) · [成都首次失败](https://app.notion.com/p/41fc24a261be81e08764d2d9b1971257)
+
+## Porto 正式教师与跨机特征导出
+
+3090s GPU 3 于 2026-11-22 06:58:27 CST 完成正式教师，8 轮，每轮 51,377 条整 trip，共 12,848 步和 0.337629 GPU 小时。第 1 → 8 轮 TRAIN 总损失 4.928176 → 1.325536，掩盖道路准确率 0.9422% → 36.0055%。相关准确率是教师 TRAIN 过程指标。学生和 VAL 尚无结果。
+
+| 产物 | Git 或 SHA256 |
+| --- | --- |
+| 3090s 前向和训练生产提交 | `2bdf9108f1e26ea2d055bd58db2345f327734a87` |
+| 教师 run.json | `debda80c5bd00cb57d140efc8fdee08fe6e544641d76411ab16b57c07972b48e` |
+| teacher_weights.pt | `3dca5fa8de9c8d62b5a8bf44111d3e5310f694c4b0a56d3a04890709242c3a7f` |
+| training_state.pt | `b05b2c1358e3748b01a9fd41d34579f8be8f93ce36463bc49591e0d02e4bc79b` |
+| 4090s 传输收据 | `db9e56336a7eb65382c4f3ee5bb6c6b36b78b607185d36aeebabfab288d7fb06` |
+| 4090s CPU 特征导出生产提交 | `4df5235d2fbe550e3dd16a4a857a308bcf775ec1` |
+
+源和目的机器使用同一相对目录 `artifacts/runs/porto/stage3_porto_e4_pilot10_start_teacher_3090s_seed42_20261122_attempt1`。4090s 已导入独立的 3090s 源代码提交，特征导出会重验代码与训练产物。迁移入口提交 `118f12ddb317cc00982d31fb1fe689429009c113`。工程迁移后用相同的 2 条真实 Porto TRAIN trip 导出 256 次道路出现特征，三个结果文件与 3090s 的 SHA256 均相同。初次 CLI 因 JSON bytes 传给 SSH 参数失败，文本修复同时覆盖 E3 的跨机预测入口。
+
+```sh
+# 能解析两台 SSH 别名的操作端。
+python3 -B scripts/transfer_stage3_e4_teacher.py --city porto --mode full --attempt 1 --teacher-sha256 debda80c5bd00cb57d140efc8fdee08fe6e544641d76411ab16b57c07972b48e
+# 4090s。实际启用 CPU，3090s GPU 3 交接成都 E3-c VAL。
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 uv run --frozen python -m htp_reproduction.stage3_e4_start_pilot10_features --city porto --mode full --teacher artifacts/runs/porto/stage3_porto_e4_pilot10_start_teacher_3090s_seed42_20261122_attempt1 --teacher-sha256 debda80c5bd00cb57d140efc8fdee08fe6e544641d76411ab16b57c07972b48e --output artifacts/diagnostics/stage3_porto_e4_pilot10_start_features_4090s_from_3090s_cpu_seed42_20261122_attempt1
+```
+
+[教师训练记录](https://app.notion.com/p/41fc24a261be8193b0a5d0645053cd4d) · [特征导出记录](https://app.notion.com/p/41fc24a261be81bfbd02e344283b2b30)
