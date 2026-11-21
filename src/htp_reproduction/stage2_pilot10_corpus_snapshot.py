@@ -62,7 +62,7 @@ def inspect_task(files, evidence, city, variant, task):
     fixed = dict(city=city, variant=variant, task=task, counts=counts, seed=42,
                  data_fraction=.1, population_policy=POLICY, test_dispatch_allowed=False,
                  full_dispatch_allowed=False, formal_hypothesis_result=False,
-                 selected_unique_coverage=True)
+                 selected_unique_coverage=sum(counts.values()))
     require_fields(run, dict(**fixed, status='completed', experiment_id=folder.name))
     require_fields(terminal, dict(**fixed, status='passed',
         kind='stage2_pilot10_task_terminal_verification', corpus=str(folder),
