@@ -1,9 +1,11 @@
 import numpy as np
 import pytest
+import torch
 
 from htp_reproduction.stage2_sft_core import adapter_state, make_optimizer, restore_checkpoint, save_checkpoint
+from htp_reproduction.stage2_sft_source import load_adapter_exact
 from htp_reproduction.stage2_text import TaskCollator
-from htp_reproduction.stage4_pilot10_joint_sft_run import compare_adapters, update_from_event
+from htp_reproduction.stage4_pilot10_joint_sft_run import compare_adapters, initialize_token_rows, update_from_event
 from htp_reproduction.stage4_pilot10_joint_schedule import ALL_TASKS, SCHEDULE_DTYPE
 from htp_reproduction.stage4_pilot10_train_stream import ScheduledBatch
 from test_stage2_sft_core import examples,tiny
@@ -36,3 +38,23 @@ def test_scheduled_arm_uses_real_answer_training_and_replay(tmp_path):
     assert compare_adapters(state,adapter_state(b),expected['loss'],replay['loss'])['max_abs_difference']==0.
     with pytest.raises(ValueError,match='attested'):
         update_from_event(p,'joint_1_1',dict(event,target_tokens=9),b,o,l,collator,'cpu')
+
+
+def test_token_initialization_replaces_only_selected_tied_rows_and_round_trips():
+    model = tiny()
+    original = adapter_state(model)
+    values = torch.linspace(-.2, .2, 64).reshape(2, 32)
+    initialize_token_rows(model, [32, 35], values)
+    initialized = adapter_state(model)
+    name, = [key for key in initialized if 'trainable_tokens_delta' in key]
+    assert torch.equal(initialized[name][[0, 3]], values)
+    assert torch.equal(initialized[name][[1, 2, 4, 5, 6, 7]], original[name][[1, 2, 4, 5, 6, 7]])
+    assert all(torch.equal(value, original[key]) for key, value in initialized.items() if key != name)
+
+    restored = load_adapter_exact(tiny(), initialized)
+    model.eval().requires_grad_(False)
+    ids = torch.tensor([[1, 32, 35, 2]])
+    with torch.inference_mode():
+        expected = model(ids, use_cache=False).logits
+        actual = restored(ids, use_cache=False).logits
+    assert torch.equal(actual, expected)
