@@ -118,10 +118,10 @@ def read_routes(raw, selections, road_count):
             section.append(positions[index])
             index += 1
         if section:
-            frame = file.read_row_group(block, columns=['traj_id', 'opath'])
+            frame = file.read_row_group(block, columns=['traj_id', 'cpath'])
             for physical, row in zip(section, frame.take([i - offset for i in section]).to_pylist(), strict=True):
                 split, ident = wanted[physical]
-                route = row['opath']
+                route = row['cpath']
                 if (row['traj_id'] != ident or not route or any(type(r) is not int or not 0 <= r < road_count for r in route)):
                     raise ValueError('Selected source row/road IDs differ')
                 results[split][ident] = route
@@ -223,6 +223,7 @@ def main():
              factor_policy=dict(length_edges_m=LENGTH_CUTS_M, bearing='8 centred 45-degree sectors + unknown',
                                 in_out_unique_degree_cap=4, atom_order=list(FACTOR_SIZES),
                                 input_road_metadata='Static original length, bearing and directed topology'),
+             source_route_field='cpath (complete route road occurrences, not point-aligned opath)',
              decoder='Public origin/destination; maximum sum log(1+selected TRAIN visit count) or no prior; '
                      'exact matching of position factors and graph arcs; count feasible paths up to 2',
              scope='Actual factor bottleneck and directed topology on frozen VAL. Factor sequence from true '
