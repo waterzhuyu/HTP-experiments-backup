@@ -13,7 +13,8 @@ from transfer_stage2_portable_val import RECEIVE, REMOTE_CHECKS, ROOT, remote
 
 
 PLAN = REMOTE_CHECKS + r"""
-folder, mode, city, expected_sha = Path(sys.argv[1]), *sys.argv[2:]
+folder = Path(sys.argv[1])
+mode, city, expected_sha = sys.argv[2:]
 run_path = regular(folder / 'run.json')
 payload = run_path.read_bytes()
 if hashlib.sha256(payload).hexdigest() != expected_sha:
@@ -65,7 +66,7 @@ def main():
     folder = directory / name
 
     raw = remote('3090s', ['python3', '-c', PLAN, str(folder), args.mode, args.city,
-                           args.teacher_sha256], capture_output=True).stdout
+                           args.teacher_sha256], capture_output=True, text=True).stdout
     plan = json.loads(raw)
     revision = plan['git_revision']
     if not re.fullmatch('[a-f0-9]{40}', revision):

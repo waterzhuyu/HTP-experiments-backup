@@ -126,7 +126,7 @@ def main():
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    raw=remote('3090s',['python3','-c',PLAN,str(path)],capture_output=True).stdout
+    raw=remote('3090s',['python3','-c',PLAN,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
         ['tar','--verbatim-files-from','--no-recursion','-cf','-','--',*plan['files']])
