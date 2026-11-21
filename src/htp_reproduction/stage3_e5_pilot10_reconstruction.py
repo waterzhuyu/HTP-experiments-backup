@@ -19,8 +19,7 @@ from .stage2_generation_decode import inverse_gps
 from .stage2_vector_check import geometry_bank
 from .stage3_e5_pilot10_cost import cpu_slot, owned
 from .stage3_e5_pilot10_training import LAYOUTS, code_paths
-from .stage3_e5_pilot10_encoding import load_model, input_batches
-from .stage3_e5_pilot10_encoded_source import E5Pilot10EncodedSource
+from .stage3_e5_evaluation_source import load_evaluation, validation_chunks, SCOPE
 
 
 def point_errors(reference, prediction):
@@ -105,10 +104,9 @@ def error_summary(errors):
 
 
 def execute(a, output, record):
-    model, source, _, proof, certificate = load_model(a)
-    encoded = E5Pilot10EncodedSource(a.encoded, source, view='full_native', layout=a.layout,
-        expected_model_provenance=proof, expected_model_terminal=certificate)
+    model, source, proof, certificate, dataset, encoded = load_evaluation(a)
     record.update(phase='decode_validation', model_provenance=proof,
+        authentication_scope=SCOPE,
         model_terminal=certificate, model_config=source['cfg'],
         normalization=source['population']['normalization'], source_sha256=source['evidence'].hashes,
         expected_samples=source['counts']['validation'], processed_samples=0)
@@ -116,14 +114,12 @@ def execute(a, output, record):
     geometry, geometry_lengths = geometry_bank(source)
     roads = pd.read_csv(source['data']/'rn/edge_info.csv')
     geometries = [np.asarray(shapely.from_wkt(w).coords) for w in roads.geometry]
-    raw = iter(input_batches(source, 'validation', view='full_native'))
     norm = source['population']['normalization']
     all_errors, oracle_errors, local_errors, tokens = [], [], [], []
     p_squared, xy_squared, points = 0., 0., 0
     started = time.monotonic()
     with (output/'per_trip.jsonl').open('x') as log:
-        for chunk in encoded.chunks('validation'):
-            payload = next(raw)
+        for chunk, payload in validation_chunks(a, source, dataset, encoded):
             if len(payload) != len(chunk):
                 raise ValueError('Encoded/reference shard length differs')
             for row, item in zip(chunk, payload, strict=True):
@@ -149,14 +145,14 @@ def execute(a, output, record):
             log.flush(); record['processed_samples'] = len(tokens)
             dump_json(output/'run.json', record)
             print(json.dumps(dict(city=a.city, layout=a.layout, decoded=len(tokens))), flush=True)
-    if next(raw, None) is not None or len(tokens) != source['counts']['validation']:
+    if len(tokens) != source['counts']['validation']:
         raise ValueError('Incomplete selected validation population')
     sl = np.concatenate(local_errors)
     record.update(metrics=dict(gps=error_summary(all_errors), true_target_oracle=error_summary(oracle_errors),
         s_rmse_m=float(np.sqrt(np.mean(sl[:, 0]**2))), l_rmse_m=float(np.sqrt(np.mean(sl[:, 1]**2))),
         standardized_percent_mse=p_squared/points, standardized_dxy_mse=xy_squared/(2*points),
         mean_target_tokens=float(np.mean(tokens)), total_target_tokens=sum(tokens),
-        codebook_statistics=encoded.record['splits']['validation']['summary']['codebook_statistics']),
+        codebook_statistics=encoded['splits']['validation']['summary']['codebook_statistics']),
         decode_and_score_seconds=time.monotonic()-started, per_trip_sha256=sha256(output/'per_trip.jsonl'))
     source['evidence'].recheck()
     record['source_sha256'] = source['evidence'].hashes

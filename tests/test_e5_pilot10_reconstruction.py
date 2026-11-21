@@ -10,6 +10,15 @@ from htp_reproduction.stage3_e5_pilot10_reconstruction import (
     decode_native, point_errors, error_summary, local_sl, matched_sl_errors)
 from test_stage2_native_data import fixture
 from test_stage2_rqvae import model
+from htp_reproduction.stage3_e5_evaluation_source import require_subset
+
+
+def test_consumed_source_must_exist_and_match_certified_inventory():
+    require_subset({'final': 'abc'}, {'final': 'abc', 'historical': 'def'})
+    with pytest.raises(ValueError, match='certified producer'):
+        require_subset({'final': 'changed'}, {'final': 'abc'})
+    with pytest.raises(ValueError, match='certified producer'):
+        require_subset({'unattested': 'abc'}, {'final': 'abc'})
 
 
 def test_gps_units_population_weighting_and_alignment():
