@@ -71,10 +71,7 @@ def make_split(data, prior, ends, near, scale, city, split):
         if dt.sum() != expected:
             raise ValueError('Exact positive-time support differs from the prior label')
         point_near = exclusion_mask(np.asarray(obs['geometry']), road, ends, near, scale)
-        raw_row = int(data.indices[i])
-        base = data.base
-        first, last = base.offsets[raw_row:raw_row + 2]
-        occurrence = base.occurrence[first:last]
+        occurrence = data[i]['occurrence']
         info = abnormal_stop_features(dt, speed, occurrence, point_near, CADENCE[city])
         y[i, 1] = info['label']
         diagnostic[i] = [info[k] for k in DIAGNOSTICS]
