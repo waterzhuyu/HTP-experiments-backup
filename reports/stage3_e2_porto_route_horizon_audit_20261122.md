@@ -65,3 +65,25 @@ uv run --frozen python -m htp_reproduction.stage3_e2_pilot10_route_sft --mode pr
 匹配运行入口 `bash scripts/run_e2_porto_region_qwen_arm_20261122.sh porto_west raw --gpu PHYSICAL_GPU ATTEMPT_NUMBER`。
 
 [快照审计](https://app.notion.com/p/41fc24a261be8101a4a2f5408c35dade) · [西区原始 ID](https://app.notion.com/p/41fc24a261be81608395f392f5623c62) · [东区原始 ID](https://app.notion.com/p/41fc24a261be81c3a35df106a4b86ef4)
+
+## Porto 西区完整验证
+
+4090s GPU 3 完成固定 10% VAL 的 368 条请求，seed42，TEST 封存。模型在西区 8,121 条 TRAIN 上跑两轮 254 次更新。所有 368 条输出均合法并命中公开端点。
+
+| 指标 | 实际输出 | 首次允许闭合的诊断回放 |
+| --- | ---: | ---: |
+| 路线完全相同 | 9/368 | 31/368 |
+| 道路出现 F1 | 0.150856 | 0.212896 |
+| 有向转移 F1 | 0.135901 | 0.196772 |
+| 道路数 MAE | 199.9103 | 174.0190 |
+| 路长 MAE（米） | 21756.9139 | 18708.2395 |
+
+286 条在 256 次道路出现时被迫闭合，51 条在终点无可继续时闭合，31 条仍有可行后继时选择闭合。实际输出平均 241.80 次道路出现，真实均值 41.89；53 条曾更早到达允许闭合的状态。诊断回放的误差仍较高。正式比较待原始道路 ID 及跨区对照。推理的实际默认采样见上文，入口未独立设定采样 RNG。
+
+| 产物 | Git | run.json SHA256 |
+| --- | --- | --- |
+| `artifacts/inference/stage3_e2_porto_west_to_porto_west_factors_qwen_graph_val_seed42_20261122_attempt1` | `4eade1013b7dd61ce78f996a5c4544b8112a8ac9` | `3f85fa01f7644c6476d011644de828ca0e37ca87789a823f76270955c777d4f6` |
+| `artifacts/diagnostics/stage3_e2_porto_west_to_porto_west_factors_qwen_graph_val_seed42_20261122_attempt1_scored` | `6dc8a0385072215968fb5683b09f978778de8899` | `b0cd91e1a007ade6b9de02c93fb4ce98ae4fcadd0fb92e197556ea20919379bc` |
+| `artifacts/diagnostics/stage3_e2_porto_west_factors_qwen_graph_horizon_terminal_seed42_20261122_attempt1` | `a1a6220b6a28229e29f55d718cc229f25fc1029b` | `4a2e53513b421ae6ec4eb5929fae956133e539175f255445f49cc63bac` |
+
+西区的同一适配器已开始跑东区 773 条 VAL。[Notion 完整记录与运行命令](https://app.notion.com/p/41fc24a261be81d38bcbe17c454f4513)
