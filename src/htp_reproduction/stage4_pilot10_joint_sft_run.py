@@ -10,6 +10,7 @@ import sys
 import time
 import traceback
 
+import numpy as np
 import torch
 from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers import AutoTokenizer
@@ -24,6 +25,7 @@ from .stage2_sft_core import CONFIG, adapter_state, build_model, make_optimizer,
 from .stage2_text import TaskCollator, shared_special_tokens
 from .stage3_e5_pilot10_training import code_paths, verify_code
 from .stage4_pilot10_joint_schedule import ARMS
+from . import stage4_pilot10_token_initialization as token_init
 from .stage4_pilot10_train_stream import JointTrainPacket
 
 
@@ -93,6 +95,57 @@ def vocab_and_base(packet):
     return tok,v,files
 
 
+def bind_token_initialization(folder, digest, scheme, packet, vocabulary):
+    folder = owned(folder)
+    evidence = packet.evidence
+    path = folder / 'run.json'
+    evidence.check(path, digest)
+    record = evidence.record(path)
+    expected = dict(kind=token_init.KIND, status='completed', seed=token_init.SEED, split='train',
+                    city=packet.record['city'], variant=packet.record['variant'], packet=str(packet.root),
+                    packet_sha256=packet.digest, schemes=list(token_init.SCHEMES), test_dispatch_allowed=False,
+                    row_file=token_init.ROW_FILE)
+    if scheme not in token_init.SCHEMES or any(record.get(k) != v for k, v in expected.items()):
+        raise ValueError('Own completed token initialization packet and one requested scheme required')
+    verify_code(record, evidence, paths=code_paths(token_init.__file__))
+    file = folder / token_init.ROW_FILE
+    evidence.check(file, record['row_sha256'])
+    ids = token_init.token_ids(vocabulary)
+    with np.load(file, allow_pickle=False) as archive:
+        if set(archive.files) != {'token_ids', *token_init.SCHEMES}:
+            raise ValueError('Unexpected token initialization tensors')
+        values = archive[scheme]
+        if (archive['token_ids'].dtype != np.int64 or archive['token_ids'].tolist() != ids
+                or values.shape != (len(ids), record['hidden_size']) or values.dtype != np.float32
+                or not np.isfinite(values).all() or len(ids) != record['rows']):
+            raise ValueError('Initialization must cover only the actual RQ token rows')
+    return dict(folder=str(folder), receipt_sha256=digest, scheme=scheme, rows_sha256=record['row_sha256']), (
+        ids, torch.from_numpy(values))
+
+
+@torch.no_grad()
+def initialize_token_rows(model, ids, values):
+    embed = model.get_input_embeddings().token_adapter
+    head = model.get_output_embeddings().token_adapter
+    parameter = embed.trainable_tokens_delta['default']
+    if (parameter is not head.trainable_tokens_delta['default'] or not parameter.requires_grad
+            or parameter.dtype != torch.float32 or values.shape != (len(ids), parameter.shape[1])):
+        raise ValueError('Initialization requires the shared trainable FP32 RQ token rows')
+    index = {token: i for i, token in enumerate(embed.token_indices['default'])}
+    if len(set(ids)) != len(ids) or any(token not in index for token in ids):
+        raise ValueError('Each initialized token must map to a unique trainable row')
+    positions = torch.tensor([index[token] for token in ids], device=parameter.device)
+    parameter.index_copy_(0, positions, values.to(parameter))
+
+
+def initialized_model(vocabulary, device, a):
+    model, metadata = build_model(BASE_MODEL, vocabulary, device)
+    rows = getattr(a, 'initial_token_rows', None)
+    if rows is not None:
+        initialize_token_rows(model, *rows)
+    return model, metadata
+
+
 def compare_adapters(reference,actual,first_loss,second_loss):
     if set(reference)!=set(actual):
         raise ValueError('SFT replay changed the adapter parameter set')
@@ -110,7 +163,7 @@ def engineering(a,packet,trace,tok,v,contract,device,record):
     chosen=[first,second]
     collator=TaskCollator(tok.pad_token_id)
     budget=contract['planned_updates']
-    model,metadata=build_model(BASE_MODEL,v,device)
+    model,metadata=initialized_model(v,device,a)
     opt,sch=make_optimizer(model,budget)
     initial=adapter_state(model)
     actual_first=update_from_event(packet,a.arm,first,model,opt,sch,collator,device)
@@ -124,7 +177,7 @@ def engineering(a,packet,trace,tok,v,contract,device,record):
     del model,opt,sch,initial
     gc.collect()
     torch.cuda.empty_cache()
-    model,_=build_model(BASE_MODEL,v,device)
+    model,_=initialized_model(v,device,a)
     opt,sch=make_optimizer(model,budget)
     if restore_checkpoint(c,model,opt,sch,contract=contract)!=progress:
         raise ValueError('Engineering restore progress differs')
@@ -137,7 +190,7 @@ def engineering(a,packet,trace,tok,v,contract,device,record):
 
 
 def full(a,packet,trace,tok,v,contract,device,record):
-    model,info=build_model(BASE_MODEL,v,device)
+    model,info=initialized_model(v,device,a)
     optimizer,scheduler=make_optimizer(model,contract['planned_updates'])
     collator=TaskCollator(tok.pad_token_id)
     record.update(model=info,epochs=[])
@@ -185,9 +238,16 @@ def main():
     p.add_argument('--gpu',type=int,required=True)
     p.add_argument('--mode',choices=('engineering','full'),required=True)
     p.add_argument('--engineering-run',type=Path)
+    p.add_argument('--token-init',type=Path)
+    p.add_argument('--token-init-sha256')
+    p.add_argument('--token-init-scheme',choices=token_init.SCHEMES)
     a=p.parse_args()
     if a.gpu<0 or os.environ.get('CUDA_VISIBLE_DEVICES')!=str(a.gpu) or (a.mode=='full')!=(a.engineering_run is not None):
         p.error('Set explicit CUDA visibility and supply the matching replay receipt for full runs')
+    init_args = (a.token_init, a.token_init_sha256, a.token_init_scheme)
+    if any(init_args) and not all(init_args):
+        p.error('Supply the token initialization packet, SHA256, and selected scheme together')
+    a.initial_token_rows = None
     torch.set_num_threads(2)
     git=revision()
     a.output=owned(a.output)
@@ -202,6 +262,10 @@ def main():
         packet=JointTrainPacket(a.packet,a.packet_sha256)
         trace=expected_trace(a.preflight,a.preflight_sha256,packet,a.arm)
         tok,v,base_files=vocab_and_base(packet)
+        token_contract = None
+        if a.token_init is not None:
+            token_contract, a.initial_token_rows = bind_token_initialization(
+                a.token_init, a.token_init_sha256, a.token_init_scheme, packet, v)
         budget=packet.record['arms'][a.arm]
         if budget['effective_batch']!=CONFIG['effective_batch']:
             raise ValueError('Physical schedule and core effective batch differ')
@@ -216,6 +280,8 @@ def main():
                 torch=str(torch.__version__),cuda=torch.version.cuda,device=torch.cuda.get_device_name(device),
                 capability=list(torch.cuda.get_device_capability(device)),sdpa_backend='math',
                 config=recipe,planned_updates=len(trace))
+            if token_contract is not None:
+                contract['token_initialization'] = token_contract
             r.update(contract=contract,city=contract['city'],variant=contract['variant'],budget=budget)
             if a.mode=='full':
                 gate_path=owned(a.engineering_run)

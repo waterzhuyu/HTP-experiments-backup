@@ -19,7 +19,7 @@ from .stage2_sft_core import CONFIG, build_model
 from .stage2_sft_source import load_adapter_exact, training_payload
 from .stage3_e5_pilot10_training import code_paths, verify_code
 from .stage4_pilot10_joint_schedule import ARMS
-from .stage4_pilot10_joint_sft_run import BASE_MODEL, expected_trace, vocab_and_base
+from .stage4_pilot10_joint_sft_run import BASE_MODEL, bind_token_initialization, expected_trace, vocab_and_base
 from .stage4_pilot10_train_stream import JointTrainPacket
 
 
@@ -99,6 +99,12 @@ def audit_run(path, digest, packet, preflight, preflight_sha):
             or contract['config'] != {**CONFIG, 'epochs': schedule['epochs'],
                                       'shuffle': 'Verified predetermined per-task sample streams'}):
         raise ValueError('H4 saved run differs from independently authenticated recipe')
+    initial = contract.get('token_initialization')
+    if initial is not None:
+        found, _ = bind_token_initialization(initial['folder'], initial['receipt_sha256'], initial['scheme'],
+                                             packet, vocabulary)
+        if found != initial:
+            raise ValueError('Token initialization plan differs from the training contract')
     gate_path = owned(r['engineering_run']) / 'run.json'
     e.check(gate_path, r['source_sha256'][str(gate_path)])
     gate = e.record(gate_path)
@@ -174,6 +180,8 @@ def main():
             raise ValueError('Frozen exported model failed its CPU forward check')
         if any(sha256(ROOT / name) != digest for name, digest in hashes.items()):
             raise ValueError('Terminal audit source changed')
+        if 'token_initialization' in run['contract']:
+            r['token_initialization'] = run['contract']['token_initialization']
         packet.evidence.recheck()
         r.update(status='passed', city=run['city'], variant=run['variant'], arm=run['arm'],
                  audit=audit, adapter=run['adapter'], source_sha256=packet.evidence.hashes)
