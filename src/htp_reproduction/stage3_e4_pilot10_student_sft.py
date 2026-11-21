@@ -249,8 +249,11 @@ def checkpoint(r,path,model,heads,opt,sch,contract,progress):
 def fit(a,r,data,device):
     full = a.mode=='full'
     smoke = list(data.rows(data.engineering_indices())) if not full else None
-    model,collator = cpu_smoke_model(data,smoke) if not full else (
-        build_model(BASE_MODEL,data.vocab,device)[0],TaskCollator(data.tok.pad_token_id))
+    if full:
+        model,r['model'] = build_model(BASE_MODEL,data.vocab,device)
+        collator = TaskCollator(data.tok.pad_token_id)
+    else:
+        model,collator = cpu_smoke_model(data,smoke)
     heads = SemanticHeads(a.arm,model.get_base_model().config.hidden_size,data.classes).to(device)
     both = nn.ModuleDict({'language_model':model,'semantic_heads':heads})
     params = [p for p in both.parameters() if p.requires_grad]
@@ -345,6 +348,7 @@ def main():
     r = dict(kind=KIND,status='running',mode=a.mode,arm=a.arm,seed=SEED,policy=POLICY,variant='E3-c',
              data_fraction=.1,packet=str(a.packet),packet_sha256=a.packet_sha256,features_sha256=a.features_sha256,
              git_revision=git,source_code_sha256=hashes,device='cpu',gpu=a.gpu,test_dispatch_allowed=False,
+             output=str(a.output),features=str(a.features) if a.features else None,
              training_config=CONFIG,loss_weights=aligned.LOSS_WEIGHTS[a.arm],counts_for_formal_comparison=False,
              command=['uv','run','--frozen','python','-m',__spec__.name,*sys.argv[1:]],
              started_utc=datetime.now(timezone.utc).isoformat())
@@ -353,7 +357,7 @@ def main():
     try:
         data = TrainData(a,e)
         r.update(city=data.record['city'],planned_updates=data.record['planned_updates'],
-                 planned_epochs=data.record['schedule_shape'][0],
+                 planned_epochs=data.record['schedule_shape'][0],vocabulary_size=len(data.tok),
                  shared_task_budget={k:data.record[k] for k in ('epoch_generation_rows','epoch_next_road_rows',
                    'epoch_target_tokens','epoch_context_tokens','epoch_aligned_road_occurrences')},
                  validated_schedule_sha256=data.record['output_sha256']['schedule.npy'],
