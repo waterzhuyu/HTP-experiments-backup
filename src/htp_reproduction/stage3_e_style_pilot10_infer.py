@@ -145,7 +145,7 @@ def restored(a, c, tok, e):
             or e.hashes[str(a.sft_run/'adapter'/'adapter_model.safetensors')] !=
             proof['source_sha256'][str(a.sft_run/'adapter'/'adapter_model.safetensors')]):
         raise ValueError('Restored training adapter or tokenizer differs from verified artifact')
-    trained, model = trained, load_adapter_exact(restore_model(trained, vocab), weights)
+    model = load_adapter_exact(restore_model(trained, vocab), weights)
     return model, trained
 
 
@@ -157,7 +157,8 @@ def generated(model, batch, config, tokenizer, device):
     logits = LogitsProcessorList([PerRequestSampler(seeds, config.max_new_tokens, inputs.shape[1], device)])
     with torch.autocast(device.type, dtype=torch.bfloat16):
         result = model.generate(input_ids=inputs, attention_mask=masks, generation_config=config,
-                                logits_processor=logits, logits_to_keep=1).sequences
+                                logits_processor=logits, logits_to_keep=1, do_sample=False,
+                                temperature=1., top_k=50, top_p=1.).sequences
     width = inputs.shape[1]
     if result.shape[0] != len(batch) or not torch.equal(result[:, :width], inputs):
         raise ValueError('Style inference sequence/prompt identity changed')
