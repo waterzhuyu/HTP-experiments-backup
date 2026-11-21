@@ -1,5 +1,6 @@
 """Run frozen Porto POI models on public VAL prompts and score saved outcomes."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -128,7 +129,7 @@ def restored(a, e, tok):
             or terminal['artifact_sha256'][str(a.sft_run/'adapter'/'adapter_model.safetensors')]
             != e.hashes[str(a.sft_run/'adapter'/'adapter_model.safetensors')]):
         raise ValueError('Full inference tokenizer or adapter differs from the exact Porto proof')
-    return load_adapter_exact(restore_model(trained, vocab), weights)
+    return load_adapter_exact(restore_model(trained, vocab), weights), trained
 
 
 def infer(a, c, rows, tok, r, e):
@@ -142,7 +143,10 @@ def infer(a, c, rows, tok, r, e):
     r.update(shards=[], sft_sha256=a.sft_sha256, terminal_sha256=a.terminal_sha256)
     with claim_gpus([a.gpu]), sdpa_kernel(SDPBackend.MATH):
         r['launch_idle_recheck'] = idle_unreserved(a.gpu)
-        model = restored(a, e, tok)
+        model, trained = restored(a, e, tok)
+        r['training_pairing'] = {k: trained[k] for k in ('eligible_train_ids_sha256',
+            'complete_epoch_samplers', 'per_epoch_context_tokens', 'per_epoch_target_tokens', 'optimizer_steps')}
+        idle_unreserved(a.gpu)
         device = torch.device('cuda:0')
         torch.cuda.set_device(device)
         r['_gpu_clock'] = time.monotonic()
@@ -184,7 +188,7 @@ def authenticated_outcomes(a, c, e, requests, tok):
     r = e.record(a.predictions/'run.json')
     expected = dict(kind=KIND, operation='infer', status='completed', city='porto', task=a.task, arm=a.arm,
                     corpus_sha256=a.corpus_sha256, verification_sha256=a.verification_sha256, seed=42,
-                    split='validation', test_dispatch_allowed=False, completed_samples=len(requests))
+                    validation_layout_sha256=layout_digest(requests), split='validation', test_dispatch_allowed=False, completed_samples=len(requests))
     if any(r.get(k) != v for k,v in expected.items()):
         raise ValueError('Exact independently bound completed Porto prediction arm required')
     verify_code(r, e, paths=code_paths(__file__))
@@ -250,8 +254,14 @@ def generation_scores(a, c, outcomes, canonical, e):
     decoder = EmittedDecoder(model, roads, source['cfg']['mbr'], source['prepared']['normalization'],
                              variant='E3-c', city='porto')
     # The emitted decoder receives only predicted tokens and public route; true GPS stays here.
+    emitted_gps = [decode_row(row, decoder) for row in outcomes]
     refs = reference_rows(source, 'validation')
-    return score_generated_population(refs, (decode_row(row, decoder) for row in outcomes), roads, 'porto')
+    return score_generated_population(refs, emitted_gps, roads, 'porto')
+
+
+def layout_digest(rows):
+    snapshot = [[r['traj_id'], r['prefix_tokens'], r['match_status'], r['has_label']] for r in rows]
+    return hashlib.sha256(json.dumps(snapshot, separators=(',', ':')).encode()).hexdigest()
 
 
 def execute(a, r, e):
@@ -259,7 +269,7 @@ def execute(a, r, e):
     rows = public_requests(a, c, v, canonical, e)
     r.update(requested=len(rows), labeled=sum(q['has_label'] for q in rows),
              prefix_tokens=sum(q['prefix_tokens'] for q in rows),
-             verification_sha256=a.verification_sha256)
+             verification_sha256=a.verification_sha256, validation_layout_sha256=layout_digest(rows))
     if a.operation == 'infer':
         infer(a, c, rows, tok, r, e)
     elif a.operation == 'score':
@@ -268,7 +278,8 @@ def execute(a, r, e):
                    else generation_scores(a, c, outcomes, canonical, e))
         dump_json(a.output/'metrics.json', metrics)
         r.update(metrics=metrics, metrics_sha256=sha256(a.output/'metrics.json'),
-                 predictions_sha256=a.predictions_sha256, source_sft_sha256=proof['sft_sha256'])
+                 predictions_sha256=a.predictions_sha256, source_sft_sha256=proof['sft_sha256'],
+                 training_pairing=proof['training_pairing'])
     e.recheck()
 
 
