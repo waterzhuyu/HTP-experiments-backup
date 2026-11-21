@@ -56,3 +56,7 @@ uv run --frozen python -m htp_reproduction.stage3_e_style_pilot10_infer --mode p
 `bash scripts/run_e_style_pilot10_arm_20261122.sh {chengdu|porto} {neutral|style} --gpu PHYSICAL_GPU ATTEMPT` 依次运行工程重放、两轮 SFT、终态适配器核验和盲 VAL 生成。CPU 评分入口为 `htp_reproduction.stage3_e_style_pilot10_score --mode score`，读取同城两臂完整生成及标定 SHA。
 
 [成都 Notion 记录](https://app.notion.com/p/41fc24a261be8185a11dce842299d5a1) · [Porto Notion 记录](https://app.notion.com/p/41fc24a261be81019d34c3916e29c736)
+
+## 远程评分接线复核
+
+使用认证的 E3-c 两城真实 VAL 答案 token 做教师标签回放，每城取 canonical 前 32 条路线，每条复制四次。成都和 Porto 各 128 个复制全部可解码，GPS 与物理特征覆盖均为 100%。两臂输入同一答案，物理多样性差值为 0。该测试验证解码和评分接线，真实风格对照使用模型生成。另执行 `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen pytest -q tests/test_stage3_e_style_pilot10_generation.py`，通过 3 项测试。
