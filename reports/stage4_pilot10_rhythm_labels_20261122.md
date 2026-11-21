@@ -28,3 +28,12 @@
 | 评估对齐 | 教师标签独立绑定同一 canonical ID，完整分母，区分负类与无观测，按 split 报类别、区间排除和支持 |
 
 命令 `bash scripts/run_stage4_pilot10_rhythm_labels_20261122.sh 1`。脚本固定两城先前验收的 prior run SHA，先 Chengdu 后 Porto。输出 `artifacts/diagnostics/stage4_{city}_pilot10_rhythm_labels_seed42_20261122_attempt1`，包含两个 split 的标签 NPZ、路网端点掩码、protocol.json 和 run.json。不会存储原逐点 GPS。后续 SFT 用户输入不可包含速度表标签、停车诊断或其他目标信息，标签仅在目标端。
+
+## 实际标签与验收
+
+| 城市 | TRAIN 正例（拥堵/停车） | VAL 正例（拥堵/停车） | VAL 停车无观测 |
+| --- | ---: | ---: | ---: |
+| chengdu | 1,812 / 3,694 | 102 / 171 | 3 |
+| porto | 1,402 / 3,593 | 82 / 157 | 0 |
+
+两个城市均验收了准确的固定 split ID、冻结阈值与从已存诊断重算的所有标签及分母。单进程 CPU，模型更新 0。
