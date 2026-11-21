@@ -26,3 +26,19 @@ TRUE 参考偏移在原匹配位置的道路局部基中归一化。各相同点
 `scripts/run_e_detail_pilot10_heads_20261122.sh` 等待指定活跃特征脚本结束，再依次读取两个城市正式终态及其 SHA。它使用 CPU 独占槽，每城完整加载一次缓存，四头各保存训练历史、完整 VAL 指标和权重 SHA。原 GPS 不离开服务器。单城入口支持 `--heads` 及新输出路径以定位失败。每次开始之前验收来源、精确 canonical IDs 和 shard digest。
 
 本次测试含四头均用真实上游评分路径完成最小训练和评估、AR 重置、流匹配 mask、缓存缺失或字节篡改防护、真实解码器对齐，7 项通过。真实固定 10% 头实验以已完成缓存为启动条件。
+
+## 成都前三个头的终态核验
+
+同一冻结 Cartesian 参照和完整 2,605 条 VAL，共 148,462 个原始点。三个头各完成 8,075 步；各指标文件的 SHA-256 与独立 run receipt 逐项相符。
+
+| 头 | 横向 W (m) | PR-W (m) | ACF1 绝对误差 | GPS RMSE (m) | 速度 JS | 最长停车 JS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| regression | 6.185568 | 6.281568 | 0.036371 | 622.737979 | 0.032437 | 0.160222 |
+| gaussian | 1.911278 | 1.864173 | 0.841284 | 622.737842 | 0.053415 | 0.328632 |
+| ar1 | 1.526831 | 1.512901 | 0.044158 | 622.748971 | 0.038253 | 0.214214 |
+
+Gaussian 相对回归的横向 W 与 PR-W 分别下降 69.10% 和 70.32%，GPS RMSE 保护项通过。AR(1) 相对 Gaussian 的 ACF1 误差下降 94.75%，横向 W、PR-W 与 GPS RMSE 保护项均通过。Gaussian 的速度和最长停车 JS 相对回归上升，AR(1) 回落后仍高于回归；这些物理分布代价保留在表中。当前仅为冻结 tokenizer 的点位重建。Flow 的真实训练已完成，仍待评分和同预算配对。
+
+- `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/regression/metrics.json`，SHA-256 `0c2de1687fe374c260e950b8aea3e7234cdfafb017806dd41f559f6d727f3e52`。
+- `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/gaussian/metrics.json`，SHA-256 `34369b96604181b14b62ba1d14316f20adc9278b94bbc1cfc6d92440d5843554`。
+- `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/ar1/metrics.json`，SHA-256 `8911ace8e4d5cee1dc498a5987519545227104bd7f7b851db0817390dd5ba7cb`。

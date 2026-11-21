@@ -84,3 +84,33 @@ PY
 ## 固定 VAL 评价输出
 
 运行 Git `e9954d5` 的评价程序接受原 RQ 终态或同一底座同预算的 VQ/FSQ 收据。两城 E3-c 的原 RQ 终态已进入 CPU 码率和重建评价。日志与权威运行状态分别为 `artifacts/logs/stage3_<city>_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1.log` 和 `artifacts/diagnostics/stage3_<city>_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1/run.json`，以实际回执判定终态。VQ 和 FSQ 的完整 GPU 拟合、正式 VAL 对照及生成结果仍待执行。
+
+## RQ 基线首轮失败与重跑
+
+两城首轮均在冻结 VAL 身份校验停止。`PilotNativeDataset` 的 `source.ids` 保留全量父分区，固定 10% 真正请求由选中 `records` 与已认证模型的 canonical VAL ID 给出。首轮未进入解码，无评分。Git `b56f492` 只修正身份比较与最终覆盖检查，原 checkpoint、TRAIN 归一化、验证集、算法和重建指标均沿用。测试提交 `5794c2d` 对比选中和父索引，并与既有量化、解码测试合计 23 项通过。
+
+- chengdu attempt1，Git `e9954d53328d3361c904a43c1b9d3d529d189295`，权威路径 `artifacts/diagnostics/stage3_chengdu_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1/run.json`。失败终态 SHA-256 `4567fb81af987926a84d1db802f531251a864c9ecdab265aeb72cd5a31611962`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_eval --city chengdu --variant E3-c --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1 --output artifacts/diagnostics/stage3_chengdu_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1
+```
+
+- chengdu attempt2，Git `b56f492411df8633fd365933aeebb018ca724632`，权威路径 `artifacts/diagnostics/stage3_chengdu_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2/run.json`。运行状态以该路径的终态为准。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_eval --city chengdu --variant E3-c --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage2_chengdu_e3c_pilot10_tokenizer_seed42_attempt2 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_chengdu_pilot10_population_seed42_attempt1 --output artifacts/diagnostics/stage3_chengdu_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2
+```
+
+- porto attempt1，Git `e9954d53328d3361c904a43c1b9d3d529d189295`，权威路径 `artifacts/diagnostics/stage3_porto_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1/run.json`。失败终态 SHA-256 `ed5f00c386c629d20e38591c7adf3d618c1f1b01319f360ede76b904f293c23c`。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_eval --city porto --variant E3-c --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1 --output artifacts/diagnostics/stage3_porto_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1
+```
+
+- porto attempt2，Git `b56f492411df8633fd365933aeebb018ca724632`，权威路径 `artifacts/diagnostics/stage3_porto_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2/run.json`。运行状态以该路径的终态为准。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_eval --city porto --variant E3-c --tokenizer /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage2_porto_e3c_pilot10_tokenizer_seed42_attempt2 --manifest /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/pilot10/stage234_porto_pilot10_population_seed42_attempt1 --output artifacts/diagnostics/stage3_porto_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2
+```
+
+后续 VQ512/FSQ512 训练使用空闲物理 GPU。当前 CPU 真实一步结果用于验收执行路径，共同 E3-c 底座的正式量化器训练与生成比较待执行。
