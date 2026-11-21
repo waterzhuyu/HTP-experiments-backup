@@ -29,8 +29,10 @@ SCOPE = ('Historical epoch/optimizer verification inherited from SHA-pinned comp
     'alignment replay and final recheck. No historical checkpoint or TRAIN-code decoding.')
 
 
-def require_subset(actual, expected):
+def require_subset(actual, expected, *, separately_verified=()):
+    additional = {str(Path(p).resolve()) for p in separately_verified}
     for name, digest in actual.items():
+        if name in additional: continue
         if expected.get(name) != digest:
             raise ValueError('Consumed source differs from certified producer: '+name)
 
@@ -73,7 +75,7 @@ def load_evaluation(a):
     e.check(source['data']/'rn/edge_info.csv', source['prepared']['source_sha256']['rn/edge_info.csv'])
     evaluation_inputs = {str(source['data']/'processed_validation_traj.pkl'),
                          str(source['data']/'rn/edge_info.csv')}
-    require_subset({n:d for n,d in e.hashes.items() if n not in evaluation_inputs}, cert['source_sha256'])
+    require_subset(e.hashes, cert['source_sha256'], separately_verified=evaluation_inputs)
     certificate = dict(path=str(terminal), sha256=e.check(terminal/'run.json'), git_revision=cert['git_revision'])
     if e.record(terminal/'run.json') != cert: raise ValueError('Certificate changed while loading')
     ids = {s:np.load(manifest/f'{s}_traj_ids.npy', allow_pickle=False) for s in ('train','validation')}
@@ -91,8 +93,8 @@ def load_evaluation(a):
     if any(type(enc.get(k)) is not type(v) or enc[k] != v for k,v in required.items()):
         raise ValueError('Completed matching native encoding certificate required')
     # The encoding manifest cannot include its own digest.
-    require_subset({n:d for n,d in e.hashes.items()
-        if n not in {str(encoded/'run.json'), str(source['data']/'rn/edge_info.csv')}}, enc['source_sha256'])
+    require_subset(e.hashes, enc['source_sha256'], separately_verified=
+        [encoded/'run.json', source['data']/'rn/edge_info.csv'])
     verify_encoding_code(enc, e)
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(42)

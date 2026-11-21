@@ -17,7 +17,7 @@ def collect():
     for city in ('chengdu','porto'):
         population = None
         for layout in LAYOUTS:
-            folder = ROOT/f'artifacts/diagnostics/e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt2'
+            folder = ROOT/f'artifacts/diagnostics/e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt3'
             path = folder/'run.json';r = json.loads(path.read_text())
             if r['status'] != 'completed' or r['city'] != city or r['layout'] != layout:
                 raise ValueError('Every own arm must have completed: '+str(path))

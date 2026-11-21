@@ -13,6 +13,6 @@ for city in chengdu porto; do
       --cost-terminal "artifacts/checks/stage3_${city}_e5_pilot10_train_cost_terminal_seed42_attempt1" \
       --model-terminal "artifacts/checks/stage3_${city}_e5_${layout}_pilot10_tokenizer_terminal_seed42_attempt1" \
       --encoded "artifacts/stage3_e5_encoded/stage3_${city}_e5_${layout}_pilot10_full_native_encoding_seed42_attempt1" \
-      --output "artifacts/diagnostics/e5_${city}_${layout}_pilot10_reconstruction_seed42_20261121_attempt2"
+      --output "artifacts/diagnostics/e5_${city}_${layout}_pilot10_reconstruction_seed42_20261121_attempt3"
   done
 done

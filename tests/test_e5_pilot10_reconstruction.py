@@ -21,6 +21,14 @@ def test_consumed_source_must_exist_and_match_certified_inventory():
         require_subset({'unattested': 'abc'}, {'final': 'abc'})
 
 
+def test_consumed_symlink_uses_resolved_separately_verified_input(tmp_path):
+    real = tmp_path/'edge_info.csv'; real.write_text('verified separately')
+    alias = tmp_path/'road.csv'; alias.symlink_to(real)
+    require_subset({str(real): 'abc'}, {}, separately_verified=[alias])
+    with pytest.raises(ValueError, match='certified producer'):
+        require_subset({str(real): 'abc', str(tmp_path/'foreign'): 'def'}, {}, separately_verified=[alias])
+
+
 def test_gps_units_population_weighting_and_alignment():
     a = np.array([[0., 0.], [0., 0.]])
     b = np.array([[0., 0.], [0., .001]])

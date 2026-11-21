@@ -26,4 +26,6 @@
 
 attempt2新增来源清单缺失/变更拒绝测试，相关评价测试重跑5 passed，77.14秒，1条相同既有提示。来源训练具体配置：AdamW lr1e-4、betas(0.9,0.999)、eps1e-8、weight_decay0.01；cosine、100epoch、10epoch warmup起点1e-6、最低1e-5、无gradient clipping，BF16 autocast/FP32参数，4个逻辑rank各512trip，有效2048；本轮没有训练或重选超参。
 
-命令由scripts/run_e5_reconstruction_20261121.sh逐城逐布局串行执行，所有参数写入每个run.json；当前输出artifacts/diagnostics/e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt2。启动前提交代码/方法/测试，失败保留，脚本遇错停止且不自动重试。完整code闭包、uv.lock、数据/模型SHA、实际Git/时间/命令写入run.json，逐trip误差写per_trip.jsonl。
+命令由scripts/run_e5_reconstruction_20261121.sh逐城逐布局串行执行，所有参数写入每个run.json；当前输出artifacts/diagnostics/e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt3。启动前提交代码/方法/测试，失败保留，脚本遇错停止且不自动重试。完整code闭包、uv.lock、数据/模型SHA、实际Git/时间/命令写入run.json，逐trip误差写per_trip.jsonl。
+
+失败补记：attempt2 (Git76b097e)在任何解码前失败：edge_info.csv软链接已通过准备数据SHA，但额外来源清单未resolve，误判为证书缺少来源。attempt3只修复来源路径比较，加入软链接与未授权额外文件的拒绝测试；模型、指标、数据与超参数均未改变。
