@@ -83,7 +83,8 @@ def source_codebook(packet, evidence):
     model = corpus['model_provenance']
     if (proof.get('kind') != 'stage2_pilot10_task_terminal_verification' or proof.get('status') != 'passed'
             or proof.get('city') != city or proof.get('variant') != variant or proof.get('task') != 'given_route'
-            or proof.get('test_dispatch_allowed') is not False or proof.get('selected_unique_coverage') is not True
+            or proof.get('test_dispatch_allowed') is not False
+            or proof.get('selected_unique_coverage') != corpus['counts']['train'] + corpus['counts']['validation']
             or proof['source_run_sha256'] != evidence.hashes[str(source / 'run.json')]
             or proof['model_provenance'] != model or model['final_state_equals_epoch100'] is not True):
         raise ValueError('Independently certified native tokenizer required')
