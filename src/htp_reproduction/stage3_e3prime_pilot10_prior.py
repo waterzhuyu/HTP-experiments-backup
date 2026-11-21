@@ -10,11 +10,10 @@ import traceback
 
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
+import torch
 
 from .common import ROOT, dump_json, revision, sha256
-from .h1_sources import Evidence
-from .stage234_pilot10 import POLICY, SPLITS, load_manifest
+from .stage234_pilot10 import POLICY, PilotNativeDataset
 from .stage2_generation_metrics import interval_metres
 from .stage2_pilot10_model_source import owned
 from .stage3_e5_pilot10_training import code_paths
@@ -88,29 +87,14 @@ class Moments:
                     city_global_mean_mps=np.array(city_mean))
 
 
-def iter_selected(path, selection):
-    """Emit exactly the requested rows, in raw physical order, with canonical slots."""
-    rows, ids = selection['raw_rows'], selection['traj_ids']
-    order = np.argsort(rows, kind='stable')
-    ordered = rows[order]
-    file = pq.ParquetFile(path)
-    if (len(rows) == 0 or len(rows) != len(ids) or ordered[0] < 0
-            or ordered[-1] >= file.metadata.num_rows or np.any(np.diff(ordered) <= 0)):
-        raise ValueError('Frozen row population is invalid')
-    columns = ['traj_id', 'geometry', 'time', 'opath']
-    base = cursor = 0
-    for batch in file.iter_batches(batch_size=2048, columns=columns, use_threads=False):
-        end = base + len(batch)
-        nxt = np.searchsorted(ordered, end)
-        if nxt > cursor:
-            local = batch.take(ordered[cursor:nxt] - base).to_pylist()
-            for slot, row in zip(order[cursor:nxt], local, strict=True):
-                if row['traj_id'] != int(ids[slot]):
-                    raise ValueError('Parquet row is not its frozen canonical trip')
-                yield int(slot), row
-        cursor, base = nxt, end
-    if cursor != len(ids):
-        raise ValueError('Incomplete exact split stream')
+def observations(dataset):
+    """Project exact selected native occurrence metadata to pointwise road IDs."""
+    for i in range(len(dataset)):
+        item = dataset[i]
+        record = item['record']
+        roads = np.asarray(record['path'])[item['occurrence']]
+        yield dict(traj_id=int(record['traj_id']), geometry=record['gps_seq'],
+                   time=record['time_seq'], opath=roads)
 
 
 def point_prior(row, prior, city):
@@ -132,15 +116,17 @@ def trip_labels(seconds, speed, typical_mps):
     return controls, labels
 
 
-def coverage_for_split(path, split, selection, city, table, out):
-    count = len(selection['traj_ids'])
+def coverage_for_split(dataset, split, city, table, out):
+    count = len(dataset)
+    ids = np.empty(count, dtype=np.int64)
     labels = np.empty((count, len(PROBE_TARGETS)))
     controls = np.empty((count, len(CONTROL_FIELDS)))
     coverage = np.zeros(4, dtype=np.int64)
     available_bins = np.zeros(BINS, dtype=bool)
     road_unseen = table['count'].sum(1) == 0
     seen = 0
-    for slot, row in iter_selected(path, selection):
+    for slot, row in enumerate(observations(dataset)):
+        ids[slot] = row['traj_id']
         roads, bins, seconds, speed, prior = point_prior(row, table['typical_mps'], city)
         controls[slot], labels[slot] = trip_labels(seconds, speed, prior)
         positive = seconds > 0
@@ -152,7 +138,7 @@ def coverage_for_split(path, split, selection, city, table, out):
     if seen != count or coverage[0] == 0:
         raise ValueError('Incomplete split or no positive intervals')
     with (out / (split + '_labels.npz')).open('xb') as handle:
-        np.savez(handle, traj_ids=selection['traj_ids'], labels=labels, prior_controls=controls,
+        np.savez(handle, traj_ids=ids, labels=labels, prior_controls=controls,
                  label_columns=np.asarray(PROBE_TARGETS), control_columns=np.asarray(CONTROL_FIELDS))
     return dict(trips=seen, positive_intervals=int(coverage[0]), time_bins_seen=int(available_bins.sum()),
                 trips_without_positive_duration=int(np.count_nonzero(labels[:, 2] == 0)),
@@ -162,14 +148,12 @@ def coverage_for_split(path, split, selection, city, table, out):
 
 
 def execute(a, out, r):
-    population, arrays, hashes = load_manifest(a.manifest, a.city)
-    evidence = Evidence()
-    evidence.hashes.update(hashes)
-    data = Path(population['source_data'])
-    raw = data / 'traj.parquet'
-    prepared = evidence.record(data / 'run.json')
+    train = PilotNativeDataset(a.city, a.manifest, 'train')
+    source = train.source
+    evidence = source['evidence']
+    data = source['data']
     road_path = data / 'rn/edge_info.csv'
-    evidence.check(road_path, prepared['source_sha256']['rn/edge_info.csv'])
+    evidence.check(road_path, source['prepared']['source_sha256']['rn/edge_info.csv'])
     roads = pd.read_csv(road_path, usecols=[CLASS_COLUMNS[a.city]])
     meta = roads[CLASS_COLUMNS[a.city]].fillna('unknown').astype(str).to_numpy(dtype=str)
     moments = Moments(meta)
@@ -177,7 +161,7 @@ def execute(a, out, r):
     r.update(phase='fit_train', source_sha256=evidence.hashes.copy(), source_data=str(data),
              road_classes=CLASS_COLUMNS[a.city], road_count=len(roads))
     dump_json(out / 'run.json', r)
-    for _, row in iter_selected(raw, arrays['train']):
+    for row in observations(train):
         road, time_s, seconds, speed = trip_intervals(row, len(roads))
         bins = time_bins(time_s[1:], a.city)
         used += moments.update(road[1:], bins, seconds, speed)
@@ -187,7 +171,7 @@ def execute(a, out, r):
             r.update(train_trips=seen, train_intervals_considered=considered, train_intervals_used=used)
             dump_json(out / 'run.json', r)
             print(json.dumps(dict(city=a.city, phase='fit_train', trips=seen, intervals=used)), flush=True)
-    if seen != len(arrays['train']['traj_ids']):
+    if seen != len(train):
         raise ValueError('Only the whole frozen TRAIN may fit the prior')
     table = moments.fitted()
     fit_path = out / 'train_prior.npz'
@@ -198,13 +182,19 @@ def execute(a, out, r):
              train_intervals_used=used, rejected_train_intervals=considered - used,
              fit_sha256=fit_sha, city_global_unclipped_mps=float(table['city_global_mean_mps']))
     dump_json(out / 'run.json', r)
-    r['coverage'] = {}
-    for split in SPLITS:
-        r['coverage'][split] = coverage_for_split(raw, split, arrays[split], a.city, table, out)
-        dump_json(out / 'run.json', r)
+    r['coverage'] = {'train': coverage_for_split(train, 'train', a.city, table, out)}
+    del train
+    dump_json(out / 'run.json', r)
+    validation = PilotNativeDataset(a.city, a.manifest, 'validation')
+    for path, digest in validation.source['evidence'].hashes.items():
+        if path in evidence.hashes and evidence.hashes[path] != digest:
+            raise ValueError('TRAIN and VAL source fingerprints differ')
+        evidence.hashes[path] = digest
+    r['coverage']['validation'] = coverage_for_split(validation, 'validation', a.city, table, out)
     if sha256(fit_path) != fit_sha:
         raise ValueError('Frozen TRAIN table changed during lookup')
     evidence.recheck()
+    r['source_sha256'] = evidence.hashes.copy()
     r['output_sha256'] = {p.name: sha256(p) for p in [fit_path, *(out / (s + '_labels.npz') for s in SPLITS)]}
 
 
@@ -216,6 +206,7 @@ def main():
     a = p.parse_args()
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         p.error('Prior fitting requires empty CUDA visibility')
+    torch.set_num_threads(1)
     out, commit = owned(a.output), revision()
     code = set(code_paths(__file__)) | {'third_party/htp/stage4_evaluation.py'}
     hashes = {k: sha256(ROOT / k) for k in sorted(code)}
