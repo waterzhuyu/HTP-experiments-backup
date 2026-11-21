@@ -63,7 +63,9 @@ def already_verified_prefix(city, variant, split, ids, view_digests, labels, adj
         raise ValueError('Matching prefix arm lacks a passed independent encoding audit')
     evidence.check(folder / 'run.json', t['encoded_manifest_sha256'])
     r = json.loads((folder / 'run.json').read_text())
-    if r.get('no_future_inputs') is not True or r.get('selected_unique_coverage') is not True:
+    covered = r.get('selected_unique_coverage')
+    if (r.get('no_future_inputs') is not True or type(covered) is not int
+            or covered != sum(t['counts'].values()) or r['counts'] != t['counts']):
         raise ValueError('Required prefix encoding identity or no-future-input proof is absent')
     pos = 0
     missing, no_candidate, present, reachable = (0,) * 4
