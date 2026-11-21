@@ -17,7 +17,13 @@ domain=$1
 representation=$2
 gpu=$4
 attempt=$5
-run="stage3_e2_${domain}_${representation}_qwen_math_4090s_seed42"
+card_name=$(nvidia-smi -i "$gpu" --query-gpu=name --format=csv,noheader)
+case "$card_name" in
+    *4090*) hardware=4090s ;;
+    *3090*) hardware=3090s ;;
+    *) hardware=cuda ;;
+esac
+run="stage3_e2_${domain}_${representation}_qwen_math_${hardware}_seed42"
 corpus=artifacts/stage3_tasks/stage3_e2_pilot10_qwen_route_corpus_seed42_20261122_attempt1
 corpus_sha=c193be55d003dad809f079e3302d8d82dff77b462ef8c3d3e11ed19224de6c26
 engineering="artifacts/checks/${run}_engineering_attempt$attempt"
