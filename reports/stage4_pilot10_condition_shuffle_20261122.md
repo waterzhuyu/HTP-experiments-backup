@@ -31,3 +31,5 @@ H4 推理增加随机骨干恢复路径后，用同一冻结公众提示重新�
 | --- | --- | --- |
 | Chengdu | `artifacts/checks/stage4_chengdu_pilot10_condition_shuffle_seed42_20261122_attempt2` | `888b1f83476bcc32c95feb48226b27418b693c5a1f20bad367428b26b7c8c63e` |
 | Porto | `artifacts/checks/stage4_porto_pilot10_condition_shuffle_seed42_20261122_attempt2` | `4d5583ad6694fb5e295cf3c1780f697268a277e74dcb60d59450897fe8df69b2` |
+
+H4 接入连续输入后更新到 attempt3。双城的四份供体文件、输入预算与 attempt2 一致。当前可用 `run.json` SHA256 为 Chengdu `991542d44cf4174d2d68b1821bdbb8a9accc67f8911b93880e52cadae2cb5cec` 和 Porto `aa30de0f57bcb3e1ffa7422b15c78f4ca7b93378a37d8aaac475306eb7330a94`。
