@@ -42,3 +42,53 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 ```
 
 正在写入 `artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1`，CPU 追踪日志 `artifacts/logs/launch_stage3_porto_e_poi_pilot10_pairs_validation_seed42_20261122_attempt1.log`。
+
+## 实际四份语料、独立复验和 CPU 训练预检
+
+04:23:56 CST 四份配对语料完整结束。给定路线已覆盖 51,377 TRAIN / 2,422 VAL。下一道路覆盖相同请求，实际有监督 50,079 TRAIN / 2,364 VAL；1,298 / 58 个无标签请求均保留在各臂的 unsupported 分片。所有答案 token IDs 和每个 ID 的输入长度配平。统计包含相同 E3-c 和扩展词表，只有可观测道路 POI 槽中输入的符号不同。语料 run.json SHA-256 `d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8`。
+
+独立逐行复验于 04:29:24 CST 结束。从原任务恢复可见道路和所有标签，独立从历史数组重算 500 m 计数分箱，重放控制臂和 POI 臂实际 Qwen 前缀，检查每个 ID 和每个支持状态，全部通过。实读全部输出哈希。下一道路原匹配失败 307 TRAIN / 17 VAL 的公共输入未增加 POI 值。
+
+| 任务 | 组 | 每轮有标签 TRAIN | 监督 token／轮 | context token／轮 | 两轮优化步 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| given_route | masked | 51377 | 12108002 | 38756809 | 1606 |
+| given_route | poi | 51377 | 12108002 | 38756809 | 1606 |
+| next_road | masked | 50079 | 100158 | 23461876 | 1566 |
+| next_road | poi | 50079 | 100158 | 23461876 | 1566 |
+
+各任务两臂的排序后 TRAIN ID SHA、两轮逐 epoch sampler 哈希、样本数、每轮真实监督和实际 context token 合计一致。CPU 阶段已完成，等待可用 GPU 做正式回放与训练。
+
+- 独立复验 Git `178310753beffe427e514a0cc2e88d7cb6556b24`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json` SHA-256 `bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.verify_stage3_e_poi_pilot10_pairs --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --output artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json
+  ```
+
+- given_route masked，Git `178310753beffe427e514a0cc2e88d7cb6556b24`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_given_route_masked_seed42_20261122_preflight_attempt1/run.json` SHA-256 `d63e2f998d2f4a9642c1d6836b10bbb4bd54d458e713c7b231922121f5e18303`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_sft --mode preflight --task given_route --arm masked --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_given_route_masked_seed42_20261122_preflight_attempt1
+  ```
+
+- given_route poi，Git `178310753beffe427e514a0cc2e88d7cb6556b24`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_given_route_poi_seed42_20261122_preflight_attempt1/run.json` SHA-256 `7b4556bce62ef04a4dfb8d665510cf008f9e25c95d70cd448f8c04587c7f5410`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_sft --mode preflight --task given_route --arm poi --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_given_route_poi_seed42_20261122_preflight_attempt1
+  ```
+
+- next_road masked，Git `178310753beffe427e514a0cc2e88d7cb6556b24`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_next_road_masked_seed42_20261122_preflight_attempt1/run.json` SHA-256 `2a6a6981fb38bd0cb5ad741123324f2a525a24c0a6f376812f77a84bb4390932`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_sft --mode preflight --task next_road --arm masked --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_next_road_masked_seed42_20261122_preflight_attempt1
+  ```
+
+- next_road poi，Git `178310753beffe427e514a0cc2e88d7cb6556b24`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_next_road_poi_seed42_20261122_preflight_attempt1/run.json` SHA-256 `810665c2fbed51876affbf0e538a7e31bb5120e430eecd887e959ee1fc94b415`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_sft --mode preflight --task next_road --arm poi --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_next_road_poi_seed42_20261122_preflight_attempt1
+  ```
