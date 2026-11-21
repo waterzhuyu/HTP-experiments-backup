@@ -67,11 +67,12 @@ def differences(baseline, joint):
         if higher != same_direction or any(x is not None and not math.isfinite(x) for x in (control, actual)):
             raise ValueError('Finite and consistently oriented paired metrics required')
         change = None if actual is None or control is None else (actual - control) * (1 if higher else -1)
-        if change is None or control == 0:
+        if change is None:
             relative = None
+        elif name == 'htp_error_E':
+            relative = change / max(abs(control), 1e-6)
         else:
-            denominator = max(abs(control), 1e-6) if name == 'htp_error_E' else abs(control)
-            relative = change / denominator
+            relative = change / abs(control) if control else None
         result[name] = dict(control=control, joint=actual, higher_is_better=higher, signed_improvement=change,
                             relative_improvement=relative,
                             exceeds_three_percent_drop=None if relative is None else relative < -RELATIVE_LIMIT)
@@ -140,12 +141,12 @@ def compare(inputs):
     ratios = {}
     for arm in JOINT:
         g, u, _, _ = inputs[arm]
+        joint_understanding = understanding_vectors(u['metrics'])
         ratios[arm] = dict(
             generation={task: differences(generation_vector(g_control, task), generation_vector(g['metrics'], task))
                         for task in GENERATE},
-            understanding={task: differences(metrics, u_metrics)
-                           for (task, metrics), u_metrics in
-                           zip(u_control.items(), understanding_vectors(u['metrics']).values(), strict=True)})
+            understanding={task: differences(metrics, joint_understanding[task])
+                           for task, metrics in u_control.items()})
     return ratios
 
 
