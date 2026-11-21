@@ -141,3 +141,18 @@ Git `4cb171927f28b30b3efe639aca058005fa5632ed`。回执 `artifacts/diagnostics/s
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
   ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e2_pilot10_route_eval --operation preflight --domain porto_west --representation raw --decode graph --corpus artifacts/stage3_tasks/stage3_e2_pilot10_qwen_route_corpus_seed42_20261122_attempt1 --corpus-sha256 c193be55d003dad809f079e3302d8d82dff77b462ef8c3d3e11ed19224de6c26 --conditions artifacts/diagnostics/stage4_porto_pilot10_od_conditions_seed42_20261122_attempt1 --conditions-sha256 8590c1aa8a3d76ddc0f58b35e9cde9de2566a360b9f14aa15329d662963c11e5 --output artifacts/diagnostics/stage3_e2_porto_west_raw_qwen_eval_preflight_seed42_20261122_attempt1
 ```
+
+## Porto 西区共享因子正式 SFT 及独立照验
+
+正式训练 2026-11-22 04:46:29 CST 结束。两轮各 8,121 个唯一 TRAIN ID、每轮 1,372,839 个监督 token，共 254 次优化器更新、16,242 次轨迹访问，GPU 0.93428 小时。每轮目标 token 交叉熵由 2.4850675464 降至 0.3088122155；生成质量另由完整 VAL 评价。真实训练 Git `6efa491354d004064788f90f148f975dbdc9bb38`，run.json SHA-256 `dcfb79e4099185bc106427a833ad685a4c840f4bfb76a86d7f5bcab425a9060e`。
+
+末轮 checkpoint SHA-256 `f822a593aae625ac2b77b461d172288d36f2d94101917a0aa326fd68d4160b54`，导出适配器 SHA-256 `d60253ce9672a8a0b0e3c8a5d76fd40eb8d240249f32455694cfc5402c742d3e`。
+
+独立验收于 04:47:12 CST 通过。验收 Git `4eade1013b7dd61ce78f996a5c4544b8112a8ac9`。真实逐更新及 epoch 轨迹次序重放，两个完整 checkpoint 的合约与优化器布局检查，393 个适配器张量与末轮 checkpoint 精确相等，6-token 的合成文字缓存探测 logits 有限且长度正确。验收回执 `artifacts/checks/stage3_e2_porto_west_factors_qwen_math_4090s_seed42_sft_attempt1_validation_terminal_attempt1.json` SHA-256 `6efd8dc3fa766693a5000e75b0d8535dc3acdb078946c26bff72280059990646`。
+
+```bash
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  uv run --frozen python -m htp_reproduction.verify_stage3_e2_pilot10_route_sft --sft-run artifacts/runs/porto/stage3_e2_porto_west_factors_qwen_math_4090s_seed42_sft_attempt1 --sft-sha256 dcfb79e4099185bc106427a833ad685a4c840f4bfb76a86d7f5bcab425a9060e --engineering-run artifacts/checks/stage3_e2_porto_west_factors_qwen_math_4090s_seed42_engineering_attempt1 --output artifacts/checks/stage3_e2_porto_west_factors_qwen_math_4090s_seed42_sft_attempt1_validation_terminal_attempt1.json
+```
+
+认证终态触发 `artifacts/inference/stage3_e2_porto_west_to_porto_west_factors_qwen_graph_val_seed42_20261122_attempt1` 在 4090s GPU 3 上进行西区 368 条真实请求的图 mask Qwen 推理。随后同一脚本依次执行西区评分、东区 773 条真实请求推理及东区评分。
