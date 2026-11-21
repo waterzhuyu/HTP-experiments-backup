@@ -225,10 +225,12 @@ def assess(a, report):
     references = reference_rows(codec, 'validation')
     if [row['traj_id'] for row in references] != ids.tolist():
         raise ValueError('Scoring references differ from the certified blind request population')
-    raw = codec['raw']
-    positions = codec['indices']['validation']
-    users = raw.iloc[positions].user_id.to_numpy()
-    groups = np.unique(users, return_inverse=True)[1]
+    raw_path = codec['data']/'traj.parquet'
+    evidence.check(raw_path, codec['prepared']['source_sha256']['traj.parquet'])
+    raw = pd.read_parquet(raw_path, columns=['traj_id', 'user_id']).iloc[codec['indices']['validation']]
+    if raw.traj_id.tolist() != ids.tolist() or raw.user_id.isna().any():
+        raise ValueError('Validation user clusters differ from the canonical scored cohort')
+    groups = np.unique(raw.user_id.to_numpy(), return_inverse=True)[1]
     val_quality, signals = {}, {}
     for arm in pairs.ARMS:
         signals[arm], by_replica = decode_arm(outputs[arm][0], ids, decoder)
