@@ -31,6 +31,7 @@ PROMPT_SCHEMA = pa.schema([
 def extract_prefixes(rows, tokenizer, capacity, *, labeled):
     prompts = [assistant_prefix(row['prompt']) for row in rows]
     replayed = tokenizer(prompts, padding=False, truncation=False, add_special_tokens=True)['input_ids']
+    vocabulary_size = len(tokenizer)
     result = []
     for row, replay in zip(rows, replayed, strict=True):
         p, tokens = row['prefix_tokens'], row['input_ids']
@@ -39,7 +40,7 @@ def extract_prefixes(rows, tokenizer, capacity, *, labeled):
                 or not isinstance(row['match_status'], str) or type(p) is not int or not 0 < p < capacity
                 or type(target) is not int or target < int(labeled) or p + target != len(tokens)
                 or len(tokens) > capacity or (labeled and tokens[-1] != tokenizer.eos_token_id)
-                or tokens[:p] != replay or any(not 0 <= i < len(tokenizer) for i in replay)):
+                or tokens[:p] != replay or any(not 0 <= i < vocabulary_size for i in replay)):
             raise ValueError('Original VAL assistant prefix cannot be replayed exactly')
         digest = hashlib.sha256(np.asarray(replay, dtype='<i4').tobytes()).hexdigest()
         result.append(dict(traj_id=row['traj_id'], input_ids=replay, prefix_tokens=p,
