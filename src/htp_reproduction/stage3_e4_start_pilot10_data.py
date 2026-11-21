@@ -80,15 +80,18 @@ def graph_inputs(dataset, city, evidence):
     outgoing = np.bincount(distinct//n, minlength=n)
     incoming = np.bincount(distinct%n, minlength=n)
     street_length = roads.length.to_numpy(dtype=float)
-    bearing = np.deg2rad(roads.bearing.to_numpy(dtype=float))
-    if np.any(street_length < 0) or not np.isfinite(street_length).all() or not np.isfinite(bearing).all():
-        raise ValueError('Finite static metric lengths and bearings required')
+    bearing_deg = roads.bearing.to_numpy(dtype=float)
+    bearing_missing = ~np.isfinite(bearing_deg)
+    if np.any(street_length < 0) or not np.isfinite(street_length).all() or bearing_missing.all():
+        raise ValueError('Static lengths must be valid with at least one measured bearing')
+    bearing = np.deg2rad(np.where(bearing_missing, np.nan, bearing_deg))
     names, ids = np.unique(roads[col].fillna('unknown').astype(str), return_inverse=True)
     geom = np.column_stack((np.log1p(street_length), np.sin(bearing), np.cos(bearing),
                             np.log1p(incoming), np.log1p(outgoing)))
-    center, scale = geom.mean(axis=0), geom.std(axis=0)
+    center, scale = np.nanmean(geom, axis=0), np.nanstd(geom, axis=0)
     geom = (geom-center)/np.where(scale > 0, scale, 1.)
-    feature = np.concatenate((geom, np.eye(len(names))[ids]), axis=1)
+    geom[bearing_missing, 1:3] = 0.
+    feature = np.column_stack((geom, bearing_missing, np.eye(len(names))[ids]))
     node = np.pad(feature, ((ROAD_OFFSET, 0), (0, 0))).astype(np.float32)
     domain = np.arange(n, dtype=np.int64)
     # Keep the original static arcs and add START-style self loops.
@@ -96,7 +99,7 @@ def graph_inputs(dataset, city, evidence):
     special_self = np.arange(ROAD_OFFSET, dtype=np.int64)
     src = np.concatenate((special_self, keys//n+ROAD_OFFSET))
     dst = np.concatenate((special_self, keys%n+ROAD_OFFSET))
-    return n, keys, np.stack((src, dst)), node, names
+    return n, keys, np.stack((src, dst)), node, names, int(bearing_missing.sum())
 
 
 def transition_indices(road, keys, n):
@@ -143,9 +146,9 @@ def execute(a, out, r):
     r['teacher'] = upstream(e)
     train = PilotNativeDataset(a.city,a.manifest,'train')
     pin(e,train.source['evidence'].hashes)
-    number, keys, edges, node, classes = graph_inputs(train,a.city,e)
+    number, keys, edges, node, classes, missing = graph_inputs(train,a.city,e)
     counts = np.zeros(len(keys),dtype=np.int64)
-    r.update(phase='export_train', static_road_count=number, node_feature_dim=node.shape[1])
+    r.update(phase='export_train', static_road_count=number, node_feature_dim=node.shape[1], missing_bearing_roads=missing)
     dump_json(out/'run.json',r)
     t = export_split(train,number,keys,out/'train_occurrences.npz',counts=counts)
     del train
@@ -192,7 +195,7 @@ def main():
              test_dispatch_allowed=False,timezone=TZ[a.city],special_token_ids=SPECIAL,road_token_offset=ROAD_OFFSET,
              source_code_sha256=hashes,splits_requested=SPLITS,metadata_columns=['path','time_seq','traj_id','occurrence'],
              alignment='Earliest monotonic matched E3-c road occurrence; exact native point slices; interpolate empty occurrence time linearly between observed first-point times, clamp ends.',
-             graph_statistics='Static class/length/bearing/in-degree/out-degree; incoming edge probability based on TRAIN K=1 transition counts; VAL only validated and exported.',
+             graph_statistics='Static class/length/bearing/in-degree/out-degree; missing bearings use mean-standardized zero and an indicator; incoming edge probability based on TRAIN K=1 transition counts; VAL only validated and exported.',
              started_utc=datetime.now(timezone.utc).isoformat(),
              command=['uv','run','--frozen','python','-m',__spec__.name,*sys.argv[1:]])
     dump_json(out/'run.json',r)
