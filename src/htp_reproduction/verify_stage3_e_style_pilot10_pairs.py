@@ -12,7 +12,7 @@ import numpy as np
 import pyarrow.parquet as pq
 from transformers import AutoTokenizer
 
-from .common import ROOT, dump_json, revision
+from .common import ROOT, dump_json, revision, sha256
 from .h1_sources import Evidence
 from .stage234_pilot10 import POLICY
 from .stage2_pilot10_model_source import owned
@@ -164,6 +164,9 @@ def main():
     source, receipt, probe, ids, codes = pairs.load_sources(a, e)
     if run['endpoint_leakage_gate_passed'] != probe['endpoint_gate_passed']:
         raise ValueError('Paired run omitted the endpoint leakage result')
+    for name in source['output_sha256']:
+        if name.startswith('tokenizer/') or name == 'shared_vocabulary.json':
+            pairs.source_file(a, source, receipt, e, name)
     token_space = lexical_setup(path, run, e)
     train = verify_train(a, run, source, receipt, ids['train'], codes, token_space, e)
     val = verify_validation(a, run, source, receipt, ids['validation'], np.bincount(codes, minlength=CODES),
@@ -174,7 +177,7 @@ def main():
     if any(name.endswith('/validation_codes.npz') for name in e.hashes):
         raise ValueError('Blind validation may not access observed VAL style')
     e.recheck()
-    hashes = {p: pairs.sha256(ROOT/p) for p in code_paths(__file__)}
+    hashes = {p: sha256(ROOT/p) for p in code_paths(__file__)}
     dump_json(output, dict(kind=KIND, status='passed', checked_run=str(path), checked_run_sha256=args.pair_sha256,
                            city=run['city'], variant=run['variant'], seed=SEED, git_revision=git,
                            device='cpu', gpu_hours=0, test_dispatch_allowed=False, source_sha256=e.hashes.copy(),
