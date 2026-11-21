@@ -13,8 +13,13 @@ case "$city:$variant:$task:$backend" in
     *) printf '%s\n' 'Expected a supported pilot10 arm and the math SDPA candidate' >&2; exit 2 ;;
 esac
 [[ "$gpu" =~ ^[0-9]+$ && "$attempt" =~ ^[1-9][0-9]*$ ]]
+host_tag="${STAGE2_HOST_TAG:-3090s}"
+case "$host_tag" in
+    3090s|4090s) ;;
+    *) printf '%s\n' 'Expected 3090s or 4090s for STAGE2_HOST_TAG' >&2; exit 2 ;;
+esac
 slug="${variant,,}"
-tag="stage2_${city}_${slug/-/}_${task}_pilot10_portable_${backend}_3090s_seed42"
+tag="stage2_${city}_${slug/-/}_${task}_pilot10_portable_${backend}_${host_tag}_seed42"
 engineering="artifacts/checks/${tag}_engineering_attempt${attempt}"
 full="artifacts/runs/${city}/${tag}_sft_attempt${attempt}"
 terminal="artifacts/checks/${tag}_sft_terminal_attempt${attempt}.json"
