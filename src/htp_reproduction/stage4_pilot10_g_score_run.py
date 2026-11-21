@@ -159,7 +159,7 @@ def write_decoded(output, task, rows):
                 decode_seconds=sum(r['decode_seconds'] for r in rows), shards=shards)
 
 
-def execute(a, output, record):
+def execute(a, output):
     predictions = ValidationPredictions(a.inference, a.inference_sha256)
     data = predictions.record
     packet = predictions.packet
@@ -206,7 +206,7 @@ def main():
                   command=['uv', 'run', '--frozen', 'python', '-m', __spec__.name, *sys.argv[1:]])
     dump_json(output / 'run.json', record)
     try:
-        result = execute(a, output, record)
+        result = execute(a, output)
         if any(sha256(ROOT / n) != digest for n, digest in hashes.items()):
             raise ValueError('GPS scoring code changed')
         record.update(status='completed', **result)
