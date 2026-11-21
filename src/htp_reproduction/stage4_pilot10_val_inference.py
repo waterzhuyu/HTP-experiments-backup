@@ -258,6 +258,9 @@ def main():
         model, tokenizer, roads, trained = trained_inputs(a, packet)
         r.update(city=trained['city'], variant=trained['variant'], arm=trained['arm'],
                  source_sft_git=trained['git_revision'], fixed_reservation=budgets, batch_size=BATCH_SIZE,
+                 val_packet=str(packet.root), val_packet_sha256=packet.digest,
+                 val_preflight=str(owned(a.val_preflight)), val_preflight_sha256=a.val_preflight_sha256,
+                 sft_terminal=str(owned(a.terminal)), sft_terminal_sha256=a.terminal_sha256,
                  total_requested_predictions=len(packet.ids) * len(ALL_TASKS))
         with claim_gpus([a.gpu]), sdpa_kernel(SDPBackend.MATH):
             r['launch_idle_recheck'] = idle_unreserved(a.gpu)
