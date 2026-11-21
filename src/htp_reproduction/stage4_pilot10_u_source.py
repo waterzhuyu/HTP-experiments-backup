@@ -83,6 +83,8 @@ def next_road_and_rhythm(city, ids_by_split, manifest, ev):
         if r[k]!=str(owned(manifest)) or r.get('test_dispatch_allowed') is not False:
             raise ValueError('Understanding target source has a different pilot population')
         sources[kind]={s:read_label_split(folder,proof,r,s,ids_by_split[s],ev) for s in SPLITS}
+        if kind=='next_road':
+            sources['num_roads']=r['num_roads']
     return sources
 
 
