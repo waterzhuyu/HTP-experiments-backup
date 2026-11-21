@@ -114,3 +114,17 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 ```
 
 后续 VQ512/FSQ512 训练使用空闲物理 GPU。当前 CPU 真实一步结果用于验收执行路径，共同 E3-c 底座的正式量化器训练与生成比较待执行。
+
+## 原 RQ 两城冻结 VAL 完成
+
+E3-c 重跑均完成。同一冻结 seed42 10% 整 trip 原生支持，分别覆盖 Chengdu 的 2,605 条与 Porto 的 2,422 条。独立校验原 per-trip 文件 SHA、canonical VAL IDs、逐条代码宽度和比特数，并按点数重新聚合 GPS 和 s/l 的 MSE，重算的 RMSE 与 run 值一致。
+
+| 城市 | VAL trip | 点 | 有效支持 | GPS RMSE (m) | s RMSE (m) | l RMSE (m) | 代码符号/轨迹 | tuple 熵 (bits) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| chengdu | 2605 | 148462 | 51674 | 622.738855 | 224.587235 | 244.826535 | 79.345873 | 14.081492 |
+| porto | 2422 | 101905 | 59306 | 351.080374 | 131.635541 | 166.542306 | 97.945500 | 13.713026 |
+
+两城均为每支持 4 个代码符号、名义 26 bit。tuple 熵为 VAL 经验分布统计；生成码率和吞吐需实测。后续将等码率 9-bit 的 VQ 和 FSQ 与原 RQ 同预算配对报告，单次 CPU 更新不计为正式量化器训练。
+
+- `artifacts/diagnostics/stage3_chengdu_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2/run.json`，运行 Git `b56f492411df8633fd365933aeebb018ca724632`，SHA-256 `12e613891f1ddec9b3f0016054f85961fbb35e945d42e3c7bebe638013d0b353`。
+- `artifacts/diagnostics/stage3_porto_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2/run.json`，运行 Git `b56f492411df8633fd365933aeebb018ca724632`，SHA-256 `fd292e43bf100c516b802c1b43a84bc9539e3c99ff11a537715e5f4ca24befb3`。
