@@ -81,3 +81,13 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 ```
 
 [教师训练记录](https://app.notion.com/p/41fc24a261be8193b0a5d0645053cd4d) · [特征导出记录](https://app.notion.com/p/41fc24a261be81bfbd02e344283b2b30)
+
+## Porto 全部教师特征与释放核验
+
+4090s 导出于 07:26:13 CST 完成，用时 1,596.98 CPU 秒。处理 51,377 条固定 TRAIN 和 2,266,141 次道路出现，逐道路及 CLS 向量为 256 维 FP16。首批缓存与原图注意力最大差 0。导出 `run.json` SHA256 `07041eacc3209f2a4f36303e40112c475ea312e75aca04cb68282da33407adc6`。独立验收从原 TRAIN 核对全部 trip ID、offset、road ID、进入 UTC 秒和点起止索引，所有特征有限，且能绑定学生包中原 3,172 步与 51,377 条 TRAIN 弱标签。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_feature_release --packet artifacts/stage3_tasks/stage3_porto_e4_pilot10_train_packet_seed42_20261122_attempt1 --packet-sha256 9abaa401acc6f165e8bf8bddc4136a93aeecb878e668296de1294a41c807746a --features artifacts/diagnostics/stage3_porto_e4_pilot10_start_features_4090s_from_3090s_cpu_seed42_20261122_attempt1 --features-sha256 07041eacc3209f2a4f36303e40112c475ea312e75aca04cb68282da33407adc6 --output artifacts/checks/stage3_porto_e4_pilot10_teacher_release_verified_seed42_20261122_attempt1.json
+```
+
+释放验收 Git `d217e3c6f0568ea8f3bb134d08e34a291986bebf`，收据 SHA256 `1ccd165d7ab01c18bcdb62b8ee2f0090ba367e380d6ed752610c8ff60401294c`。三臂学生待空闲 GPU。
