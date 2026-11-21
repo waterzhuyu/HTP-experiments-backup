@@ -18,6 +18,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers import AutoTokenizer, GenerationConfig, set_seed
 
 from .common import ROOT, dump_json, revision, sha256
+from . import stage4_pilot10_backbone_initialization as backbone
 from .diagnose_pilot10_sft_replay import idle_unreserved
 from .gpu_guard import claim_gpus
 from .stage2_inference_core import (COMMON, DESTINATION_SCHEMA, GENERATION_SCHEMA, destination_batch,
@@ -131,7 +132,13 @@ def trained_inputs(a, packet):
     if (len(tokenizer) != packet.record['vocabulary_size'] or tokenizer.pad_token_id != packet.record['pad_token_id']
             or len(set(roads)) != len(roads) or tokenizer.unk_token_id in roads):
         raise ValueError('Actual VAL road token mapping or pad ID differs')
-    model, layout = build_model(BASE_MODEL, vocab, torch.device('cpu'))
+    prior = trained['contract'].get('backbone_initialization')
+    if prior != terminal.get('backbone_initialization'):
+        raise ValueError('Independently certified frozen backbone initialization required')
+    if prior is None:
+        model, layout = build_model(BASE_MODEL, vocab, torch.device('cpu'))
+    else:
+        model, layout = backbone.build(BASE_MODEL, vocab, torch.device('cpu'), prior)
     if layout != trained['model']:
         raise ValueError('Fresh Qwen parameter layout differs from the audited adapter')
     validate_adapter_config(model, final)

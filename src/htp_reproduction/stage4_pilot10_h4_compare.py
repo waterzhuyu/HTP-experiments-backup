@@ -130,6 +130,8 @@ def match_arms(inputs):
                 or any(train['budget'][k] != t0['budget'][k] for k in steps)
                 or train['contract']['base_model_sha256'] != t0['contract']['base_model_sha256']
                 or train['contract']['config'] != t0['contract']['config']
+                or any(train['contract'].get(k) != t0['contract'].get(k)
+                       for k in ('backbone_initialization', 'token_initialization'))
                 or train['contract']['packet_sha256'] != t0['contract']['packet_sha256']):
             raise ValueError('Do not pool different tokenizers, plans, checkpoints or optimizer budgets')
     return g0['city'], g0['variant']

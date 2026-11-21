@@ -16,6 +16,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers import AutoTokenizer
 
 from .common import ROOT, dump_json, revision, sha256
+from . import stage4_pilot10_backbone_initialization as backbone
 from .diagnose_pilot10_sft_replay import idle_unreserved
 from .gpu_guard import claim_gpus
 from .stage2_pilot10_model_source import owned
@@ -139,7 +140,11 @@ def initialize_token_rows(model, ids, values):
 
 
 def initialized_model(vocabulary, device, a):
-    model, metadata = build_model(BASE_MODEL, vocabulary, device)
+    init = getattr(a, 'backbone_recipe', None)
+    if init is None:
+        model, metadata = build_model(BASE_MODEL, vocabulary, device)
+    else:
+        model, metadata = backbone.build(BASE_MODEL, vocabulary, device, init)
     rows = getattr(a, 'initial_token_rows', None)
     if rows is not None:
         initialize_token_rows(model, *rows)
@@ -241,12 +246,16 @@ def main():
     p.add_argument('--token-init',type=Path)
     p.add_argument('--token-init-sha256')
     p.add_argument('--token-init-scheme',choices=token_init.SCHEMES)
+    p.add_argument('--backbone-init',choices=backbone.SCHEMES)
     a=p.parse_args()
     if a.gpu<0 or os.environ.get('CUDA_VISIBLE_DEVICES')!=str(a.gpu) or (a.mode=='full')!=(a.engineering_run is not None):
         p.error('Set explicit CUDA visibility and supply the matching replay receipt for full runs')
     init_args = (a.token_init, a.token_init_sha256, a.token_init_scheme)
     if any(init_args) and not all(init_args):
         p.error('Supply the token initialization packet, SHA256, and selected scheme together')
+    if a.backbone_init and any(init_args):
+        p.error('Each paired control isolates one initialization factor')
+    a.backbone_recipe = backbone.recipe(a.backbone_init) if a.backbone_init else None
     a.initial_token_rows = None
     torch.set_num_threads(2)
     git=revision()
@@ -270,6 +279,8 @@ def main():
         if budget['effective_batch']!=CONFIG['effective_batch']:
             raise ValueError('Physical schedule and core effective batch differ')
         recipe={**CONFIG,'epochs':budget['epochs'],'shuffle':'Verified predetermined per-task sample streams'}
+        if a.backbone_recipe is not None:
+            recipe['resize_mean_resizing'] = False
         with claim_gpus([a.gpu]),sdpa_kernel(SDPBackend.MATH):
             r['launch_idle_recheck']=idle_unreserved(a.gpu)
             device=torch.device('cuda:0')
@@ -280,6 +291,8 @@ def main():
                 torch=str(torch.__version__),cuda=torch.version.cuda,device=torch.cuda.get_device_name(device),
                 capability=list(torch.cuda.get_device_capability(device)),sdpa_backend='math',
                 config=recipe,planned_updates=len(trace))
+            if a.backbone_recipe is not None:
+                contract['backbone_initialization'] = a.backbone_recipe
             if token_contract is not None:
                 contract['token_initialization'] = token_contract
             r.update(contract=contract,city=contract['city'],variant=contract['variant'],budget=budget)

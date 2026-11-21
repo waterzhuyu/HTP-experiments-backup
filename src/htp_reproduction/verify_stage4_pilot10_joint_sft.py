@@ -13,6 +13,7 @@ import torch
 from transformers import AutoTokenizer
 
 from .common import ROOT, dump_json, revision, sha256
+from . import stage4_pilot10_backbone_initialization as backbone
 from .stage2_pilot10_model_source import owned
 from .stage2_pilot10_sft_source import pin_owned_files, validate_adapter_config, validate_optimizer_layout
 from .stage2_sft_core import CONFIG, build_model
@@ -92,12 +93,18 @@ def audit_run(path, digest, packet, preflight, preflight_sha):
     tok, vocabulary, base_files = vocab_and_base(packet)
     contract = r['contract']
     city, variant = packet.record['city'], packet.record['variant']
+    prior = contract.get('backbone_initialization')
+    expected_config = {**CONFIG, 'epochs': schedule['epochs'],
+                       'shuffle': 'Verified predetermined per-task sample streams'}
+    if prior is not None:
+        if 'token_initialization' in contract or prior != backbone.recipe(prior.get('scheme')):
+            raise ValueError('Independent paired backbone recipe required')
+        expected_config['resize_mean_resizing'] = False
     required = dict(city=city, variant=variant, packet_sha256=packet.digest, preflight_sha256=preflight_sha,
                     arm=arm, base_model_sha256=base_files, planned_updates=len(trace), sdpa_backend='math')
     if (r['city'] != city or r['variant'] != variant or r['budget'] != schedule
             or any(contract.get(k) != v for k, v in required.items())
-            or contract['config'] != {**CONFIG, 'epochs': schedule['epochs'],
-                                      'shuffle': 'Verified predetermined per-task sample streams'}):
+            or contract['config'] != expected_config):
         raise ValueError('H4 saved run differs from independently authenticated recipe')
     initial = contract.get('token_initialization')
     if initial is not None:
@@ -136,7 +143,10 @@ def audit_run(path, digest, packet, preflight, preflight_sha):
         raise ValueError('Exported H4 tokenizer differs from the training packet tokenizer')
     state, progress = audit_checkpoints(path, r, positions, e)
     adapter = load_file(str(adapter_dir / 'adapter_model.safetensors'), device='cpu')
-    model, layout = build_model(BASE_MODEL, vocabulary, torch.device('cpu'))
+    if prior is None:
+        model, layout = build_model(BASE_MODEL, vocabulary, torch.device('cpu'))
+    else:
+        model, layout = backbone.build(BASE_MODEL, vocabulary, torch.device('cpu'), prior)
     if layout != r['model']:
         raise ValueError('Fresh Qwen LoRA parameter layout differs from the trained model')
     training_payload(state, progress=progress, adapter=adapter,
@@ -180,8 +190,9 @@ def main():
             raise ValueError('Frozen exported model failed its CPU forward check')
         if any(sha256(ROOT / name) != digest for name, digest in hashes.items()):
             raise ValueError('Terminal audit source changed')
-        if 'token_initialization' in run['contract']:
-            r['token_initialization'] = run['contract']['token_initialization']
+        for name in ('token_initialization', 'backbone_initialization'):
+            if name in run['contract']:
+                r[name] = run['contract'][name]
         packet.evidence.recheck()
         r.update(status='passed', city=run['city'], variant=run['variant'], arm=run['arm'],
                  audit=audit, adapter=run['adapter'], source_sha256=packet.evidence.hashes)
