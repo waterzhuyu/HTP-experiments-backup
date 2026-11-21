@@ -18,10 +18,12 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers import AutoTokenizer, GenerationConfig, set_seed
 
 from .common import ROOT, dump_json, revision, sha256
+from . import stage4_pilot10_continuous_inputs as continuous
 from . import stage4_pilot10_backbone_initialization as backbone
 from .diagnose_pilot10_sft_replay import idle_unreserved
 from .gpu_guard import claim_gpus
 from .stage2_inference_core import (COMMON, DESTINATION_SCHEMA, GENERATION_SCHEMA, destination_batch,
+                                    destination_ranking, emitted_tokens,
                                     generate_batch, generation_config, write_prediction_shard)
 from .stage2_pilot10_model_source import owned
 from .stage2_pilot10_sft_source import pin_owned_files, validate_adapter_config
@@ -132,6 +134,8 @@ def trained_inputs(a, packet):
     if (len(tokenizer) != packet.record['vocabulary_size'] or tokenizer.pad_token_id != packet.record['pad_token_id']
             or len(set(roads)) != len(roads) or tokenizer.unk_token_id in roads):
         raise ValueError('Actual VAL road token mapping or pad ID differs')
+    if terminal.get('continuous_inputs') != trained['contract'].get('continuous_inputs'):
+        raise ValueError('Independently certified trajectory input representation required')
     prior = trained['contract'].get('backbone_initialization')
     if prior != terminal.get('backbone_initialization'):
         raise ValueError('Independently certified frozen backbone initialization required')
@@ -159,31 +163,56 @@ def generation_for_task(model, tokenizer, task, reserve):
                             bos_token_id=base.bos_token_id, use_cache=True, return_dict_in_generate=True)
 
 
-def predict_batch(model, tokenizer, task, rows, packet, reserve, config, roads, device):
+def predict_batch(model, tokenizer, task, rows, packet, reserve, config, roads, device, binder=None):
     batch = model_inputs(rows, packet, reserve, device)
     metadata = [{k: row[k] for k in ('traj_id', 'prefix_tokens', 'match_status', 'prompt_sha256')} for row in rows]
+    trip_ids = [row['traj_id'] for row in rows]
+    embeddings, changed_slots = None, 0
+    if binder is not None and task in binder.tasks:
+        requests = [(task, row['traj_id'], row['prefix_tokens']) for row in rows]
+        embeddings, changed_slots = binder.embed_with_count(
+            model.get_input_embeddings(), batch['input_ids'], batch['attention_mask'], requests, left_pad=True)
     if task in RANK:
-        values = destination_batch(model, dict(batch, traj_ids=[row['traj_id'] for row in rows]), roads)
+        if embeddings is None:
+            values = destination_batch(model, dict(batch, traj_ids=trip_ids), roads)
+        else:
+            out = model(inputs_embeds=embeddings, attention_mask=batch['attention_mask'],
+                        position_ids=batch['position_ids'], use_cache=False, return_dict=True, logits_to_keep=1)
+            if out.logits.ndim != 3 or out.logits.shape[:2] != (len(rows), 1):
+                raise ValueError('Exactly one next-token distribution per observed prefix required')
+            values = destination_ranking(out.logits[:, 0], roads)
         for row, candidate in zip(metadata, zip(*values.values(), strict=True), strict=True):
             row.update(zip(values, candidate, strict=True))
     else:
-        pred = generate_batch(model, dict(batch, traj_ids=[row['traj_id'] for row in rows]), config)
+        if task in CLASSIFY:
+            ids = batch['input_ids']
+            inputs = {} if embeddings is None else {'inputs_embeds': embeddings}
+            output = model.generate(input_ids=ids, attention_mask=batch['attention_mask'], generation_config=config,
+                                    **inputs, do_sample=False, temperature=1., top_k=50, top_p=1.,
+                                    logits_to_keep=1).sequences
+            width = ids.shape[1]
+            if output.ndim != 2 or len(output) != len(rows) or not torch.equal(output[:, :width], ids):
+                raise ValueError('Prefix and request order must be retained through cached generation')
+            pred = [emitted_tokens(value, eos_ids=config.eos_token_id, pad_id=config.pad_token_id, capacity=reserve)
+                    for value in output[:, width:].cpu().tolist()]
+        else:
+            pred = generate_batch(model, dict(batch, traj_ids=trip_ids), config)
         for row, decoded in zip(metadata, pred, strict=True):
             tokens = decoded['generated_token_ids']
             answer = tokenizer.decode(tokens[:-1] if decoded['stopped_on_eos'] else tokens,
                                       skip_special_tokens=False, clean_up_tokenization_spaces=False)
             row.update(decoded, answer_text=answer)
-    return metadata, int(batch['input_ids'].numel())
+    return metadata, int(batch['input_ids'].numel()), changed_slots
 
 
-def infer_task(model, tokenizer, task, packet, reserve, roads, device, folder, progress):
+def infer_task(model, tokenizer, task, packet, reserve, roads, device, folder, progress, binder=None):
     folder.mkdir()
     config = generation_for_task(model, tokenizer, task, reserve)
     schema = ROAD_SCHEMA if task in RANK else DECODER_SCHEMA
     set_seed(42)
     pending = []
     shards = []
-    completed = input_tokens = output_tokens = eos_stopped = capped = 0
+    completed = input_tokens = output_tokens = eos_stopped = capped = continuous_slots = 0
     gpu_seconds = 0.
     journal = folder / 'batches.jsonl'
 
@@ -199,7 +228,9 @@ def infer_task(model, tokenizer, task, packet, reserve, roads, device, folder, p
                 torch.cuda.synchronize(device)
             start = time.monotonic()
             with torch.autocast(device.type, dtype=torch.bfloat16):
-                records, padded = predict_batch(model, tokenizer, task, rows, packet, reserve, config, roads, device)
+                records, padded, slots = predict_batch(
+                    model, tokenizer, task, rows, packet, reserve, config, roads, device, binder)
+            continuous_slots += slots
             if device.type == 'cuda':
                 torch.cuda.synchronize(device)
             seconds = time.monotonic() - start
@@ -229,6 +260,10 @@ def infer_task(model, tokenizer, task, packet, reserve, roads, device, folder, p
     if not np.array_equal(actual, packet.ids):
         raise ValueError('Expected exact canonical predictions for every VAL request')
     stats = dict(rows=completed, batches=index, input_tokens=input_tokens, reserved_output_tokens=reserve)
+    if binder is not None:
+        if task in binder.tasks and continuous_slots != binder.proof['splits']['validation'][task]['replaced_prompt_slots']:
+            raise ValueError('Generated VAL did not use every planned continuous prompt slot')
+        stats['continuous_prompt_slots'] = continuous_slots
     return dict(stats, mean_input_tokens=input_tokens / completed, inference_seconds=gpu_seconds,
                 mean_inference_seconds_per_trip=gpu_seconds / completed,
                 output_tokens=output_tokens if config else None,
@@ -263,6 +298,12 @@ def main():
         packet = ValidationPacket(a.val_packet, a.val_packet_sha256)
         budgets, expected = frozen_eval_plan(a, packet)
         model, tokenizer, roads, trained = trained_inputs(a, packet)
+        input_contract = trained['contract'].get('continuous_inputs')
+        binder = None
+        if input_contract is not None:
+            binder = continuous.matched_inputs(input_contract, trained['contract']['packet_sha256'], packet.digest,
+                                                'validation', packet.evidence)
+            r['continuous_inputs'] = input_contract
         r.update(city=trained['city'], variant=trained['variant'], arm=trained['arm'],
                  source_sft_git=trained['git_revision'], fixed_reservation=budgets, batch_size=BATCH_SIZE,
                  val_packet=str(packet.root), val_packet_sha256=packet.digest,
@@ -281,7 +322,8 @@ def main():
             r.update(device=dict(name=torch.cuda.get_device_name(device), capability=torch.cuda.get_device_capability(device),
                                  torch=str(torch.__version__), cuda=torch.version.cuda, sdpa='math'))
             for task in ALL_TASKS:
-                result = infer_task(model, tokenizer, task, packet, budgets[task], roads, device, out / task, r['progress'])
+                result = infer_task(model, tokenizer, task, packet, budgets[task], roads,
+                                    device, out / task, r['progress'], binder)
                 if {k: result[k] for k in expected[task]} != expected[task]:
                     raise ValueError('Real inference materially differs from frozen VAL preflight')
                 r['tasks'][task] = result
