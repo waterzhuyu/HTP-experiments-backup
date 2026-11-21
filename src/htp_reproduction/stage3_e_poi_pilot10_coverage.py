@@ -27,6 +27,7 @@ RADIUS_M = 500.
 KEYS = ('amenity', 'shop', 'tourism', 'leisure', 'office', 'healthcare')
 SOURCE = 'https://download.geofabrik.de/europe/portugal-140101.osm.pbf'
 EXTRACTOR = ROOT / 'scripts/extract_porto_d6_poi_nodes.py'
+UNNAMED_ROADS = {'', '[]', 'none', 'nan', 'unnamed', 'unnamed road'}
 
 
 def train_start(raw, selected_rows):
@@ -121,7 +122,7 @@ def execute(a, out, r, e):
     known_name = road_frame['road_name'].dropna().astype(str).str.strip().str.lower()
     fields = dict(highway_type_nonmissing=float(road_frame['highway_type'].notna().mean()),
                   lanes_positive=float((road_frame['lanes'] > 0).mean()),
-                  road_name_nonempty=float((~known_name.isin(['', '[]', 'none', 'nan', 'unnamed'])).sum() / road_count))
+                  road_name_nonempty=float((~known_name.isin(UNNAMED_ROADS)).sum() / road_count))
     np.savez(out / 'road_poi_counts.npz', total=total, counts_by_key=by_key, train_road_visits=freq)
     r.update(earliest_selected_train_start_utc=earliest.isoformat(), train_trips=len(train),
              source_public={k: v for k, v in art.items() if k != 'nodes'}, static_road_fields=fields,
