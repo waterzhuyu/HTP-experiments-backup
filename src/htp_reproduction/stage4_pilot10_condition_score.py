@@ -142,7 +142,7 @@ def execute(a, record):
         scores = {arm: dict(score_generated_population(refs, decoded[arm], roads, city),
                             endpoint_gps_errors=endpoint_errors(refs, decoded[arm])) for arm in infer.ARMS}
     else:
-        scores = {arm: score_od(refs, decoded[arm], od[arm][0], endpoints, graph, city=city, variant=variant)
+        scores = {arm: score_od(refs, decoded[arm], od[arm][0], endpoints, graph, roads, city=city, variant=variant)
                   for arm in infer.ARMS}
     pin(e, packet.evidence.hashes)
     e.recheck()
