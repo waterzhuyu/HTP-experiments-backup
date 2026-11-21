@@ -47,3 +47,48 @@ def test_native_occurrence_preserves_revisits_and_zero_intervals():
     assert labels[2] == 30.
     controls, labels = trip_labels(np.array([0.]), np.array([0.]), np.array([1., 1.]))
     assert np.isnan(controls).all() and np.isnan(labels[:2]).all() and labels[-1] == 0
+
+
+def test_execute_freezes_train_table_before_any_val_lookup(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from htp_reproduction.common import sha256
+    from htp_reproduction.h1_sources import Evidence
+    from htp_reproduction import stage3_e3prime_pilot10_prior as prior
+
+    data = tmp_path / 'data'
+    roads = data / 'rn/edge_info.csv'
+    roads.parent.mkdir(parents=True)
+    roads.write_text('road_type\nprimary\n')
+    out = tmp_path / 'out'
+    out.mkdir()
+    when = ts('2020-01-01T00:00:00')
+    opened = []
+
+    class Dataset:
+        def __init__(self, city, manifest, split):
+            opened.append(split)
+            if split == 'validation':
+                assert (out / 'train_prior.npz').is_file()
+            self.trip_id = 1 if split == 'train' else 9
+            self.source = dict(evidence=Evidence(), data=data,
+                               prepared=dict(source_sha256={'rn/edge_info.csv': sha256(roads)}))
+
+        def __len__(self):
+            return 1
+
+        def __getitem__(self, index):
+            assert index == 0
+            return dict(occurrence=[0, 0], record=dict(traj_id=self.trip_id, path=[0],
+                        gps_seq=[[104., 30.6], [104.001, 30.6]], time_seq=[when, when + 10]))
+
+    monkeypatch.setattr(prior, 'PilotNativeDataset', Dataset)
+    completion = {}
+    prior.execute(SimpleNamespace(city='chengdu', manifest=tmp_path), out, completion)
+    assert opened == ['train', 'validation']
+    assert completion['train_trips'] == completion['train_intervals_used'] == 1
+    assert completion['coverage']['validation']['trips'] == 1
+    assert completion['output_sha256'] == {name: sha256(out / name) for name in
+        ('train_prior.npz', 'train_labels.npz', 'validation_labels.npz')}
+    with np.load(out / 'validation_labels.npz', allow_pickle=False) as contents:
+        np.testing.assert_array_equal(contents['traj_ids'], [9])

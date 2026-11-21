@@ -13,7 +13,7 @@ import pandas as pd
 import torch
 
 from .common import ROOT, dump_json, revision, sha256
-from .stage234_pilot10 import POLICY, PilotNativeDataset
+from .stage234_pilot10 import POLICY, SPLITS, PilotNativeDataset
 from .stage2_generation_metrics import interval_metres
 from .stage2_pilot10_model_source import owned
 from .stage3_e5_pilot10_training import code_paths
