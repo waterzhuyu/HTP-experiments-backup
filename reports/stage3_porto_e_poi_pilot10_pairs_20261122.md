@@ -92,3 +92,54 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
   CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
     ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_sft --mode preflight --task next_road --arm poi --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_next_road_poi_seed42_20261122_preflight_attempt1
   ```
+
+## 最终适配器验证和评分入口
+
+代码 Git `92f9cb02f20710bb5092584bc0daa8fa4cc1d774` 独立核对工程回放、全部 TRAIN journal、实际训练顺序及完整两轮 checkpoint。最终导出适配器须与第二轮保存的权重逐张量一致、在固定 Qwen 上通过有缓存的前向。该验收为以后的训练运行准备，实际 POI 模型尚未训练。
+
+评估 Git `4cd61309cd45faa9540c86efe3b422073ae8b74f` 含真实推理、隔离评分和配对判定三个入口。两臂使用相同组序、16 个请求的左 padding batch。给定路线保持同一 max_new_tokens=768、温度 0.7、top-k 20、top-p .95、单束采样，按 canonical ID batch 顺序 seed42+批次编号重置。只有前缀张量送入 Qwen。所有预测先落盘，再独立验收 EOS、样本 ID、真实输出 token 与原公开路线。冻结 E3-c 解码器只读取生成答案和公开路线，使用模型发出的时长恢复 GPS，参考位置只在评分阶段读取。下一道路预测用最后一位置的全词表分数，在原 Porto 10,537 个道路词符内排序，分数并列按较小 ID 处理，保留无标签请求。
+
+正式逐臂评分结束后，比较器再核对不同适配器、相同原始语料、同任务完整 TRAIN samplers、同监督/上下文预算、同一 VAL 分母与逐条输入布局。随后执行已冻结的最长停车时长和下一道路门槛。运行测试 `uv run --frozen pytest -q tests/test_stage3_e*poi*.py tests/test_stage3_e2_pilot10_route_eval.py` 共 7 项通过。
+
+### 四份实际 VAL 的公开输入预检
+
+| 任务 | 臂 | VAL 请求 | 有标签 | 实际前缀 token |
+| --- | --- | ---: | ---: | ---: |
+| given_route | masked | 2422 | 2422 | 1232576 |
+| given_route | poi | 2422 | 2422 | 1232576 |
+| next_road | masked | 2422 | 2364 | 1093263 |
+| next_road | poi | 2422 | 2364 | 1093263 |
+
+同任务两臂逐条 `traj_id`、前缀长度、匹配状态和有标签指示的哈希完全一致。给定路线布局 SHA-256 `b758f88854d7059c0d36c35e228e362a634555e8a65b71b807abc24303a9f027`；下一道路布局 SHA-256 `095165c69316bf514f94bcf56b737008e1572f3c928eec4b4ff72199a863cb0f`。四份都是 CPU 实际公开输入预检，模型输出和比较结果需要 GPU 完成训练后测量。
+
+- given_route masked，Git `4cd61309cd45faa9540c86efe3b422073ae8b74f`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_given_route_masked_val_preflight_seed42_20261122_attempt1/run.json` SHA-256 `cc77916bc1f292e0179e939e8e1490bc62e20fb1817eb31393f50ee0f01d52fa`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_eval --operation preflight --task given_route --arm masked --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_given_route_masked_val_preflight_seed42_20261122_attempt1
+  ```
+
+- given_route poi，Git `4cd61309cd45faa9540c86efe3b422073ae8b74f`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_given_route_poi_val_preflight_seed42_20261122_attempt1/run.json` SHA-256 `0d398579463e0a4d3816b2732edeb4b65096c9dd615643fe30e6d086d36f4a89`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_eval --operation preflight --task given_route --arm poi --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_given_route_poi_val_preflight_seed42_20261122_attempt1
+  ```
+
+- next_road masked，Git `4cd61309cd45faa9540c86efe3b422073ae8b74f`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_next_road_masked_val_preflight_seed42_20261122_attempt1/run.json` SHA-256 `211ba29d97085051d1b6cf1770de1087cf7a6da867828d28ec858d41541341d1`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_eval --operation preflight --task next_road --arm masked --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_next_road_masked_val_preflight_seed42_20261122_attempt1
+  ```
+
+- next_road poi，Git `4cd61309cd45faa9540c86efe3b422073ae8b74f`，回执 `artifacts/checks/stage3_porto_e_poi_pilot10_next_road_poi_val_preflight_seed42_20261122_attempt1/run.json` SHA-256 `422bb0ca4eedfe72ad6c81e135e924ae3de582dd47116b0d2647e8c89c4fe66f`。
+
+  ```bash
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+    ionice -c 3 nice -n 8 uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_eval --operation preflight --task next_road --arm poi --corpus artifacts/stage3_tasks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1 --corpus-sha256 d9a53b90fedfaa70da8e38b7c6ce9504fe80e1471cd6ecf075dc5aeb38a683b8 --verification artifacts/checks/stage3_porto_e_poi_pilot10_pairs_seed42_20261122_attempt1_verified.json --verification-sha256 bb478a4480f3f5c217a42979934f06590bf28346a3d2dc54d0562b2d2133988d --output artifacts/checks/stage3_porto_e_poi_pilot10_next_road_poi_val_preflight_seed42_20261122_attempt1
+  ```
+
+### 训练派发
+
+脚本 Git `551f15bd3f7b9856e18246c36cfdd0b881a5c859`。调用 `bash scripts/run_porto_e_poi_pilot10_arm_20261122.sh <given_route|next_road> <masked|poi> <idle_GPU> <attempt>`。脚本先核对本臂实际 TRAIN/VAL 预检，再在经检查的空闲物理 GPU 完成工程、正式两轮 SFT、CPU 终态验收、真实 GPU 推理和 CPU 评分。所有运行产物使用独立 attempt 目录。当前等待 GPU。
