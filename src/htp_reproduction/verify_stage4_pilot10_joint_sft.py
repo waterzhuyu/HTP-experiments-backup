@@ -20,9 +20,26 @@ from .stage2_pilot10_sft_source import pin_owned_files, validate_adapter_config,
 from .stage2_sft_core import CONFIG, build_model
 from .stage2_sft_source import load_adapter_exact, training_payload
 from .stage3_e5_pilot10_training import code_paths, verify_code
-from .stage4_pilot10_joint_schedule import ARMS
+from .stage4_pilot10_joint_schedule import ALL_TASKS, ARMS
 from .stage4_pilot10_joint_sft_run import BASE_MODEL, bind_token_initialization, expected_trace, vocab_and_base
 from .stage4_pilot10_train_stream import JointTrainPacket
+
+
+def audit_continuous_steps(rows, packet, arm, binder):
+    for row in rows:
+        event = row['preflight']
+        start = event['offset']
+        scheduled = packet.schedules[arm][event['epoch'] - 1, start:start + event['samples']]
+        total = 0
+        for task, trip in scheduled.tolist():
+            name = ALL_TASKS[task]
+            if name in binder.tasks:
+                ids, offsets, positions = binder.tasks[name]
+                selected = continuous.locate(ids, offsets, trip)
+                total += (selected.stop - selected.start) * positions.shape[1]
+        if row.get('continuous_prompt_slots') != total:
+            raise ValueError('Actual continuous replacements differ from the authenticated update schedule')
+        yield row
 
 
 def audit_steps(events, trace):
@@ -107,10 +124,11 @@ def audit_run(path, digest, packet, preflight, preflight_sha):
             or any(contract.get(k) != v for k, v in required.items())
             or contract['config'] != expected_config):
         raise ValueError('H4 saved run differs from independently authenticated recipe')
+    binder = None
     if 'continuous_inputs' in contract:
         if prior is not None or 'token_initialization' in contract:
             raise ValueError('Continuous inputs must be an isolated training ablation')
-        continuous.matched_inputs(contract['continuous_inputs'], packet.digest, None, 'train', e)
+        binder = continuous.matched_inputs(contract['continuous_inputs'], packet.digest, None, 'train', e)
     initial = contract.get('token_initialization')
     if initial is not None:
         found, _ = bind_token_initialization(initial['folder'], initial['receipt_sha256'], initial['scheme'],
@@ -127,7 +145,10 @@ def audit_run(path, digest, packet, preflight, preflight_sha):
     journal = path / 'steps.jsonl'
     e.check(journal, r['steps_sha256'])
     with journal.open() as f:
-        totals, positions, last = audit_steps(map(json.loads, f), trace)
+        events = map(json.loads, f)
+        if binder is not None:
+            events = audit_continuous_steps(events, packet, arm, binder)
+        totals, positions, last = audit_steps(events, trace)
     if (totals != dict(updates=schedule['planned_optimizer_steps'], samples=schedule['train_examples'],
                       target_tokens=schedule['target_tokens'], context_tokens=schedule['context_tokens'])
             or r['optimizer_steps'] != totals['updates'] or r['trained_target_tokens'] != totals['target_tokens']
