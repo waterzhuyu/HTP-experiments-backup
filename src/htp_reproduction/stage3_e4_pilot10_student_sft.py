@@ -237,7 +237,7 @@ def cpu_smoke_model(data,rows):
     return attach_adapters(Qwen3ForCausalLM(config),added),TaskCollator(pad)
 
 
-def checkpoint(a,r,path,model,heads,opt,sch,contract,progress):
+def checkpoint(r,path,model,heads,opt,sch,contract,progress):
     base = save_checkpoint(path,model,opt,sch,contract=contract,progress=progress)
     h = path/'auxiliary.pt'
     tmp = path/'auxiliary.pt.tmp'
@@ -260,13 +260,15 @@ def fit(a,r,data,device):
                     loss_weights=heads.weights,config=CONFIG,planned_updates=budget)
     if not full:
         before = {k:v.detach().clone() for k,v in heads.named_parameters()}
-        batch = update(model,heads,params,opt,sch,collator,device,smoke)
+        # The common warmup starts at LR zero, so exercise the first nonzero update too.
+        smoke_updates = [update(model,heads,params,opt,sch,collator,device,smoke) for _ in range(2)]
         changed = {k:not torch.equal(before[k],v.detach()) for k,v in heads.named_parameters()}
-        if (any(changed[k] != (heads.weights['distill']>0) for k in changed if k.startswith('project.'))
-                or not any(changed[k] for k in changed if k.startswith('weak.')) == (heads.weights['weak']>0)):
+        project_changed = any(value for k,value in changed.items() if k.startswith('project.'))
+        weak_changed = any(value for k,value in changed.items() if k.startswith('weak.'))
+        if (project_changed != (heads.weights['distill']>0) or weak_changed != (heads.weights['weak']>0)):
             raise ValueError('Engineering update changed the wrong auxiliary trainable surface')
-        r.update(optimizer_steps=1,engineering_only=True,tiny_backbone=True,metrics=batch,auxiliary_updated=changed,
-                 engineering_physical_rows=data.engineering_indices().tolist())
+        r.update(optimizer_steps=len(smoke_updates),engineering_only=True,tiny_backbone=True,
+                 metrics=smoke_updates,auxiliary_updated=changed,engineering_physical_rows=data.engineering_indices().tolist())
         return
     batch_size = CONFIG['effective_batch']
     index = 0
@@ -293,7 +295,7 @@ def fit(a,r,data,device):
                 boundary = offset+len(selected)==len(order)
                 if boundary or index%500==0:
                     name = f'epoch_{epoch:03d}' if boundary else f'update_{index:06d}'
-                    checkpoint(a,r,a.output/'checkpoints'/name,model,heads,opt,sch,contract,
+                    checkpoint(r,a.output/'checkpoints'/name,model,heads,opt,sch,contract,
                                dict(global_step=index,epoch=epoch,epoch_examples=offset+len(selected)))
                     if boundary:
                         if total_answer!=data.record['epoch_target_tokens']:
