@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 5 || ! $1 =~ ^(chengdu|porto)$ || ! $2 =~ ^(neutral|style)$ ||
+      $3 != --gpu || ! $4 =~ ^[0-9]+$ || ! $5 =~ ^[a-zA-Z0-9_]+$ ]]; then
+  echo "Usage: bash $0 {chengdu|porto} {neutral|style} --gpu PHYSICAL_GPU ATTEMPT" >&2
+  exit 2
+fi
+
+cd "$(dirname "$0")/.."
+if [[ -n $(git status --porcelain) ]]; then
+  echo "Commit workspace changes before launching a recorded experiment." >&2
+  exit 2
+fi
+
+city=$1
+arm=$2
+gpu=$4
+attempt=$5
+stem="stage3_${city}_e_style_pilot10"
+cohort="${stem}_route_pairs_seed42_20261122_attempt1"
+corpus="artifacts/stage3_tasks/$cohort"
+pair_check="artifacts/checks/${cohort}_verified.json"
+run="${stem}_${arm}_seed42_20261122_${attempt}"
+engineering="artifacts/checks/${run}_engineering"
+full="artifacts/runs/${city}/${run}_sft"
+terminal="artifacts/checks/${run}_sft_terminal.json"
+emitted="artifacts/inference/${run}_blind_val"
+log_prefix="artifacts/logs/$run"
+
+digest() {
+  sha256sum "$1" | cut -d' ' -f1
+}
+
+for path in "$engineering" "$full" "$terminal" "$emitted" "${log_prefix}_engineering.log" \
+    "${log_prefix}_sft.log" "${log_prefix}_terminal.log" "${log_prefix}_blind_val.log"; do
+  if [[ -e $path ]]; then
+    echo "Use a new attempt ID because $path exists." >&2
+    exit 2
+  fi
+done
+
+corpus_sha=$(digest "$corpus/run.json")
+pair_check_sha=$(digest "$pair_check")
+common=(--arm "$arm" --corpus "$corpus" --corpus-sha256 "$corpus_sha"
+        --verification "$pair_check" --verification-sha256 "$pair_check_sha")
+train=(uv run --frozen python -m htp_reproduction.stage3_e_style_pilot10_sft
+       --city "$city" --variant E3-c "${common[@]}" --gpu "$gpu")
+
+CUDA_VISIBLE_DEVICES=$gpu uv run --frozen python - "$gpu" <<'PY'
+import sys
+from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved
+idle_unreserved(int(sys.argv[1]))
+PY
+
+CUDA_VISIBLE_DEVICES=$gpu "${train[@]}" --mode engineering --output "$engineering" >"${log_prefix}_engineering.log" 2>&1
+CUDA_VISIBLE_DEVICES=$gpu "${train[@]}" --mode full --engineering-run "$engineering" --output "$full" >"${log_prefix}_sft.log" 2>&1
+
+sft_sha=$(digest "$full/run.json")
+CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage3_e_style_pilot10_sft \
+  --sft-run "$full" --sft-sha256 "$sft_sha" --engineering-run "$engineering" --output "$terminal" >"${log_prefix}_terminal.log" 2>&1
+
+CUDA_VISIBLE_DEVICES=$gpu uv run --frozen python -m htp_reproduction.stage3_e_style_pilot10_infer \
+  --mode infer --gpu "$gpu" "${common[@]}" --sft-run "$full" --sft-sha256 "$sft_sha" \
+  --terminal "$terminal" --terminal-sha256 "$(digest "$terminal")" --output "$emitted" >"${log_prefix}_blind_val.log" 2>&1
