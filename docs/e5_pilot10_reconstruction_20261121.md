@@ -2,21 +2,22 @@
 
 执行8组：Chengdu/Porto × road_only/rule_gap0s/rule_gap15s/rule_gap30s，均为已训练的100epoch、seed42模型。固定原10% TRAIN/VAL身份；不重训，不改变切分或筛选阈值，不开启TEST。基线是每城独立训练的E5 road_only，同一E3-c架构。本轮是描述性重建评估，不能替代生成H2、SFT或学习式边界的门槛。
 
-|方法组成|基线与本轮方法|变化|
-|---|---|---|
-|样本单元|完整trip；Ch TRAIN51653/VAL2605、Po51377/2422；只评选中VAL全部原点|与既有E5相同|
-|视图/对齐|full_native全原点，ID及原点索引严格对齐；不重采样、不DTW、不截尾|与既有E5相同|
-|输入/单位|冻结FP32 CPU编码产生的完整4级codes；decoder另给真实road occurrence序列与真实块点数；原MBR及selected TRAIN归一化|新增oracle重建评价，不是仅token生成|
-|Encoder|原E3-c块因果、三stride2、64维；已有编码通过原输入指纹/支持/SHA重新核对，无新encoder forward|未改变|
-|Token支持|每个非空原规则块一tuple；road_only按road，gap0/15/30按已冻结速度/停车规则|组间改变边界、attention支持、RQ与解码支持，不能归因单一时长|
-|Quantizer|冻结RQ四级32/64/128/256，dim64；报告逐级used/PPL/max-share，使用完整tuple解码|未改变|
-|Decoder/GPS|原decode_blocks按真实点数展开，在整trip串接percent增量/dxy，沿官方逆变换，不在块边界重置；真实点数、路线为oracle侧信息|首次评估这些模型的VAL GPS|
-|初始化/冻结|来源seed42独立初始化100epoch；加载各自final模型及通过的CPU模型终态，全部eval/frozen|0参数更新|
-|Loss|来源L=原点均值percent MSE+dxy MSE+块均值RQ；本轮无训练loss/权重变化，另报标准化target MSE|只评估|
-|新增loss与权重|无新增loss；本轮无优化器、无梯度，所有新增loss权重不适用|与baseline相同|
-|训练/资源|来源原AdamW1e-4/100epoch/有效2048；本轮CPU1、FP32、batch1、无optimizer/scheduler、GPU0小时|每次独占既有CPU锁，不占忙卡|
-|指标|Haversine R6371000m的全点mean/RMSE/P50/90/95/99/max及等trip mean；同真值匹配有向道路下分别投影预测与真值，s为局部等距近似弧长，l为左法向有符号偏移，报两者RMSE；量化健康与grammar+EOS平均target token|s/l道路端点投影截断和弯道最近段歧义保留，不能替代GPS误差|
-|公平/边界|单seed探索，不设事后通过阈值；同时展示rate与distortion，不称等预算。真实percent/dxy回填逆变换作为数据/解码oracle底线，只诊断，不当模型结果|无SFT、生成、TEST、跨城、显著性结论|
+|方法组成|Baseline：同城road_only|本次：rule_gap0/15/30|是否变化|
+|---|---|---|---|
+|样本物理单元|完整trip；Ch TRAIN51653/VAL2605、Po51377/2422；评VAL全部原点|同一冻结ID与原点|与baseline相同|
+|视图构造与覆盖范围|full_native全原点；不重采样、DTW、截尾|同一原点索引对齐|与baseline相同|
+|输入特征与单位|完整4级codes；decoder给真实road occurrence与真实块点数；原MBR和selected TRAIN归一化|同样输入种类与单位；codes和块数来自各自布局|输入格式相同，内容/长度随布局改变；oracle支持|
+|encoder/downsampling|E3-c块因果、三stride2、64维|同架构；各自已缓存编码经原输入指纹/支持/SHA核对|架构相同；块边界改变attention支持，无新encoder forward|
+|token时间/空间支持|每非空road occurrence一tuple|按冻结速度/停车规则细切，每非空块一tuple|边界、RQ/decoder支持与loss分母同时改变，不能只归因时长|
+|quantizer/codebook|4级RQ、32/64/128/256、dim64|相同结构、完整tuple解码；各自独立训练的权重|结构相同、checkpoint不同；本轮冻结|
+|decoder与输出时间锚点|decode_blocks按真实点数展开；整trip累计percent增量+dxy，经官方GPS逆变换|同架构/目标/拼接、仍按真实原点索引；块支持由规则决定|decoder支持随布局变，真实点数/路线均为oracle侧信息|
+|初始化与冻结模块|来源fresh seed42、100epoch；final eval/frozen|各自fresh seed42、100epoch；final eval/frozen|策略相同，无warm start；本轮0更新|
+|reconstruction/VQ loss|来源L_rec+L_RQ，具体原点/块均值与四逻辑rank公式见下|同公式及权重；分块改变块均值分母与micro组合|权重相同，支持变化；本轮仅报target MSE|
+|新增loss与权重|无新增loss|无新增loss；本轮无optimizer/梯度|与baseline相同；新增权重不适用|
+|训练数据与超参数|原AdamW1e-4/100epoch/有效2048；本轮CPU1/FP32/batch1/GPU0|同TRAIN、seed和训练超参；同CPU评价器|同epoch/step不等于同token/compute；各次持有CPU锁|
+|评估对齐与指标|全原点Haversine R6371000m mean/RMSE/P50/90/95/99/max、等trip mean；s/l RMSE；码本used/PPL/max-share；grammar+EOS长度|相同VAL/对齐/分母/评分代码|与baseline相同；s/l端点截断及最近段歧义保留，不能替代GPS误差|
+
+公平与边界：单seed探索，不设事后通过阈值；同时展示rate与distortion，不称等预算。真实percent/dxy回填逆变换只作为数据/解码oracle底线。无SFT生成、TEST、跨城或显著性结论。
 
 数据保护：原GPS、codes、checkpoint始终仅在4090s。产物只含逐trip ID及误差汇总，不保存预测GPS。真值用于评分及明确标注的oracle底线，绝不回填模型预测。使用训练时的geometry_bank归一化顺序。
 
@@ -29,3 +30,15 @@ attempt2新增来源清单缺失/变更拒绝测试，相关评价测试重跑5 
 命令由scripts/run_e5_reconstruction_20261121.sh逐城逐布局串行执行，所有参数写入每个run.json；当前输出artifacts/diagnostics/e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt3。启动前提交代码/方法/测试，失败保留，脚本遇错停止且不自动重试。完整code闭包、uv.lock、数据/模型SHA、实际Git/时间/命令写入run.json，逐trip误差写per_trip.jsonl。
 
 失败补记：attempt2 (Git76b097e)在任何解码前失败：edge_info.csv软链接已通过准备数据SHA，但额外来源清单未resolve，误判为证书缺少来源。attempt3只修复来源路径比较，加入软链接与未授权额外文件的拒绝测试；模型、指标、数据与超参数均未改变。
+
+## 精确方法补充
+
+上游HTP revision为66b5f0ccb4b685d5a75729c5ae7e1e8b81b68d75。Encoder实际输入为MBR归一化lon/lat张量[B,N,2]，速度只决定规则边界，不作为新输入特征。每个非空块经过三次stride2与块因果上下文得到一个64维latent；四级欧式最近邻残差量化，逐级码本大小32/64/128/256。码本为可训练embedding，经原AdamW更新；配置中的decay字段不能解释为EMA（实际RQBottleneck不接收该参数）。训练straight-through为z+(sum(q)-z).detach()。本次全部冻结，直接对完整tuple查表求和。
+
+规则：R=6371008.8米的incoming Haversine位移除以真实正dt秒，dt=0记未知速度而非停车。路段内从第三个观测点i起，以已观测v_i和v_(i-1)判断停车状态(v<=0.5m/s)切换，或abs(v_i-v_(i-1))>=3m/s；在i之前切块，要求上一块已有至少2点且t_i-t_start>=gap秒，gap取0/15/30；事件被压制后不回溯。道路变化始终切分，空road occurrence与短尾块保留。块[a,b)时长为t_(b-1)-t_max(0,a-1)，保留进入块的时间间隔。时间桶为expm1(linspace(0,log1p(3600),17))的17个边界、16个桶，而不是17桶；输入率使用完整交错grammar与EOS的真实Qwen target长度。每次接受细切增加一个RQ tuple及一个duration，共5个target token。
+
+来源训练损失逐逻辑rank为 L_rec=MSE(p_hat,p)+MSE(dxy_hat,dxy)，分别在有效点与有效点×2坐标求均值；L_RQ=(1/4)sum_(j=1..4)[MSE(stopgrad(z),Q_j)+0.25*MSE(z,stopgrad(Q_j))]，Q_j为前j级码向量之和，MSE覆盖非空块×64维。总loss=(1/4)sum_rank(L_rec+L_RQ)。microbatch按有效点/块在所属rank中的占比加权，再除以4，最后tail不重复样本。与基线相同，无新增loss。本次不调用训练forward；解码输出为每原点一个标准化percent增量及两维dxy，使用selected TRAIN统计反归一化后，沿完整真实路线累计percent并加经纬度偏移，不逐块重置，不在块内重新拟合坐标原点。
+
+绘图环境独立于远端训练环境：tools/e5_plot/pyproject.toml与uv.lock固定Matplotlib3.11.2及传递依赖。完成8组聚合后用`uv run --frozen --directory tools/e5_plot python plot.py`生成PNG/SVG/PDF，仅读取汇总JSON，不接触原GPS/模型；未修改根目录pyproject.toml/uv.lock。
+
+率的边界：这里是原given_route SFT target的token长度，不是完整压缩码流的bit rate；未把额外提供的真实块点数编码成本计入，也不等于prompt+target总context/训练FLOPs。评价s/l使用R6371000米的局部等距近似，与边界规则R6371008.8米保持各自原定义。

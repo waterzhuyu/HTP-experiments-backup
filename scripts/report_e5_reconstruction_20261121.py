@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYOUTS = ('road_only','rule_gap0s','rule_gap15s','rule_gap30s')
@@ -64,14 +65,21 @@ def collect():
 
 def main():
     rows=collect()
+    porto=[r for r in rows if r['city']=='porto' and r['layout']!='road_only']
+    if (len({r['model']['checkpoint_sha256'] for r in porto})!=1
+            or any(r['metrics']!=porto[0]['metrics'] for r in porto)):
+        raise ValueError('Reported Porto equivalent working points are not identical')
     report=['# E5 固定10%验证集率失真结果（2026-11-21）','',
         '8组已完成冻结CPU评估；seed42单次探索。数据、方法和12项变更表见 docs/e5_pilot10_reconstruction_20261121.md。',
         '真实路线和块点数是oracle重建输入；没有LLM生成或独立TEST结果。未设事后门槛，不据此放行学习式边界。', '',
+        '结论：在本次固定10% VAL、seed42、真实路线与块点数条件下，三种规则细切均增加target token数，同时提高GPS及s/l重建误差。Chengdu的token数增加13.07%–21.66%、GPS RMSE增加16.01%–22.12%；Porto分别增加7.33%和9.13%。本轮未满足“规则细切明显好于只按路段”的前置条件，不进入学习式边界。阶段二SFT与其余阶段三/四实验仍未完成。', '',
+        'Porto三个gap配置的最终checkpoint SHA与全部汇总指标完全一致，是当前数据下的等价工作点，不能当作三个独立seed复现。', '',
+        '![E5 rate–distortion](e5_rate_distortion_20261121.png)', '',
         '| 城市 | 布局 | VAL trips | target tokens/trip | Δtokens | GPS RMSE m | ΔGPS RMSE | s RMSE m | l RMSE m | 真目标oracle RMSE m |',
         '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in rows:
         m=r['metrics'];d=r['relative_to_road_only_percent']
-        report.append(f"|{r['city']}|{r['layout']}|{r['samples']}|{m['mean_target_tokens']:.3f}|{d['target_tokens']:+.2f}%|{m['gps']['rmse_m']:.3f}|{d['gps_rmse']:+.2f}%|{m['s_rmse_m']:.3f}|{m['l_rmse_m']:.3f}|{m['true_target_oracle']['rmse_m']:.3f}|")
+        report.append(f"|{r['city']}|{r['layout']}|{r['samples']}|{m['mean_target_tokens']:.3f}|{d['target_tokens']:+.2f}%|{m['gps']['rmse_m']:.3f}|{d['gps_rmse']:+.2f}%|{m['s_rmse_m']:.3f}|{m['l_rmse_m']:.3f}|{m['true_target_oracle']['rmse_m']:.3g}|")
     report+=['','## 量化健康','', '|城市|布局|逐级 used codes|逐级 perplexity|逐级最大码占比|','|---|---|---|---|---|']
     for r in rows:
         b=r['metrics']['codebook_statistics']
@@ -79,14 +87,21 @@ def main():
     report+=['','## 可复现记录与解释边界','',
         '所有码率均与既有真实Qwen tokenizer的VAL target长度独立核对；全部对照共用同城canonical trip ID，GPS均值/RMSE、s/l、oracle与码率由逐trip结果按有效点重新汇总核对。',
         's/l分别在同一真值匹配有向道路的局部米制平面投影；道路端点截断、弯道最近投影歧义仍在，不能代替完整GPS误差。',
-        'Porto三个gap模型的最终checkpoint文件SHA相同（由各自认证链核验）；如指标相同，应视为相同采样下的等价规则工作点，不能当独立seed或统计复现。',
+        'Porto三个gap模型的最终checkpoint文件SHA相同（由各自认证链核验），全部汇总指标也严格相同，应视为相同采样下的等价规则工作点，不能当独立seed或统计复现。',
         '无跨seed均值/方差，无正式显著性或H2/H4门槛结论。尚需空闲GPU完成SFT数值问题定位、对应SFT及生成/理解评估；其他阶段三/四模块也未因此完成。','']
     for r in rows:
         report += [f"### {r['experiment_id']}", '',
             f"评价Git `{r['git_revision']}`；来源模型Git `{r['model']['git_revision']}`，checkpoint SHA `{r['model']['checkpoint_sha256']}`。",
             f"输出 `{r['path']}`；run SHA `{r['run_sha256']}`；CPU总时长 {r['elapsed_seconds']:.2f} 秒，decode+score {r['decode_and_score_seconds']:.2f} 秒，GPU 0小时。",
             '','```sh',"CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "+' '.join(r['command']),'```','']
-    (ROOT/'reports/e5_reconstruction_20261121.json').write_text(json.dumps(dict(scope='descriptive_oracle_native_validation',runs=rows),ensure_ascii=False,indent=2)+'\n')
+    report += ['', '## 本轮实际方法与差异表', '',
+        (ROOT/'docs/e5_pilot10_reconstruction_20261121.md').read_text().split('\n',1)[1],
+        '', '## 本次进度归档与尚未完成项', '',
+        f'历史CPU88项流程已核验完成并补回59张遗漏Notion记录，另修正1张旧运行中记录。本轮8个CPU评价均完成，合计{sum(r["elapsed_seconds"] for r in rows):.2f}进程秒、GPU0小时。a11cd0e首次加载因重复认证历史checkpoint主动取消、76b097e首次薄加载因软链接路径比较误报失败，均在解码前退出并保留；实际8组评价Git为22d133cdfb212a61ced91c13c5671c6ad1bac478。', '',
+        '2026-11-21 16:49+08资源核查仍为0/8空闲GPU；既有SFT激活诊断55源码SHA全部一致、输出尚不存在、未派发。下一步入口见reports/sft_next_action_20261121.md。尚未完成阶段二正式SFT/生成与理解评价、其余阶段三模块和阶段四统一多任务；TEST持续封存。']
+    git=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    (ROOT/'reports/e5_reconstruction_20261121.json').write_text(json.dumps(dict(scope='descriptive_oracle_native_validation',
+        reporting_git_revision=git,porto_gap_working_points_identical=True,runs=rows),ensure_ascii=False,indent=2)+'\n')
     (ROOT/'reports/e5_reconstruction_20261121.md').write_text('\n'.join(report))
     print(json.dumps([dict(city=r['city'],layout=r['layout'],gps_rmse=r['metrics']['gps']['rmse_m'],rate=r['metrics']['mean_target_tokens']) for r in rows]))
 
