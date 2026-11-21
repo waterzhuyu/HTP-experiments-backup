@@ -95,6 +95,7 @@ def execute(args,record):
     roads=tokenizer.convert_tokens_to_ids([f'<road_{i}>' for i in range(corpus.record['num_roads'])])
     record.update(city=trained['city'],variant=trained['variant'],task=trained['task'],
         model_provenance=trained['model_provenance'],source_sft_run_sha256=terminal['source_run_sha256'],
+        source_sft_git_revision=trained['git_revision'],transfer_manifest_sha256=args.snapshot_sha256,
         source_corpus=str(corpus.path),source_task_run_sha256=trained['source_task_run_sha256'],
         terminal_verification_sha256=evidence.hashes[str(owned(args.verification))],
         sdpa_backend=trained['sdpa_backend'],batch_size=BATCH_SIZE,context_capacity=corpus.record['context_capacity'],
