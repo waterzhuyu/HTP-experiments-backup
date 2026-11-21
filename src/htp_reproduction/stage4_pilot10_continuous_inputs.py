@@ -7,6 +7,8 @@ import torch
 
 from .stage2_codec import SIZES
 from .stage2_pilot10_model_source import owned
+from .stage2_sft_core import CONFIG, answer_loss_from_hidden
+from .stage4_pilot10_train_stream import ALL_TASKS
 from .stage3_e5_pilot10_training import code_paths, verify_code
 from . import stage4_pilot10_continuous_features as export
 from . import stage4_pilot10_continuous_layout as layout
@@ -111,6 +113,9 @@ class ContinuousInputs:
         return planned, codes[source], latent, self.scales[view]
 
     def embed(self, input_embeddings, ids, attention_mask, requests, *, left_pad):
+        return self.embed_with_count(input_embeddings, ids, attention_mask, requests, left_pad=left_pad)[0]
+
+    def embed_with_count(self, input_embeddings, ids, attention_mask, requests, *, left_pad):
         """Apply projection before the causal transformer; retain other tokens and masks."""
         if ids.ndim != 2 or tuple(ids.shape) != tuple(attention_mask.shape) or len(requests) != len(ids):
             raise ValueError('One bound request with a mask is required per model row')
@@ -143,7 +148,7 @@ class ContinuousInputs:
             slots.append(absolute.reshape(-1))
             vectors.append(values * np.float32(scale))
         if not vectors:
-            return plain
+            return plain, 0
         device = ids.device
         with torch.autocast(device.type, enabled=False):
             states = torch.from_numpy(np.concatenate(vectors)).to(device)
@@ -152,4 +157,56 @@ class ContinuousInputs:
             values = torch.einsum('vw,awh->vah', states, table).reshape(-1, table.shape[-1]).to(plain.dtype)
         rows = torch.from_numpy(np.concatenate(indices)).to(device)
         columns = torch.from_numpy(np.concatenate(slots).astype(np.int64)).to(device)
-        return plain.index_put((rows, columns), values)
+        return plain.index_put((rows, columns), values), len(rows)
+
+
+def matched_inputs(spec, packet_digest, validation_digest, split, evidence):
+    expected = {'plan', 'plan_sha256', 'features', 'features_sha256'}
+    if set(spec) != expected:
+        raise ValueError('Need an exact pair of continuous feature and position manifests')
+    bound = ContinuousInputs(spec['plan'], spec['plan_sha256'], spec['features'], spec['features_sha256'], split,
+                             evidence)
+    if (bound.proof['train_packet_sha256'] != packet_digest
+            or (validation_digest is not None and bound.proof['val_packet_sha256'] != validation_digest)):
+        raise ValueError('Continuous inputs are bound to another train or validation packet')
+    return bound
+
+
+def train_update(model, optimizer, scheduler, batch, collator, device, binder):
+    """Run the same two-example microbatches and answer-only objective with an explicit input embedding."""
+    target_tokens = batch.target_tokens
+    examples = batch.examples
+    model.train()
+    optimizer.zero_grad(set_to_none=True)
+    lr = optimizer.param_groups[0]['lr']
+    micro = CONFIG['microbatch']
+    total_loss = 0.
+    slots = 0
+    bare = model.get_base_model()
+    for start in range(0, len(examples), micro):
+        subset = examples[start:start + micro]
+        tensor = {k: v.to(device) for k, v in collator(subset).items()}
+        schedule = batch.schedule[start:start + micro].tolist()
+        requests = [(ALL_TASKS[task], trip, sum(y == -100 for y in ex['labels']))
+                    for (task, trip), ex in zip(schedule, subset, strict=True)]
+        with torch.autocast(torch.device(device).type, dtype=torch.bfloat16, enabled=torch.device(device).type == 'cuda'):
+            features, count = binder.embed_with_count(bare.get_input_embeddings(), tensor['input_ids'],
+                                                      tensor['attention_mask'], requests, left_pad=False)
+            hidden = bare.model(inputs_embeds=features, attention_mask=tensor['attention_mask'], use_cache=False,
+                                return_dict=True).last_hidden_state
+            loss = answer_loss_from_hidden(hidden, bare.lm_head, tensor['labels'], update_target_tokens=target_tokens)
+        if not bool(torch.isfinite(loss)):
+            raise ValueError('Nonfinite continuous-input answer loss')
+        slots += count
+        total_loss += float(loss.detach())
+        loss.backward()
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    norm = torch.nn.utils.clip_grad_norm_(trainable, CONFIG['max_grad_norm'], error_if_nonfinite=True)
+    optimizer.step()
+    scheduler.step()
+    optimizer.zero_grad(set_to_none=True)
+    if any(not torch.isfinite(p).all() for p in trainable):
+        raise ValueError('Nonfinite continuous-input trainable parameter')
+    return dict(loss=total_loss, supervised_tokens=target_tokens, samples=len(examples),
+                microbatches=math.ceil(len(examples) / micro), learning_rate=lr, gradient_norm=float(norm),
+                continuous_prompt_slots=slots)

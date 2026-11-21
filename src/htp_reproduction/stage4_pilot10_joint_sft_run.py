@@ -16,6 +16,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers import AutoTokenizer
 
 from .common import ROOT, dump_json, revision, sha256
+from . import stage4_pilot10_continuous_inputs as continuous
 from . import stage4_pilot10_backbone_initialization as backbone
 from .diagnose_pilot10_sft_replay import idle_unreserved
 from .gpu_guard import claim_gpus
@@ -63,11 +64,14 @@ def check_batch(batch,event):
         raise ValueError('Actual H4 batch differs from the attested physical update')
 
 
-def update_from_event(packet,arm,event,model,optimizer,scheduler,collator,device):
+def update_from_event(packet,arm,event,model,optimizer,scheduler,collator,device,binder=None):
     batch=packet.batch(arm,event['epoch']-1,event['offset'])
     check_batch(batch,event)
-    result=train_update(model,optimizer,scheduler,batch.examples,collator,device,
-                       autocast_bf16=torch.device(device).type=='cuda')
+    if binder is None:
+        result=train_update(model,optimizer,scheduler,batch.examples,collator,device,
+                           autocast_bf16=torch.device(device).type=='cuda')
+    else:
+        result=continuous.train_update(model,optimizer,scheduler,batch,collator,device,binder)
     if result['supervised_tokens']!=batch.target_tokens or result['samples']!=len(batch.schedule):
         raise ValueError('The actual assistant CE denominator or update size differs')
     return result
@@ -171,11 +175,11 @@ def engineering(a,packet,trace,tok,v,contract,device,record):
     model,metadata=initialized_model(v,device,a)
     opt,sch=make_optimizer(model,budget)
     initial=adapter_state(model)
-    actual_first=update_from_event(packet,a.arm,first,model,opt,sch,collator,device)
+    actual_first=update_from_event(packet,a.arm,first,model,opt,sch,collator,device,getattr(a,'continuous_binder',None))
     c=a.output/'checkpoints/engineering_after_first'
     progress=dict(engineering_step=1,trace_updates=[x['update'] for x in chosen])
     save_checkpoint(c,model,opt,sch,contract=contract,progress=progress)
-    actual_second=update_from_event(packet,a.arm,second,model,opt,sch,collator,device)
+    actual_second=update_from_event(packet,a.arm,second,model,opt,sch,collator,device,getattr(a,'continuous_binder',None))
     expected=adapter_state(model)
     if not any(not torch.equal(initial[k],expected[k]) for k in initial if 'trainable_tokens_delta' in k):
         raise ValueError('Added token parameters were not updated in the engineering arm')
@@ -186,7 +190,7 @@ def engineering(a,packet,trace,tok,v,contract,device,record):
     opt,sch=make_optimizer(model,budget)
     if restore_checkpoint(c,model,opt,sch,contract=contract)!=progress:
         raise ValueError('Engineering restore progress differs')
-    replay=update_from_event(packet,a.arm,second,model,opt,sch,collator,device)
+    replay=update_from_event(packet,a.arm,second,model,opt,sch,collator,device,getattr(a,'continuous_binder',None))
     result=compare_adapters(expected,adapter_state(model),actual_second['loss'],replay['loss'])
     record.update(model=metadata,trace_updates=chosen,engineering_steps=[actual_first,actual_second,replay],
                   checkpoint_replay=result,training_updates=0,physical_engineering_updates=3)
@@ -204,7 +208,7 @@ def full(a,packet,trace,tok,v,contract,device,record):
     with step_log.open('x') as events:
         for idx,event in enumerate(trace):
             before=time.monotonic()
-            result=update_from_event(packet,a.arm,event,model,optimizer,scheduler,collator,device)
+            result=update_from_event(packet,a.arm,event,model,optimizer,scheduler,collator,device,getattr(a,'continuous_binder',None))
             num_tokens+=result['supervised_tokens']
             step=event['update']
             row=dict(preflight=event,seconds=time.monotonic()-before,**result)
@@ -247,14 +251,22 @@ def main():
     p.add_argument('--token-init-sha256')
     p.add_argument('--token-init-scheme',choices=token_init.SCHEMES)
     p.add_argument('--backbone-init',choices=backbone.SCHEMES)
+    p.add_argument('--continuous-plan',type=Path)
+    p.add_argument('--continuous-plan-sha256')
+    p.add_argument('--continuous-features',type=Path)
+    p.add_argument('--continuous-features-sha256')
     a=p.parse_args()
     if a.gpu<0 or os.environ.get('CUDA_VISIBLE_DEVICES')!=str(a.gpu) or (a.mode=='full')!=(a.engineering_run is not None):
         p.error('Set explicit CUDA visibility and supply the matching replay receipt for full runs')
     init_args = (a.token_init, a.token_init_sha256, a.token_init_scheme)
     if any(init_args) and not all(init_args):
         p.error('Supply the token initialization packet, SHA256, and selected scheme together')
-    if a.backbone_init and any(init_args):
-        p.error('Each paired control isolates one initialization factor')
+    input_args = (a.continuous_plan, a.continuous_plan_sha256, a.continuous_features, a.continuous_features_sha256)
+    if any(input_args) and not all(input_args):
+        p.error('Continuous input requires both directories and both immutable manifest hashes')
+    if sum((bool(a.backbone_init), any(init_args), any(input_args))) > 1:
+        p.error('Use one matched ablation at a time')
+    a.continuous_binder = None
     a.backbone_recipe = backbone.recipe(a.backbone_init) if a.backbone_init else None
     a.initial_token_rows = None
     torch.set_num_threads(2)
@@ -275,6 +287,13 @@ def main():
         if a.token_init is not None:
             token_contract, a.initial_token_rows = bind_token_initialization(
                 a.token_init, a.token_init_sha256, a.token_init_scheme, packet, v)
+        continuous_contract = None
+        if a.continuous_plan is not None:
+            continuous_contract = dict(plan=str(owned(a.continuous_plan)), plan_sha256=a.continuous_plan_sha256,
+                                       features=str(owned(a.continuous_features)),
+                                       features_sha256=a.continuous_features_sha256)
+            a.continuous_binder = continuous.matched_inputs(
+                continuous_contract, packet.digest, None, 'train', packet.evidence)
         budget=packet.record['arms'][a.arm]
         if budget['effective_batch']!=CONFIG['effective_batch']:
             raise ValueError('Physical schedule and core effective batch differ')
@@ -291,6 +310,8 @@ def main():
                 torch=str(torch.__version__),cuda=torch.version.cuda,device=torch.cuda.get_device_name(device),
                 capability=list(torch.cuda.get_device_capability(device)),sdpa_backend='math',
                 config=recipe,planned_updates=len(trace))
+            if continuous_contract is not None:
+                contract['continuous_inputs'] = continuous_contract
             if a.backbone_recipe is not None:
                 contract['backbone_initialization'] = a.backbone_recipe
             if token_contract is not None:

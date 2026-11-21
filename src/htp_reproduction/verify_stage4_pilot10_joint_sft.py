@@ -13,6 +13,7 @@ import torch
 from transformers import AutoTokenizer
 
 from .common import ROOT, dump_json, revision, sha256
+from . import stage4_pilot10_continuous_inputs as continuous
 from . import stage4_pilot10_backbone_initialization as backbone
 from .stage2_pilot10_model_source import owned
 from .stage2_pilot10_sft_source import pin_owned_files, validate_adapter_config, validate_optimizer_layout
@@ -106,6 +107,10 @@ def audit_run(path, digest, packet, preflight, preflight_sha):
             or any(contract.get(k) != v for k, v in required.items())
             or contract['config'] != expected_config):
         raise ValueError('H4 saved run differs from independently authenticated recipe')
+    if 'continuous_inputs' in contract:
+        if prior is not None or 'token_initialization' in contract:
+            raise ValueError('Continuous inputs must be an isolated training ablation')
+        continuous.matched_inputs(contract['continuous_inputs'], packet.digest, None, 'train', e)
     initial = contract.get('token_initialization')
     if initial is not None:
         found, _ = bind_token_initialization(initial['folder'], initial['receipt_sha256'], initial['scheme'],
@@ -190,7 +195,7 @@ def main():
             raise ValueError('Frozen exported model failed its CPU forward check')
         if any(sha256(ROOT / name) != digest for name, digest in hashes.items()):
             raise ValueError('Terminal audit source changed')
-        for name in ('token_initialization', 'backbone_initialization'):
+        for name in ('token_initialization', 'backbone_initialization', 'continuous_inputs'):
             if name in run['contract']:
                 r[name] = run['contract'][name]
         packet.evidence.recheck()
