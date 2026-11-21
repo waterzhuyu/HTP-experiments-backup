@@ -42,3 +42,12 @@ Gaussian 相对回归的横向 W 与 PR-W 分别下降 69.10% 和 70.32%，GPS R
 - `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/regression/metrics.json`，SHA-256 `0c2de1687fe374c260e950b8aea3e7234cdfafb017806dd41f559f6d727f3e52`。
 - `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/gaussian/metrics.json`，SHA-256 `34369b96604181b14b62ba1d14316f20adc9278b94bbc1cfc6d92440d5843554`。
 - `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/ar1/metrics.json`，SHA-256 `8911ace8e4d5cee1dc498a5987519545227104bd7f7b851db0817390dd5ba7cb`。
+
+## 成都四头配对终态
+
+Flow 在 2,605 条冻结 VAL、148,462 点的 oracle 重建上完成 8,075 次更新和评价。横向 W 0.258541 m、PR-W 0.158604 m、ACF1 误差 0.014432。相对 AR(1)，三个指标分别下降 83.07%、89.52%、67.32%；速度与最长停留 JS 分别下降 8.74% 和 12.87%；GPS RMSE 增 0.00660%。四组均覆盖同一完整点位分母，Gaussian、AR(1)、Flow 的三组预设门槛全部通过。Flow 的最长停车 JS 仍比局部回归高，结果限于使用真实道路、点数、时刻和代码的重建。
+
+- 训练／评分 Git `19e05a45c0de1d4f79666490c6e5d3c0883a27d2`。总回执 `artifacts/diagnostics/stage3_chengdu_e_detail_pilot10_heads_seed42_20261122_attempt1/run.json`，SHA-256 `645b8c5cc6b53da49c28c04c3205310d4f5153a74e12818cd24c328769592d79`。
+- 配对门槛 `paired_gates.json`，SHA-256 `1cc54be481aeafc79386768ceb644c38cc2abd5d8f15f71769f4a4e657aa3fb8`；Flow 指标 SHA-256 `292b3d52539aa54086ee9f5766167ebc218b9b3e0c9a86676889c87c8358b850`。
+
+独立复算四个头的完整样本与点数、终态哈希、GPS 数组形状与有限值及配对门槛，均一致。生成端仍需要实际生成 token 的独立检查。
