@@ -115,7 +115,7 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 | porto | E3-c | joint_2_1 | 102756 | 1606 | 16204242 | 38557044 |
 | porto | E3-c | joint_1_2 | 102756 | 1606 | 8199455 | 33884768 |
 
-新增 32,220 个 CPU 训练输入批次，40 个首尾批次做实际 collator 检查。合计两城三变体共 48,330 个 CPU 批次。每项训练包无 VAL 或 TEST；物理 SFT 更新为 0。分步运行 ID、哈希与命令如下。
+新增 32,220 个 CPU 训练输入批次，80 个首尾批次做实际 collator 检查。合计两城三变体共 48,330 个 CPU 批次。每项训练包无 VAL 或 TEST；物理 SFT 更新为 0。分步运行 ID、哈希与命令如下。
 
 ### chengdu E3-b
 
