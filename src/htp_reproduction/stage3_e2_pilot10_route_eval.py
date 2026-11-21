@@ -51,6 +51,12 @@ def checked_corpus(a, e):
     return result
 
 
+def pinned_source(path, corpus, e):
+    path = path.resolve()
+    e.check(path, corpus['source_sha256'][str(path)])
+    return path
+
+
 def load_region(a, corpus, e, number):
     region_run, = [Path(path) for path in corpus['source_sha256']
                    if Path(path).name == 'run.json'
@@ -83,17 +89,17 @@ def canonical_rows(a, corpus, e):
     if any(c.get(k) != v for k, v in want.items()):
         raise ValueError('Own frozen public endpoint conditions required')
     pop = owned(Path(c['population_manifest']))
-    e.check(pop / 'run.json', corpus['source_sha256'][str(pop / 'run.json')])
+    pinned_source(pop / 'run.json', corpus, e)
     p = e.record(pop / 'run.json')
     static = Path(p['source_data']).resolve()
     for name in ('rn/edge_info.csv', 'rn/edge_graph.csv'):
-        e.check(static / name, corpus['source_sha256'][str(static / name)])
+        pinned_source(static / name, corpus, e)
     roads = pd.read_csv(static / 'rn/edge_info.csv', usecols=['length', 'bearing'])
     edges = pd.read_csv(static / 'rn/edge_graph.csv', usecols=['from_edge_id', 'to_edge_id'])
     factors, _, graph = network(roads, edges.to_numpy())
     number = len(factors)
     ids_file = pop / 'validation_traj_ids.npy'
-    e.check(ids_file, corpus['source_sha256'][str(ids_file)])
+    pinned_source(ids_file, corpus, e)
     canonical = np.load(ids_file, allow_pickle=False)
     name = 'validation_conditions.npz'
     e.check(folder / name, c['output_sha256'][name])
@@ -227,10 +233,10 @@ def infer(a, ctx, grammar, requests, record, e, tokenizer):
 
 def load_truth(ctx, corpus, e):
     path = ctx.pop / 'validation_raw_rows.npy'
-    e.check(path, corpus['source_sha256'][str(path)])
+    pinned_source(path, corpus, e)
     rows = np.load(path, allow_pickle=False)[np.searchsorted(ctx.canonical, ctx.ids)]
     raw = ctx.static / 'traj.parquet'
-    e.check(raw, corpus['source_sha256'][str(raw)])
+    pinned_source(raw, corpus, e)
     return read_routes(raw, dict(validation=dict(raw_rows=rows, traj_ids=ctx.ids)), len(ctx.graph))['validation']
 
 

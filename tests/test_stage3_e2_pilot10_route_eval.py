@@ -36,3 +36,18 @@ def test_e2_scoring_keeps_invalid_routes_and_labels_for_full_val_denominator():
     assert exact['exact'] == exact['topology'] == exact['valid_route'] == 1
     assert wrong['reached'] == 1 and wrong['topology'] == wrong['endpoints'] == 0
     assert absent['reached'] == 0 and absent['road_f1'] == 0 and absent['metres_mae'] is None
+
+
+def test_static_graph_symlink_uses_resolved_receipt_key(tmp_path):
+    from htp_reproduction.common import sha256
+    from htp_reproduction.h1_sources import Evidence
+    from htp_reproduction.stage3_e2_pilot10_route_eval import pinned_source
+
+    original = tmp_path / 'edge_info.csv'
+    original.write_text('length,bearing\n100,90\n')
+    alias = tmp_path / 'edge_view.csv'
+    alias.symlink_to(original)
+    e = Evidence()
+    digest = sha256(original)
+    assert pinned_source(alias, {'source_sha256': {str(original): digest}}, e) == original
+    assert e.hashes == {str(original): digest}
