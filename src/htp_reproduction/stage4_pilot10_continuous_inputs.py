@@ -118,7 +118,13 @@ class ContinuousInputs:
         if plain.shape[-1] != self.projection.shape[-1]:
             raise ValueError('Qwen embedding width differs from the continuous plan')
         original = ids.detach().cpu().numpy()
-        lengths = attention_mask.sum(dim=1).detach().cpu().tolist()
+        mask = attention_mask.detach().cpu().numpy()
+        lengths = mask.sum(axis=1)
+        columns = np.arange(ids.shape[1])
+        expected = (columns >= (ids.shape[1] - lengths[:, None]) if left_pad
+                    else columns < lengths[:, None])
+        if not np.array_equal(mask, expected):
+            raise ValueError('Certified token offsets require contiguous padding on the declared side')
         indices, slots, vectors = [], [], []
         for i, ((task, trip, prefix), length) in enumerate(zip(requests, lengths, strict=True)):
             record = self.request(task, trip)
@@ -141,7 +147,8 @@ class ContinuousInputs:
         device = ids.device
         with torch.autocast(device.type, enabled=False):
             states = torch.from_numpy(np.concatenate(vectors)).to(device)
-            table = self.projection.to(device)
+            self.projection = self.projection.to(device)
+            table = self.projection
             values = torch.einsum('vw,awh->vah', states, table).reshape(-1, table.shape[-1]).to(plain.dtype)
         rows = torch.from_numpy(np.concatenate(indices)).to(device)
         columns = torch.from_numpy(np.concatenate(slots).astype(np.int64)).to(device)
