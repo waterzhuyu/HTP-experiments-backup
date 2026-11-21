@@ -24,3 +24,24 @@ Chengdu TRAIN/VAL 为 51,653/2,605，Porto 为 51,377/2,422。两城分别以 E3
 | 评估与对齐 | 所有 canonical ID 及前缀指纹；明确分类及道路目标覆盖，实际模型性能待训练 |
 
 运行 `bash scripts/run_stage4_pilot10_type_labels_20261122.sh 1` 提取独立类型标签。前者两城完成后执行 `bash scripts/run_stage4_pilot10_u_corpora_20261122.sh 1`。新数据和目的地引用、命令、分片 SHA 存于 `artifacts/stage4_tasks/stage4_{city}_{arm}_pilot10_u_corpora_seed42_20261122_attempt1`。
+
+## 成都 E3-a 完整逐行验收
+
+| 任务 | 训练有效/无目标 | 验证有效/无目标 |
+| --- | ---: | ---: |
+| destination | 51,653 / 0 | 2,605 / 0 |
+| next_road | 49,296 / 2,357 | 2,480 / 125 |
+| travel_type | 51,653 / 0 | 2,605 / 0 |
+| congestion | 51,653 / 0 | 2,605 / 0 |
+| abnormal_stop | 51,595 / 58 | 2,602 / 3 |
+
+验收 `artifacts/checks/stage4_chengdu_e3a_pilot10_u_corpora_seed42_20261122_attempt1_verified.json`。保留两 split 的全部请求。
+
+## 独立类型标签与多数类对照
+
+| 城市 | 出行类型 macro-F1 | 拥堵 macro-F1 | 异常停车 macro-F1 |
+| --- | ---: | ---: | ---: |
+| chengdu | 0.4210 | 0.4900 | 0.4830 |
+| porto | 0.2312 | 0.4914 | 0.4833 |
+
+三个任务各自在固定 TRAIN 选多数类，VAL 指标保留所有有标签分母并另报无观测数。模型效果待实际验证。
