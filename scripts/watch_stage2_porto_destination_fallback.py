@@ -140,10 +140,10 @@ def paths(arm):
 
 def dispatch(arm, gpu, lease):
     inference, score, terminal = paths(arm)
-    if status(PRIMARY)["idle"]:
-        return
-    if gpu not in status(BACKUP)["idle"] or lease.poll() is not None:
-        return
+    if status(PRIMARY)["idle"] or lease.poll() is not None:
+        return True
+    if gpu not in status(BACKUP)["idle"]:
+        return False
     print(f"E3-{arm} backup inference on {BACKUP} GPU {gpu}", flush=True)
     runner = ("flock", "-n", "-E", "75", f"artifacts/gpu_locks/stage2_val_dispatch_{gpu}.lock", "bash",
               "scripts/run_stage2_porto_destination_val_3090s.sh", "infer", f"E3-{arm}", ATTEMPT, str(gpu))
@@ -153,17 +153,30 @@ mkdir -p artifacts/logs
 log=$(mktemp "artifacts/logs/$1.3090s_dispatch.XXXXXXXX.log")
 shift
 printf '%s\n' "$log"
-exec "$@" >>"$log" 2>&1
+if "$@" >>"$log" 2>&1; then
+    exit 0
+else
+    code=$?
+fi
+if [[ "$code" == 1 ]] &&
+   grep -qE '^RuntimeError: (Real argv reserves GPU:|GPU no longer idle; refusing CUDA allocation:)' "$log"; then
+    exit 75
+fi
+exit "$code"
 """
     rc = subprocess.run(ssh(BACKUP, "bash", "-c", command, "bash", Path(inference).name, *runner)).returncode
     current = status(BACKUP)["arms"][arm]["inference"]
     if current != "completed":
+        if rc == 75 and current == "absent":
+            print(f"E3-{arm} GPU {gpu} became unavailable before inference; checking other candidates", flush=True)
+            return False
         if current in ("running", "creating"):
             print(f"E3-{arm} backup transport ended with a live or unsealed run; leaving its output intact", flush=True)
-        elif rc != 75:
+        else:
             print(f"E3-{arm} backup inference exited {rc}, status {current}; primary remains eligible", flush=True)
-        return
+        return True
     finish(arm, lease)
+    return True
 
 
 def finish(arm, lease):
@@ -207,7 +220,9 @@ def monitor(interval, check_only):
                         and stage["readiness"] == "passed" and stage["inference"] == "absent"):
                     with primary_lease(arm) as lease:
                         if lease:
-                            dispatch(arm, backup["idle"][0], lease)
+                            for gpu in backup["idle"]:
+                                if dispatch(arm, gpu, lease):
+                                    break
                     break
         except (OSError, RuntimeError, subprocess.SubprocessError, json.JSONDecodeError) as error:
             if check_only:
