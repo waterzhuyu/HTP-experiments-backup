@@ -57,7 +57,7 @@ print(json.dumps(missing))
 IMPORT = r"""
 set -euo pipefail
 revision=$1
-ref="refs/pilot10/e4-feature-evidence/$revision"
+ref="refs/pilot10/portable-producer/$revision"
 bundle=$(mktemp /tmp/htp_e4_feature_git_XXXXXXXX)
 trap 'rm -f "$bundle"' EXIT
 cat >"$bundle"
@@ -70,34 +70,34 @@ EXPORT = r"""
 set -euo pipefail
 revision=$1
 common=$2
-ref="refs/pilot10/e4-feature-evidence/$revision"
+ref="refs/pilot10/portable-producer/$revision"
 git merge-base --is-ancestor "$common" "$revision"
 git update-ref "$ref" "$revision"
 git bundle create - "$ref" "^$common"
 """
 
 
-def stream(source_command, destination):
+def stream(source_command, destination, *, source_host=PRIMARY, destination_host=BACKUP):
     command = f'cd {shlex.quote(ROOT)} && {shlex.join(source_command)}'
     with subprocess.Popen(['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8',
-                           PRIMARY, command], stdout=subprocess.PIPE) as producer:
+                           source_host, command], stdout=subprocess.PIPE) as producer:
         try:
-            remote(BACKUP, destination, stdin=producer.stdout)
+            remote(destination_host, destination, stdin=producer.stdout)
         finally:
             producer.stdout.close()
         if producer.wait():
-            raise RuntimeError('4090s evidence stream failed')
+            raise RuntimeError(f'{source_host} evidence stream failed')
 
 
-def import_revision(revision):
+def import_revision(revision, *, source_host=PRIMARY, destination_host=BACKUP):
     if len(revision) != 40 or any(c not in '0123456789abcdef' for c in revision):
-        raise ValueError('Exact START feature producer revision required')
+        raise ValueError('Exact producer revision required')
     try:
-        remote(BACKUP, ['git', 'cat-file', '-e', revision + '^{commit}'], capture_output=True)
+        remote(destination_host, ['git', 'cat-file', '-e', revision + '^{commit}'], capture_output=True)
     except subprocess.CalledProcessError:
-        remote(BACKUP, ['git', 'cat-file', '-e', COMMON + '^{commit}'])
+        remote(destination_host, ['git', 'cat-file', '-e', COMMON + '^{commit}'])
         stream(['bash', '-c', EXPORT, 'bash', revision, COMMON],
-               ['bash', '-c', IMPORT, 'bash', revision])
+               ['bash', '-c', IMPORT, 'bash', revision], source_host=source_host, destination_host=destination_host)
 
 
 def transfer(city, features, release, receipt):
