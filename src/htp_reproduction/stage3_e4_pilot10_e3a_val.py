@@ -141,7 +141,8 @@ def generate_task(model,tok,packet,folder,r,device):
                            eos_token_id=core.eos_token_id)
     journal = folder/'batches.jsonl'
     pending,shards = [],[]
-    seen = total = batches = 0
+    seen = total = batches = generated_tokens = eos = capped = 0
+    inference_seconds = 0.
 
     def flush():
         path = folder/f'chunk_{len(shards):06d}.parquet'
@@ -152,14 +153,25 @@ def generate_task(model,tok,packet,folder,r,device):
     with journal.open('x') as f:
         for batches,rows in enumerate(packet.batches(pack.GENERATE,BATCH_SIZE),1):
             batch = dict(model_inputs(rows,packet,HORIZON,device),traj_ids=[q['traj_id'] for q in rows])
-            with torch.inference_mode(),torch.autocast('cuda',dtype=torch.bfloat16):
+            torch.cuda.synchronize(device)
+            t = time.monotonic()
+            with torch.autocast('cuda',dtype=torch.bfloat16):
                 generated = list(generate(model,batch,tok,cfg,device,r['city']))
+            torch.cuda.synchronize(device)
+            seconds = time.monotonic()-t
+            inference_seconds += seconds
+            batch_tokens = sum(o['generated_tokens'] for o in generated)
+            generated_tokens += batch_tokens
+            eos += sum(o['stopped_on_eos'] for o in generated)
+            capped += sum(o['hit_generation_cap'] for o in generated)
             pending.extend(dict({k:q[k] for k in IDENTITY},**o) for q,o in zip(rows,generated,strict=True))
             seen += len(rows)
             total += sum(q['prefix_tokens'] for q in rows)
             if len(pending)==SHARD_SIZE:
                 flush()
-            line = dict(task=pack.GENERATE,batch=batches,completed_samples=seen)
+            line = dict(task=pack.GENERATE,batch=batches,samples=len(rows),completed_samples=seen,
+                        first_traj_id=rows[0]['traj_id'],last_traj_id=rows[-1]['traj_id'],
+                        output_tokens=batch_tokens,inference_seconds=seconds)
             f.write(json.dumps(line)+'\n')
             f.flush()
             if batches==1 or batches%20==0:
@@ -167,13 +179,15 @@ def generate_task(model,tok,packet,folder,r,device):
     if pending:
         flush()
     return dict(rows=seen,batches=batches,input_tokens=total,reserved_output_tokens=HORIZON,shards=shards,
-                journal_sha256=sha256(journal),generation_config=cfg.to_dict(),sampling=SAMPLING)
+                journal_sha256=sha256(journal),generation_config=cfg.to_dict(),sampling=SAMPLING,
+                output_tokens=generated_tokens,eos_stopped_samples=eos,capped_samples=capped,
+                inference_seconds=inference_seconds)
 
 
 def infer(a,r,packet,p,tok,roads):
     model = student(a,p,r,tok,packet.evidence)
     progress = {}
-    with claim_gpus([a.gpu]),sdpa_kernel(SDPBackend.MATH):
+    with claim_gpus([a.gpu]),sdpa_kernel(SDPBackend.MATH),torch.inference_mode():
         r['launch_idle_recheck'] = idle_unreserved(a.gpu)
         torch.cuda.set_device(0)
         device = torch.device('cuda:0')
