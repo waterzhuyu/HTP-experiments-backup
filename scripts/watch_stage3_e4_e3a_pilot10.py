@@ -67,12 +67,41 @@ def feature_hosts(city):
     return hosts
 
 
+@lru_cache(maxsize=1)
+def verified_chengdu_backup():
+    city = 'chengdu'
+    features = FEATURES[city]
+    receipt = 'artifacts/checks/stage3_chengdu_e4_e3a_start_alignment_backup_release_seed42_20261122_attempt1.json'
+    if not exists(BACKUP, receipt):
+        helper = Path(__file__).with_name('transfer_stage3_e4_features.py')
+        subprocess.run([sys.executable, str(helper), '--city', city, '--features', features,
+                        '--release', release_path(city), '--receipt', receipt], check=True)
+    features_sha = digest(PRIMARY, f'{features}/run.json')
+    read_expected(BACKUP, receipt, kind='stage3_chengdu_e4_e3a_start_alignment',
+                  status='passed', phase='release', city=city, variant='E3-a', split='train',
+                  seed=42, test_dispatch_allowed=False, train_trips=51653, road_occurrences=1315307,
+                  planned_student_updates=6382, features_sha256=features_sha,
+                  packet_sha256=digest(PRIMARY, f'{packet(city)}/run.json'))
+    if digest(BACKUP, f'{features}/run.json') != features_sha:
+        raise ValueError('Certified backup features differ from Chengdu START release')
+    for arm in ARMS[1:]:
+        print(f'{BACKUP} {call(BACKUP, *command(city, arm, "check", BACKUP, 0))}', flush=True)
+    print(f'{BACKUP} Chengdu E4 release checks passed, {digest(BACKUP, receipt)}', flush=True)
+    return HOSTS
+
+
 def allowed(city, arm):
     if arm == 'baseline':
         return HOSTS
     if not exists(PRIMARY, release_path(city)):
         return ()
-    return feature_hosts(city)
+    hosts = feature_hosts(city)
+    if city == 'chengdu':
+        try:
+            return verified_chengdu_backup()
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as error:
+            print(f'Chengdu E4 backup release verification incomplete: {error}', flush=True)
+    return hosts
 
 
 def check():
