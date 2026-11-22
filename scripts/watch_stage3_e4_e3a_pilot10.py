@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Run the three E4 E3-a students per city through the frozen four-task comparison."""
+
+import argparse
+from functools import lru_cache
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from watch_e2_chengdu_raw import call, exists
+from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
+from watch_stage3_equant_pilot10 import CPU, digest, read_expected, run_owned
+
+LAUNCHER = 'scripts/run_stage3_e4_e3a_pilot10.sh'
+ARMS = ('baseline', 'distill', 'distill_weak')
+CITIES = ('chengdu', 'porto')
+COUNTS = {'chengdu': (51653, 1315307), 'porto': (51377, 2266141)}
+FEATURES = {
+    'chengdu': 'artifacts/diagnostics/stage3_chengdu_e4_pilot10_start_features_e3a_seed42_20261122_attempt1',
+    'porto': 'artifacts/diagnostics/stage3_porto_e4_pilot10_start_features_4090s_from_3090s_cpu_seed42_20261122_attempt1',
+}
+
+
+def stem(city):
+    return f'stage3_{city}_e4_pilot10_e3a'
+
+
+def attempt_for(host):
+    return f'{host}_workflow_attempt1'
+
+
+def packet(city):
+    return f'artifacts/stage3_tasks/{stem(city)}_train_packet_seed42_20261122_attempt1'
+
+
+def release_path(city):
+    return f'artifacts/checks/stage3_{city}_e4_e3a_start_alignment_release_seed42_20261122_attempt1.json'
+
+
+def command(city, arm, phase, host, gpu):
+    args = ['bash', LAUNCHER, phase, city, arm, attempt_for(host), str(gpu)]
+    if arm != 'baseline':
+        args.append(FEATURES[city])
+    return args
+
+
+@lru_cache(maxsize=2)
+def feature_hosts(city):
+    trips, roads = COUNTS[city]
+    release = read_expected(PRIMARY, release_path(city), kind=f'stage3_{city}_e4_e3a_start_alignment',
+                            status='passed', phase='release', city=city, variant='E3-a', split='train',
+                            seed=42, test_dispatch_allowed=False, train_trips=trips,
+                            road_occurrences=roads, planned_student_updates=6382)
+    key = f'{FEATURES[city]}/run.json'
+    if (digest(PRIMARY, key) != release['features_sha256']
+            or digest(PRIMARY, f'{packet(city)}/run.json') != release['packet_sha256']):
+        raise ValueError(f'{city} START release differs from the registered student data')
+    hosts = (PRIMARY,)
+    if city == 'porto':
+        if digest(BACKUP, key) != release['features_sha256']:
+            raise ValueError('Porto released features differ on the backup host')
+        hosts = HOSTS
+    for arm in ARMS[1:]:
+        for host in hosts:
+            print(f'{host} {call(host, *command(city, arm, "check", host, 0))}', flush=True)
+    return hosts
+
+
+def allowed(city, arm):
+    if arm == 'baseline':
+        return HOSTS
+    if not exists(PRIMARY, release_path(city)):
+        return ()
+    return feature_hosts(city)
+
+
+def check():
+    if digest(PRIMARY, LAUNCHER) != digest(BACKUP, LAUNCHER):
+        raise ValueError('E4 phase launcher differs between hosts')
+    for city in CITIES:
+        for file in (f'{packet(city)}/run.json',
+                     f'artifacts/checks/{stem(city)}_val_preflight_seed42_20261122_attempt2/run.json'):
+            if digest(PRIMARY, file) != digest(BACKUP, file):
+                raise ValueError(f'Student input manifests differ: {file}')
+        for host in HOSTS:
+            print(f'{host} {call(host, *command(city, "baseline", "check", host, 0))}', flush=True)
+        if allowed(city, 'distill') == ():
+            print(f'{city}: formal START release still pending', flush=True)
+
+
+def execute(city, arm, phase, host, gpu):
+    attempt = attempt_for(host)
+    name = f'{stem(city)}_{arm}_seed42_20261122_{attempt}'
+    step = 'train' if phase == 'sft' else 'infer'
+    print(f'{host} GPU {gpu} {city}/{arm} {step}', flush=True)
+    run_owned(host, f'{name}_{step}', command(city, arm, step, host, gpu), gpu=gpu)
+    scope = dict(city=city, arm=arm, variant='E3-a', seed=42, test_dispatch_allowed=False,
+                 type_evaluation_allowed=False)
+    if phase == 'sft':
+        read_expected(host, f'artifacts/checks/{name}_student_terminal.json', status='passed', **scope)
+        return host
+    path = f'artifacts/inference/{name}_val'
+    read_expected(host, f'{path}/run.json', status='completed', operation='infer', split='validation', **scope)
+    return path
+
+
+def compare(city, completed):
+    args = []
+    for (_, arm), (host, path) in completed.items():
+        attempt = attempt_for(host)
+        if host == BACKUP:
+            tool = Path(__file__).with_name('transfer_stage2_portable_val.py')
+            receipt = json.loads(subprocess.check_output([sys.executable, str(tool), '--protocol', 'e4-e3a',
+                                                           '--inference-run', path], text=True))
+            if (receipt['status'], receipt['city'], receipt['arm'], receipt['inference']) != ('verified', city, arm, path):
+                raise ValueError('Unexpected E4 transfer receipt')
+        name = f'{stem(city)}_{arm}_seed42_20261122_{attempt}'
+        scored = f'artifacts/diagnostics/{name}_val_scored'
+        run_owned(PRIMARY, f'{name}_score', ['nice', '-n', '10', 'ionice', '-c', '3',
+                  'bash', LAUNCHER, 'score', city, arm, attempt])
+        read_expected(PRIMARY, f'{scored}/run.json', status='completed', arm=arm, city=city, variant='E3-a',
+                      operation='score', test_dispatch_allowed=False, type_evaluation_allowed=False)
+        flag = '--' + arm.replace('_', '-')
+        args += [flag, scored, f'{flag}-sha256', digest(PRIMARY, f'{scored}/run.json')]
+    output = f'artifacts/diagnostics/{stem(city)}_comparison_seed42_20261122_workflow_attempt1.json'
+    run_owned(PRIMARY, Path(output).stem, [*CPU, '-m', 'htp_reproduction.stage3_e4_pilot10_e3a_compare',
+                                         *args, '--output', output])
+    read_expected(PRIMARY, output, status='completed', city=city, variant='E3-a', test_dispatch_allowed=False)
+    print(f'{city}: {output}', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    check()
+    if not args.check:
+        monitor({city: [(city, arm) for arm in ARMS] for city in CITIES},
+                execute, compare, 'E4', eligible_hosts=allowed)
+
+
+if __name__ == '__main__':
+    main()

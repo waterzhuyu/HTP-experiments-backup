@@ -196,6 +196,70 @@ print(json.dumps(dict(protocol='e4', inference=str(folder), verification=str(ter
     city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files)))
 """
 
+E4_E3A_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected a four-task E4 inference directory')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+city, arm = run.get('city'), run.get('arm')
+rows = {'chengdu': 2605, 'porto': 2422}.get(city)
+tasks = {'given_route': 768, 'next_road': 1, 'congestion': 8, 'abnormal_stop': 8}
+expected = dict(kind='stage3_e4_pilot10_e3a_val', status='completed', operation='infer',
+                variant='E3-a', split='validation', seed=42, test_dispatch_allowed=False,
+                type_evaluation_allowed=False)
+if (rows is None or arm not in ('baseline', 'distill', 'distill_weak')
+        or any(run.get(k) != v for k,v in expected.items()) or not run.get('gpu_hours',0)>0
+        or set(run.get('tasks', {})) != set(tasks)):
+    raise ValueError('Expected the complete E4 E3-a four-task GPU inference')
+terminal, terminal_sha, cert = paired_terminal(run, 'sft_terminal_sha256')
+expected = dict(kind='stage3_e4_pilot10_e3a_student_sft_terminal', status='passed', city=city,
+    variant='E3-a', arm=arm, source_run_sha256=run['source_sft_sha256'],
+    packet_sha256=run['train_packet_sha256'], seed=42, test_dispatch_allowed=False,
+    type_evaluation_allowed=False)
+if any(cert.get(k) != v for k,v in expected.items()):
+    raise ValueError('E4 predictions must match their certified student')
+fit = Path(cert['run']).relative_to(root) / 'run.json'
+if fit.parts[:3] != ('artifacts','runs',city) or digest(regular(fit)) != cert['source_run_sha256']:
+    raise ValueError('E4 training receipt differs from the scored source')
+shared = {}
+for key in ('train_packet', 'val_packet'):
+    path = Path(run[key]).relative_to(root) / 'run.json'
+    sha = run[key+'_sha256']
+    if digest(regular(path)) != sha:
+        raise ValueError('E4 packet changed: '+str(path))
+    shared[str(path)] = sha
+outputs = {}
+for task, reserve in tasks.items():
+    spec = run['tasks'][task]
+    if spec['rows'] != rows or spec['reserved_output_tokens'] != reserve or not spec['shards']:
+        raise ValueError('Four-task request count or fixed output budget differs')
+    outputs[f'{task}/batches.jsonl'] = spec['journal_sha256']
+    total = 0
+    for index, shard in enumerate(spec['shards']):
+        name = f'{task}/chunk_{index:06d}.parquet'
+        n = shard['rows']
+        if shard['path'] != str(root/folder/name) or type(n) is not int or n <= 0:
+            raise ValueError('E4 shard path or count differs')
+        outputs[name] = shard['sha256']
+        total += n
+    if total != rows:
+        raise ValueError('E4 task inference is incomplete')
+actual = {str(p.relative_to(root/folder)) for p in (root/folder).rglob('*')
+          if p.is_file() and p!=run_path}
+if outputs != run['output_sha256'] or actual != set(outputs):
+    raise ValueError('E4 prediction inventory differs')
+files = {str(manifest):digest(run_path),str(terminal):terminal_sha,str(fit):cert['source_run_sha256']}
+for name, sha in outputs.items():
+    path = folder/name
+    if digest(regular(path)) != sha:
+        raise ValueError('E4 prediction or journal changed: '+str(path))
+    files[str(path)] = sha
+print(json.dumps(dict(protocol='e4-e3a',city=city,arm=arm,inference=str(folder),files=files,
+    shared=shared,inference_sha256=files[str(manifest)])))
+"""
+
 POI_PLAN=REMOTE_CHECKS+r"""
 folder = Path(sys.argv[1])
 if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
@@ -463,13 +527,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline', 'e4-e3a'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN, 'e4-e3a': E4_E3A_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
