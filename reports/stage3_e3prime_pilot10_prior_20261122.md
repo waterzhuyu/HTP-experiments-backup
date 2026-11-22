@@ -54,3 +54,19 @@
 - porto 的运行 `artifacts/diagnostics/stage3_porto_e3prime_pilot10_train_prior_seed42_20261122_attempt2/run.json`，验收 `artifacts/checks/stage3_porto_e3prime_pilot10_train_prior_seed42_20261122_attempt2_verified.json`，验收 Git `39cdd71dccdd1672b12d82b5da63040a0268496b`。
 
 终态写出和配对数据组件的 8 项测试通过。
+
+## E3-a 正式配对入口与两台服务器的输入
+
+H2 原判据中成都 E3-c 的目的地结果低于 E3-a，本轮 E3′ 固定用 E3-a 为参考。证据为 `artifacts/diagnostics/stage2_h2_primary_destination_gate_review_seed42_20261122_attempt2/run.json`，SHA-256 `34cc5c2b1e0d413ecb6b392d57125819bd7c3a3535de9c88844e4e70029e0784`。两城 E3-a 真实工程配对均通过，训练和 VAL 继续使用各自独立认证的 TRAIN 典型速度表。
+
+`scripts/run_stage3_e3prime_pilot10_pair.sh` 接受城市、实际空闲 GPU 和独立 attempt。两个速度臂在同一主机同一显卡使用各自输出并各覆盖完整选中 TRAIN，100 轮及 2,600 次更新。两臂完成后，CPU 认证优化器日志、同一顺序、物理分母和最终 checkpoint，对 TRAIN 拟合韵律 probe，在完整 VAL 对齐评分。GPU 正式训练和最终评分仍待派发。入口在 4090s 的 Git 为 `57853646537aa912cdac10bfa85c01685d20e72b`，3090s 为 `4551cddb1349393953ff9bf98955fb5e1ffa4037`，两处脚本 SHA-256 均为 `f5c9af8ca590192e71179dd21faaa23a8104df14a2d5c9b80561592d0b9eec76`。
+
+```sh
+cd /workspace/guozuyu/HTP-full-reproduction-20261113
+bash scripts/run_stage3_e3prime_pilot10_pair.sh --check chengdu 0 20261122_4090s_attempt1
+bash scripts/run_stage3_e3prime_pilot10_pair.sh --check porto 0 20261122_4090s_attempt1
+```
+
+4090s CPU 以正式数据读取函数重放 TRAIN 速度表、全 TRAIN 的容量和 TRAIN/VAL 标签，成都覆盖 51,653/2,605 条，Porto 覆盖 51,377/2,422 条。两城所有 TRAIN 轨迹均通过单轨迹容量检查，所有轨迹的连续标签有正时长。检查 `artifacts/checks/stage3_e3prime_e3a_pilot10_primary_readiness_seed42_20261122_attempt1.json`，SHA-256 `217d1b6aa74eb291972a042e24164bb669351f4eeeed3a2c335945e576e2c497`。使用 `released_train_table`、`load_prior`、`audit_single_trip_capacity` 和来源证据重校验，CPU 单线程、零优化步。E3′ 组件测试 8 项通过。
+
+3090s 已接收两城先验、标签、双臂工程回执和 H2 元数据共 13 个认证文件，141,156,079 字节。原生读取首轮发现缺少两城原生缓存与预处理账本，失败回执 `artifacts/checks/stage3_e3prime_e3a_pilot10_backup_readiness_seed42_20261122_attempt1.json`，SHA-256 `7ba5280e7e6fd3a3b494be66df87ecf8d927d9215b06375f2b4e827568cdc499`。提交 `3ac6faa9d437faa5a78e6f6d522437d30f2ae60b` 的客户端 `python3 scripts/transfer_stage2_pilot10_native_sources.py` 从 4090s 独立校验并传输 34 个必要来源文件，包括 TRAIN/VAL 预处理和已归档的对齐缓存，合计 3,605,331,929 字节。3090s 上复用本地原始 `traj.parquet`、路网和道路嵌入，持有原始路径和预期 SHA。传输完成后接续同一 CPU 检查的第二个独立 attempt。两城保持 TEST 封存。
