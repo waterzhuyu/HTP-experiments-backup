@@ -3,12 +3,12 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: bash %s {check|train-infer} CITY ARM ATTEMPT GPU [FEATURES]\n' "$0" >&2
+    printf 'Usage: bash %s {check|train|infer|train-infer} CITY ARM ATTEMPT GPU [FEATURES]\n' "$0" >&2
     printf '       bash %s score CITY ARM ATTEMPT\n' "$0" >&2
     exit 2
 }
 
-[[ $# -ge 4 && $1 =~ ^(check|train-infer|score)$ && $2 =~ ^(chengdu|porto)$ &&
+[[ $# -ge 4 && $1 =~ ^(check|train|infer|train-infer|score)$ && $2 =~ ^(chengdu|porto)$ &&
    $3 =~ ^(baseline|distill|distill_weak)$ && $4 =~ ^[A-Za-z0-9_]+$ ]] || usage
 operation=$1
 city=$2
@@ -89,7 +89,16 @@ if [[ $arm != baseline ]]; then
     ' "$features/run.json" >/dev/null
     extra=(--features "$features" --features-sha256 "$(digest "$features/run.json")")
 fi
-new_paths "$sft" "$terminal" "$predictions" "${logs}_sft.log" "${logs}_terminal.log" "${logs}_val.log"
+if [[ $operation == infer ]]; then
+    new_paths "$predictions" "${logs}_val.log"
+    jq -e --arg sft "$(digest "$sft/run.json")" --arg city "$city" --arg arm "$arm" '
+        .kind=="stage3_e4_pilot10_e3a_student_sft_terminal" and .status=="passed"
+        and .source_run_sha256==$sft and .city==$city and .arm==$arm
+        and .variant=="E3-a" and .test_dispatch_allowed==false
+    ' "$terminal" >/dev/null
+else
+    new_paths "$sft" "$terminal" "$predictions" "${logs}_sft.log" "${logs}_terminal.log" "${logs}_val.log"
+fi
 if [[ $operation == check ]]; then
     printf '%s %s E3-a train=%s val=%s preflight=%s\n' "$city" "$arm" "$train_sha" "$val_sha" "$preflight_sha"
     exit
@@ -97,12 +106,21 @@ fi
 
 CUDA_VISIBLE_DEVICES="$gpu" uv run --frozen python -c \
     'import sys; from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved; idle_unreserved(int(sys.argv[1]))' "$gpu"
-CUDA_VISIBLE_DEVICES="$gpu" uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_sft \
-    --mode full --arm "$arm" --gpu "$gpu" --packet "$packet" --packet-sha256 "$train_sha" \
-    "${extra[@]}" --output "$sft" >"${logs}_sft.log" 2>&1
+if [[ $operation != infer ]]; then
+    CUDA_VISIBLE_DEVICES="$gpu" uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_sft \
+        --mode full --arm "$arm" --gpu "$gpu" --packet "$packet" --packet-sha256 "$train_sha" \
+        "${extra[@]}" --output "$sft" >"${logs}_sft.log" 2>&1
+    sft_sha=$(digest "$sft/run.json")
+    CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_e3a_sft \
+        --run "$sft" --run-sha256 "$sft_sha" --output "$terminal" >"${logs}_terminal.log" 2>&1
+    test "$(jq -er .status "$terminal")" = passed
+fi
+if [[ $operation == train ]]; then
+    sha256sum "$terminal"
+    exit
+fi
+
 sft_sha=$(digest "$sft/run.json")
-CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_e3a_sft \
-    --run "$sft" --run-sha256 "$sft_sha" --output "$terminal" >"${logs}_terminal.log" 2>&1
 CUDA_VISIBLE_DEVICES="$gpu" uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val \
     --operation infer --arm "$arm" --gpu "$gpu" "${common[@]}" --preflight "$preflight" \
     --preflight-sha256 "$preflight_sha" --sft-run "$sft" --sft-sha256 "$sft_sha" \
