@@ -45,3 +45,58 @@ def test_transfer_is_atomic_on_bad_input_and_idempotent_on_retry(tmp_path):
     path.write_bytes(b'different')
     assert publish(files).returncode != 0
     assert path.read_bytes() == b'different'
+
+
+def test_h4_transfer_binds_complete_predictions_and_their_same_arm_terminal(tmp_path):
+    plan = load_tool().H4_PLAN
+    inference = tmp_path / 'artifacts/inference/h4_val'
+    inference.mkdir(parents=True)
+    terminal = tmp_path / 'artifacts/checks/h4_terminal.json'
+    terminal.parent.mkdir()
+
+    def write(path, value):
+        path.write_text(json.dumps(value))
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    scope = dict(city='porto', variant='E3-a', arm='g_only', seed=42, test_dispatch_allowed=False)
+    certificate = dict(scope, kind='stage4_pilot10_joint_sft_terminal', status='passed')
+    terminal_sha = write(terminal, certificate)
+    tasks = {}
+    outputs = {}
+    for name in ('given_route', 'origin_destination', 'destination', 'next_road', 'travel_type',
+                 'congestion', 'abnormal_stop'):
+        directory = inference / name
+        directory.mkdir()
+        journal = directory / 'batches.jsonl'
+        chunk = directory / 'chunk_000000.parquet'
+        journal_sha = write(journal, {'rows': 2})
+        shard_sha = write(chunk, {'placeholder': 'transfer only checks byte integrity'})
+        outputs[f'{name}/{journal.name}'] = journal_sha
+        outputs[f'{name}/{chunk.name}'] = shard_sha
+        tasks[name] = dict(rows=2, journal_sha256=journal_sha,
+                           shards=[dict(path=str(chunk), rows=2, sha256=shard_sha)])
+    manifest = inference / 'run.json'
+    run = dict(scope, kind='stage4_pilot10_val_inference', status='completed', split='validation',
+               gpu_hours=0.01, tasks=tasks, output_sha256=outputs, total_requested_predictions=14,
+               sft_terminal=str(terminal), sft_terminal_sha256=terminal_sha)
+
+    def export():
+        write(manifest, run)
+        return subprocess.run([sys.executable, '-c', plan, str(inference.relative_to(tmp_path))],
+                              cwd=tmp_path, capture_output=True, text=True)
+
+    completed = export()
+    assert completed.returncode == 0, completed.stderr
+    receipt = json.loads(completed.stdout)
+    assert receipt['protocol'] == 'h4'
+    assert receipt['sft_verification_sha256'] == terminal_sha
+    assert len(receipt['files']) == 16
+
+    tasks['next_road']['shards'][0]['rows'] = 1
+    assert export().returncode != 0
+    tasks['next_road']['shards'][0]['rows'] = 2
+    run['sft_terminal_sha256'] = write(terminal, dict(certificate, arm='u_only'))
+    assert export().returncode != 0
+    run['sft_terminal_sha256'] = write(terminal, certificate)
+    (inference / 'abnormal_stop/batches.jsonl').write_text('changed journal')
+    assert export().returncode != 0

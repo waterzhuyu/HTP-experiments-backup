@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream completed portable predictions and their SFT certificate between SSH hosts."""
+"""Stream completed stage-two or H4 validation predictions and their SFT certificate."""
 import argparse
 import datetime
 import json
@@ -61,6 +61,68 @@ print(json.dumps(dict(inference=str(folder),verification=str(terminal),
     transfer_manifest_sha256=run['transfer_manifest_sha256'],files=files)))
 """
 
+H4_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('H4 inference must own a directory directly under artifacts/inference')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+tasks = {'given_route', 'origin_destination', 'destination', 'next_road',
+         'travel_type', 'congestion', 'abnormal_stop'}
+if (run.get('kind') != 'stage4_pilot10_val_inference' or run.get('status') != 'completed'
+        or run.get('split') != 'validation' or run.get('seed') != 42
+        or run.get('test_dispatch_allowed') is not False or not run.get('gpu_hours', 0) > 0
+        or set(run.get('tasks', {})) != tasks):
+    raise ValueError('Completed seven-task H4 GPU validation required')
+rows = run['tasks']['given_route']['rows']
+if type(rows) is not int or rows <= 0 or run['total_requested_predictions'] != rows * len(tasks):
+    raise ValueError('Complete H4 validation population required')
+
+terminal = Path(run['sft_terminal']).relative_to(root)
+if terminal.parts[:2] != ('artifacts', 'checks') or terminal.suffix != '.json':
+    raise ValueError('H4 inference must own a JSON SFT terminal receipt')
+terminal_path = regular(terminal)
+terminal_sha = digest(terminal_path)
+cert = json.loads(terminal_path.read_bytes())
+if (terminal_sha != run['sft_terminal_sha256']
+        or cert.get('kind') != 'stage4_pilot10_joint_sft_terminal' or cert.get('status') != 'passed'
+        or cert.get('test_dispatch_allowed') is not False
+        or any(cert.get(key) != run[key] for key in ('city', 'variant', 'arm', 'seed'))):
+    raise ValueError('Own passed H4 SFT terminal required')
+
+expected = {}
+for task in sorted(tasks):
+    spec = run['tasks'][task]
+    if spec['rows'] != rows:
+        raise ValueError('H4 tasks have different validation coverage')
+    expected[f'{task}/batches.jsonl'] = spec['journal_sha256']
+    for index, shard in enumerate(spec['shards']):
+        name = f'{task}/chunk_{index:06d}.parquet'
+        if shard['path'] != str(root / folder / name):
+            raise ValueError('H4 prediction shard moved from its canonical path')
+        expected[name] = shard['sha256']
+    if not spec['shards'] or any(type(shard['rows']) is not int or shard['rows'] <= 0 for shard in spec['shards']):
+        raise ValueError('Missing H4 prediction records')
+    if sum(shard['rows'] for shard in spec['shards']) != rows:
+        raise ValueError('Incomplete H4 task prediction shards')
+
+inventory = {str(p.relative_to(root / folder)) for p in (root / folder).rglob('*')
+             if p.is_file() and p != run_path}
+if expected != run['output_sha256'] or inventory != set(expected):
+    raise ValueError('Unexpected H4 inference output inventory or fingerprint')
+files = {str(manifest): digest(run_path), str(terminal): terminal_sha}
+for name, sha in expected.items():
+    selected = folder / name
+    if digest(regular(selected)) != sha:
+        raise ValueError('H4 prediction output changed: ' + str(selected))
+    files[str(selected)] = sha
+print(json.dumps(dict(protocol='h4', inference=str(folder), verification=str(terminal),
+    inference_sha256=files[str(manifest)], sft_verification_sha256=terminal_sha,
+    city=run['city'], variant=run['variant'], arm=run['arm'], files=files)))
+"""
+
+
 RECEIVE=REMOTE_CHECKS+r"""
 
 import os, shutil, tarfile, tempfile
@@ -121,12 +183,14 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
+    parser.add_argument('--protocol', choices=('stage2', 'h4'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    raw=remote('3090s',['python3','-c',PLAN,str(path)],capture_output=True, text=True).stdout
+    code = H4_PLAN if args.protocol == 'h4' else PLAN
+    raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
         ['tar','--verbatim-files-from','--no-recursion','-cf','-','--',*plan['files']])
