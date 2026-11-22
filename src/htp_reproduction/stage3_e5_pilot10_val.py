@@ -41,6 +41,7 @@ from .stage2_sft_source import finite_adapter, load_adapter_exact
 from .stage3_e5_decoded_source import validate_decoded_support
 from .stage3_e5_inference_run import DESTINATION_POLICY, infer_population
 from .stage3_e5_io import E5EmittedDecoder
+from . import stage3_e5_pilot10_baseline as baseline
 from . import stage3_e5_pilot10_cost as cost
 from .stage3_e5_pilot10_encoding import load_model
 from . import stage3_e5_pilot10_math_sft as train
@@ -158,7 +159,7 @@ def inputs(a, evidence):
     return pre, opts, population, tokenizer, vocabulary, cap, maxima, manifest['context_capacity']
 
 
-def completed_adapter(a, pre, evidence, vocabulary, *, load):
+def own_training(a, pre, evidence):
     training = read_bound(a.sft_run/'run.json', a.sft_sha256, evidence)
     expected = {k: pre[k] for k in ('city', 'layout', 'task')}
     required(training, dict(kind=train.KIND, status='completed', mode='full', completed_epochs=2,
@@ -181,6 +182,23 @@ def completed_adapter(a, pre, evidence, vocabulary, *, load):
     if any(proof['source_sha256'].get(str(adapter_dir/name)) != digest
            for name, digest in training['adapter_sha256'].items()):
         raise ValueError('Training and terminal certify different adapter bytes')
+    return training
+
+
+def completed_adapter(a, pre, evidence, vocabulary, *, load):
+    if a.baseline_equivalence is None:
+        training = own_training(a, pre, evidence)
+    else:
+        proof = read_bound(a.baseline_equivalence, a.baseline_equivalence_sha256, evidence)
+        required(proof, dict(kind=baseline.KIND, status='passed', layout='road_only', seed=42,
+            preflight=str(a.preflight), preflight_sha256=a.preflight_sha256,
+            city=pre['city'], task=pre['task'], e5_corpus_sha256=pre['source_task_run_sha256'],
+            rows_compared=pre['task_counts'], exact_all_columns=True, exact_shared_tokenizer=True,
+            tokenizer_checkpoint_sha256=pre['model_provenance']['checkpoint_sha256'],
+            test_dispatch_allowed=False))
+        verify_code(proof, evidence, paths=code_paths(baseline.__file__))
+        training = baseline.old_adapter(a, pre, proof, evidence)
+    adapter_dir = a.sft_run/'adapter'
     if json.loads((adapter_dir/'shared_vocabulary.json').read_bytes()) != vocabulary:
         raise ValueError('Adapter shared vocabulary differs')
     for name, checksum in pre['base_model_files_sha256'].items():
@@ -299,9 +317,23 @@ def execute(a, record, evidence):
         record.update(public_prefix_tokens=total, validation_model_calls=0)
         return
     scope.update(sft_run=str(a.sft_run), sft_sha256=a.sft_sha256,
-                 terminal=str(a.terminal), terminal_sha256=a.terminal_sha256)
+                 terminal=str(a.terminal), terminal_sha256=a.terminal_sha256,
+                 adapter_origin='existing_exact_e3c' if a.baseline_equivalence else 'own_e5_fit',
+                 baseline_equivalence_sha256=a.baseline_equivalence_sha256)
     record.update(scope)
-    model = completed_adapter(a, pre, evidence, vocabulary, load=a.mode == 'infer')
+    model = completed_adapter(a, pre, evidence, vocabulary, load=a.mode != 'score')
+    if a.mode == 'adapter_check':
+        ids = tokenizer.encode('Trajectory:', add_special_tokens=False)
+        ids += tokenizer.convert_tokens_to_ids(['<road_0>', '<a_0>', '<b_0>', '<dur_0>'])
+        token_ids = torch.tensor([ids])
+        with torch.inference_mode(), torch.autocast('cpu', dtype=torch.bfloat16):
+            result = model(input_ids=token_ids, attention_mask=torch.ones_like(token_ids),
+                           use_cache=True, return_dict=True)
+        if (result.logits.shape != (1, len(ids), len(tokenizer)) or not torch.isfinite(result.logits).all()
+                or result.past_key_values is None or result.past_key_values.get_seq_length() != len(ids)):
+            raise ValueError('Certified adapter failed CPU cache probe')
+        record.update(synthetic_cache_probe_tokens=len(ids), validation_model_calls=0)
+        return
     if a.mode == 'score':
         metrics = cpu_score(a, record, scope, opts, population, tokenizer, evidence)
         dump_json(a.output/'metrics.json', metrics)
@@ -322,10 +354,10 @@ def execute(a, record, evidence):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mode', choices=('preflight', 'infer', 'score'), required=True)
-    for key in ('preflight', 'output', 'sft-run', 'terminal', 'inference'):
+    p.add_argument('--mode', choices=('preflight', 'adapter_check', 'infer', 'score'), required=True)
+    for key in ('preflight', 'output', 'sft-run', 'terminal', 'inference', 'baseline-equivalence'):
         p.add_argument('--'+key, type=lambda x: cost.owned(Path(x)), required=key in ('preflight', 'output'))
-    for key in ('preflight', 'sft', 'terminal', 'inference'):
+    for key in ('preflight', 'sft', 'terminal', 'inference', 'baseline-equivalence'):
         p.add_argument('--'+key+'-sha256', required=key == 'preflight')
     p.add_argument('--gpu', type=int)
     a = p.parse_args()
@@ -334,7 +366,9 @@ def main():
     if (os.environ.get('CUDA_VISIBLE_DEVICES') != (str(a.gpu) if gpu else '')
             or gpu != (a.gpu is not None) or gpu and a.gpu < 0
             or any(bool(x) != upstream for x in (a.sft_run, a.sft_sha256, a.terminal, a.terminal_sha256))
-            or any(bool(x) != (a.mode == 'score') for x in (a.inference, a.inference_sha256))):
+            or any(bool(x) != (a.mode == 'score') for x in (a.inference, a.inference_sha256))
+            or bool(a.baseline_equivalence) != bool(a.baseline_equivalence_sha256)
+            or (not upstream and a.baseline_equivalence is not None)):
         p.error('Explicit device, exact terminal for inference and scoring, and exact inference for scoring required')
     torch.set_num_threads(2 if gpu else 1)
     evidence = Evidence()
