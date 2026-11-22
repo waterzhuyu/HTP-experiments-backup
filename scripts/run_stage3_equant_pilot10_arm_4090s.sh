@@ -3,12 +3,14 @@
 set -euo pipefail
 check=false
 prepare=false
+sft_only=false
 fit=
 fit_sha=
 while [[ "${1-}" == --* ]]; do
     case "$1" in
         --check) check=true; shift ;;
         --prepare-only) prepare=true; shift ;;
+        --sft-only) sft_only=true; shift ;;
         --native-fit)
             [[ $# -ge 3 && $3 =~ ^[0-9a-f]{64}$ ]] || exit 2
             fit=$2
@@ -20,11 +22,15 @@ done
 if [[ $# != 7 || ! $1 =~ ^(chengdu|porto)$ || ! $2 =~ ^E3-[abc]$ ||
       ! $4 =~ ^[0-9a-f]{64}$ || ! $5 =~ ^(rq|vq512|fsq512)$ ||
       ! $6 =~ ^[0-9]+$ || ! $7 =~ ^[a-zA-Z0-9_]+$ ]]; then
-    printf 'Usage: %s [--check] [--native-fit DIR SHA] [--prepare-only] CITY E3_VARIANT RQ_CORPUS RQ_SHA QUANTIZER PHYSICAL_GPU ATTEMPT\n' "$0" >&2
+    printf 'Usage: %s [--check] [--native-fit DIR SHA] [--prepare-only | --sft-only] CITY E3_VARIANT RQ_CORPUS RQ_SHA QUANTIZER PHYSICAL_GPU ATTEMPT\n' "$0" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
 test -z "$(git status --porcelain)"
+if [[ "$prepare" == true && "$sft_only" == true ]]; then
+    printf 'Choose one terminal phase per run.\n' >&2
+    exit 2
+fi
 city=$1
 variant=$2
 control=$(realpath -e "$3")
@@ -160,6 +166,10 @@ sft_sha=$(digest "$sft/run.json")
 cpu_run htp_reproduction.verify_stage3_equant_pilot10_sft --sft-run "$sft" --sft-sha256 "$sft_sha" \
     --output "$terminal" >"artifacts/logs/${terminal##*/}.log" 2>&1
 test "$(jq -er .status "$terminal")" = passed
+if [[ "$sft_only" == true ]]; then
+    sha256sum "$sft/run.json" "$terminal"
+    exit 0
+fi
 gpu_run htp_reproduction.stage3_equant_pilot10_generate --operation infer --gpu "$gpu" \
     --sft-run "$sft" --sft-sha256 "$sft_sha" --terminal "$terminal" --terminal-sha256 "$(digest "$terminal")" \
     --output "$inference" >"artifacts/logs/${inference##*/}.log" 2>&1
