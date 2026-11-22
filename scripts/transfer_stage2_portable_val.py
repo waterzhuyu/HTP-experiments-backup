@@ -526,6 +526,71 @@ print(json.dumps(dict(protocol='style', city=city, arm=arm, inference=str(folder
     inference_sha256=files[str(manifest)], shared=shared, files=files)))
 """
 
+EQUANT_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected an owned E-quant prediction folder')
+metadata = folder / 'run.json'
+run_path = regular(metadata)
+run = json.loads(run_path.read_bytes())
+city, quantizer = run.get('city'), run.get('quantizer')
+rows = {'chengdu': 2605, 'porto': 2422}.get(city)
+expected = dict(kind='stage3_equant_pilot10_given_route_inference', status='completed',
+                operation='infer', split='validation', task='given_route', variant='E3-a',
+                seed=42, data_fraction=.1, test_dispatch_allowed=False,
+                selected_unique_coverage=True, requested_unique_samples=rows, completed_samples=rows)
+if (rows is None or quantizer not in ('rq', 'vq512', 'fsq512')
+        or any(run.get(k) != v for k, v in expected.items()) or not run.get('gpu_hours', 0) > 0):
+    raise ValueError('Complete fixed E-quant GPU VAL required')
+terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
+sft = Path(run['sft_run']).relative_to(root) / 'run.json'
+if sft.parts[:3] != ('artifacts', 'runs', city) or digest(regular(sft)) != run['sft_sha256']:
+    raise ValueError('Exact E-quant training manifest required')
+fit = json.loads(regular(sft).read_bytes())
+expected = dict(city=city, variant='E3-a', quantizer=quantizer, corpus_sha256=run['corpus_sha256'],
+                seed=42, test_dispatch_allowed=False)
+if (any(fit.get(k) != v or cert.get(k) != v for k, v in expected.items())
+        or cert.get('status') != 'passed'
+        or cert.get('kind') != 'stage3_equant_pilot10_given_route_sft_terminal'
+        or cert.get('source_run_sha256') != run['sft_sha256'] or cert.get('sft_run') != run['sft_run']
+        or fit.get('status') != 'completed' or fit.get('mode') != 'full'
+        or fit.get('kind') != 'stage3_equant_pilot10_given_route_sft'
+        or fit.get('control_corpus_sha256') != run['control_corpus_sha256']):
+    raise ValueError('E-quant paired terminal and fitted corpus differ')
+shared = {}
+for key in ('corpus', 'control_corpus'):
+    path = Path(fit[key] or fit['corpus']).relative_to(root) / 'run.json'
+    if digest(regular(path)) != fit[key+'_sha256']:
+        raise ValueError('Frozen E-quant corpus differs: ' + str(path))
+    shared[str(path)] = fit[key+'_sha256']
+files = {str(sft): run['sft_sha256'], str(terminal): terminal_sha}
+outputs = run['output_sha256']
+expected_outputs = {'batches.jsonl'} | {f'predictions/chunk_{i:06d}.parquet' for i in range(len(run['shards']))}
+actual = {str(p.relative_to(root / folder)) for p in (root / folder).rglob('*')
+          if p.is_file() and p != run_path}
+if set(outputs) != expected_outputs or actual != expected_outputs:
+    raise ValueError('Incomplete E-quant prediction journal or shard inventory')
+total = 0
+for index, shard in enumerate(run['shards']):
+    name = f'predictions/chunk_{index:06d}.parquet'
+    if (shard['path'] != str(root / folder / name) or shard['sha256'] != outputs[name]
+            or type(shard['rows']) is not int or shard['rows'] <= 0):
+        raise ValueError('E-quant prediction shard scope differs')
+    total += shard['rows']
+if total != rows:
+    raise ValueError('E-quant prediction ledger does not cover complete VAL')
+for name, sha in outputs.items():
+    rel = folder / name
+    if digest(regular(rel)) != sha:
+        raise ValueError('E-quant prediction bytes changed: ' + str(rel))
+    files[str(rel)] = sha
+files[str(metadata)] = digest(run_path)
+print(json.dumps(dict(protocol='equant', inference=str(folder), inference_sha256=files[str(metadata)],
+    city=city, quantizer=quantizer, validation_rows=rows, sft_sha256=run['sft_sha256'],
+    terminal_sha256=terminal_sha, git_revisions=sorted({fit['git_revision'], cert['git_revision'], run['git_revision']}),
+    files=files, shared=shared)))
+"""
+
 RECEIVE=REMOTE_CHECKS+r"""
 
 import os, shutil, tarfile, tempfile
@@ -592,13 +657,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline', 'e4-e3a', 'h4-condition'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline', 'e4-e3a', 'h4-condition', 'equant'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN, 'e4-e3a': E4_E3A_PLAN, 'h4-condition': H4_CONDITION_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN, 'e4-e3a': E4_E3A_PLAN, 'h4-condition': H4_CONDITION_PLAN, 'equant': EQUANT_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
