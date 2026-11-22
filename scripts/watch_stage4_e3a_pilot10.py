@@ -72,7 +72,7 @@ def execute(city, arm, control, phase, host, gpu):
     tag = stem(city, arm, control, attempt)
     print(f'{host} GPU {gpu} {city}/{arm}/{control} {phase}', flush=True)
     run_owned(host, f'{tag}_{phase}', ['bash', LAUNCHER, f'--{phase}-only', city,
-                                     'E3-a', arm, str(gpu), attempt, control])
+                                     'E3-a', arm, str(gpu), attempt, control], gpu=gpu)
     scope = dict(city=city, arm=arm, variant='E3-a', seed=42, test_dispatch_allowed=False)
     if phase == 'sft':
         read_expected(host, f'artifacts/checks/{tag}_sft_terminal.json', status='passed', **scope)

@@ -58,7 +58,7 @@ def execute(city, arm, phase, host, gpu):
     attempt, terminal, inference = arm_paths(city, arm, host)
     print(f'{host} GPU {gpu} {city}/{arm} {phase}', flush=True)
     run_owned(host, f'{name(city)}_{arm}_{phase}', ['bash', LAUNCHER, f'--{phase}-only',
-              city, arm, '--gpu', str(gpu), attempt, '--variant', 'E3-a'])
+              city, arm, '--gpu', str(gpu), attempt, '--variant', 'E3-a'], gpu=gpu)
     if phase == 'sft':
         read_expected(host, terminal, status='passed', city=city, arm=arm, variant='E3-a')
         return host

@@ -98,7 +98,7 @@ def allowed(city, layout, task):
 def execute(city, layout, task, phase, host, gpu):
     name = tag(city, layout, task, host)
     print(f'{host} GPU {gpu} {city}/{layout}/{task} {phase}', flush=True)
-    run_owned(host, f'{name}_{phase}', invocation(city, layout, task, f'--{phase}-only', gpu, host))
+    run_owned(host, f'{name}_{phase}', invocation(city, layout, task, f'--{phase}-only', gpu, host), gpu=gpu)
     if phase == 'sft':
         read_expected(host, f'artifacts/checks/{name}_sft_terminal.json', status='passed',
                       **scope(city, layout, task))

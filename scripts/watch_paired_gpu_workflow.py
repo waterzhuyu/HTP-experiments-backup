@@ -5,6 +5,7 @@ import subprocess
 import time
 
 from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
+from watch_stage3_equant_pilot10 import GpuUnavailable
 
 HOSTS = (PRIMARY, BACKUP)
 
@@ -22,6 +23,10 @@ def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts
                 del active[key]
                 try:
                     result = job.result()
+                except GpuUnavailable as error:
+                    pending[key] = None if phase == 'sft' else trained_hosts.get(key, host)
+                    print(f'{error}; returned to queue', flush=True)
+                    continue
                 except Exception as error:
                     failures.append(str(error))
                     print(str(error), flush=True)

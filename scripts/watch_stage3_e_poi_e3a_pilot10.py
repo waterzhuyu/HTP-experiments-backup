@@ -38,7 +38,7 @@ def execute(task, arm, phase, host, gpu):
     key = f'{STEM}_{task}_{arm}_seed42_20261122_{attempt}'
     step = 'train' if phase == 'sft' else 'infer'
     print(f'{host} GPU {gpu} {task}/{arm} {step}', flush=True)
-    run_owned(host, f'{key}_{step}', ['bash', LAUNCHER, step, task, arm, attempt, str(gpu)])
+    run_owned(host, f'{key}_{step}', ['bash', LAUNCHER, step, task, arm, attempt, str(gpu)], gpu=gpu)
     scope = dict(city='porto', variant='E3-a', seed=42, task=task, arm=arm, test_dispatch_allowed=False)
     if phase == 'sft':
         read_expected(host, f'artifacts/checks/{key}_sft_terminal.json', status='passed', **scope)

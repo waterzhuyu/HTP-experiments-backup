@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -89,13 +90,30 @@ class Arm:
         return ["--native-fit", self.fit, digest(PRIMARY, f"{self.fit}/run.json")]
 
 
-def run_owned(host, tag, command):
+class GpuUnavailable(RuntimeError):
+    """The requested GPU became reserved before the experiment started."""
+
+
+def run_owned(host, tag, command, *, gpu=None):
+    if gpu is not None:
+        lock = f'artifacts/gpu_locks/pilot10_dispatch_gpu_{gpu}.lock'
+        command = ['flock', '-n', '-E', '75', lock, *command]
     job = call(host, "bash", "-c", RUN, "bash", tag, *command).splitlines()
     if len(job) != 4:
         raise RuntimeError(f"{host} {tag} launch receipt did not arrive")
     print(f"{host} {tag}, PID {job[0]}/{job[1]}, log {job[2]}", flush=True)
-    if observe(host, job) != 0:
-        raise RuntimeError(f"{host} {tag} failed, see {job[2]}")
+    code = observe(host, job)
+    if code == 0:
+        return
+    if gpu is not None:
+        # The guard runs before launch-specific output files are opened. Errors in
+        # training or inference go to their own logs and remain terminal failures.
+        tail = call(host, "tail", "-n", "4", job[2])
+        early_reservation = re.search(r"^RuntimeError: Real argv reserves GPU: [0-9]+$", tail, re.M)
+        lock_refused = code == 75 and not tail
+        if early_reservation or lock_refused:
+            raise GpuUnavailable(f"{host} GPU {gpu} became reserved before {tag}; see {job[2]}")
+    raise RuntimeError(f"{host} {tag} failed, see {job[2]}")
 
 
 def read_expected(host, file, **expected):
@@ -108,7 +126,7 @@ def read_expected(host, file, **expected):
 def execute(arm, host, gpu):
     if arm.phase == "native":
         attempt, output = arm.native_output(host)
-        run_owned(host, Path(output).name, ["bash", NATIVE, arm.city, arm.method, str(gpu), attempt])
+        run_owned(host, Path(output).name, ["bash", NATIVE, arm.city, arm.method, str(gpu), attempt], gpu=gpu)
         read_expected(host, f"{output}/run.json", status="completed", variant="E3-a", city=arm.city,
                       quantizer=arm.method, optimizer_steps=2600, completed_epochs=100, test_dispatch_allowed=False)
         arm.fit, arm.fit_host = output, host
@@ -124,7 +142,7 @@ def execute(arm, host, gpu):
         read_expected(PRIMARY, f"{arm.distortion}/run.json", status="completed", city=arm.city, method=arm.method)
         return "sft"
     if arm.phase == "sft":
-        run_owned(PRIMARY, f"{arm.stem}_sft", ["bash", ARM, "--sft-only", *arm.fitted_args(), *arm.arm_args(gpu)])
+        run_owned(PRIMARY, f"{arm.stem}_sft", ["bash", ARM, "--sft-only", *arm.fitted_args(), *arm.arm_args(gpu)], gpu=gpu)
         read_expected(PRIMARY, arm.terminal, status="passed", source_run_sha256=digest(PRIMARY, f"{arm.run}/run.json"),
                       test_dispatch_allowed=False)
         return "infer"
@@ -134,7 +152,7 @@ def execute(arm, host, gpu):
             "OPENBLAS_NUM_THREADS=2", "MKL_NUM_THREADS=2", "TOKENIZERS_PARALLELISM=false", "uv", "run", "--frozen",
             "python", "-m", "htp_reproduction.stage3_equant_pilot10_generate", "--operation", "infer", "--gpu", str(gpu),
             "--sft-run", arm.run, "--sft-sha256", digest(PRIMARY, f"{arm.run}/run.json"),
-            "--terminal", arm.terminal, "--terminal-sha256", digest(PRIMARY, arm.terminal), "--output", arm.inference])
+            "--terminal", arm.terminal, "--terminal-sha256", digest(PRIMARY, arm.terminal), "--output", arm.inference], gpu=gpu)
         return "score"
     if arm.phase == "score":
         run_owned(PRIMARY, Path(arm.score).name, [*CPU, "-m", "htp_reproduction.stage3_equant_pilot10_generate",
@@ -185,6 +203,8 @@ def monitor(arms):
                 arm = next(a for a in arms if a.stem == key)
                 try:
                     arm.phase = future.result()
+                except GpuUnavailable as error:
+                    print(f"{error}; returned to queue", flush=True)
                 except Exception as error:
                     arm.phase = "failed"
                     failed.append(str(error))
