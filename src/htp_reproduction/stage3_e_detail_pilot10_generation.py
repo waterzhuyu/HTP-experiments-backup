@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 import traceback
 
 import numpy as np
@@ -119,6 +120,7 @@ def sample_heads(models, row, saved, features, scale):
     x,center,basis,gap,reset = features
     seed = int.from_bytes(hashlib.sha256(f'{DETAIL_SAMPLE_SEED}|{row["traj_id"]}'.encode()).digest()[:8],'little') >> 1
     for kind,head in models.items():
+        started = time.monotonic()
         rng = torch.Generator().manual_seed(seed)
         if kind=='flow':
             values, _, mask = flow_batch(x,x.new_zeros((len(x),2)),reset)
@@ -129,23 +131,26 @@ def sample_heads(models, row, saved, features, scale):
         gps = center + np.einsum('pij,pi->pj',basis,draw.numpy()*OFFSET_SCALE_M)/scale
         if gps.shape!=np.asarray(saved['gps_traj']).shape or not np.isfinite(gps).all() or (np.abs(gps)>[180,90]).any():
             raise ValueError('Detail sampling altered point support or emitted invalid coordinates')
-        yield kind, dict(saved,gps_traj=gps.tolist())
+        sample = gps.tolist()
+        yield kind, dict(saved,gps_traj=sample,
+                         decode_seconds=saved['decode_seconds'] + time.monotonic() - started)
 
 
-def lateral_stats(rows, geometry, scale, cadence):
-    offsets, reset = [], []
+def lateral_stats(rows, geometry, scale):
+    gps, road_ids, reset = [], [], []
     for r in rows:
         if r.get('status','decoded') != 'decoded':
             continue
         ids = np.asarray(r['road_traj'])
-        offsets.append(projected_lateral(np.asarray(r['gps_traj']),ids,geometry,scale))
-        reset.append(continuity(ids,r['timestamps_s'],cadence)[1])
-    lateral = np.concatenate(offsets)
+        gps.append(np.asarray(r['gps_traj']))
+        road_ids.append(ids)
+        reset.append(np.r_[True,(np.diff(ids)!=0)|(np.diff(r['timestamps_s'])<=0)])
+    lateral = projected_lateral(np.concatenate(gps),np.concatenate(road_ids),geometry,scale)
     return lateral, lateral_acf(lateral,np.concatenate(reset))
 
 
-def width_score(result, rows, truth, roads, geometry, scale, cadence):
-    values, corr = lateral_stats(rows,geometry,scale,cadence)
+def width_score(result, rows, truth, roads, geometry, scale):
+    values, corr = lateral_stats(rows,geometry,scale)
     ref, ref_corr, ref_pr = truth
     error = {lag:None if item['correlation'] is None or corr[lag]['correlation'] is None
              else abs(item['correlation']-corr[lag]['correlation'])
@@ -218,7 +223,7 @@ def execute(args, run):
     run['phase'] = 'score_sealed_generated_details'
     dump_json(args.output/'run.json',run)
     references = reference_rows(source,'validation')
-    ref, ref_corr = lateral_stats(references,geometry,scale,decoder.cadence)
+    ref, ref_corr = lateral_stats(references,geometry,scale)
     ref_pr = official.eval_gps2road_distance([r['gps_traj'] for r in references],
                                             [r['road_traj'] for r in references],roads)
     truth = (ref,ref_corr,ref_pr)
@@ -233,11 +238,12 @@ def execute(args, run):
         score = score_generated_population(references,rows,roads,city)
         if score['decoded_samples']!=decoded['decoded_samples'] or score['failure_reasons']!=decoded['failures']:
             raise ValueError('Full generated coverage or failure denominators changed between heads')
-        result[kind] = width_score(score,rows,truth,roads,geometry,scale,decoder.cadence)
+        result[kind] = width_score(score,rows,truth,roads,geometry,scale)
         print(json.dumps(dict(head=kind,**gate_values(result[kind]))),flush=True)
     gate = compare(gate_values(result['ar1']),gate_values(result['flow']),GATE['improve'],GATE['protect'])
     metrics = dict(arms=result,flow_vs_ar1_generated=gate,scope='Same emitted tokens, supports and failures; independently fitted frozen heads; holdout VAL distribution comparison.',
         alignment='ACF is point-index lag without crossing a hop to a different assigned road or a repeated timestamp, independently on each population.',
+        decode_time_convention='Original measured Cartesian decode plus CPU draw/reconstruction elapsed per valid trip.',
         pointwise_rmse_applicable=False,formal_hypothesis_result=False)
     dump_json(args.output/'metrics.json',metrics)
     pin(raw.evidence,source['evidence'].hashes)
