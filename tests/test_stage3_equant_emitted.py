@@ -11,6 +11,7 @@ from htp_reproduction.stage2_text import length_bits
 from htp_reproduction.stage3_equant_emitted import (
     SingleCodeEmittedDecoder, code_answer, single_code_support,
 )
+from htp_reproduction.stage3_equant_pilot10_corpus import encode_native
 from htp_reproduction.stage3_equant_pilot10_train import models
 
 
@@ -67,3 +68,21 @@ def test_real_decoder_uses_single_codebook_without_mutating_source(variant, meth
     np.testing.assert_array_equal(result['timestamps_s'], support['timestamps_s'])
     assert np.asarray(result['gps_traj']).shape == (support['generated_point_count'], 2)
     assert np.isfinite(result['gps_traj']).all()
+
+
+@pytest.mark.parametrize('variant, method', [('E3-a', 'vq512'), ('E3-b', 'fsq512'), ('E3-c', 'vq512')])
+def test_native_single_code_export_has_no_decoder_inputs(variant, method):
+    torch.set_num_threads(1)
+    config = yaml.safe_load((UPSTREAM / 'config/chengdu/stage1_config.yaml').read_text())
+    config['num_roads'] = 3
+    _, model = models(config, torch.ones(3, 128), variant, method)
+    model.eval().requires_grad_(False)
+    # The candidate writer receives observations and route alignment only, not regression targets.
+    item = dict(record=dict(gps_seq=[[104 + i/10000, 30.6] for i in range(11)],
+                            path=[0, 1], time_seq=np.arange(11) * 10),
+                occurrence=np.repeat([0, 1], [6, 5]))
+    text, codes = encode_native(item, model, config, variant)
+    assert codes.shape == (2, 1)
+    assert np.all((codes >= 0) & (codes < 512))
+    result = single_code_support(answer_row(text), variant=variant, num_roads=3, cadence_seconds=10)
+    np.testing.assert_array_equal(result['codes'], codes)
