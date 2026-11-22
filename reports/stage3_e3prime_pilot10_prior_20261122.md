@@ -70,3 +70,23 @@ bash scripts/run_stage3_e3prime_pilot10_pair.sh --check porto 0 20261122_4090s_a
 4090s CPU 以正式数据读取函数重放 TRAIN 速度表、全 TRAIN 的容量和 TRAIN/VAL 标签，成都覆盖 51,653/2,605 条，Porto 覆盖 51,377/2,422 条。两城所有 TRAIN 轨迹均通过单轨迹容量检查，所有轨迹的连续标签有正时长。检查 `artifacts/checks/stage3_e3prime_e3a_pilot10_primary_readiness_seed42_20261122_attempt1.json`，SHA-256 `217d1b6aa74eb291972a042e24164bb669351f4eeeed3a2c335945e576e2c497`。使用 `released_train_table`、`load_prior`、`audit_single_trip_capacity` 和来源证据重校验，CPU 单线程、零优化步。E3′ 组件测试 8 项通过。
 
 3090s 已接收两城先验、标签、双臂工程回执和 H2 元数据共 13 个认证文件，141,156,079 字节。原生读取首轮发现缺少两城原生缓存与预处理账本，失败回执 `artifacts/checks/stage3_e3prime_e3a_pilot10_backup_readiness_seed42_20261122_attempt1.json`，SHA-256 `7ba5280e7e6fd3a3b494be66df87ecf8d927d9215b06375f2b4e827568cdc499`。提交 `3ac6faa9d437faa5a78e6f6d522437d30f2ae60b` 的客户端 `python3 scripts/transfer_stage2_pilot10_native_sources.py` 从 4090s 独立校验并传输 34 个必要来源文件，包括 TRAIN/VAL 预处理和已归档的对齐缓存，合计 3,605,331,929 字节。3090s 上复用本地原始 `traj.parquet`、路网和道路嵌入，持有原始路径和预期 SHA。传输完成后接续同一 CPU 检查的第二个独立 attempt。两城保持 TEST 封存。
+
+## 冻结拥堵与异常停车分类
+
+正式配对评估追加两项冻结规则任务。原 stage4 标签证书和协议绑定相同城市、相同整 trip TRAIN/VAL 列表、相同 TRAIN 速度表。拥堵以低于同路段时段典型速度一半的观测时间占比大于 50% 定义。异常停车按冻结的 0.5 m/s、30 m 路口排除、连续时长超过 60 秒规则，长间隔按两倍原生 cadence 截断。
+
+两臂与仅先验控制对照都用相同监督支持的行。特征为每条轨迹四层各归一化的 RQ 直方图加相同的 3 个先验协变量。标准化仅用有标签 TRAIN，确定性 L2 logistic（C=1、lbfgs、类别权重平衡）在同一冻结 VAL 以 0.5 阈值输出类别。保留无标签请求数、负正例支持、混淆矩阵与 Macro-F1 等分数。平衡准确率和 AP 的计算需要 VAL 两类均有样本。数值门槛以原连续指标协议为准，规则分类输出独立字段。
+
+| 城市 | 受试 TRAIN / VAL | 工程拥堵 VAL 正例 | 工程异常停车 VAL 正例 | 完整 VAL 拥堵 / 异常停车正例 | 完整 VAL 停车不可观测 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chengdu | 64 / 32 | 1 | 3 | 102 / 171 | 3 |
+| Porto | 64 / 32 | 0 | 2 | 82 / 157 | 0 |
+
+两城各复用原 E3-a 两臂 2 更新的 CPU 工程 checkpoint。成都绝对与相对的拥堵、异常停车 Macro-F1 分别同为 73.33%、72.56%。Porto 分别同为 48.39%、46.67%，拥堵 AP 不可估计。该结果用于工程接入核验，正式模型需要完整 TRAIN 训练和完整 VAL 评分。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e3prime_pilot10_paired_evaluation --absolute artifacts/diagnostics/stage3_chengdu_e3prime_e3a_absolute_pilot10_training_engineering_seed42_20261122_attempt1 --absolute-sha256 b039f9c66d65d8ae045f4434d9676989de04e46e8deedf4bd102aaaf0ff5c0cd --relative artifacts/diagnostics/stage3_chengdu_e3prime_e3a_relative_pilot10_training_engineering_seed42_20261122_attempt1 --relative-sha256 b0bd353d2a611341a64177d49ca7dab326c3ba58076573816849a20cfeefe0a4 --rhythm-probes --output artifacts/diagnostics/stage3_chengdu_e3prime_e3a_rhythm_paired_evaluation_engineering_seed42_20261122_attempt1
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e3prime_pilot10_paired_evaluation --absolute artifacts/diagnostics/stage3_porto_e3prime_e3a_absolute_pilot10_training_engineering_seed42_20261122_attempt1 --absolute-sha256 7ac1a247da843b69f9237a03a930cc2f1470f5326aa423467125729d0acdea7a --relative artifacts/diagnostics/stage3_porto_e3prime_e3a_relative_pilot10_training_engineering_seed42_20261122_attempt1 --relative-sha256 7bce62cc15204eab993b430e5d9fd9de1b626e7bac5db56ee18760374339c165 --rhythm-probes --output artifacts/diagnostics/stage3_porto_e3prime_e3a_rhythm_paired_evaluation_engineering_seed42_20261122_attempt1
+```
+
+工程运行 Git `be5148ac9dcdcf233346601f66e9482ad19ca464`。成都 run.json / metrics.json SHA-256 分别为 `b86d7aae64de1895a884ab1e5bba0f1dd02abb929cad23eef17930be09fdbc39` / `a584060e5a5898079719c44b47682fe8792408478f6d1d014048933d4314253a`。Porto 为 `8e56fc003a8c055e4e62909594f1652acbc0cf2a52fcf42598d32e6b4a43522b` / `7d682348573c6a10bbde6b31f021057bf2c2b00d49e96da2a3c430cc1eb15210`。正式入口预检 Git 4090s `3defd407ba62e075605779dcefcde663e312d07b`、3090s `51621c736d36a1c1c9c1db1c04527ef4246ace6e`，脚本同为 SHA-256 `306de1555ae9222a3115463d613e35dbce1fb9fb4947fef9d2b3c159d73ead82`，两台均通过完整标签读取。备机新增 10 个 SHA 核验的标签、协议和终态文件，合计 7,207,268 字节。
