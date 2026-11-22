@@ -5,7 +5,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
-import shlex
 import subprocess
 import time
 
@@ -214,9 +213,8 @@ def copy_fit(city, fit):
         raise ValueError('Primary copy lacks the certified backup training manifest')
 
 
-def run(city, host, gpu):
+def continue_fit(city, host):
     fit, _ = paths(city)
-    run_owned(host, f'{city}_e5_gap60_{host}_native', ['bash', '-c', GPU, 'bash', city, str(gpu)], gpu=gpu)
     read_expected(host, fit + '/run.json', kind='stage3_e5_pilot10_tokenizer_training', status='completed',
                   layout=LAYOUT, city=city, seed=42, optimizer_steps=2600, test_dispatch_allowed=False)
     if host == BACKUP:
@@ -228,6 +226,10 @@ def run(city, host, gpu):
                       layout=LAYOUT, city=city, task=task, seed=42, test_dispatch_allowed=False)
         print(f'{city}/{task} released {digest(PRIMARY, path)} {path}', flush=True)
 
+
+def run(city, host, gpu):
+    run_owned(host, f'{city}_e5_gap60_{host}_native', ['bash', '-c', GPU, 'bash', city, str(gpu)], gpu=gpu)
+    continue_fit(city, host)
 
 def dispatch():
     pending = list(CITIES)
@@ -278,7 +280,14 @@ def main():
     action = p.add_mutually_exclusive_group(required=True)
     action.add_argument('--check', action='store_true')
     action.add_argument('--replace-primary', nargs=4, metavar='PID_OR_START')
+    action.add_argument('--continue-fit', nargs=2, metavar=('CITY', 'HOST'))
     args = p.parse_args()
+    if args.continue_fit:
+        city, host = args.continue_fit
+        if city not in CITIES or host not in HOSTS:
+            p.error('Specify a supported city and the host of its complete native fit')
+        continue_fit(city, host)
+        return
     for city in CITIES:
         ready(city)
     if args.check:
