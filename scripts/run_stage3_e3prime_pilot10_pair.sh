@@ -48,6 +48,28 @@ jq -e --arg city "$city" --arg variant "$variant" --arg prior "$prior_run_sha" -
     and .prior_run_sha256 == $prior and .manifest_sha256 == $manifest
 ' "$engineering" >/dev/null
 
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    uv run --frozen python - "$city" "$manifest" "$prior_run_sha" <<'PYCHECK'
+import sys
+
+import numpy as np
+
+from htp_reproduction.h1_sources import Evidence
+from htp_reproduction.stage2_pilot10_model_source import owned
+from htp_reproduction.stage3_e3prime_pilot10_rhythm_probe import read_targets
+
+city, folder, sha = sys.argv[1:]
+manifest = owned(folder)
+labels = {
+    split: {'traj_ids': np.load(manifest / (split + '_traj_ids.npy'), allow_pickle=False)}
+    for split in ('train', 'validation')
+}
+evidence = Evidence()
+targets = read_targets(city, manifest, sha, labels, evidence)
+evidence.recheck()
+print('Frozen rhythm labels checked:', {split: len(ys) for split, (_, ys) in targets.items()}, flush=True)
+PYCHECK
+
 stem="stage3_${city}_e3prime_e3a"
 absolute="artifacts/runs/$city/${stem}_absolute_pilot10_seed42_${attempt}"
 relative="artifacts/runs/$city/${stem}_relative_pilot10_seed42_${attempt}"
