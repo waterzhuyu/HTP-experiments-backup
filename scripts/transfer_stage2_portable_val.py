@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream completed stage-two or H4 validation predictions and their SFT certificate."""
+"""Stream completed stage-two, E4 or H4 validation predictions and their SFT certificate."""
 import argparse
 import datetime
 import json
@@ -123,6 +123,61 @@ print(json.dumps(dict(protocol='h4', inference=str(folder), verification=str(ter
 """
 
 
+E4_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('E4 inference must own a directory directly under artifacts/inference')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+population = {'chengdu': 2605, 'porto': 2422}
+rows = population.get(run.get('city'))
+if (rows is None or run.get('kind') != 'stage3_e4_pilot10_eval' or run.get('operation') != 'infer'
+        or run.get('status') != 'completed' or run.get('variant') != 'E3-c'
+        or run.get('task') not in ('next_road', 'given_route')
+        or run.get('arm') not in ('baseline', 'distill', 'distill_weak')
+        or run.get('split') != 'validation' or run.get('seed') != 42
+        or run.get('test_dispatch_allowed') is not False or run.get('type_evaluation_allowed') is not False
+        or run.get('language_request_only') is not True or not run.get('gpu_hours', 0) > 0
+        or run.get('requested') != rows or run.get('completed_samples') != rows):
+    raise ValueError('Complete GPU E4 inference over the frozen validation population required')
+
+command = run['command']
+terminal = (root / Path(command[command.index('--terminal') + 1])).relative_to(root)
+if terminal.parts[:2] != ('artifacts', 'checks') or terminal.suffix != '.json':
+    raise ValueError('Expected an independently verified E4 student terminal')
+terminal_path = regular(terminal)
+terminal_sha = digest(terminal_path)
+cert = json.loads(terminal_path.read_bytes())
+if (terminal_sha != run['terminal_sha256']
+        or cert.get('kind') != 'stage3_e4_pilot10_student_sft_terminal' or cert.get('status') != 'passed'
+        or cert.get('test_dispatch_allowed') is not False
+        or cert.get('source_run_sha256') != run['source_sft_sha256']
+        or any(cert.get(key) != run[key] for key in ('city', 'variant', 'arm', 'seed', 'packet_sha256'))):
+    raise ValueError('E4 prediction does not bind its own passed SFT terminal')
+
+files = {str(manifest): digest(run_path), str(terminal): terminal_sha}
+expected = set()
+total = 0
+for index, shard in enumerate(run['shards']):
+    name = f'predictions/chunk_{index:06d}.parquet'
+    selected = folder / name
+    n = min(256, rows - total)
+    if (n <= 0 or shard['rows'] != n or shard['path'] != str(root / selected)
+            or digest(regular(selected)) != shard['sha256']):
+        raise ValueError('E4 prediction shard coverage, path or fingerprint differs')
+    total += n
+    expected.add(name)
+    files[str(selected)] = shard['sha256']
+inventory = {str(p.relative_to(root / folder)) for p in (root / folder).rglob('*')
+             if p.is_file() and p != run_path}
+if total != rows or inventory != expected:
+    raise ValueError('Missing or extra E4 prediction artifacts')
+print(json.dumps(dict(protocol='e4', inference=str(folder), verification=str(terminal),
+    inference_sha256=files[str(manifest)], sft_verification_sha256=terminal_sha,
+    city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files)))
+"""
+
 RECEIVE=REMOTE_CHECKS+r"""
 
 import os, shutil, tarfile, tempfile
@@ -183,13 +238,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = H4_PLAN if args.protocol == 'h4' else PLAN
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(

@@ -100,3 +100,54 @@ def test_h4_transfer_binds_complete_predictions_and_their_same_arm_terminal(tmp_
     run['sft_terminal_sha256'] = write(terminal, certificate)
     (inference / 'abnormal_stop/batches.jsonl').write_text('changed journal')
     assert export().returncode != 0
+
+
+def test_e4_transfer_requires_complete_matched_producer_receipt(tmp_path):
+    plan = load_tool().E4_PLAN
+    inference = tmp_path / 'artifacts/inference/e4_next_road_val'
+    predictions = inference / 'predictions'
+    predictions.mkdir(parents=True)
+    terminal = tmp_path / 'artifacts/checks/distill_terminal.json'
+    terminal.parent.mkdir()
+
+    def write(path, value):
+        path.write_text(json.dumps(value))
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    scope = dict(city='porto', variant='E3-c', arm='distill', seed=42, packet_sha256='a' * 64,
+                 test_dispatch_allowed=False)
+    cert = dict(scope, kind='stage3_e4_pilot10_student_sft_terminal', status='passed',
+                source_run_sha256='b' * 64)
+    terminal_sha = write(terminal, cert)
+    shards = []
+    for offset in range(0, 2422, 256):
+        chunk = predictions / f'chunk_{len(shards):06d}.parquet'
+        n = min(256, 2422 - offset)
+        shard_sha = write(chunk, {'row_count': n})
+        shards.append(dict(path=str(chunk), rows=n, sha256=shard_sha))
+    run = dict(scope, kind='stage3_e4_pilot10_eval', operation='infer', status='completed',
+               task='next_road', split='validation', gpu_hours=0.1, requested=2422,
+               completed_samples=2422, type_evaluation_allowed=False, language_request_only=True,
+               source_sft_sha256=cert['source_run_sha256'], terminal_sha256=terminal_sha,
+               command=['uv', '--terminal', str(terminal.relative_to(tmp_path))], shards=shards)
+
+    def export():
+        write(inference / 'run.json', run)
+        return subprocess.run([sys.executable, '-c', plan, str(inference.relative_to(tmp_path))],
+                              cwd=tmp_path, capture_output=True, text=True)
+
+    cleared = export()
+    assert cleared.returncode == 0, cleared.stderr
+    receipt = json.loads(cleared.stdout)
+    assert receipt['protocol'] == 'e4'
+    assert receipt['sft_verification_sha256'] == terminal_sha
+    assert len(receipt['files']) == len(shards) + 2
+
+    run['terminal_sha256'] = write(terminal, dict(cert, source_run_sha256='c' * 64))
+    assert export().returncode != 0
+    run['terminal_sha256'] = write(terminal, cert)
+    run['shards'] = shards[:-1]
+    assert export().returncode != 0
+    run['shards'] = shards
+    run['type_evaluation_allowed'] = True
+    assert export().returncode != 0
