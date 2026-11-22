@@ -23,3 +23,21 @@
 在组内均匀分配任务的定义下，使各比例允许完整覆盖各自有效训练池的保守共同总量为 774,798 个样本。
 本次实际产物按预检预算生成，按任务细记已取、未取和重复。正式训练尚未启动。
 - 权威产物 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_schedule_seed42_20261122_attempt1/run.json`，运行 Git `5d9caa8ed340a92747e2a82c71f2d0d65002cdb2`。
+
+## 生产运行与四个附加对照
+
+`run_stage4_pilot10_arm_4090s.sh` 的五个原参数保持原顺序，接续工程回放、完整 SFT、CPU 终验、七任务 VAL 和两份评分。附加第六参数 `continuous`、`random_backbone`、`pretrained_backbone`、`random_tokens` 或 `projected_tokens`，分别启用已独立验收的连续绑定、骨干构造或新增行初始化。每次仅改变一个对照变量。同一城市、布局、H4 混合臂和冻结预测包用于配对，产物名含对照和独立 attempt。加 `--check` 可在无 GPU 的情况下核对真实输入和输出规划。正式派发仍使用空闲显卡验证和单卡锁。
+
+```sh
+bash scripts/run_stage4_pilot10_arm_4090s.sh --check chengdu E3-a joint_1_1 0 validation_attempt1 continuous
+bash scripts/run_stage4_pilot10_arm_4090s.sh chengdu E3-a joint_1_1 "$gpu" "$training_attempt" continuous
+```
+
+相同两项生成和五项理解的完整分数进入原有 CPU 配对分析器。普通五臂用 `stage4_pilot10_h4_compare`，连续输入用 `stage4_pilot10_continuous_compare`，骨干用 `stage4_pilot10_backbone_init_compare`，新增行用 `stage4_pilot10_token_init_compare`。每个臂传入 G / U 各自终态收据及 SHA256。回放阶段只用冻结 VAL，TEST 封存。随机骨干和预训练骨干共用 LoRA 及适配参数范围。
+
+条件打乱从同一个普通 H4 已终验的适配器分别跑给定道路与起终点，两个任务以独立输出保留。原条件和置换条件共用逐请求随机种子及固定预算，CPU 评分使用原请求目标。
+
+```sh
+bash scripts/run_stage4_pilot10_condition_4090s.sh chengdu E3-a given_route joint_1_1 "$gpu" "$training_attempt" "$shuffle_attempt"
+bash scripts/run_stage4_pilot10_condition_4090s.sh chengdu E3-a origin_destination joint_1_1 "$gpu" "$training_attempt" "$shuffle_attempt"
+```
