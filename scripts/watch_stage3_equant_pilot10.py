@@ -27,6 +27,8 @@ ATTEMPT = "20261122_workflow_attempt1"
 NATIVE = "scripts/run_stage3_equant_pilot10_native.sh"
 ARM = "scripts/run_stage3_equant_pilot10_arm_4090s.sh"
 NATIVE_SHA = "ca4ca552fc59a64b7875244574e5ead914bcbb760d6d01c403f28af34b1bdbd3"
+RQ_BACKUP = "artifacts/checks/stage3_equant_rq_3090s_public_val_readiness_seed42_20261122_attempt1.json"
+RQ_BACKUP_SHA = "ed1eae0a8685a4464de8c860705ba591f44ff066876db6a87d134b599d5fe7c0"
 CPU = ("env", "CUDA_VISIBLE_DEVICES=", "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1", "MKL_NUM_THREADS=1",
        "TOKENIZERS_PARALLELISM=false", "nice", "-n", "10", "ionice", "-c", "3", "uv", "run", "--frozen", "python")
 
@@ -50,6 +52,7 @@ class Arm:
     phase: str
     fit: str = ""
     fit_host: str = ""
+    sft_host: str = ""
 
     @property
     def stem(self):
@@ -146,19 +149,30 @@ def execute(arm, host, gpu):
         read_expected(PRIMARY, f"{arm.distortion}/run.json", status="completed", city=arm.city, method=arm.method)
         return "sft"
     if arm.phase == "sft":
-        run_owned(PRIMARY, f"{arm.stem}_sft", ["bash", ARM, "--sft-only", *arm.fitted_args(), *arm.arm_args(gpu)], gpu=gpu)
-        read_expected(PRIMARY, arm.terminal, status="passed", source_run_sha256=digest(PRIMARY, f"{arm.run}/run.json"),
+        run_owned(host, f"{arm.stem}_sft", ["bash", ARM, "--sft-only", *arm.fitted_args(), *arm.arm_args(gpu)], gpu=gpu)
+        read_expected(host, arm.terminal, status="passed", source_run_sha256=digest(host, f"{arm.run}/run.json"),
                       test_dispatch_allowed=False)
+        arm.sft_host = host
         return "infer"
     if arm.phase == "infer":
-        print(f"{PRIMARY} {arm.city}/{arm.method} inference GPU {gpu}", flush=True)
-        run_owned(PRIMARY, Path(arm.inference).name, ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "OMP_NUM_THREADS=2",
+        print(f"{host} {arm.city}/{arm.method} inference GPU {gpu}", flush=True)
+        run_owned(host, Path(arm.inference).name, ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "OMP_NUM_THREADS=2",
             "OPENBLAS_NUM_THREADS=2", "MKL_NUM_THREADS=2", "TOKENIZERS_PARALLELISM=false", "uv", "run", "--frozen",
             "python", "-m", "htp_reproduction.stage3_equant_pilot10_generate", "--operation", "infer", "--gpu", str(gpu),
-            "--sft-run", arm.run, "--sft-sha256", digest(PRIMARY, f"{arm.run}/run.json"),
-            "--terminal", arm.terminal, "--terminal-sha256", digest(PRIMARY, arm.terminal), "--output", arm.inference], gpu=gpu)
+            "--sft-run", arm.run, "--sft-sha256", digest(host, f"{arm.run}/run.json"),
+            "--terminal", arm.terminal, "--terminal-sha256", digest(host, arm.terminal), "--output", arm.inference], gpu=gpu)
         return "score"
     if arm.phase == "score":
+        if arm.sft_host == BACKUP:
+            transfer = Path(__file__).with_name("transfer_stage2_portable_val.py")
+            raw = subprocess.check_output([sys.executable, str(transfer), "--protocol", "equant",
+                                           "--inference-run", arm.inference], text=True)
+            receipt = json.loads(raw)
+            if (receipt["status"], receipt["city"], receipt["quantizer"], receipt["inference"]) != (
+                    "verified", arm.city, arm.method, arm.inference):
+                raise ValueError("Backup E-quant receipt does not bind the requested VAL")
+            for revision in receipt["git_revisions"]:
+                call(PRIMARY, "git", "cat-file", "-e", revision + "^{commit}")
         run_owned(PRIMARY, Path(arm.score).name, [*CPU, "-m", "htp_reproduction.stage3_equant_pilot10_generate",
             "--operation", "score", "--inference", arm.inference, "--inference-sha256",
             digest(PRIMARY, f"{arm.inference}/run.json"), "--output", arm.score])
@@ -222,6 +236,15 @@ def finish_adopted(arm, host, job, output):
 
 
 def check(arms, adopted):
+    if digest(BACKUP, RQ_BACKUP) != RQ_BACKUP_SHA or digest(BACKUP, ARM) != digest(PRIMARY, ARM):
+        raise ValueError("Frozen 3090s E-quant RQ inputs and phase launcher required")
+    ready = read_expected(BACKUP, RQ_BACKUP, status="passed", seed=42, test_dispatch_allowed=False,
+                          gpu_hours=0, model_calls=0)
+    for city, control_sha in CORPUS_SHA.items():
+        if ready["cities"][city]["corpus_sha256"] != control_sha:
+            raise ValueError(f"3090s readiness bound a different {city} RQ control")
+        print(call(BACKUP, "bash", ARM, "--check", "--sft-only", city, "E3-a",
+                   corpus(city), control_sha, "rq", "0", ATTEMPT), flush=True)
     for host in (PRIMARY, BACKUP):
         if digest(host, NATIVE) != NATIVE_SHA:
             raise ValueError(f"{host} native E-quant launcher bytes changed")
@@ -269,7 +292,12 @@ def monitor(arms, adopted):
                 if failed:
                     raise RuntimeError("\n".join(failed))
                 return
-            snapshots = {host: status(host)["idle"] for host in (PRIMARY, BACKUP)}
+            try:
+                snapshots = {host: status(host)["idle"] for host in (PRIMARY, BACKUP)}
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"E-quant GPU observation interrupted: {error}", flush=True)
+                time.sleep(45)
+                continue
             if last != snapshots:
                 print(f"E-quant idle GPUs: {snapshots}", flush=True)
                 last = snapshots
@@ -280,7 +308,12 @@ def monitor(arms, adopted):
                 if arm.phase in ("prepare", "score"):
                     host, gpu = PRIMARY, None
                 else:
-                    permitted = (PRIMARY, BACKUP) if arm.phase == "native" else (PRIMARY,)
+                    if arm.phase == "infer":
+                        permitted = (arm.sft_host,)
+                    elif arm.phase == "native" or arm.method == "rq":
+                        permitted = (PRIMARY, BACKUP)
+                    else:
+                        permitted = (PRIMARY,)
                     candidates = [(h, g) for h in permitted for g in snapshots[h] if (h, g) not in in_use]
                     if not candidates:
                         continue
