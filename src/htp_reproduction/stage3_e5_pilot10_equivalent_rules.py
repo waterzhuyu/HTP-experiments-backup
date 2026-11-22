@@ -134,7 +134,7 @@ def main():
              mode='publish' if all(archive) else 'preflight', seed=42,
              equivalence=str(a.equivalence), equivalence_sha256=a.equivalence_sha256,
              test_dispatch_allowed=False, sft_updates=0, validation_model_calls=0, gpu_hours=0,
-             git_revision=revision(), source_code_sha256=hashes, started_utc=val.now(),
+             git_revision=revision(), source_code_sha256=hashes, started_utc=val.train.utcnow(),
              command=['uv', 'run', '--frozen', 'python', '-m', __spec__.name, *sys.argv[1:]])
     with a.output.open('x') as handle:
         json.dump(r, handle)
@@ -152,7 +152,7 @@ def main():
         r.update(status='failed', error=traceback.format_exc())
         raise
     finally:
-        r['finished_utc'] = val.now()
+        r['finished_utc'] = val.train.utcnow()
         dump_json(a.output, r)
 
 
