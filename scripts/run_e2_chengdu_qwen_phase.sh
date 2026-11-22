@@ -59,6 +59,10 @@ gpu_run() {
     CUDA_VISIBLE_DEVICES="$gpu" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
         uv run --frozen python -m "$@"
 }
+gpu_eval() {
+    CUDA_VISIBLE_DEVICES="$gpu" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+        uv run --frozen python scripts/run_seeded_e2_validation.py "$@"
+}
 cpu_run() {
     CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
         nice -n 10 ionice -c 3 uv run --frozen python -m "$@"
@@ -127,11 +131,11 @@ infer)
         --gpu "$gpu" --output "$out")
     if [[ "$target" == porto ]]; then
         preflight="artifacts/checks/stage3_e2_chengdu_to_porto_${rep}_cross_city_preflight_seed42_20261122_attempt1/run.json"
-        gpu_run htp_reproduction.stage3_e2_pilot10_cross_city_eval "${common[@]}" \
+        gpu_eval htp_reproduction.stage3_e2_pilot10_cross_city_eval "${common[@]}" \
             --conditions "$porto" --conditions-sha256 "$porto_sha" --preflight "$preflight" \
             --preflight-sha256 "$(digest "$preflight")" >"artifacts/logs/${out##*/}.log" 2>&1
     else
-        gpu_run htp_reproduction.stage3_e2_pilot10_route_eval "${common[@]}" --domain chengdu --decode graph \
+        gpu_eval htp_reproduction.stage3_e2_pilot10_route_eval "${common[@]}" --domain chengdu --decode graph \
             --conditions "$chengdu" --conditions-sha256 "$chengdu_sha" >"artifacts/logs/${out##*/}.log" 2>&1
     fi
     test "$(jq -er .status "$out/run.json")" = completed
