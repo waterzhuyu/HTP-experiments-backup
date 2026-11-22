@@ -210,6 +210,62 @@ print(json.dumps(dict(protocol='poi', inference=str(folder), verification=str(te
     city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files)))
 """
 
+E2_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected an E2 inference directory directly under artifacts/inference')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+if run.get('kind') == 'stage3_e2_pilot10_cross_city_eval':
+    contract = run['contract']
+    rep, target, source = (contract[k] for k in ('representation', 'target_domain', 'source_domain'))
+    rows = 2422
+    source_sha = run['sft_run_sha256']
+    requested, horizon = contract['requested'], contract['horizon']
+    if target != 'porto':
+        raise ValueError('Cross-city E2 requires its fixed Porto target')
+elif run.get('kind') == 'stage3_e2_pilot10_qwen_route_eval':
+    rep, target, source = (run[k] for k in ('representation', 'domain', 'source_domain'))
+    rows = 2605
+    source_sha = run['sft_sha256']
+    requested, horizon = run['requested'], run['horizon']
+    if target != 'chengdu' or run['decode'] != 'graph':
+        raise ValueError('Local E2 requires its fixed Chengdu graph-constrained target')
+else:
+    raise ValueError('Expected completed Chengdu source E2 validation')
+if (source != 'chengdu' or rep not in ('raw', 'factors') or requested != rows
+        or run.get('operation') != 'infer' or run.get('status') != 'completed'
+        or run.get('seed') != 42 or run.get('split') != 'validation'
+        or run.get('test_dispatch_allowed') is not False or run.get('completed_requests') != rows
+        or not run.get('gpu_hours', 0) > 0 or horizon != 256):
+    raise ValueError('Complete fixed-horizon E2 inference required')
+terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
+expected = dict(kind='stage3_e2_pilot10_qwen_route_sft_terminal', status='passed',
+                source_domain=source, representation=rep, source_run_sha256=source_sha,
+                corpus_sha256=run['corpus_sha256'], seed=42, test_dispatch_allowed=False)
+if any(cert.get(k) != v for k, v in expected.items()):
+    raise ValueError('E2 prediction must retain its own trained source adapter receipt')
+
+name = folder / 'predictions.jsonl'
+ledger = regular(name)
+ledger_sha = digest(ledger)
+if ledger_sha != run['predictions_sha256']:
+    raise ValueError('E2 predictions differ from their sealed ledger')
+with ledger.open() as handle:
+    ids = [json.loads(line)['traj_id'] for line in handle]
+if (len(ids) != rows or any(type(i) is not int for i in ids)
+        or any(left >= right for left, right in zip(ids, ids[1:]))):
+    raise ValueError('E2 prediction ledger has missing, duplicate or unordered requests')
+inventory = {p for p in (root / folder).rglob('*') if p.is_file()}
+if inventory != {run_path, ledger}:
+    raise ValueError('Unexpected E2 prediction artifact inventory')
+files = {str(manifest): digest(run_path), str(terminal): terminal_sha, str(name): ledger_sha}
+print(json.dumps(dict(protocol='e2', inference=str(folder), verification=str(terminal),
+    inference_sha256=files[str(manifest)], sft_verification_sha256=terminal_sha,
+    source=source, target=target, representation=rep, files=files)))
+"""
+
 RECEIVE=REMOTE_CHECKS+r"""
 
 import os, shutil, tarfile, tempfile
@@ -270,13 +326,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(

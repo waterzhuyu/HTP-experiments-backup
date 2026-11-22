@@ -191,3 +191,56 @@ def test_poi_transfer_keeps_generation_horizon_and_matched_terminal(tmp_path):
     run['max_new_tokens'] = 768
     run['terminal_sha256'] = write(terminal, dict(certificate, arm='poi'))
     assert export().returncode != 0
+
+
+def test_e2_transfer_binds_both_chengdu_source_targets(tmp_path):
+    plan = load_tool().E2_PLAN
+    terminal = tmp_path / 'artifacts/checks/e2_terminal.json'
+    terminal.parent.mkdir(parents=True)
+    source = 'b' * 64
+    corpus = 'a' * 64
+    certificate = dict(kind='stage3_e2_pilot10_qwen_route_sft_terminal', status='passed',
+                       test_dispatch_allowed=False, seed=42, source_domain='chengdu',
+                       representation='raw', source_run_sha256=source, corpus_sha256=corpus)
+
+    def write(path, value):
+        path.write_text(json.dumps(value))
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    terminal_sha = write(terminal, certificate)
+    for target, size in (('porto', 2422), ('chengdu', 2605)):
+        inference = tmp_path / 'artifacts/inference' / target
+        inference.mkdir(parents=True)
+        ledger = inference / 'predictions.jsonl'
+        ledger.write_text(''.join(json.dumps({'traj_id': n}) + '\n' for n in range(size)))
+        run = dict(operation='infer', status='completed', split='validation', gpu_hours=0.02,
+                   test_dispatch_allowed=False, seed=42, corpus_sha256=corpus,
+                   terminal_sha256=terminal_sha, completed_requests=size,
+                   command=['uv', '--terminal', str(terminal)],
+                   predictions_sha256=hashlib.sha256(ledger.read_bytes()).hexdigest())
+        if target == 'porto':
+            run.update(kind='stage3_e2_pilot10_cross_city_eval', sft_run_sha256=source,
+                       contract=dict(source_domain='chengdu', target_domain=target,
+                                     representation='raw', horizon=256, requested=size))
+        else:
+            run.update(kind='stage3_e2_pilot10_qwen_route_eval', sft_sha256=source, domain='chengdu',
+                       source_domain='chengdu', representation='raw', horizon=256, decode='graph',
+                       requested=size)
+
+        def export():
+            write(inference / 'run.json', run)
+            return subprocess.run([sys.executable, '-c', plan, str(inference.relative_to(tmp_path))],
+                                  cwd=tmp_path, capture_output=True, text=True)
+
+        complete = export()
+        assert complete.returncode == 0, complete.stderr
+        receipt = json.loads(complete.stdout)
+        assert receipt['target'] == target
+        assert receipt['sft_verification_sha256'] == terminal_sha
+        assert len(receipt['files']) == 3
+        run['completed_requests'] -= 1
+        assert export().returncode != 0
+        run['completed_requests'] += 1
+        run['terminal_sha256'] = write(terminal, dict(certificate, representation='factors'))
+        assert export().returncode != 0
+        assert write(terminal, certificate) == terminal_sha
