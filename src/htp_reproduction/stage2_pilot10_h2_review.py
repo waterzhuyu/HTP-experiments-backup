@@ -26,7 +26,8 @@ def checked(path, expected, evidence):
 def generated(city, folder, digest, evidence):
     root = owned(folder)
     record = checked(root / 'run.json', digest, evidence)
-    portable.required(record, dict(**SCOPE, city=city, kind=generation.KIND, stage='completed', requested=ROWS[city]))
+    portable.required(record, dict(**SCOPE, city=city, kind='stage2_pilot10_emitted_token_budget',
+                                 stage='completed', requested=ROWS[city]))
     sources = sorted(set(code_paths(generation.__file__)) | set(generation.SOURCE_EXTRAS))
     verify_code(record, evidence, paths=sources)
     metrics = checked(root / 'metrics.json', record['metrics_sha256'], evidence)
