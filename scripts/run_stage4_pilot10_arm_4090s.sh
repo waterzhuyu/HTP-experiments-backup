@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Run a matched H4 arm on the fixed pilot10 population through seven-task scoring.
 set -euo pipefail
-check_only=false
-if [[ ${1-} == --check ]]; then
-    check_only=true
-    shift
-fi
+phase=all
+case ${1-} in
+    --check) phase=check; shift ;;
+    --sft-only) phase=sft; shift ;;
+    --infer-only) phase=infer; shift ;;
+esac
 if [[ ( $# != 5 && $# != 6 ) || ! $1 =~ ^(chengdu|porto)$ || ! $2 =~ ^E3-[abc]$ ||
       ! $3 =~ ^(g_only|u_only|joint_1_1|joint_2_1|joint_1_2)$ ||
       ! $4 =~ ^[0-9]+$ || ! $5 =~ ^[a-zA-Z0-9_]+$ ||
       ! ${6-default} =~ ^(default|continuous|random_backbone|pretrained_backbone|random_tokens|projected_tokens)$ ]]; then
-    printf 'Usage: %s [--check] CITY E3_VARIANT ARM PHYSICAL_GPU ATTEMPT [CONTROL]\n' "$0" >&2
+    printf 'Usage: %s [--check|--sft-only|--infer-only] CITY E3_VARIANT ARM PHYSICAL_GPU ATTEMPT [CONTROL]\n' "$0" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
@@ -115,14 +116,25 @@ terminal="artifacts/checks/${stem}_sft_terminal.json"
 inference="artifacts/inference/${stem}_val"
 g_score="artifacts/diagnostics/${stem}_val_g_score"
 u_score="artifacts/diagnostics/${stem}_val_u_score.json"
-for path in "$engineering" "$sft" "$terminal" "$inference" "$g_score" "$u_score"; do
+if [[ $phase == infer ]]; then
+    paths=("$inference")
+    jq -e --arg sft "$(realpath -e "$sft")" --arg sha "$(digest "$sft/run.json")" \
+        --arg city "$city" --arg variant "$variant" --arg arm "$arm" '
+        .kind == "stage4_pilot10_joint_sft_terminal" and .status == "passed"
+        and .city == $city and .variant == $variant and .arm == $arm and .test_dispatch_allowed == false
+        and .sft_run == $sft and .sft_run_sha256 == $sha
+    ' "$terminal" >/dev/null
+else
+    paths=("$engineering" "$sft" "$terminal" "$inference" "$g_score" "$u_score")
+fi
+for path in "${paths[@]}"; do
     if [[ -e "$path" || -e "artifacts/logs/${path##*/}.log" ]]; then
         printf 'Use a new attempt ID because %s has an existing output or log.\n' "$path" >&2
         exit 2
     fi
 done
 
-if [[ $check_only == true ]]; then
+if [[ $phase == check ]]; then
     printf 'H4 source checks passed: %s %s %s %s\n' "$city" "$variant" "$arm" "$control"
     printf 'Train: %s (%s)\nVAL: %s (%s)\nOutput: %s\n' "$packet" "$packet_sha" "$val_packet" "$val_sha" "$sft"
     if (( ${#control_args[@]} )); then printf 'Control: %s\n' "${control_args[*]}"; fi
@@ -147,18 +159,21 @@ cpu_run() {
         nice -n 10 ionice -c 3 uv run --frozen python -m "$@"
 }
 
-printf 'H4 %s %s %s engineering and SFT on GPU %s\n' "$city" "$variant" "$arm" "$gpu"
-trainer=htp_reproduction.stage4_pilot10_joint_sft_run
-gpu_run "$trainer" "${train[@]}" "${control_args[@]}" --arm "$arm" --gpu "$gpu" --mode engineering \
-    --output "$engineering" >"artifacts/logs/${engineering##*/}.log" 2>&1
-gpu_run "$trainer" "${train[@]}" "${control_args[@]}" --arm "$arm" --gpu "$gpu" --mode full \
-    --engineering-run "$engineering" --output "$sft" >"artifacts/logs/${sft##*/}.log" 2>&1
-test "$(jq -er .status "$sft/run.json")" = completed
-printf 'H4 CPU terminal audit of %s\n' "$sft"
-cpu_run htp_reproduction.verify_stage4_pilot10_joint_sft "${train[@]}" \
-    --sft-run "$sft" --sft-run-sha256 "$(digest "$sft/run.json")" --output "$terminal" \
-    >"artifacts/logs/${terminal##*/}.log" 2>&1
-test "$(jq -er .status "$terminal")" = passed
+if [[ $phase != infer ]]; then
+    printf 'H4 %s %s %s engineering and SFT on GPU %s\n' "$city" "$variant" "$arm" "$gpu"
+    trainer=htp_reproduction.stage4_pilot10_joint_sft_run
+    gpu_run "$trainer" "${train[@]}" "${control_args[@]}" --arm "$arm" --gpu "$gpu" --mode engineering \
+        --output "$engineering" >"artifacts/logs/${engineering##*/}.log" 2>&1
+    gpu_run "$trainer" "${train[@]}" "${control_args[@]}" --arm "$arm" --gpu "$gpu" --mode full \
+        --engineering-run "$engineering" --output "$sft" >"artifacts/logs/${sft##*/}.log" 2>&1
+    test "$(jq -er .status "$sft/run.json")" = completed
+    printf 'H4 CPU terminal audit of %s\n' "$sft"
+    cpu_run htp_reproduction.verify_stage4_pilot10_joint_sft "${train[@]}" \
+        --sft-run "$sft" --sft-run-sha256 "$(digest "$sft/run.json")" --output "$terminal" \
+        >"artifacts/logs/${terminal##*/}.log" 2>&1
+    test "$(jq -er .status "$terminal")" = passed
+fi
+if [[ $phase == sft ]]; then exit 0; fi
 
 printf 'H4 seven-task VAL inference on GPU %s\n' "$gpu"
 gpu_run htp_reproduction.stage4_pilot10_val_inference --gpu "$gpu" --train-packet "$packet" \
@@ -167,5 +182,6 @@ gpu_run htp_reproduction.stage4_pilot10_val_inference --gpu "$gpu" --train-packe
     --terminal "$terminal" --terminal-sha256 "$(digest "$terminal")" --output "$inference" \
     >"artifacts/logs/${inference##*/}.log" 2>&1
 test "$(jq -er .status "$inference/run.json")" = completed
+if [[ $phase == infer ]]; then exit 0; fi
 printf 'H4 CPU generation and understanding scoring\n'
 exec bash scripts/score_stage4_pilot10_val_cpu.sh "$inference"
