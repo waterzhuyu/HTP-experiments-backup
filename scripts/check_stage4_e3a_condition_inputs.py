@@ -41,6 +41,9 @@ def main():
         if packet.record['city'] != a.city or len(packet.ids) != count or reserve != 768:
             raise ValueError('Frozen E3-a condition inputs differ from the city protocol')
         replayed = {arm: verify_batches(requests[arm], packet, reserve) for arm in ARMS}
+        lengths_changed = sum(left['prefix_tokens'] != right['prefix_tokens']
+                              for left, right in zip(requests['original'], requests['shuffled'], strict=True))
+        replayed['rows_with_different_prefix_length'] = lengths_changed
         if replayed != budgets:
             raise ValueError('Actual public conditions differ from the recorded paired tensor budgets')
         evidence = packet.evidence
