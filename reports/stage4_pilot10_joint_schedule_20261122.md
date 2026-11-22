@@ -41,3 +41,16 @@ bash scripts/run_stage4_pilot10_arm_4090s.sh chengdu E3-a joint_1_1 "$gpu" "$tra
 bash scripts/run_stage4_pilot10_condition_4090s.sh chengdu E3-a given_route joint_1_1 "$gpu" "$training_attempt" "$shuffle_attempt"
 bash scripts/run_stage4_pilot10_condition_4090s.sh chengdu E3-a origin_destination joint_1_1 "$gpu" "$training_attempt" "$shuffle_attempt"
 ```
+
+## 3090s 的两组 H4 运行与自动评分交接
+
+两组 3090s 生产训练提交 `1c7aaebe7dc85fa5d310dc6c3144abf27ebbf7da`，Porto E3-a G-only 在 GPU 0，成都 E3-a U-only 在 GPU 1。以当前实际写入的完整 JSONL 行作为只读前缀，独立比较冻结 TRAIN 的 task、样本和监督 token 账本。Porto 405/1606 步、25,920 例、1,914,345 个监督 token，成都 387/1616 步、24,768 例、49,536 个监督 token。该检查使用 `verify_stage4_pilot10_joint_sft.audit_steps` 与 `expected_trace`，运行 Git `6421d37a0fc6ac9bd1af8513373da154f7af2f03`。输出 `3090s:artifacts/logs/stage4_e3a_3090s_live_train_prefix_seed42_20261122_attempt2.jsonl`，SHA-256 `0a6a339e32677611f4cd222e90d612ee9c1fe812dceb7f2d103cfe9b49f6d272`。完整 GPU 训练和 VAL 指标以新终态为准。
+
+对 3090s 运行真实评分读取路径，两城七任务提示和共同预算可读，生成评分缺少原 E3-a 训练终态，理解评分缺少下一路段评分验收回执。检查文件 `3090s:artifacts/checks/stage4_e3a_3090s_val_score_source_readiness_seed42_20261122_attempt1.json`，SHA-256 `f66ee719f462edc0f1c008330d3d22c655382ef45061948b9788d8b4b88a08ec`。训练完成后，现有 3090s 入口执行 CPU 终验及七任务 GPU 推理。提交 `47a0157d6ee649da46c6bcd6cadf1413d001d2c2` 在具备两个 SSH 别名的客户端运行下列监控。每个监控按进程起始刻度验证当前启动进程，完成时用 `--protocol h4` 认证和传送七任务预测与 SFT 终验收据，由 4090s 对冻结来源执行 CPU 评分。真实推理失败或产物缺失时保留日志并退出。
+
+```sh
+python3 scripts/wait_stage4_backup_val_score.py --city porto --variant E3-a --arm g_only --producer 491204 --startticks 1191116750 --inference artifacts/inference/stage4_porto_e3a_pilot10_g_only_20261122_3090s_attempt1_val
+python3 scripts/wait_stage4_backup_val_score.py --city chengdu --variant E3-a --arm u_only --producer 491674 --startticks 1191117462 --inference artifacts/inference/stage4_chengdu_e3a_pilot10_u_only_20261122_3090s_attempt1_val
+```
+
+两个客户端监控均通过实际 `--check`，不匹配的起始刻度被拒绝。原校验传输测试 5 项通过。固定 VAL 物理样本是整 trip；Porto 2,422 条、成都 2,605 条。两生成任务各请求每城的全部冻结 VAL，使用 768 个新 token 上限。目的地和下一路段保留 1 token，其余三个分类任务保留 8 token。生成评分使用原冻结解码器与独立路线、端点和 GPS 参考。理解评分按原任务支持数计算。监控验证期间 GPU 推理调用数为 0。
