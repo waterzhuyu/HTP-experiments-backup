@@ -266,6 +266,48 @@ print(json.dumps(dict(protocol='e2', inference=str(folder), verification=str(ter
     source=source, target=target, representation=rep, files=files)))
 """
 
+STYLE_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected an E-style inference directory')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+city, arm = run.get('city'), run.get('arm')
+rows = {'chengdu': 10420, 'porto': 9688}.get(city)
+expected = dict(kind='stage3_e_style_pilot10_inference', status='completed', mode='infer',
+                variant='E3-a', requested=rows, completed_samples=rows, seed=42, split='validation',
+                proof_no_val_labels=True, test_dispatch_allowed=False, max_new_tokens=768)
+if (rows is None or arm not in ('neutral', 'style') or not run.get('gpu_hours', 0) > 0
+        or any(run.get(k) != v for k, v in expected.items())):
+    raise ValueError('Expected complete E3-a blind style inference')
+terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
+sft = Path(run['source_sft']).relative_to(root)
+if sft.parts[:3] != ('artifacts', 'runs', city) or len(sft.parts) != 4:
+    raise ValueError('Expected the matching city E-style SFT run')
+expected = dict(kind='stage3_e_style_pilot10_sft_terminal', status='passed', city=city,
+                variant='E3-a', arm=arm, sft_run=str(root / sft), source_run_sha256=run['source_sft_sha256'],
+                corpus_sha256=run['corpus_sha256'], verification_sha256=run['verification_sha256'],
+                seed=42, test_dispatch_allowed=False)
+if any(cert.get(k) != v for k, v in expected.items()):
+    raise ValueError('E-style inference and SFT receipt differ')
+files = batched_shards(folder, manifest, run, rows, 256)
+files.update({str(manifest): digest(run_path), str(terminal): terminal_sha})
+shared = {}
+for path, sha in run['source_sha256'].items():
+    relative = Path(path).relative_to(root)
+    if relative.is_relative_to(sft):
+        if digest(regular(relative)) != sha:
+            raise ValueError('Recorded SFT source changed: '+path)
+        files[str(relative)] = sha
+    elif relative != terminal:
+        shared[str(relative)] = sha
+if files.get(str(sft / 'run.json')) != run['source_sft_sha256']:
+    raise ValueError('Inference must bind the completed SFT manifest')
+print(json.dumps(dict(protocol='style', city=city, arm=arm, inference=str(folder),
+    inference_sha256=files[str(manifest)], shared=shared, files=files)))
+"""
+
 RECEIVE=REMOTE_CHECKS+r"""
 
 import os, shutil, tarfile, tempfile
@@ -281,6 +323,11 @@ def destination(name):
             or p.resolve()!=p or p.is_symlink()):
         raise ValueError('Unexpected transfer destination: '+str(p))
     return p
+
+for name, sha in plan.get('shared', {}).items():
+    path = root / name
+    if Path(name).is_absolute() or path.resolve(strict=True) != path or digest(path) != sha:
+        raise ValueError('Shared scoring input differs: '+str(path))
 
 for name, sha in expected.items():
     p=destination(name)
@@ -326,13 +373,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
