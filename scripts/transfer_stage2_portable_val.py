@@ -18,6 +18,7 @@ def digest(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 root=Path.cwd()
+style_base=Path('/workspace/guozuyu/htp_models/Qwen3-1.7B')
 def regular(name):
     rel=Path(name)
     p=root/rel
@@ -295,7 +296,11 @@ files = batched_shards(folder, manifest, run, rows, 256)
 files.update({str(manifest): digest(run_path), str(terminal): terminal_sha})
 shared = {}
 for path, sha in run['source_sha256'].items():
-    relative = Path(path).relative_to(root)
+    absolute = Path(path)
+    if absolute.parent == style_base:
+        shared[path] = sha
+        continue
+    relative = absolute.relative_to(root)
     if relative.is_relative_to(sft):
         if digest(regular(relative)) != sha:
             raise ValueError('Recorded SFT source changed: '+path)
@@ -326,7 +331,8 @@ def destination(name):
 
 for name, sha in plan.get('shared', {}).items():
     path = root / name
-    if Path(name).is_absolute() or path.resolve(strict=True) != path or digest(path) != sha:
+    if ((Path(name).is_absolute() and path.parent != style_base)
+            or path.resolve(strict=True) != path or digest(path) != sha):
         raise ValueError('Shared scoring input differs: '+str(path))
 
 for name, sha in expected.items():
