@@ -72,13 +72,13 @@ Porto 目的地已有等价语料，旧 E3-c SFT 仍在运行，完整终态待�
 
 ```bash
 cd /workspace/guozuyu/HTP-full-reproduction-20261113
-uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_baseline \
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_baseline \
   --preflight artifacts/checks/stage3_chengdu_e5_road_only_pilot10_given_route_sft_cpu_preflight_seed42_attempt1 \
   --preflight-sha256 35f26fbab09529795ef87572d2198bbfa6b4494b09743773b5dd23e60902dc4c \
   --snapshot artifacts/portable_sft/e3_all_tasks_20261121_attempt2/transfer_manifest.json \
   --snapshot-sha256 f8a94199924be097c8a3c89e3c8f9e898548b9db61ef5fb47e3a72055850dcdf \
   --output artifacts/checks/stage3_chengdu_e5_road_only_pilot10_given_route_e3c_equivalence_seed42_20261122_attempt1.json
-uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_val \
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_val \
   --mode adapter_check \
   --preflight artifacts/checks/stage3_chengdu_e5_road_only_pilot10_given_route_sft_cpu_preflight_seed42_attempt1 \
   --preflight-sha256 35f26fbab09529795ef87572d2198bbfa6b4494b09743773b5dd23e60902dc4c \
