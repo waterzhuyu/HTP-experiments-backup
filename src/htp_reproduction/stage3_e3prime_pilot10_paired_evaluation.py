@@ -174,7 +174,7 @@ def execute(args, run, evidence):
                                           manifest=manifest)
     for path, digest in pinned.items():
         evidence.check(path, digest)
-    embedding_path = source['data'] / 'road_emb_128d.pt'
+    embedding_path = (source['data'] / 'road_emb_128d.pt').resolve()
     evidence.check(embedding_path, a['prior_sources_sha256'][str(embedding_path)])
     emb = torch.load(embedding_path, map_location='cpu', weights_only=True)
     models, journals = {}, {}
