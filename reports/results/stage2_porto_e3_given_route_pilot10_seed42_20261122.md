@@ -73,3 +73,16 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 - E3-b 原预算：`artifacts/diagnostics/stage2_porto_e3b_given_route_pilot10_portable_score_seed42_20261122_4090s_attempt1/metrics.json`，SHA256 `82a9b939824c96065ce6ce060a21693d163e6401da3a69256827648983cd7d51`，评分 revision `b850ad6d4f68e8f398de50dbeeb99f93490bfc82`，解码收据 SHA256 `f83dc818aa3ee2892f4c5412828cd5398b85fccdd325aebb8c69d16a87794fcd`。
 - E3-c 原预算：`artifacts/diagnostics/stage2_porto_e3c_given_route_pilot10_portable_score_seed42_20261122_4090s_attempt1/metrics.json`，SHA256 `3ade8d02f6ce616ee0ce09399efeadad3cde5bccafee866462c61f3e6c58116a`，评分 revision `b850ad6d4f68e8f398de50dbeeb99f93490bfc82`，解码收据 SHA256 `0501886979b3e00a42d6d663ee1e1bb5397a301762a160100e6d7afaf3325922`。
 - 输出 `artifacts/diagnostics/stage2_porto_e3_given_route_pilot10_equal_emitted_budget_seed42_20261122_attempt1`，CPU 0 GPU 小时。独立核验核对了字节、支持与账本，模型前向不在此轮重放。
+
+## 同预算下的语法长度审计
+
+给定路线有 R 次道路 occurrence。冻结 E3-b/c 语法容许在同一段列出多个道路 ID。即使把所有道路合在一段，只生成一个四层 RQ tuple 和一个长度标记，最短也需 R+9 个 token（含 EOS）。保持训练主要使用的每道路 occurrence 一个段时，允许其它路段用 empty、仅一个有效 tuple 的下界为 3R+7；若每个路段均有一个 tuple 则为 7R+3。每种 R 用实际 serializer 和 parser 对两变体验证，未更改数据、码本或生成。
+
+| 城市 | 布局 | 请求数 | 低于 R+9 | 低于 3R+7 | 低于 7R+3 |
+| --- | --- | --- | --- | --- | --- |
+| chengdu | E3-b | 2605 | 94 | 1437 | 2515 |
+| chengdu | E3-c | 2605 | 94 | 1418 | 2548 |
+| porto | E3-b | 2422 | 1137 | 2417 | 2422 |
+| porto | E3-c | 2422 | 1137 | 2417 | 2422 |
+
+R 使用原封存的公开路线。逐行配额由原 `equal_share` 在相同 171,644 / 120,304 城市预算下重算。成都公开道路 occurrence 中位数 22，Porto 40。Porto 有 1,137 / 2,422 条连允许合段的语法最低值也超过逐请求配额，另外多数请求虽有较短的合法表示，已训练模型仍需用更长的序列来表达运动。表中 3R+7 和 7R+3 条件描述常用布局的开销，R+9 是现有语法在完整道路约束下的全局下界。此处没有评价缩短语法后的重建或训练质量。
