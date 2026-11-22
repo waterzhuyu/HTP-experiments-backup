@@ -9,7 +9,7 @@ from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
 HOSTS = (PRIMARY, BACKUP)
 
 
-def monitor(groups, execute, score, label):
+def monitor(groups, execute, score, label, *, eligible_hosts=None):
     pending = dict.fromkeys(key for keys in groups.values() for key in keys)
     active, paired, scores, failures = {}, {}, {}, []
     previous = None
@@ -45,7 +45,10 @@ def monitor(groups, execute, score, label):
                 used = {(host, gpu) for _, host, gpu, _ in active.values()}
                 for key, affinity in list(pending.items()):
                     phase = 'sft' if affinity is None else 'infer'
-                    hosts = HOSTS if affinity is None else (affinity,)
+                    if affinity is not None:
+                        hosts = (affinity,)
+                    else:
+                        hosts = HOSTS if eligible_hosts is None else eligible_hosts(*key)
                     available = [(host, gpu) for host in hosts for gpu in idle[host] if (host, gpu) not in used]
                     if not available:
                         continue
