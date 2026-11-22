@@ -326,14 +326,15 @@ if run.get('kind') == 'stage3_e2_pilot10_cross_city_eval':
         raise ValueError('Cross-city E2 requires its fixed Porto target')
 elif run.get('kind') == 'stage3_e2_pilot10_qwen_route_eval':
     rep, target, source = (run[k] for k in ('representation', 'domain', 'source_domain'))
-    rows = 2605
+    rows = {('chengdu', 'chengdu'): 2605, ('porto_west', 'porto_east'): 773}.get((source, target))
     source_sha = run['sft_sha256']
     requested, horizon = run['requested'], run['horizon']
-    if target != 'chengdu' or run['decode'] != 'graph':
-        raise ValueError('Local E2 requires its fixed Chengdu graph-constrained target')
+    if rows is None or run['decode'] != 'graph':
+        raise ValueError('Expected an approved Chengdu or Porto East graph-constrained target')
 else:
-    raise ValueError('Expected completed Chengdu source E2 validation')
-if (source != 'chengdu' or rep not in ('raw', 'factors') or requested != rows
+    raise ValueError('Expected completed E2 validation')
+if ((source, target) not in {('chengdu', 'porto'), ('chengdu', 'chengdu'), ('porto_west', 'porto_east')}
+        or rep not in ('raw', 'factors') or requested != rows
         or run.get('operation') != 'infer' or run.get('status') != 'completed'
         or run.get('seed') != 42 or run.get('split') != 'validation'
         or run.get('test_dispatch_allowed') is not False or run.get('completed_requests') != rows

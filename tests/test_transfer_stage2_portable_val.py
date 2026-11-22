@@ -193,7 +193,7 @@ def test_poi_transfer_keeps_generation_horizon_and_matched_terminal(tmp_path):
     assert export().returncode != 0
 
 
-def test_e2_transfer_binds_both_chengdu_source_targets(tmp_path):
+def test_e2_transfer_binds_approved_chengdu_and_porto_targets(tmp_path):
     plan = load_tool().E2_PLAN
     terminal = tmp_path / 'artifacts/checks/e2_terminal.json'
     terminal.parent.mkdir(parents=True)
@@ -207,8 +207,11 @@ def test_e2_transfer_binds_both_chengdu_source_targets(tmp_path):
         path.write_text(json.dumps(value))
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
-    terminal_sha = write(terminal, certificate)
-    for target, size in (('porto', 2422), ('chengdu', 2605)):
+    targets = (('chengdu', 'porto', 2422), ('chengdu', 'chengdu', 2605),
+               ('porto_west', 'porto_east', 773))
+    for source_domain, target, size in targets:
+        certificate['source_domain'] = source_domain
+        terminal_sha = write(terminal, certificate)
         inference = tmp_path / 'artifacts/inference' / target
         inference.mkdir(parents=True)
         ledger = inference / 'predictions.jsonl'
@@ -220,11 +223,11 @@ def test_e2_transfer_binds_both_chengdu_source_targets(tmp_path):
                    predictions_sha256=hashlib.sha256(ledger.read_bytes()).hexdigest())
         if target == 'porto':
             run.update(kind='stage3_e2_pilot10_cross_city_eval', sft_run_sha256=source,
-                       contract=dict(source_domain='chengdu', target_domain=target,
+                       contract=dict(source_domain=source_domain, target_domain=target,
                                      representation='raw', horizon=256, requested=size))
         else:
-            run.update(kind='stage3_e2_pilot10_qwen_route_eval', sft_sha256=source, domain='chengdu',
-                       source_domain='chengdu', representation='raw', horizon=256, decode='graph',
+            run.update(kind='stage3_e2_pilot10_qwen_route_eval', sft_sha256=source, domain=target,
+                       source_domain=source_domain, representation='raw', horizon=256, decode='graph',
                        requested=size)
 
         def export():
@@ -235,6 +238,7 @@ def test_e2_transfer_binds_both_chengdu_source_targets(tmp_path):
         complete = export()
         assert complete.returncode == 0, complete.stderr
         receipt = json.loads(complete.stdout)
+        assert receipt['source'] == source_domain
         assert receipt['target'] == target
         assert receipt['sft_verification_sha256'] == terminal_sha
         assert len(receipt['files']) == 3
@@ -244,3 +248,10 @@ def test_e2_transfer_binds_both_chengdu_source_targets(tmp_path):
         run['terminal_sha256'] = write(terminal, dict(certificate, representation='factors'))
         assert export().returncode != 0
         assert write(terminal, certificate) == terminal_sha
+        if target == 'porto_east':
+            run['terminal_sha256'] = terminal_sha
+            run['source_domain'] = 'chengdu'
+            assert export().returncode != 0
+            run['source_domain'] = source_domain
+            run['decode'] = 'syntax'
+            assert export().returncode != 0
