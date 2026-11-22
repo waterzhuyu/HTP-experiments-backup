@@ -17,7 +17,9 @@ from .common import ROOT, dump_json, revision, sha256
 from .stage2_generation_decode_run import DECODE_SCHEMA
 from .stage2_pilot10_generation_evaluate import reference_rows
 from .stage2_pilot10_model_source import owned
-from .stage2_pilot10_portable_evaluate import PortablePredictions, checked_decoded, required, score_decoded
+from .stage2_pilot10_portable_evaluate import (
+    PortablePredictions, checked_decoded, native_assets, required, score_decoded,
+)
 from .stage2_pilot10_task_corpus import pin
 from .stage3_e_detail_pilot10_generation import HEADS, TRAIN_EXTRAS
 from .stage3_e_detail_pilot10_metrics import projected_lateral
@@ -111,7 +113,7 @@ def execute(args, record):
     city = detail['city']
     options = source_arguments(detail['command'], args.detail_run)
     raw = PortablePredictions(options)
-    source = raw.source.source
+    _, source = native_assets(raw)
     evidence = raw.evidence
     evidence.check(receipt, args.detail_sha256)
     evidence.check(args.detail_run/'metrics.json', detail['metrics_sha256'])
