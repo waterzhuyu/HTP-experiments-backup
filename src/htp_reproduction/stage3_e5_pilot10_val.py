@@ -1,6 +1,8 @@
 """E5 pilot10 VAL: sealed public inputs, GPU inference, and independent CPU scoring."""
 
 import argparse
+import ast
+import inspect
 from collections import Counter
 import json
 import math
@@ -33,9 +35,11 @@ from .stage2_inference_core import (
 )
 from .stage2_pilot10_destination_evaluate import selected_evaluation_labels
 from .stage2_pilot10_generation_evaluate import reference_rows
-from .stage2_pilot10_portable_evaluate import required, shard_names
+from .stage2_pilot10_inference_run import infer_population as infer_portable_population
+from .stage2_pilot10_portable_evaluate import PortablePredictions, required, shard_names
 from .stage2_pilot10_prediction_source import audit_batch_journal, validate_destination_row, validate_raw_row
 from .stage2_pilot10_sft_source import pin_owned_files, validate_adapter_config
+from .stage2_pilot10_task_corpus import pin
 from .stage2_sft_core import build_model
 from .stage2_sft_source import finite_adapter, load_adapter_exact
 from .stage3_e5_decoded_source import validate_decoded_support
@@ -256,8 +260,52 @@ def predictions(a, scope, population, tokenizer, evidence):
     return raw, rows
 
 
+def portable_destination(a, scope, population, tokenizer, evidence):
+    """Authenticate archived one-position rankings against the actual E5 requests."""
+    if (scope['layout'] != 'road_only' or population.task != 'destination'
+            or a.baseline_equivalence is None or scope['max_new_tokens'] != 1):
+        raise ValueError('Portable prediction reuse requires the certified one-position E5 road baseline')
+    proof = read_bound(a.baseline_equivalence, a.baseline_equivalence_sha256, evidence)
+    required(proof, dict(snapshot_sha256=a.portable_snapshot_sha256))
+    source = inspect.getsource(infer_portable_population)
+    # The two runners use different names for the identical terminal coverage field.
+    source = source.replace('selected_unique_coverage', 'full_unique_coverage').replace(
+        'Incomplete/reordered pilot10 predictions', 'Incomplete/reordered E5 predictions')
+    if ast.dump(ast.parse(source)) != ast.dump(ast.parse(inspect.getsource(infer_population))):
+        raise ValueError('Archived E3 and E5 inference loops differ')
+    for name in ('model_batch', 'destination_batch'):
+        if infer_portable_population.__globals__[name] is not infer_population.__globals__[name]:
+            raise ValueError('Archived and E5 batch or ranking implementation differs')
+
+    archived = PortablePredictions(SimpleNamespace(
+        inference_run=a.inference, inference_sha256=a.inference_sha256,
+        sft_verification=a.terminal, sft_verification_sha256=a.terminal_sha256,
+        snapshot=a.portable_snapshot, snapshot_sha256=a.portable_snapshot_sha256))
+    raw = archived.record
+    required(raw, dict(city=scope['city'], task='destination', variant='E3-c',
+        source_sft_run_sha256=scope['sft_sha256'], source_task_run_sha256=proof['e3_corpus_sha256'],
+        terminal_verification_sha256=scope['terminal_sha256'], context_capacity=scope['context_capacity'],
+        max_new_tokens=1, sdpa_backend=scope['sdpa_backend'], classification_policy=DESTINATION_POLICY))
+    if (raw['gpu_hours'] <= 0 or raw['model_provenance']['checkpoint_sha256'] !=
+            scope['model_provenance']['checkpoint_sha256']):
+        raise ValueError('Original GPU ranking or native tokenizer receipt differs')
+    if (archived.population.num_roads != population.num_roads or len(archived.tokenizer) != len(tokenizer)
+            or any(old != new for old, new in zip(archived.population.batches(), population.batches(), strict=True))):
+        raise ValueError('Original and E5 canonical request tensors differ')
+    rows = [row for chunk in archived.chunks() for row in chunk]
+    pin(evidence, archived.evidence.hashes)
+    return raw, rows
+
+
 def cpu_score(a, record, scope, opts, population, tokenizer, evidence):
-    raw, rows = predictions(a, scope, population, tokenizer, evidence)
+    if a.portable_snapshot is None:
+        raw, rows = predictions(a, scope, population, tokenizer, evidence)
+    else:
+        raw, rows = portable_destination(a, scope, population, tokenizer, evidence)
+        record.update(prediction_origin='existing_exact_e3c_gpu_destination',
+                      original_prediction_git_revision=raw['git_revision'],
+                      original_prediction_gpu_hours=raw['gpu_hours'],
+                      validation_model_calls=0)
     record.update(prediction_audit=audit_batch_journal(a.inference/'batches.jsonl', raw, rows),
                   inference_sha256=a.inference_sha256)
     # Load reference assets only after the complete raw inference is authenticated.
@@ -355,9 +403,9 @@ def execute(a, record, evidence):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mode', choices=('preflight', 'adapter_check', 'infer', 'score'), required=True)
-    for key in ('preflight', 'output', 'sft-run', 'terminal', 'inference', 'baseline-equivalence'):
+    for key in ('preflight', 'output', 'sft-run', 'terminal', 'inference', 'baseline-equivalence', 'portable-snapshot'):
         p.add_argument('--'+key, type=lambda x: cost.owned(Path(x)), required=key in ('preflight', 'output'))
-    for key in ('preflight', 'sft', 'terminal', 'inference', 'baseline-equivalence'):
+    for key in ('preflight', 'sft', 'terminal', 'inference', 'baseline-equivalence', 'portable-snapshot'):
         p.add_argument('--'+key+'-sha256', required=key == 'preflight')
     p.add_argument('--gpu', type=int)
     a = p.parse_args()
@@ -368,7 +416,9 @@ def main():
             or any(bool(x) != upstream for x in (a.sft_run, a.sft_sha256, a.terminal, a.terminal_sha256))
             or any(bool(x) != (a.mode == 'score') for x in (a.inference, a.inference_sha256))
             or bool(a.baseline_equivalence) != bool(a.baseline_equivalence_sha256)
-            or (not upstream and a.baseline_equivalence is not None)):
+            or (not upstream and a.baseline_equivalence is not None)
+            or bool(a.portable_snapshot) != bool(a.portable_snapshot_sha256)
+            or (a.portable_snapshot is not None and (a.mode != 'score' or a.baseline_equivalence is None))):
         p.error('Explicit device, exact terminal for inference and scoring, and exact inference for scoring required')
     torch.set_num_threads(2 if gpu else 1)
     evidence = Evidence()
