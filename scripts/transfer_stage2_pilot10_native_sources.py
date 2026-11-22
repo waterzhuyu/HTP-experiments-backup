@@ -33,6 +33,12 @@ for city in ('chengdu', 'porto'):
             or native['city'] != city or pilot['status'] != 'completed' or pilot['city'] != city
             or pilot['seed'] != 42 or pilot['fraction'] != .1 or pilot['test_dispatch_allowed'] is not False):
         raise ValueError('Expected the authenticated Stage2 native cache and frozen pilot10 manifest')
+    expected_derived = {split + suffix for split in ('train','validation')
+                        for suffix in ('_positions.npy','_raw_rows.npy','_traj_ids.npy')}
+    if set(pilot['output_sha256']) != expected_derived:
+        raise ValueError('Unexpected frozen pilot10 selection arrays')
+    for name, expected in pilot['output_sha256'].items():
+        add(pilot_path.parent / name, expected)
     add(native_path / 'run.json', digest(native_manifest))
     for name, expected in native['output_sha256'].items():
         add(native_path / name, expected)
@@ -90,20 +96,40 @@ for city, sources in plan['reused_raw_sources'].items():
 """
 
 
+MISSING = REMOTE_CHECKS + r"""
+plan = json.loads(sys.argv[1])
+missing = []
+for name, expected in plan['files'].items():
+    path = root / name
+    if path.exists() or path.is_symlink():
+        if digest(regular(name)) != expected:
+            raise ValueError('Conflicting frozen destination bytes: ' + str(path))
+    else:
+        missing.append(name)
+print(json.dumps(missing))
+"""
+
 def main():
     raw = remote('4090s', ['python3', '-c', PLAN], capture_output=True, text=True).stdout
     plan = json.loads(raw)
     remote('3090s', ['python3', '-c', LOCAL_SOURCES, raw, 'check'])
-    print(f"Verified {len(plan['files'])} native input files, {plan['bytes']} bytes", flush=True)
-    cmd = 'cd ' + shlex.quote(ROOT) + ' && ' + shlex.join(
-        ['tar', '--verbatim-files-from', '--no-recursion', '-cf', '-', '--', *plan['files']])
-    with subprocess.Popen(['ssh', '-T', '-o', 'BatchMode=yes', '4090s', cmd], stdout=subprocess.PIPE) as export:
-        try:
-            remote('3090s', ['python3', '-c', RECEIVE, raw], stdin=export.stdout)
-        finally:
-            export.stdout.close()
-        if export.wait() != 0:
-            raise RuntimeError('Certified native source export failed')
+    missing = json.loads(remote('3090s', ['python3', '-c', MISSING, raw],
+                                capture_output=True, text=True).stdout)
+    if len(missing) != len(set(missing)) or not set(missing) <= set(plan['files']):
+        raise ValueError('Backup returned an unexpected list of missing inputs')
+    print(f"Verified {len(plan['files'])} native input files, {len(missing)} missing on 3090s", flush=True)
+    if missing:
+        subset = json.dumps({'files': {name: plan['files'][name] for name in missing}})
+        cmd = 'cd ' + shlex.quote(ROOT) + ' && ' + shlex.join(
+            ['tar', '--verbatim-files-from', '--no-recursion', '-cf', '-', '--', *missing])
+        with subprocess.Popen(['ssh', '-T', '-o', 'BatchMode=yes', '4090s', cmd], stdout=subprocess.PIPE) as export:
+            try:
+                remote('3090s', ['python3', '-c', RECEIVE, subset], stdin=export.stdout)
+            finally:
+                export.stdout.close()
+            if export.wait() != 0:
+                raise RuntimeError('Certified native source export failed')
+    plan['transferred_files'] = missing
     remote('3090s', ['python3', '-c', LOCAL_SOURCES, raw, 'publish'])
     plan.update(status='verified', source_host='4090s', destination_host='3090s')
     print(json.dumps(plan, indent=2), flush=True)
