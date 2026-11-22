@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# != 5 || ! $1 =~ ^(chengdu|porto)$ || ! $2 =~ ^(neutral|style)$ ||
-      $3 != --gpu || ! $4 =~ ^[0-9]+$ || ! $5 =~ ^[a-zA-Z0-9_]+$ ]]; then
-  echo "Usage: bash $0 {chengdu|porto} {neutral|style} --gpu PHYSICAL_GPU ATTEMPT" >&2
+usage() {
+  echo "Usage: bash $0 {chengdu|porto} {neutral|style} --gpu PHYSICAL_GPU ATTEMPT [--variant {E3-a|E3-c}]" >&2
   exit 2
+}
+
+if [[ ( $# != 5 && $# != 7 ) || ! ${1-} =~ ^(chengdu|porto)$ || ! ${2-} =~ ^(neutral|style)$ ||
+      ${3-} != --gpu || ! ${4-} =~ ^[0-9]+$ || ! ${5-} =~ ^[a-zA-Z0-9_]+$ ]]; then
+  usage
 fi
+if [[ $# == 7 && ( $6 != --variant || ! $7 =~ ^(E3-a|E3-c)$ ) ]]; then
+  usage
+fi
+variant=${7-E3-c}
 
 cd "$(dirname "$0")/.."
 if [[ -n $(git status --porcelain) ]]; then
@@ -18,6 +26,9 @@ arm=$2
 gpu=$4
 attempt=$5
 stem="stage3_${city}_e_style_pilot10"
+if [[ $variant == E3-a ]]; then
+  stem+="_e3a"
+fi
 cohort="${stem}_route_pairs_seed42_20261122_attempt1"
 corpus="artifacts/stage3_tasks/$cohort"
 pair_check="artifacts/checks/${cohort}_verified.json"
@@ -45,7 +56,7 @@ pair_check_sha=$(digest "$pair_check")
 common=(--arm "$arm" --corpus "$corpus" --corpus-sha256 "$corpus_sha"
         --verification "$pair_check" --verification-sha256 "$pair_check_sha")
 train=(uv run --frozen python -m htp_reproduction.stage3_e_style_pilot10_sft
-       --city "$city" --variant E3-c "${common[@]}" --gpu "$gpu")
+       --city "$city" --variant "$variant" "${common[@]}" --gpu "$gpu")
 
 CUDA_VISIBLE_DEVICES=$gpu uv run --frozen python - "$gpu" <<'PY'
 import sys
