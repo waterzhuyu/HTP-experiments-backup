@@ -148,7 +148,8 @@ def calculate(args, evidence):
     report = dict(validation_trips=len(ids), validation_ids_sha256=ids_sha, shared_generation_cap=cap, arms={})
     training_contract = None
     paired_layout = None
-    for arm in BOOKS if args.mode == 'compare' else ('rq',):
+    native_arms = [arm for arm in BOOKS if getattr(args, arm + '_native')]
+    for arm in native_arms:
         model, layout, metrics = audit_native(getattr(args, arm + '_native'), arm, scope, manifest, manifest_sha,
                                                ids, ids_sha, evidence)
         if arm == 'rq':
@@ -182,36 +183,47 @@ def calculate(args, evidence):
             paired_delta(report['arms'], arm, reference)
             for arm, reference in (('vq512', 'rq'), ('fsq512', 'rq'), ('fsq512', 'vq512'))
         ]
+    elif args.mode == 'native-pair':
+        report['deltas'] = [native_delta(report['arms'], arm, 'rq') for arm in native_arms[1:]]
     return report
 
 
-def paired_delta(arms, arm, reference):
-    evaluated, baseline = arms[arm], arms[reference]
-    native, reference_native = evaluated['native'], baseline['native']
-    generation, reference_generation = evaluated['generation'], baseline['generation']
+def native_delta(arms, arm, reference):
+    native, baseline = arms[arm]['native'], arms[reference]['native']
     return dict(
         arm=arm, reference=reference,
-        nominal_bits_per_support=native['nominal_bits_per_support'] - reference_native['nominal_bits_per_support'],
-        gps_rmse_m=native['gps']['rmse_m'] - reference_native['gps']['rmse_m'],
-        s_rmse_m=native['s_rmse_m'] - reference_native['s_rmse_m'],
-        l_rmse_m=native['l_rmse_m'] - reference_native['l_rmse_m'],
-        valid_generation_coverage=generation['valid_generation_coverage'] - reference_generation['valid_generation_coverage'],
-        mean_generated_tokens=generation['mean_generated_tokens'] - reference_generation['mean_generated_tokens'],
+        nominal_bits_per_support=native['nominal_bits_per_support'] - baseline['nominal_bits_per_support'],
+        gps_rmse_m=native['gps']['rmse_m'] - baseline['gps']['rmse_m'],
+        s_rmse_m=native['s_rmse_m'] - baseline['s_rmse_m'],
+        l_rmse_m=native['l_rmse_m'] - baseline['l_rmse_m'],
+    )
+
+
+def paired_delta(arms, arm, reference):
+    generation, baseline = arms[arm]['generation'], arms[reference]['generation']
+    return dict(
+        **native_delta(arms, arm, reference),
+        valid_generation_coverage=generation['valid_generation_coverage'] - baseline['valid_generation_coverage'],
+        mean_generated_tokens=generation['mean_generated_tokens'] - baseline['mean_generated_tokens'],
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('baseline', 'compare'), required=True)
+    parser.add_argument('--mode', choices=('baseline', 'native-pair', 'compare'), required=True)
     parser.add_argument('--city', choices=('chengdu', 'porto'), required=True)
     parser.add_argument('--variant', choices=native_producer.VARIANTS, required=True)
     parser.add_argument('--output', type=owned, required=True)
     for flag in ('rq-corpus', *(f'{arm}-native' for arm in BOOKS), *(f'{arm}-generation' for arm in BOOKS)):
         parser.add_argument('--' + flag, nargs=2, metavar=('PATH', 'SHA256'), required=flag in ('rq-corpus', 'rq-native'))
     args = parser.parse_args()
-    optional = [args.vq512_native, args.fsq512_native, *(getattr(args, arm + '_generation') for arm in BOOKS)]
-    if any(bool(value) != (args.mode == 'compare') for value in optional):
-        parser.error('Compare mode requires all three generation receipts and both additional native receipts')
+    extra_native = [args.vq512_native, args.fsq512_native]
+    generations = [getattr(args, arm + '_generation') for arm in BOOKS]
+    if args.mode == 'compare':
+        if not all(extra_native + generations):
+            parser.error('Compare mode requires all three generation receipts and both additional native receipts')
+    elif any(generations) or any(extra_native) != (args.mode == 'native-pair'):
+        parser.error('Native-pair mode requires an additional native receipt; baseline requires RQ only')
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         parser.error('CPU only')
     args.output.mkdir(parents=True, exist_ok=False)
