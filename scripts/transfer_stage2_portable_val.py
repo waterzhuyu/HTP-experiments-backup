@@ -415,6 +415,70 @@ print(json.dumps(dict(protocol='e5-baseline', city=city, inference=str(folder),
     inference_sha256=files[str(manifest)], files=files, shared=shared)))
 """
 
+H4_CONDITION_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected a Stage 4 condition inference directory')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+city, task = run.get('city'),run.get('task')
+rows = {'chengdu':2605,'porto':2422}.get(city)
+expected = dict(kind='stage4_pilot10_condition_shuffle_inference', status='completed',
+    variant='E3-a', sft_arm='joint_1_1', split='validation', seed=42, test_dispatch_allowed=False,
+    fixed_reservation=768, requested_per_arm=rows)
+if (rows is None or task not in ('given_route','origin_destination')
+        or any(run.get(k)!=v for k,v in expected.items()) or not run.get('gpu_hours',0)>0
+        or set(run.get('arms',{}))!={'original','shuffled'}):
+    raise ValueError('Expected complete paired Stage 4 E3-a conditions')
+terminal, terminal_sha, cert = paired_terminal(run, 'sft_terminal_sha256')
+expected = dict(kind='stage4_pilot10_joint_sft_terminal', status='passed', city=city, arm='joint_1_1',
+    variant='E3-a',seed=42,test_dispatch_allowed=False)
+if str(root/terminal)!=run['sft_terminal'] or any(cert.get(k)!=v for k,v in expected.items()):
+    raise ValueError('The paired conditions require the certified default joint adapter')
+fit = Path(cert['sft_run']).relative_to(root) / 'run.json'
+if fit.parts[:3]!=('artifacts','runs',city) or digest(regular(fit))!=cert['sft_run_sha256']:
+    raise ValueError('The original joint fit manifest changed')
+plan_path = Path(run['plan']).relative_to(root) / 'run.json'
+plan_record = regular(plan_path)
+if digest(plan_record) != run['plan_sha256']:
+    raise ValueError('Frozen condition plan changed')
+plan=json.loads(plan_record.read_bytes())
+if plan['sources']['E3-a']['packet_sha256']!=run['val_packet_sha256']:
+    raise ValueError('Different condition VAL packet')
+spec = plan['tasks'][task]
+if spec['assignment'] != f'{task}.npz':
+    raise ValueError('Unexpected condition donor inventory')
+assignment=plan_path.parent/spec['assignment']
+if digest(regular(assignment)) != spec['assignment_sha256']:
+    raise ValueError('Frozen condition donors changed')
+shared = {str(plan_path):run['plan_sha256'],str(assignment):spec['assignment_sha256']}
+files = {str(manifest):digest(run_path),str(terminal):terminal_sha,str(fit):cert['sft_run_sha256']}
+inventory=set()
+for arm, result in run['arms'].items():
+    expected = spec['variants']['E3-a'][arm]
+    if any(result[k]!=expected[k] for k in ('rows','prefix_tokens','padded_input_slots')):
+        raise ValueError('Actual condition arm budgets differ from the frozen plan')
+    total=0
+    for i, item in enumerate(result['shards']):
+        name=f'chunk_{i:06d}.parquet'
+        path=folder/arm/name
+        n=min(256,rows-total)
+        if (n<=0 or item['file']!=name or item['rows']!=n
+                or digest(regular(path))!=item['sha256']):
+            raise ValueError('Condition shard content or order differs')
+        total+=n
+        inventory.add(str(path))
+        files[str(path)]=item['sha256']
+    if total!=rows:
+        raise ValueError('Condition arm has incomplete predictions')
+actual={str(p.relative_to(root)) for p in (root/folder).rglob('*') if p.is_file() and p!=run_path}
+if inventory!=actual:
+    raise ValueError('Unexpected paired condition outputs')
+print(json.dumps(dict(protocol='h4-condition',city=city,task=task,inference=str(folder),files=files,
+    shared=shared,inference_sha256=files[str(manifest)])))
+"""
+
 STYLE_PLAN=REMOTE_CHECKS+r"""
 folder = Path(sys.argv[1])
 if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
@@ -527,13 +591,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline', 'e4-e3a'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline', 'e4-e3a', 'h4-condition'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN, 'e4-e3a': E4_E3A_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN, 'e4-e3a': E4_E3A_PLAN, 'h4-condition': H4_CONDITION_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
