@@ -128,3 +128,17 @@ E3-c 重跑均完成。同一冻结 seed42 10% 整 trip 原生支持，分别覆
 
 - `artifacts/diagnostics/stage3_chengdu_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2/run.json`，运行 Git `b56f492411df8633fd365933aeebb018ca724632`，SHA-256 `12e613891f1ddec9b3f0016054f85961fbb35e945d42e3c7bebe638013d0b353`。
 - `artifacts/diagnostics/stage3_porto_e3c_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt2/run.json`，运行 Git `b56f492411df8633fd365933aeebb018ca724632`，SHA-256 `fd292e43bf100c516b802c1b43a84bc9539e3c99ff11a537715e5f4ca24befb3`。
+
+## E3-a 原生训练和跨机交接
+
+当 4090s 在用时，3090s 可以先执行 VQ512 或 FSQ512 的 100 轮原生全 TRAIN 拟合。两城固定 seed42 输入与训练的 58 个源代码、配置和锁文件已逐项比较，清单摘要 SHA-256 均为 `039ecf48fc787c68d13c6c3ecda75a1958a6542fe2a2cfca0952e5f39db23470`。两城原生输入已通过正式加载，3090s 的训练 revision `d41e767a6e65126b658cc99a523a6c4dbe6d34d9` 已在 4090s 保留为可验证的 Git 对象。训练入口 Git 为 4090s `9cc68e8144182eac980f9b3e6d05966556f65588` 和 3090s `d41e767a6e65126b658cc99a523a6c4dbe6d34d9`。
+
+```sh
+bash scripts/run_stage3_equant_pilot10_native.sh --check CITY vq512 GPU ATTEMPT
+bash scripts/run_stage3_equant_pilot10_native.sh CITY vq512 GPU ATTEMPT
+python3 scripts/transfer_stage3_equant_native_fit.py --native-fit NATIVE_FIT_DIR
+bash scripts/run_stage3_equant_pilot10_arm_4090s.sh --native-fit NATIVE_FIT_DIR NATIVE_FIT_SHA --prepare-only CITY E3-a RQ_CORPUS RQ_CORPUS_SHA vq512 0 ATTEMPT
+bash scripts/run_stage3_equant_pilot10_arm_4090s.sh --native-fit NATIVE_FIT_DIR NATIVE_FIT_SHA CITY E3-a RQ_CORPUS RQ_CORPUS_SHA vq512 GPU ATTEMPT
+```
+
+传输 Git `d859f9451e3686c398865af488294eac2ff495e2` 只接纳完成 100 轮、2,600 更新和真实 GPU 运行的 E3-a VQ/FSQ 拟合，逐个校验 1/25/50/75/100 轮 checkpoint、终态模型和训练账本。接续 Git `1cf5c516666087dd0b8b435429d7b5f5b7090e96` 可以使用同一原生输出的 SHA 先以 CPU 做冻结 VAL 率失真以及共同词表给定路线语料，随后在 GPU 空闲时运行 SFT 与生成。预检核对了两城方法和 RQ 对照输入，且拒绝将 RQ 权重当作 VQ 候选与缺候选时预先评分。正式候选拟合和跨机权重交接仍待获得空闲 GPU。

@@ -90,3 +90,9 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 ```
 
 工程运行 Git `be5148ac9dcdcf233346601f66e9482ad19ca464`。成都 run.json / metrics.json SHA-256 分别为 `b86d7aae64de1895a884ab1e5bba0f1dd02abb929cad23eef17930be09fdbc39` / `a584060e5a5898079719c44b47682fe8792408478f6d1d014048933d4314253a`。Porto 为 `8e56fc003a8c055e4e62909594f1652acbc0cf2a52fcf42598d32e6b4a43522b` / `7d682348573c6a10bbde6b31f021057bf2c2b00d49e96da2a3c430cc1eb15210`。正式入口预检 Git 4090s `3defd407ba62e075605779dcefcde663e312d07b`、3090s `51621c736d36a1c1c9c1db1c04527ef4246ace6e`，脚本同为 SHA-256 `306de1555ae9222a3115463d613e35dbce1fb9fb4947fef9d2b3c159d73ead82`，两台均通过完整标签读取。备机新增 10 个 SHA 核验的标签、协议和终态文件，合计 7,207,268 字节。
+
+## 3090s 独立数据读取通过
+
+原生文件首轮回传的 34 项均核验通过。第二次读取发现缺少两城固定抽样的 `train/validation_positions.npy` 与 `train/validation_raw_rows.npy`。失败回执 `artifacts/checks/stage3_e3prime_e3a_pilot10_backup_readiness_seed42_20261122_attempt2.json`，SHA-256 `9e396a45fd3f3091ee967a1a2553be951cdb81c8dac3fe03a0313202e956a72b`。传输 Git `d965ccc1303e594a5402c842f0f20bc486e1a774` 复核 46 项，只发送缺少的 8 个索引文件。
+
+3090s 读取验收第三次通过。运行 Git `51621c736d36a1c1c9c1db1c04527ef4246ace6e`，回执 `artifacts/checks/stage3_e3prime_e3a_pilot10_backup_readiness_seed42_20261122_attempt3.json`，SHA-256 `0f9e1cf8deb8392117240de00f725424f97f227b6420a0455d48c9663431bd51`。成都实际 TRAIN/VAL 51,653/2,605，Porto 51,377/2,422；两城所有 TRAIN 样本均符合模型单轨迹容量，两城的连续探测目标支持分母与主机一致。等待首个可用的实际空闲 GPU。
