@@ -172,7 +172,7 @@ def ready(city):
 
 def retire(previous):
     arguments = [OLD]
-    for city, pid, start in zip(CITIES, previous[::2], previous[1::2], strict=True):
+    for city, pid, start in zip(CITIES, previous[::2], previous[1::2]):
         fit, log = paths(city)
         slots = ','.join(map(str, PRIMARY_GPUS[city]))
         arguments.extend((city, pid, start, slots, fit, log))
