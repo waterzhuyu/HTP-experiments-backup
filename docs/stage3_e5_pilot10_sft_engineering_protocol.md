@@ -48,3 +48,15 @@ destination 另需 `--matching/--labels`，given_route 禁止这两项。只接�
 工程测试用tiny-Qwen两层40词表、真实LoRA/新增行/dropout .05和nonreentrant checkpoint、FP32或BF16冻结base/FP32可训练参数。真实两次64行update+自有step1恢复第三步，持久化全部比较证据；注入立即恢复/第三步adapter/第三步异常，检查计数和失败保留。来源人口/城市/100epoch/RQ/cost/Git认证在Arrow fixture替代，idle二次复查用stub，不是生产人口到真实1.7B/CUDA整链结果。既有reader集成测试另用3合成trip的真实随机RQ和原Qwen tokenizer，不是生产编码。
 
 没有实际E5工程、两轮SFT、CPU SFT终态、VAL raw/LLM/GPS质量、新运行卡或队列。已完成原diagnostic/microtrace不复跑，原失败SFT队列保持停止，release_gate=false。下一步是独立数值定位/修复与经验证的生产两轮入口、自己的SFT终态/VAL来源，以及E5 CPU安全交接；不得把当前组件标成生产训练完成。
+
+## Math SDPA 生产入口
+
+旧 `stage3_e5_pilot10_sft_engineering` 仍仅用于旧工程协议，历史运行、代码和结果保留。新增 `stage3_e5_pilot10_math_sft` 复用原 E5 10% 任务、选中人口、预算及损失规范。工程与 full 都使用 math SDPA。每个城市、布局和任务自己做最长上下文和最长目标各 64 条的两次更新加一步恢复。在相同物理 GPU 上通过原 adapter rtol2e−4/atol2e−6、loss rtol/atol2e−4 后，full fresh seed42 实际训练两轮，不加载工程权重。所有 GPS、轨迹与 TEST 约束继承原规定。
+
+```sh
+pre=artifacts/checks/stage3_chengdu_e5_road_only_pilot10_given_route_sft_cpu_preflight_seed42_attempt1
+sha=$(sha256sum "$pre/run.json" | cut -d' ' -f1)
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_math_sft --mode preflight --preflight "$pre" --preflight-sha256 "$sha" --output artifacts/checks/stage3_chengdu_e5_road_only_pilot10_given_route_math_sft_preflight_seed42_20261122_attempt1
+```
+
+完整结论由独立 `verify_stage3_e5_pilot10_math_sft` 重新读取训练事件、每轮顺序/目标 token、周期及两轮 checkpoint、优化器形状和最终 adapter，使用合成输入验证缓存输出。该程序需要真实的完整两轮终态，目前尚无此产物。成都 road_only 的新 CPU 输入重建绑定 413 路源产物及代码，确认 51,653 条 TRAIN、两轮 1,616 计划步，0 GPU 小时。预检 `run.json` SHA256 `db3e90eb82e28de792977c6791217b513e47acb445652809e0cdc7513e3799fd`。训练入口 Git `646f9d909666e12f10fc7e70ad742d3fa7e47a17`，终态入口 Git `e4560de0812dcd63fcd9aeddb77d89eda2ddc9bd`。

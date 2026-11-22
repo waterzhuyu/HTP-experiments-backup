@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "city": "porto",
+  "variant": "E3-c",
+  "tasks": ["given_route", "next_road"],
+  "arms": ["masked", "poi"],
+  "fields": ["total", "amenity", "shop", "tourism", "leisure"],
+  "count_bin_lower_bounds": [1, 2, 4, 8, 16],
+  "radius_m": 500,
+  "test_dispatch_allowed": false,
+  "comparison": {
+    "population": "Same fixed original Porto 10% TRAIN/VAL and task eligibility. Preserve all unsupported IDs in both arms.",
+    "primary_generation": "All-VAL longest-stop-duration JSD under the existing Stage2 physical scorer. Relative reduction of at least 5%, with a valid GPS coverage decrease of at most 1 percentage point.",
+    "primary_content": "Top-1 next-road accuracy on the same eligible VAL IDs, absolute improvement of at least 1 percentage point.",
+    "decision": "Report both endpoints and raw HTP8, PR-W, speed JSD, relative stop JSD and next-road Acc@5. A positive joint result requires both primary thresholds; otherwise report mixed or unsupported. Run all arms regardless of this decision.",
+    "paired_training": "Within each task both arms get equal prefix lengths, equal target IDs, identical Qwen/adapter initialization policy and two epochs with the same ordered TRAIN IDs. The original bare E3-c is a secondary descriptive baseline."
+  }
+}

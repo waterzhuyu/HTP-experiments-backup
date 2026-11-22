@@ -87,6 +87,17 @@ def shard_names(record,path,n,*,journal):
         raise ValueError('Unexpected output files')
 
 
+class _FrozenPredictionTokenizer:
+    def __init__(self, tokenizer):
+        # FastTokenizer.__len__ rebuilds the complete loaded vocabulary.
+        # Predicted ID validation only needs its immutable size and decoder.
+        self._vocabulary_size = len(tokenizer)
+        self.decode = tokenizer.decode
+
+    def __len__(self):
+        return self._vocabulary_size
+
+
 class PortablePredictions(Pilot10PredictionSource):
     """Reuse original per-row raw checks with an independently bound transported producer."""
     def __init__(self,args):
@@ -130,7 +141,7 @@ class PortablePredictions(Pilot10PredictionSource):
         pin_owned_files(e,self.path,{**run['output_sha256'],'run.json':args.inference_sha256})
         self.record=run
         self.evidence=e
-        self.tokenizer=tokenizer
+        self.tokenizer=_FrozenPredictionTokenizer(tokenizer)
         self.source=SimpleNamespace(source=corpus.source)
         self.population=InferencePopulation(corpus,'validation')
         e.recheck()
