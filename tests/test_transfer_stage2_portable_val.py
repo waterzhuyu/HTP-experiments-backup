@@ -59,7 +59,12 @@ def test_h4_transfer_binds_complete_predictions_and_their_same_arm_terminal(tmp_
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
     scope = dict(city='porto', variant='E3-a', arm='g_only', seed=42, test_dispatch_allowed=False)
-    certificate = dict(scope, kind='stage4_pilot10_joint_sft_terminal', status='passed')
+    training = tmp_path / 'artifacts/runs/porto/h4_sft'
+    training.mkdir(parents=True)
+    training_sha = write(training / 'run.json',
+                         dict(scope, kind='stage4_pilot10_joint_sft_full', status='completed'))
+    certificate = dict(scope, kind='stage4_pilot10_joint_sft_terminal', status='passed',
+                       sft_run=str(training), sft_run_sha256=training_sha)
     terminal_sha = write(terminal, certificate)
     tasks = {}
     outputs = {}
@@ -90,7 +95,8 @@ def test_h4_transfer_binds_complete_predictions_and_their_same_arm_terminal(tmp_
     receipt = json.loads(completed.stdout)
     assert receipt['protocol'] == 'h4'
     assert receipt['sft_verification_sha256'] == terminal_sha
-    assert len(receipt['files']) == 16
+    assert len(receipt['files']) == 17
+    assert receipt['files']['artifacts/runs/porto/h4_sft/run.json'] == training_sha
 
     tasks['next_road']['shards'][0]['rows'] = 1
     assert export().returncode != 0
