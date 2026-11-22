@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from watch_e2_chengdu_raw import RUN, call, exists, observe
+from watch_e2_chengdu_raw import OBSERVE, RUN, call, exists, observe
 from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
 
 METHODS = ("rq", "vq512", "fsq512")
@@ -123,14 +123,18 @@ def read_expected(host, file, **expected):
     return record
 
 
+def completed_native(arm, host, output):
+    read_expected(host, f"{output}/run.json", status="completed", variant="E3-a", city=arm.city,
+                  quantizer=arm.method, optimizer_steps=2600, completed_epochs=100, test_dispatch_allowed=False)
+    arm.fit, arm.fit_host = output, host
+    return "prepare"
+
+
 def execute(arm, host, gpu):
     if arm.phase == "native":
         attempt, output = arm.native_output(host)
         run_owned(host, Path(output).name, ["bash", NATIVE, arm.city, arm.method, str(gpu), attempt], gpu=gpu)
-        read_expected(host, f"{output}/run.json", status="completed", variant="E3-a", city=arm.city,
-                      quantizer=arm.method, optimizer_steps=2600, completed_epochs=100, test_dispatch_allowed=False)
-        arm.fit, arm.fit_host = output, host
-        return "prepare"
+        return completed_native(arm, host, output)
     if arm.phase == "prepare":
         if arm.fit_host == BACKUP:
             tool = Path(__file__).with_name("transfer_stage3_equant_native_fit.py")
@@ -177,13 +181,55 @@ def compare(city, arms):
     print(f"{city}: comparison SHA-256 {digest(PRIMARY, f'{output}/run.json')}", flush=True)
 
 
-def check(arms):
+def adopt_native(arms, values):
+    if values is None:
+        return None
+    city, method, host, gpu, pid, ticks, log = values
+    arm = next((a for a in arms if (a.city, a.method) == (city, method) and a.phase == "native"), None)
+    if arm is None or host not in (PRIMARY, BACKUP) or not all(x.isdecimal() for x in (gpu, pid, ticks)):
+        raise ValueError("Adopt a declared GPU native fitting arm and its exact producer")
+    attempt, output = arm.native_output(host)
+    tag = re.escape(Path(output).name)
+    if not re.fullmatch(rf"artifacts/logs/{tag}\.launcher\.[a-zA-Z0-9]+\.log", log):
+        raise ValueError("Adopted launcher log differs from the canonical native output")
+    done = f"{log}.exit"
+    job = (pid, ticks, log, done)
+    state = call(host, "bash", "-c", OBSERVE, "bash", pid, ticks, done)
+    if state not in ("live", "0"):
+        raise RuntimeError(f"Adopted worker is in state {state}: {log}")
+    record = read_expected(host, f"{output}/run.json", variant="E3-a", city=city, quantizer=method,
+                           seed=42, test_dispatch_allowed=False)
+    if record["status"] not in ("running", "completed"):
+        raise ValueError("Adopted fit has no running or completed native manifest")
+    if state == "live":
+        inspect = 'from pathlib import Path; import json,sys; ' \
+                  'print(json.dumps(Path(f"/proc/{sys.argv[1]}/cmdline").read_bytes().decode().split(chr(0))[:-1]))'
+        argv = json.loads(call(host, "python3", "-c", inspect, pid))
+        standalone = [done, "bash", NATIVE, city, method, gpu, attempt]
+        with_lock = [done, "flock", "-n", "-E", "75",
+                     f"artifacts/gpu_locks/pilot10_dispatch_gpu_{gpu}.lock", "bash", NATIVE,
+                     city, method, gpu, attempt]
+        if not any(argv[-len(signature):] == signature for signature in (standalone, with_lock)):
+            raise ValueError("The live remote process does not own this exact E-quant fit")
+    print(f"Adopting {host} GPU {gpu} {city}/{method} PID {pid}/{ticks}: {log}", flush=True)
+    return arm, host, int(gpu), job, output
+
+
+def finish_adopted(arm, host, job, output):
+    if observe(host, job) != 0:
+        raise RuntimeError(f"Adopted native fit ended unsuccessfully: {job[2]}")
+    return completed_native(arm, host, output)
+
+
+def check(arms, adopted):
     for host in (PRIMARY, BACKUP):
         if digest(host, NATIVE) != NATIVE_SHA:
             raise ValueError(f"{host} native E-quant launcher bytes changed")
     for arm in arms:
         if arm.method != "rq":
             for host in (PRIMARY, BACKUP):
+                if adopted is not None and (arm, host) == adopted[:2]:
+                    continue
                 attempt, _ = arm.native_output(host)
                 print(call(host, "bash", NATIVE, "--check", arm.city, arm.method, "0", attempt), flush=True)
         if digest(PRIMARY, f"{rq_native(arm.city)}/run.json") != RQ_NATIVE_SHA[arm.city]:
@@ -191,11 +237,14 @@ def check(arms):
         print(call(PRIMARY, "bash", ARM, "--check", "--sft-only", *arm.arm_args(0)), flush=True)
 
 
-def monitor(arms):
+def monitor(arms, adopted):
     active, comparisons = {}, {}
     failed = []
     last = None
     with ThreadPoolExecutor(max_workers=len(arms) + 2) as pool:
+        if adopted is not None:
+            arm, host, gpu, job, output = adopted
+            active[arm.stem] = (host, gpu, pool.submit(finish_adopted, arm, host, job, output))
         while True:
             for key, (_, _, future) in list(active.items()):
                 if not future.done():
@@ -244,12 +293,14 @@ def monitor(arms):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--adopt-native", nargs=7, metavar=("CITY", "METHOD", "HOST", "GPU", "PID", "STARTTICKS", "LOG"))
     args = parser.parse_args()
     arms = [Arm(city, method, "sft" if method == "rq" else "native")
             for method in METHODS for city in CORPUS_SHA]
-    check(arms)
+    adopted = adopt_native(arms, args.adopt_native)
+    check(arms, adopted)
     if not args.check:
-        monitor(arms)
+        monitor(arms, adopted)
 
 
 if __name__ == "__main__":
