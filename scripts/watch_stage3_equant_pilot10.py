@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+from transfer_stage3_e4_features import import_revision
 from watch_e2_chengdu_raw import OBSERVE, RUN, call, exists, observe
 from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
 
@@ -53,6 +54,7 @@ class Arm:
     fit: str = ""
     fit_host: str = ""
     sft_host: str = ""
+    backup_ready: bool = False
 
     @property
     def stem(self):
@@ -73,6 +75,14 @@ class Arm:
     @property
     def score(self):
         return f"artifacts/diagnostics/{self.stem}_val_score"
+
+    @property
+    def candidate(self):
+        return f"artifacts/stage3_tasks/{self.stem}_given_route_corpus"
+
+    @property
+    def backup_receipt(self):
+        return f"artifacts/checks/{self.stem}_3090s_downstream_readiness.json"
 
     @property
     def distortion(self):
@@ -133,6 +143,23 @@ def completed_native(arm, host, output):
     return "prepare"
 
 
+def verify_candidate_backup(arm):
+    if not exists(BACKUP, arm.backup_receipt):
+        tool = Path(__file__).with_name("transfer_stage3_equant_downstream.py")
+        subprocess.run([sys.executable, str(tool), arm.city, arm.method, arm.candidate, arm.distortion,
+                        arm.fit, corpus(arm.city), CORPUS_SHA[arm.city], arm.backup_receipt], check=True)
+    candidate_sha = digest(PRIMARY, f"{arm.candidate}/run.json")
+    read_expected(BACKUP, arm.backup_receipt, kind="stage3_equant_candidate_backup_readiness",
+                  status="passed", seed=42, city=arm.city, quantizer=arm.method, test_dispatch_allowed=False,
+                  candidate_sha256=candidate_sha, control_corpus_sha256=CORPUS_SHA[arm.city], model_calls=0)
+    for folder in (arm.candidate, arm.fit, arm.distortion):
+        if digest(PRIMARY, f"{folder}/run.json") != digest(BACKUP, f"{folder}/run.json"):
+            raise ValueError(f"Candidate input differs on backup: {folder}")
+    print(call(BACKUP, "bash", ARM, "--check", "--sft-only",
+               *arm.fitted_args(), *arm.arm_args(0)), flush=True)
+    arm.backup_ready = True
+
+
 def execute(arm, host, gpu):
     if arm.phase == "native":
         attempt, output = arm.native_output(host)
@@ -147,6 +174,10 @@ def execute(arm, host, gpu):
                 raise ValueError("Different native fit transfer receipt")
         run_owned(PRIMARY, f"{arm.stem}_prepare", ["bash", ARM, "--prepare-only", *arm.fitted_args(), *arm.arm_args(0)])
         read_expected(PRIMARY, f"{arm.distortion}/run.json", status="completed", city=arm.city, method=arm.method)
+        try:
+            verify_candidate_backup(arm)
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as error:
+            print(f"{arm.city}/{arm.method} backup verification incomplete; primary remains eligible: {error}", flush=True)
         return "sft"
     if arm.phase == "sft":
         run_owned(host, f"{arm.stem}_sft", ["bash", ARM, "--sft-only", *arm.fitted_args(), *arm.arm_args(gpu)], gpu=gpu)
@@ -172,7 +203,7 @@ def execute(arm, host, gpu):
                     "verified", arm.city, arm.method, arm.inference):
                 raise ValueError("Backup E-quant receipt does not bind the requested VAL")
             for revision in receipt["git_revisions"]:
-                call(PRIMARY, "git", "cat-file", "-e", revision + "^{commit}")
+                import_revision(revision, source_host=BACKUP, destination_host=PRIMARY)
         run_owned(PRIMARY, Path(arm.score).name, [*CPU, "-m", "htp_reproduction.stage3_equant_pilot10_generate",
             "--operation", "score", "--inference", arm.inference, "--inference-sha256",
             digest(PRIMARY, f"{arm.inference}/run.json"), "--output", arm.score])
@@ -310,7 +341,7 @@ def monitor(arms, adopted):
                 else:
                     if arm.phase == "infer":
                         permitted = (arm.sft_host,)
-                    elif arm.phase == "native" or arm.method == "rq":
+                    elif arm.phase == "native" or arm.method == "rq" or arm.backup_ready:
                         permitted = (PRIMARY, BACKUP)
                     else:
                         permitted = (PRIMARY,)
