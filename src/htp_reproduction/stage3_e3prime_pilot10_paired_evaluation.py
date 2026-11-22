@@ -22,6 +22,7 @@ from .stage234_pilot10 import POLICY, PilotNativeDataset
 from .stage2_pilot10_model_source import owned
 from .stage2_pilot10_train import construct_model, geometry_bank
 from .stage2_segments import road_blocks
+from . import stage3_e3prime_pilot10_rhythm_probe as rhythm_probe
 from .stage3_e3prime_pilot10_eval import collect_split, compare_splits
 from .stage3_e3prime_pilot10_eval_engineering import snapshot
 from .stage3_e3prime_pilot10_model import ARMS, LAYOUTS, SpeedConditionedRQVAE
@@ -196,6 +197,8 @@ def execute(args, run, evidence):
     roads = pd.read_csv(source['data'] / 'rn/edge_info.csv')
     native = dict(mbr=source['cfg']['mbr'], z_score=a['train_normalization'], road_geo=bank, road_geo_lens=lens)
     splits = dict(train=(train, labels['train']), validation=(val, labels['validation']))
+    rhythm = rhythm_probe.read_targets(city, manifest, a['prior_run_sha256'], labels, evidence) if args.rhythm_probes else None
+    requested = {}
     with claim_gpus([args.gpu]) if args.gpu is not None else nullcontext():
         if args.gpu is not None:
             run['launch_idle_recheck'] = idle_unreserved(args.gpu)
@@ -207,6 +210,8 @@ def execute(args, run, evidence):
         for name, (items, labels_for_split) in splits.items():
             if not full:
                 items, labels_for_split = snapshot(items, labels_for_split, 64 if name == 'train' else 32)
+            requested[name] = labels_for_split['traj_ids']
+
             def progress(done, total):
                 run['progress'] = dict(split=name, processed=done, requested=total)
                 dump_json(args.output / 'run.json', run)
@@ -214,6 +219,8 @@ def execute(args, run, evidence):
             results[name] = collect_split(models, items, labels_for_split, city=city, variant=variant,
                 table=table['typical_mps'], native=native, roads=roads, validation=name == 'validation', progress=progress)
     metrics = compare_splits(results['train'], results['validation'])
+    if rhythm is not None:
+        metrics['rhythm_probes'] = rhythm_probe.evaluate(results, rhythm, requested)
     dump_json(args.output / 'metrics.json', metrics)
     source['evidence'].recheck()
     val.source['evidence'].recheck()
@@ -228,6 +235,7 @@ def main():
         p.add_argument('--' + field + '-sha256', required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--gpu', type=int)
+    p.add_argument('--rhythm-probes', action='store_true', help='Score the frozen congestion and abnormal-stop labels')
     args = p.parse_args()
     if os.environ.get('CUDA_VISIBLE_DEVICES') != ('' if args.gpu is None else str(args.gpu)):
         p.error('Explicit CUDA visibility required')

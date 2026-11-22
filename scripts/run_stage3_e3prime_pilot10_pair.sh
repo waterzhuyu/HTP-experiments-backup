@@ -108,7 +108,7 @@ if [[ ! -e "$output" ]]; then
     (
         set -o noclobber
         CUDA_VISIBLE_DEVICES='' nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e3prime_pilot10_paired_evaluation \
-            --absolute "$absolute" --absolute-sha256 "$(digest "$absolute/run.json")" \
+            --rhythm-probes --absolute "$absolute" --absolute-sha256 "$(digest "$absolute/run.json")" \
             --relative "$relative" --relative-sha256 "$(digest "$relative/run.json")" \
             --output "$output" >"$log" 2>&1
     )
