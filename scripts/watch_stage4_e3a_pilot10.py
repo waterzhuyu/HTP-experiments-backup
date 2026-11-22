@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
-from watch_e2_chengdu_raw import call
+from transfer_stage4_pilot10_controls import CONTROLS, READY
+from watch_e2_chengdu_raw import call, exists
 from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import CPU, digest, read_expected, run_owned
 
@@ -50,14 +52,22 @@ def inputs():
     }
 
 
-def eligible(city, arm, control):
-    return HOSTS if control == 'default' else (PRIMARY,)
+def require_backup_controls():
+    receipt = read_expected(BACKUP, READY, status='passed', variant='E3-a', seed=42, test_dispatch_allowed=False)
+    for city in CITIES:
+        row = receipt['cities'][city]
+        if row['controls'] != list(CONTROLS) or row['token']['rows'] != 480:
+            raise ValueError(f'Incomplete Stage 4 control readiness for {city}')
+        for term in ('continuous', 'backbone'):
+            if digest(BACKUP, row[term]) != row[f'{term}_sha256']:
+                raise ValueError(f'{city} Stage 4 {term} verification bytes changed')
 
 
 def preflight(groups):
+    require_backup_controls()
     keys = dict.fromkeys(key for group in groups.values() for key in group)
     for city, arm, control in keys:
-        for host in eligible(city, arm, control):
+        for host in HOSTS:
             result = call(host, 'bash', LAUNCHER, '--check', city, 'E3-a', arm, '0', attempt_for(host), control)
             print(f'{host} {result.splitlines()[0]}', flush=True)
     for city in CITIES:
@@ -101,14 +111,32 @@ def scored(host, inference, mode):
     return pair_paths(tag)
 
 
+def prior_paths(city):
+    prior = stem(city, OLD[city], 'default', EXISTING)
+    gen, understand = (f'artifacts/diagnostics/{prior}_val_g_score/run.json',
+                       f'artifacts/diagnostics/{prior}_val_u_score.json')
+    print(f'{city} joint comparison waiting for the earlier {OLD[city]} validation', flush=True)
+    while not all(exists(PRIMARY, file) for file in (gen, understand)):
+        time.sleep(45)
+    while True:
+        g, u = (json.loads(call(PRIMARY, 'cat', file)) for file in (gen, understand))
+        if any(row['status'] == 'failed' for row in (g, u)):
+            raise RuntimeError(f'{city} earlier {OLD[city]} score failed')
+        if g['status'] == u['status'] == 'completed':
+            if (g['inference_sha256'] != u['inference_sha256']
+                    or any(row.get('test_dispatch_allowed') is not False for row in (g, u))):
+                raise ValueError(f'{city} earlier {OLD[city]} scoring pair differs')
+            return pair_paths(prior)
+        time.sleep(45)
+
+
 def compare(group, completed):
     city, name = group
     pairs = {}
     for (_, arm, control), (host, inference) in completed.items():
         pairs[control if control != 'default' else arm] = scored(host, inference, name)
     if name == 'joint':
-        prior = stem(city, OLD[city], 'default', EXISTING)
-        pairs[OLD[city]] = pair_paths(prior)
+        pairs[OLD[city]] = prior_paths(city)
         ordered = [('pair', pairs[arm]) for arm in ARMS]
     elif name == 'continuous':
         ordered = [('discrete', pairs[JOINT]), ('continuous', pairs['continuous'])]
@@ -131,7 +159,7 @@ def main():
     groups = inputs()
     preflight(groups)
     if not args.check:
-        monitor(groups, execute, compare, 'H4', eligible_hosts=eligible)
+        monitor(groups, execute, compare, 'H4')
 
 
 if __name__ == '__main__':
