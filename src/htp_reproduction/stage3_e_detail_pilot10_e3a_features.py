@@ -40,11 +40,14 @@ def trip_features(model,export,item,bank,lengths,roads,geometry,scale,norm,caden
     code=torch.as_tensor(export['codes'],dtype=torch.long)
     route=torch.as_tensor(export['route'],dtype=torch.long)
     bits=torch.as_tensor([export['length_bits']],dtype=torch.long)
+    route_lengths = lengths[route]
+    # The vendor decoder builds its mask from this trip's longest road geometry.
+    route_geometry = bank[route, :int(route_lengths.max())]
     captured=[]
     hook=model.dxy_head.register_forward_pre_hook(lambda _,inputs: captured.append(inputs[0]))
     try:
         percent,dxy,count=model.decode(code,torch.tensor([len(code)]),bits,route[None]+1,
-                                       bank[route],lengths[route])
+                                       route_geometry,route_lengths)
     finally:
         hook.remove()
     n=export['selected_points']
