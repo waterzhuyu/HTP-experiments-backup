@@ -1,0 +1,61 @@
+"""Dispatch matched GPU phases with host affinity and score completed groups."""
+
+from concurrent.futures import ThreadPoolExecutor
+import subprocess
+import time
+
+from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
+
+HOSTS = (PRIMARY, BACKUP)
+
+
+def monitor(groups, execute, score, label):
+    pending = dict.fromkeys(key for keys in groups.values() for key in keys)
+    active, paired, scores, failures = {}, {}, {}, []
+    previous = None
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        while pending or active:
+            for key, (phase, host, _, job) in list(active.items()):
+                if not job.done():
+                    continue
+                del active[key]
+                try:
+                    result = job.result()
+                except Exception as error:
+                    failures.append(str(error))
+                    print(str(error), flush=True)
+                    continue
+                if phase == 'sft':
+                    pending[key] = host
+                else:
+                    paired[key] = (host, result)
+            for group, keys in groups.items():
+                if group not in scores and all(key in paired for key in keys):
+                    scores[group] = pool.submit(score, group, {key: paired[key] for key in keys})
+            if pending:
+                try:
+                    idle = {host: status(host)['idle'] for host in HOSTS}
+                except (OSError, subprocess.SubprocessError) as error:
+                    print(f'GPU snapshot unavailable: {error}', flush=True)
+                    time.sleep(45)
+                    continue
+                if idle != previous:
+                    print(f'{label} idle GPUs: {idle}', flush=True)
+                    previous = idle
+                used = {(host, gpu) for _, host, gpu, _ in active.values()}
+                for key, affinity in list(pending.items()):
+                    phase = 'sft' if affinity is None else 'infer'
+                    hosts = HOSTS if affinity is None else (affinity,)
+                    available = [(host, gpu) for host in hosts for gpu in idle[host] if (host, gpu) not in used]
+                    if not available:
+                        continue
+                    host, gpu = available[0]
+                    active[key] = (phase, host, gpu, pool.submit(execute, *key, phase, host, gpu))
+                    used.add((host, gpu))
+                    del pending[key]
+            if pending or active:
+                time.sleep(45)
+        for result in scores.values():
+            result.result()
+        if failures:
+            raise RuntimeError('\n'.join(failures))

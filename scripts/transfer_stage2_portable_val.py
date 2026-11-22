@@ -191,24 +191,46 @@ if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
 manifest = folder / 'run.json'
 run_path = regular(manifest)
 run = json.loads(run_path.read_bytes())
-expected = dict(kind='stage3_porto_e_poi_pilot10_eval', operation='infer', status='completed',
-                city='porto', variant='E3-c', seed=42, split='validation', test_dispatch_allowed=False,
-                requested=2422, completed_samples=2422)
+variant = run.get('variant')
+if variant not in ('E3-a', 'E3-c'):
+    raise ValueError('Expected a supported Porto POI tokenizer')
+tag = '_e3a' if variant == 'E3-a' else ''
+expected = dict(kind=f'stage3_porto_e_poi_pilot10{tag}_eval', operation='infer', status='completed',
+                city='porto', variant=variant, seed=42, split='validation', test_dispatch_allowed=False,
+                completed_samples=2422)
+expected['val_requests' if tag else 'requested'] = 2422
+if tag:
+    expected['val_support_count'] = {'given_route': 2422, 'next_road': 2364}.get(run.get('task'))
 if (any(run.get(k) != value for k, value in expected.items())
         or run.get('task') not in ('next_road', 'given_route') or run.get('arm') not in ('masked', 'poi')
         or not run.get('gpu_hours', 0) > 0
         or (run['task'] == 'given_route' and run.get('max_new_tokens') != 768)):
     raise ValueError('Complete matched Porto E-POI GPU validation required')
 terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
-if (cert.get('kind') != 'stage3_porto_e_poi_pilot10_sft_terminal' or cert.get('status') != 'passed'
+keys = ('task', 'arm', 'seed', 'corpus_sha256')
+if tag:
+    keys += ('city', 'variant', 'verification_sha256')
+if (cert.get('kind') != f'stage3_porto_e_poi_pilot10{tag}_sft_terminal' or cert.get('status') != 'passed'
         or cert.get('test_dispatch_allowed') is not False or cert.get('source_run_sha256') != run['sft_sha256']
-        or any(cert.get(k) != run[k] for k in ('task', 'arm', 'seed', 'corpus_sha256'))):
+        or any(cert.get(k) != run[k] for k in keys)):
     raise ValueError('E-POI prediction must retain its own paired SFT terminal')
 files = {str(manifest): digest(run_path), str(terminal): terminal_sha}
 files.update(batched_shards(folder, manifest, run, 2422, 1024))
+shared = {}
+if tag:
+    preflight = Path(run['preflight']).relative_to(root)
+    if preflight.parts[:2] != ('artifacts', 'checks') or len(preflight.parts) != 3:
+        raise ValueError('Expected separately verified prompt-only Porto preflight')
+    preflight_record = preflight / 'run.json'
+    public = preflight / 'public_val.parquet'
+    record = regular(preflight_record)
+    proof = json.loads(record.read_bytes())
+    if digest(record) != run['preflight_sha256'] or digest(regular(public)) != proof['blind_val_sha256']:
+        raise ValueError('Frozen Porto POI preflight bytes changed')
+    shared = {str(preflight_record): run['preflight_sha256'], str(public): proof['blind_val_sha256']}
 print(json.dumps(dict(protocol='poi', inference=str(folder), verification=str(terminal),
     inference_sha256=files[str(manifest)], sft_verification_sha256=terminal_sha,
-    city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files)))
+    city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files, shared=shared)))
 """
 
 E2_PLAN=REMOTE_CHECKS+r"""

@@ -2,18 +2,15 @@
 """Run the four paired E3-a E-style arms on idle GPUs and score on 4090s."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
 import sys
-import time
 
-from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
+from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import CPU, digest, read_expected, run_owned
 
 ARMS = ('neutral', 'style')
-HOSTS = (PRIMARY, BACKUP)
 LAUNCHER = 'scripts/run_e_style_pilot10_arm_20261122.sh'
 COUNTS = {'chengdu': 10420, 'porto': 9688}
 ATTEMPT = '20261122_workflow_attempt1'
@@ -75,7 +72,7 @@ def score(city, completed):
     corpus, proof, calibration = paths(city)
     output = f'artifacts/diagnostics/{name(city)}_paired_score_seed42_{ATTEMPT}'
     inputs = [('corpus', corpus), ('verification', proof), ('calibration', calibration)]
-    for arm, (host, inference) in completed.items():
+    for (_, arm), (host, inference) in completed.items():
         if host == BACKUP:
             transfer = Path(__file__).with_name('transfer_stage2_portable_val.py')
             receipt = json.loads(subprocess.check_output([sys.executable, str(transfer),
@@ -93,58 +90,6 @@ def score(city, completed):
     print(f"{city} E-style paired score: {record['experiment_gate_passed']} ({output})", flush=True)
 
 
-def monitor():
-    pending = {(city, arm): None for city in COUNTS for arm in ARMS}
-    active, paired, scores, failures = {}, {city: {} for city in COUNTS}, {}, []
-    previous = None
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        while pending or active:
-            for key, (phase, host, _, job) in list(active.items()):
-                if not job.done():
-                    continue
-                del active[key]
-                try:
-                    result = job.result()
-                except Exception as error:
-                    failures.append(str(error))
-                    print(str(error), flush=True)
-                    continue
-                if phase == 'sft':
-                    pending[key] = host
-                else:
-                    city, arm = key
-                    paired[city][arm] = (host, result)
-                    if set(paired[city]) == set(ARMS):
-                        scores[city] = pool.submit(score, city, paired[city])
-            if pending:
-                try:
-                    idle = {host: status(host)['idle'] for host in HOSTS}
-                except (OSError, subprocess.SubprocessError) as error:
-                    print(f'GPU snapshot unavailable: {error}', flush=True)
-                    time.sleep(45)
-                    continue
-                if idle != previous:
-                    print(f'E-style idle GPUs: {idle}', flush=True)
-                    previous = idle
-                used = {(host, gpu) for _, host, gpu, _ in active.values()}
-                for (city, arm), affinity in list(pending.items()):
-                    phase = 'sft' if affinity is None else 'infer'
-                    hosts = HOSTS if affinity is None else (affinity,)
-                    available = [(host, gpu) for host in hosts for gpu in idle[host] if (host, gpu) not in used]
-                    if not available:
-                        continue
-                    host, gpu = available[0]
-                    key = (city, arm)
-                    active[key] = (phase, host, gpu, pool.submit(execute, city, arm, phase, host, gpu))
-                    used.add((host, gpu))
-                    del pending[key]
-            if pending or active:
-                time.sleep(45)
-        for result in scores.values():
-            result.result()
-        if failures:
-            raise RuntimeError('\n'.join(failures))
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -152,7 +97,8 @@ def main():
     args = parser.parse_args()
     preflight()
     if not args.check:
-        monitor()
+        groups = {city: [(city, arm) for arm in ARMS] for city in COUNTS}
+        monitor(groups, execute, score, 'E-style')
 
 
 if __name__ == '__main__':
