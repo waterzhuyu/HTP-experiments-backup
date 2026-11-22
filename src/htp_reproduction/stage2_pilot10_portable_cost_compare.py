@@ -68,6 +68,7 @@ def arm(path, digest, evidence):
             or np.any(np.diff(ids) <= 0) or inventory != set(r['output_sha256'])):
         raise ValueError('All fixed VAL requests are required in canonical order')
     audit = audit_batch_journal(journal, r, rows)
+    audit['limitation'] = 'Only saved counts, stop flags, IDs and physical batch journals were checked.'
     prefill = decode = 0
     per_batch = []
     for i in range(0, len(rows), BATCH_SIZE):
