@@ -34,7 +34,7 @@ done
 jq -e --arg city "$city" '.status == "passed" and .city == $city and .seed == 42' "$cost_terminal/run.json" >/dev/null
 
 stage() {
-    local module=$1 status=$2 out=$3 log code
+    local module=$1 status=$2 out=$3 log code start
     shift 3
     local -a cmd=(uv run --frozen python -m "htp_reproduction.$module" "$@" --output "$out")
     if [[ "$check" == true ]]; then
@@ -44,7 +44,7 @@ stage() {
     if [[ -e "$out" ]]; then
         jq -e --arg code "htp_reproduction.$module" --arg status "$status" --arg city "$city" --arg layout "$layout" '
             .status == $status and .city == $city and .layout == $layout and .seed == 42
-            and .command[4] == $code
+            and .command[5] == $code
         ' "$out/run.json" >/dev/null
         return
     fi
@@ -52,12 +52,13 @@ stage() {
     printf '%s %s\n' "$module" "$log"
     while true; do
         code=0
+        start=$(stat -c %s "$log")
         CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
             TOKENIZERS_PARALLELISM=false nice -n 10 ionice -c 3 "${cmd[@]}" >>"$log" 2>&1 || code=$?
         if (( code == 0 )); then
             break
         fi
-        if [[ -e "$out" ]] || ! tail -n 8 "$log" | grep -q 'BlockingIOError:.*Resource temporarily unavailable'; then
+        if [[ -e "$out" ]] || ! tail -c "+$((start + 1))" "$log" | grep 'BlockingIOError:.*Resource temporarily unavailable' >/dev/null; then
             return "$code"
         fi
         sleep 30
