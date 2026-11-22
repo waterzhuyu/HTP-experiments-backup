@@ -4,12 +4,13 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
 import time
 
-from watch_e2_chengdu_raw import call, exists
+from watch_e2_chengdu_raw import OBSERVE, call, exists, observe
 from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
 from watch_stage3_equant_pilot10 import CPU, GpuUnavailable, digest, read_expected, run_owned
 
@@ -27,6 +28,9 @@ TRAINER = 'scripts/run_e4_pilot10_20261122.sh'
 VALIDATOR = 'scripts/run_e4_pilot10_val_20261122.sh'
 WEAK = 'distill_weak'
 EXISTING = {'baseline': ('532067', '1191247305'), 'distill': ('532072', '1191247345')}
+BASE_READY = f'artifacts/checks/{PREFIX}_baseline_4090s_val_adapter_ready_seed42_20261122_attempt1.json'
+BASE_READY_SHA = '2b5ef518c6fa4779e593bce6ce9888ec2945b51702daca88f4fd60c5471d2456'
+BASE_ATTEMPT = '3090s_attempt1'
 TASKS = ('next_road', 'given_route')
 PUBLIC = {
     'next_road': ('cb80ff600783d95758b2e0cbb5094c7041df8138607c230cd210c9f9f64356a9', 2364, 595548),
@@ -53,6 +57,55 @@ else:
     else:
         print('live')
 """
+RETIRE_BASELINE = r"""
+from pathlib import Path
+import os
+import signal
+import sys
+
+pid, tick, *outputs = sys.argv[1:]
+pid = int(pid)
+proc = Path('/proc') / str(pid)
+
+def waiting():
+    raw = (proc / 'stat').read_text().rsplit(')', 1)[1].split()
+    args = (proc / 'cmdline').read_bytes().split(b'\0')
+    return (raw[19] == tick and raw[0] != 'Z'
+            and b'/tmp/htp_wait_porto_e4_val_3090s_20261122.sh' in args
+            and b'baseline' in args and not any(Path(path).exists() for path in outputs))
+
+if not waiting():
+    raise ValueError('Baseline waiter is no longer exclusively waiting for a GPU')
+os.kill(pid, signal.SIGSTOP)
+try:
+    children = (proc / 'task' / str(pid) / 'children').read_text().split()
+    if (not waiting() or any((Path('/proc') / child / 'comm').read_text().strip() != 'sleep' for child in children)):
+        raise ValueError('Baseline waiter has begun additional work')
+    os.kill(pid, signal.SIGTERM)
+finally:
+    os.kill(pid, signal.SIGCONT)
+print('retired')
+"""
+
+GPU_PRECHECK = r"""
+set -euo pipefail
+gpu=$1
+shift
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 uv run --frozen python - "$gpu" <<'GPUCHECK'
+import sys
+
+from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved
+
+try:
+    idle_unreserved(int(sys.argv[1]))
+except RuntimeError as error:
+    if str(error).startswith(("Real argv reserves GPU:", "GPU no longer idle;")):
+        sys.exit(75)
+    raise
+GPUCHECK
+exec "$@"
+"""
+
 CHECK_PRIMARY = r"""
 from pathlib import Path
 import sys
@@ -174,6 +227,59 @@ def legacy(arm):
         time.sleep(45)
 
 
+def verify_baseline_fallback():
+    if digest(PRIMARY, BASE_READY) != BASE_READY_SHA:
+        raise ValueError('Frozen Porto E4 baseline backup adapter receipt changed')
+    sft, terminal, _ = complete_fit(BACKUP, 'baseline', BASE_ATTEMPT)
+    read_expected(PRIMARY, BASE_READY, kind='stage3_porto_e4_baseline_val_adapter_readiness',
+                  status='passed', city=CITY, variant='E3-c', arm='baseline', seed=42, split='validation',
+                  gpu_hours=0, test_dispatch_allowed=False, real_validation_model_calls=0,
+                  sft_sha256=digest(BACKUP, f'{sft}/run.json'), terminal_sha256=digest(BACKUP, terminal),
+                  packet_sha256=PACKET_SHA)
+    complete_fit(PRIMARY, 'baseline', BASE_ATTEMPT)
+
+
+def baseline():
+    for host, gpu in idle((PRIMARY, BACKUP)):
+        sft, terminal, _ = complete_fit(host, 'baseline', BASE_ATTEMPT)
+        attempt = BASE_ATTEMPT if host == BACKUP else '4090s_val_from_3090s_attempt1'
+        launch = ['bash', VALIDATOR, '--infer-only', CITY, 'baseline', sft, terminal, '--gpu', str(gpu), attempt]
+        try:
+            run_owned(host, f'{PREFIX}_baseline_{attempt}_val',
+                      ['bash', '-c', GPU_PRECHECK, 'bash', str(gpu), *launch], gpu=gpu)
+        except GpuUnavailable:
+            continue
+        if not inference_ready(host, 'baseline', attempt):
+            raise RuntimeError('Baseline arm lacks full frozen E4 predictions')
+        return score(host, 'baseline', attempt)
+
+
+def adopt_weak(details):
+    if details is None:
+        return None
+    host, gpu, pid, tick, log = details
+    if host not in (PRIMARY, BACKUP) or not all(value.isdecimal() for value in (gpu, pid, tick)):
+        raise ValueError('Adopt exact E4 weak producer host, GPU, PID and tick')
+    attempt = f'{host}_e3c_weak_workflow_attempt1'
+    name = re.escape(f'{PREFIX}_{attempt}_sft')
+    if not re.fullmatch(rf'artifacts/logs/{name}\.launcher\.[a-zA-Z0-9]+\.log', log):
+        raise ValueError('Unexpected weak producer log')
+    terminal = f'{log}.exit'
+    job = (pid, tick, log, terminal)
+    state = call(host, 'bash', '-c', OBSERVE, 'bash', pid, tick, terminal)
+    if state not in ('0', 'live'):
+        raise ValueError(f'Weak arm producer did not authenticate: {state}')
+    if state == 'live':
+        inspect = "import sys,json; from pathlib import Path; print(json.dumps(Path(f'/proc/{sys.argv[1]}/cmdline').read_bytes().decode().split(chr(0))[:-1]))"
+        args = json.loads(call(host, 'python3', '-c', inspect, pid))
+        exact = [terminal, 'flock', '-n', '-E', '75', f'artifacts/gpu_locks/pilot10_dispatch_gpu_{gpu}.lock',
+                 'bash', TRAINER, CITY, WEAK, '--gpu', gpu, attempt, FEATURES]
+        if args[-len(exact):] != exact:
+            raise ValueError('Live process does not own the exact Porto E4 weak-label fit')
+    print(f'Adopting Porto E4 weak fit at {host} GPU {gpu} PID {pid}/{tick}', flush=True)
+    return host, attempt, job
+
+
 def idle(hosts):
     while True:
         for host in hosts:
@@ -186,15 +292,20 @@ def idle(hosts):
         time.sleep(45)
 
 
-def weak():
-    for host, gpu in idle((PRIMARY, BACKUP)):
-        attempt = f'{host}_e3c_weak_workflow_attempt1'
-        try:
-            run_owned(host, f'{PREFIX}_{attempt}_sft',
-                      ['bash', TRAINER, CITY, WEAK, '--gpu', str(gpu), attempt, FEATURES], gpu=gpu)
-        except GpuUnavailable:
-            continue
-        break
+def weak(adopted=None):
+    if adopted is None:
+        for host, gpu in idle((PRIMARY, BACKUP)):
+            attempt = f'{host}_e3c_weak_workflow_attempt1'
+            try:
+                run_owned(host, f'{PREFIX}_{attempt}_sft',
+                          ['bash', TRAINER, CITY, WEAK, '--gpu', str(gpu), attempt, FEATURES], gpu=gpu)
+            except GpuUnavailable:
+                continue
+            break
+    else:
+        host, attempt, job = adopted
+        if observe(host, job) != 0:
+            raise RuntimeError(f'Adopted Porto E4 weak fit failed: {job[2]}')
     sft, terminal, _ = complete_fit(host, WEAK, attempt)
     for _, eval_gpu in idle((host,)):
         try:
@@ -253,17 +364,31 @@ def compare(scores):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--adopt-weak', nargs=5, metavar=('HOST', 'GPU', 'PID', 'TICKS', 'LOG'))
+    parser.add_argument('--baseline-dual', action='store_true')
     args = parser.parse_args()
     ready()
+    adopted = adopt_weak(args.adopt_weak)
+    if args.baseline_dual:
+        verify_baseline_fallback()
     if args.check:
         return
     for host in (PRIMARY, BACKUP):
+        if adopted is not None and host == adopted[0]:
+            continue
         sft, terminal = student(WEAK, f'{host}_e3c_weak_workflow_attempt1')
         if any(exists(host, p) for p in (sft, terminal)):
             raise RuntimeError('A weak-label attempt already exists; inspect it before launching another')
+    if args.baseline_dual:
+        outputs = [path for task in TASKS for path in (prediction('baseline', task, BASE_ATTEMPT),
+                   'artifacts/logs/' + Path(prediction('baseline', task, BASE_ATTEMPT)).name + '.log')]
+        if call(BACKUP, 'python3', '-c', RETIRE_BASELINE, *EXISTING['baseline'], *outputs) != 'retired':
+            raise RuntimeError('The baseline waiter was not retired')
+        print('Replaced the single-GPU baseline wait with a two-host validation queue', flush=True)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks = {arm: pool.submit(legacy, arm) for arm in EXISTING}
-        tasks[WEAK] = pool.submit(weak)
+        tasks = dict(baseline=pool.submit(baseline) if args.baseline_dual else pool.submit(legacy, 'baseline'),
+                     distill=pool.submit(legacy, 'distill'))
+        tasks[WEAK] = pool.submit(weak, adopted)
         compare({arm: job.result() for arm, job in tasks.items()})
 
 
