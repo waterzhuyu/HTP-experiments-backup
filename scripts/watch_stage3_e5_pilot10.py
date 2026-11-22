@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Schedule E5 rules and exact E3-c road baselines through formal VAL."""
+
+import argparse
+from functools import lru_cache
+
+from watch_e2_chengdu_raw import call, exists
+from watch_paired_gpu_workflow import PRIMARY, monitor
+from watch_stage3_equant_pilot10 import digest, read_expected, run_owned
+
+RULE = 'scripts/run_stage3_e5_pilot10_arm_4090s.sh'
+BASELINE = 'scripts/run_stage3_e5_baseline_val_4090s.sh'
+PREPARE_GAP60 = 'scripts/prepare_stage3_e5_gap60_val_4090s.sh'
+CITIES = ('chengdu', 'porto')
+TASKS = ('given_route', 'destination')
+ATTEMPT = '20261122_workflow_attempt1'
+GAP60 = 'rule_gap60s'
+ROAD = 'road_only'
+
+
+def stem(city, layout, task):
+    return f'stage3_{city}_e5_{layout}_pilot10_{task}'
+
+
+def tag(city, layout, task):
+    suffix = '_reuse_e3c' if layout == ROAD else ''
+    return f'{stem(city, layout, task)}{suffix}_math_4090s_seed42_{ATTEMPT}'
+
+
+@lru_cache(maxsize=len(CITIES))
+def baseline_assets(city):
+    name = stem(city, ROAD, 'given_route')
+    receipt = f'artifacts/checks/{name}_baseline_adapter_check_seed42_20261122_attempt1/run.json'
+    record = read_expected(PRIMARY, receipt, kind='stage3_e5_pilot10_val', status='completed',
+                           mode='adapter_check', city=city, layout=ROAD, task='given_route',
+                           validation_model_calls=0, seed=42, test_dispatch_allowed=False)
+    fit, terminal = record['sft_run'], record['terminal']
+    if (digest(PRIMARY, f'{fit}/run.json') != record['sft_sha256']
+            or digest(PRIMARY, terminal) != record['terminal_sha256']):
+        raise ValueError(f'{city}: exact previously restored baseline assets changed')
+    return fit, terminal
+
+
+def invocation(city, layout, task, phase, gpu):
+    if layout == ROAD:
+        fit, terminal = baseline_assets(city)
+        return ['bash', BASELINE, phase, city, task, fit, terminal, str(gpu), ATTEMPT]
+    return ['bash', RULE, phase, city, layout, task, str(gpu), ATTEMPT]
+
+
+def scope(city, layout, task):
+    return dict(city=city, layout=layout, task=task, seed=42, test_dispatch_allowed=False)
+
+
+def check_arm(city, layout, task):
+    print(call(PRIMARY, *invocation(city, layout, task, '--check', 0)), flush=True)
+
+
+@lru_cache(maxsize=4)
+def require_ready_gap60(city, task, input_path):
+    read_expected(PRIMARY, input_path, status='completed', mode='preflight',
+                  **scope(city, GAP60, task))
+    check_arm(city, GAP60, task)
+    return (PRIMARY,)
+
+
+def allowed(city, layout, task):
+    if layout == GAP60:
+        receipt = f'artifacts/checks/{stem(city, layout, task)}_val_input_preflight_seed42_20261122_attempt1/run.json'
+        if not exists(PRIMARY, receipt):
+            return ()
+        record = read_expected(PRIMARY, receipt, **scope(city, layout, task))
+        if record['status'] == 'running':
+            return ()
+        if record['status'] == 'failed':
+            raise RuntimeError(f'Gap60 preparation failed at {receipt}')
+        return require_ready_gap60(city, task, receipt)
+    return (PRIMARY,)
+
+
+def execute(city, layout, task, phase, host, gpu):
+    name = tag(city, layout, task)
+    print(f'{host} GPU {gpu} {city}/{layout}/{task} {phase}', flush=True)
+    run_owned(host, f'{name}_{phase}', invocation(city, layout, task, f'--{phase}-only', gpu))
+    if phase == 'sft':
+        read_expected(host, f'artifacts/checks/{name}_sft_terminal.json', status='passed',
+                      **scope(city, layout, task))
+        return host
+    inference = f'artifacts/inference/{name}{"_val" if layout != ROAD else ""}'
+    manifest = read_expected(host, f'{inference}/run.json', status='completed', mode='infer',
+                             split='validation', **scope(city, layout, task))
+    if manifest['max_new_tokens'] != (1024 if task == 'given_route' else 1):
+        raise ValueError('Inference token budget differs from the frozen E5 comparison')
+    return inference
+
+
+def score(key, completed):
+    city, layout, task = key
+    name = tag(*key)
+    run_owned(PRIMARY, f'{name}_score', invocation(*key, '--score-only', 0))
+    score_dir = f'artifacts/diagnostics/{name}{"_val" if layout != ROAD else ""}_score'
+    receipt = read_expected(PRIMARY, f'{score_dir}/run.json', status='completed',
+                            mode='score', split='validation', **scope(*key))
+    _, inference = completed[key]
+    if receipt['inference_sha256'] != digest(PRIMARY, f'{inference}/run.json'):
+        raise ValueError('E5 scores must bind the completed formal inference')
+    if city == 'porto' and layout == 'rule_gap0s':
+        workpoint = f'artifacts/diagnostics/stage3_porto_e5_equivalent_rules_pilot10_{task}_seed42_{ATTEMPT}.json'
+        read_expected(PRIMARY, workpoint, status='completed', task=task, test_dispatch_allowed=False)
+    print(f'{city}/{layout}/{task}: {score_dir}', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    rules = {'chengdu': ('rule_gap0s', 'rule_gap15s', 'rule_gap30s'), 'porto': ('rule_gap0s',)}
+    ready = [(city, layout, task) for city in CITIES for layout in rules[city] for task in TASKS]
+    baselines = [(city, ROAD, 'given_route') for city in CITIES]
+    future = [(city, GAP60, task) for city in CITIES for task in TASKS]
+    for arm in baselines + ready:
+        check_arm(*arm)
+    for city in CITIES:
+        print(call(PRIMARY, 'bash', PREPARE_GAP60, '--check', city), flush=True)
+    if not args.check:
+        groups = {key: [key] for key in baselines + ready + future}
+        monitor(groups, execute, score, 'E5', eligible_hosts=allowed,
+                trained_hosts=dict.fromkeys(baselines, PRIMARY))
+
+
+if __name__ == '__main__':
+    main()

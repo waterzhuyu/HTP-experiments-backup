@@ -9,8 +9,9 @@ from watch_stage2_porto_destination_fallback import BACKUP, PRIMARY, status
 HOSTS = (PRIMARY, BACKUP)
 
 
-def monitor(groups, execute, score, label, *, eligible_hosts=None):
-    pending = dict.fromkeys(key for keys in groups.values() for key in keys)
+def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts=None):
+    trained_hosts = trained_hosts or {}
+    pending = {key: trained_hosts.get(key) for keys in groups.values() for key in keys}
     active, paired, scores, failures = {}, {}, {}, []
     previous = None
     with ThreadPoolExecutor(max_workers=6) as pool:
