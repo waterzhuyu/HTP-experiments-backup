@@ -15,6 +15,25 @@ test -z "$(git status --porcelain)"
 city=$1
 set -f
 IFS=, read -r -a candidates <<<"$2"
+IFS=, read -r -a holds <<<"${E5_ACTIVE_GPU_HOLDS-}"
+for hold in "${holds[@]}"; do
+    [[ "$hold" =~ ^[0-9]+:[1-9][0-9]*:[1-9][0-9]*$ ]] || { printf 'Invalid active GPU hold: %s\n' "$hold" >&2; exit 2; }
+done
+
+active_hold() {
+    local gpu=$1 hold slot pid start stat fields
+    for hold in "${holds[@]}"; do
+        IFS=: read -r slot pid start <<<"$hold"
+        if [[ "$gpu" != "$slot" ]] || ! IFS= read -r stat 2>/dev/null < "/proc/$pid/stat"; then
+            continue
+        fi
+        read -r -a fields <<<"${stat##*) }"
+        if [[ "${fields[0]}" != Z && "${fields[19]}" == "$start" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
 fit=scripts/run_stage3_e5_gap60_native_4090s.sh
 prepare=scripts/prepare_stage3_e5_gap60_val_4090s.sh
 launcher_hashes=$(sha256sum "$fit" "$prepare")
@@ -36,6 +55,7 @@ while true; do
         continue
     fi
     for gpu in "${candidates[@]}"; do
+        if active_hold "$gpu"; then continue; fi
         if ! attributes=$(nvidia-smi -i "$gpu" --query-gpu=uuid,memory.used,utilization.gpu --format=csv,noheader,nounits); then
             continue
         fi
