@@ -114,7 +114,7 @@ sft="artifacts/runs/${city}/${stem}_sft"
 terminal="artifacts/checks/${stem}_sft_terminal.json"
 inference="artifacts/inference/${stem}_val"
 g_score="artifacts/diagnostics/${stem}_val_g_score"
-u_score="artifacts/diagnostics/${stem}_val_u_score"
+u_score="artifacts/diagnostics/${stem}_val_u_score.json"
 for path in "$engineering" "$sft" "$terminal" "$inference" "$g_score" "$u_score"; do
     if [[ -e "$path" || -e "artifacts/logs/${path##*/}.log" ]]; then
         printf 'Use a new attempt ID because %s has an existing output or log.\n' "$path" >&2
@@ -169,10 +169,16 @@ gpu_run htp_reproduction.stage4_pilot10_val_inference --gpu "$gpu" --train-packe
 test "$(jq -er .status "$inference/run.json")" = completed
 eval_args=(--inference "$inference" --inference-sha256 "$(digest "$inference/run.json")")
 printf 'H4 CPU generation and understanding scoring\n'
+g_status=0
+u_status=0
 cpu_run htp_reproduction.stage4_pilot10_g_score_run "${eval_args[@]}" --output "$g_score" \
-    >"artifacts/logs/${g_score##*/}.log" 2>&1
+    >"artifacts/logs/${g_score##*/}.log" 2>&1 || g_status=$?
 cpu_run htp_reproduction.stage4_pilot10_u_score_run "${eval_args[@]}" --output "$u_score" \
-    >"artifacts/logs/${u_score##*/}.log" 2>&1
+    >"artifacts/logs/${u_score##*/}.log" 2>&1 || u_status=$?
+if (( g_status != 0 || u_status != 0 )); then
+    printf 'H4 VAL scoring exit codes: generation=%s understanding=%s\n' "$g_status" "$u_status" >&2
+    exit 1
+fi
 test "$(jq -er .status "$g_score/run.json")" = completed
-test "$(jq -er .status "$u_score/run.json")" = completed
-sha256sum "$g_score/run.json" "$u_score/run.json"
+test "$(jq -er .status "$u_score")" = completed
+sha256sum "$g_score/run.json" "$u_score"
