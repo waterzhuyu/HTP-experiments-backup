@@ -17,6 +17,26 @@ PREFLIGHT = "artifacts/checks/stage3_chengdu_e4_e3a_start_alignment_preflight_se
 FEATURES = "artifacts/diagnostics/stage3_chengdu_e4_pilot10_start_features_e3a_seed42_20261122_attempt1"
 RELEASE = "artifacts/checks/stage3_chengdu_e4_e3a_start_alignment_release_seed42_20261122_attempt1.json"
 
+GUARD = r"""
+set -euo pipefail
+gpu=$1
+shift
+CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$gpu" <<'PYGPU'
+import sys
+
+from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved
+
+try:
+    idle_unreserved(int(sys.argv[1]))
+except RuntimeError as error:
+    if str(error).startswith(("GPU no longer idle;", "Real argv reserves GPU:")):
+        print(error, file=sys.stderr)
+        sys.exit(75)
+    raise
+PYGPU
+exec "$@"
+"""
+
 
 def checksum(host, path):
     return call(host, "sha256sum", path).split()[0]
@@ -34,7 +54,7 @@ def own_job(host, tag, command, output, *, allow_unstarted=False):
     code = observe(host, job)
     if code == 0:
         return True
-    if allow_unstarted and not exists(host, output):
+    if allow_unstarted and code == 75 and not exists(host, output):
         return False
     raise RuntimeError(f"{host} {tag} exited {code}; preserved output and {job[2]}")
 
@@ -52,24 +72,30 @@ def verify_queue():
 
 
 def fit():
+    last = None
     while True:
-        for host in (PRIMARY, BACKUP):
+        try:
+            available = {host: status(host)["idle"] for host in (PRIMARY, BACKUP)}
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"START teacher GPU observation interrupted: {error}", flush=True)
+            time.sleep(45)
+            continue
+        if available != last:
+            print(f"Chengdu START teacher idle GPUs: {available}", flush=True)
+            last = available
+        for host, gpus in available.items():
             folder = f"artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_start_teacher_{host}_seed42_20261122_attempt1"
-            if exists(host, folder):
+            if gpus and exists(host, folder):
                 raise RuntimeError(f"{host} already owns a START teacher attempt1: {folder}")
-            for gpu in status(host)["idle"]:
-                launchable = call(host, "bash", "-c", """
-if CUDA_VISIBLE_DEVICES='' uv run --frozen python -c 'import sys; from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved; idle_unreserved(int(sys.argv[1]))' "$1"     >/dev/null 2>&1; then echo yes; else echo no; fi
-""", "bash", str(gpu))
-                if launchable != "yes":
-                    continue
-                tag = Path(folder).name
-                command = ["env", f"CUDA_VISIBLE_DEVICES={gpu}", "OMP_NUM_THREADS=2",
+            for gpu in gpus:
+                claim = f"artifacts/gpu_locks/pilot10_dispatch_gpu_{gpu}.lock"
+                command = ["flock", "-n", "-E", "75", claim, "bash", "-c", GUARD, "bash", str(gpu),
+                    "env", f"CUDA_VISIBLE_DEVICES={gpu}", "OMP_NUM_THREADS=2",
                     "OPENBLAS_NUM_THREADS=2", "MKL_NUM_THREADS=2", "TOKENIZERS_PARALLELISM=false",
                     "uv", "run", "--frozen", "python", "-m", "htp_reproduction.stage3_e4_start_pilot10_teacher",
                     "--city", "chengdu", "--mode", "full", "--inputs", INPUTS, "--inputs-sha256", INPUTS_SHA,
                     "--output", folder, "--gpu", str(gpu)]
-                if own_job(host, tag, command, folder, allow_unstarted=True):
+                if own_job(host, Path(folder).name, command, folder, allow_unstarted=True):
                     return host, folder
         time.sleep(45)
 
