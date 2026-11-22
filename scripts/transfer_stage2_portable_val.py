@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream completed stage-two, E4 or H4 validation predictions and their SFT certificate."""
+"""Stream completed validation predictions and their paired SFT certificate between GPU hosts."""
 import argparse
 import datetime
 import json
@@ -25,6 +25,33 @@ def regular(name):
             or p.resolve(strict=True)!=p or not p.is_file()):
         raise ValueError('Regular artifact required: '+str(p))
     return p
+
+def paired_terminal(run, sha_key):
+    command = run['command']
+    terminal = (root / Path(command[command.index('--terminal') + 1])).relative_to(root)
+    if terminal.parts[:2] != ('artifacts', 'checks') or terminal.suffix != '.json':
+        raise ValueError('Expected a paired SFT terminal receipt')
+    path = regular(terminal)
+    sha = digest(path)
+    if sha != run[sha_key]:
+        raise ValueError('Inference terminal fingerprint differs')
+    return terminal, sha, json.loads(path.read_bytes())
+
+def batched_shards(folder, manifest, run, rows, shard_size):
+    files, total = {}, 0
+    for index, shard in enumerate(run['shards']):
+        selected = folder / f'predictions/chunk_{index:06d}.parquet'
+        count = min(shard_size, rows - total)
+        if (count <= 0 or shard['rows'] != count or shard['path'] != str(root / selected)
+                or digest(regular(selected)) != shard['sha256']):
+            raise ValueError('Prediction shard coverage, path or fingerprint differs')
+        total += count
+        files[str(selected)] = shard['sha256']
+    inventory = {str(p.relative_to(root)) for p in (root / folder).rglob('*')
+                 if p.is_file() and p != root / manifest}
+    if total != rows or inventory != set(files):
+        raise ValueError('Missing or extra prediction artifacts')
+    return files
 """
 
 PLAN=REMOTE_CHECKS+r"""
@@ -142,38 +169,43 @@ if (rows is None or run.get('kind') != 'stage3_e4_pilot10_eval' or run.get('oper
         or run.get('requested') != rows or run.get('completed_samples') != rows):
     raise ValueError('Complete GPU E4 inference over the frozen validation population required')
 
-command = run['command']
-terminal = (root / Path(command[command.index('--terminal') + 1])).relative_to(root)
-if terminal.parts[:2] != ('artifacts', 'checks') or terminal.suffix != '.json':
-    raise ValueError('Expected an independently verified E4 student terminal')
-terminal_path = regular(terminal)
-terminal_sha = digest(terminal_path)
-cert = json.loads(terminal_path.read_bytes())
-if (terminal_sha != run['terminal_sha256']
-        or cert.get('kind') != 'stage3_e4_pilot10_student_sft_terminal' or cert.get('status') != 'passed'
+terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
+if (cert.get('kind') != 'stage3_e4_pilot10_student_sft_terminal' or cert.get('status') != 'passed'
         or cert.get('test_dispatch_allowed') is not False
         or cert.get('source_run_sha256') != run['source_sft_sha256']
         or any(cert.get(key) != run[key] for key in ('city', 'variant', 'arm', 'seed', 'packet_sha256'))):
     raise ValueError('E4 prediction does not bind its own passed SFT terminal')
 
 files = {str(manifest): digest(run_path), str(terminal): terminal_sha}
-expected = set()
-total = 0
-for index, shard in enumerate(run['shards']):
-    name = f'predictions/chunk_{index:06d}.parquet'
-    selected = folder / name
-    n = min(256, rows - total)
-    if (n <= 0 or shard['rows'] != n or shard['path'] != str(root / selected)
-            or digest(regular(selected)) != shard['sha256']):
-        raise ValueError('E4 prediction shard coverage, path or fingerprint differs')
-    total += n
-    expected.add(name)
-    files[str(selected)] = shard['sha256']
-inventory = {str(p.relative_to(root / folder)) for p in (root / folder).rglob('*')
-             if p.is_file() and p != run_path}
-if total != rows or inventory != expected:
-    raise ValueError('Missing or extra E4 prediction artifacts')
+files.update(batched_shards(folder, manifest, run, rows, 256))
 print(json.dumps(dict(protocol='e4', inference=str(folder), verification=str(terminal),
+    inference_sha256=files[str(manifest)], sft_verification_sha256=terminal_sha,
+    city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files)))
+"""
+
+POI_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected Porto E-POI inference directly under artifacts/inference')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+expected = dict(kind='stage3_porto_e_poi_pilot10_eval', operation='infer', status='completed',
+                city='porto', variant='E3-c', seed=42, split='validation', test_dispatch_allowed=False,
+                requested=2422, completed_samples=2422)
+if (any(run.get(k) != value for k, value in expected.items())
+        or run.get('task') not in ('next_road', 'given_route') or run.get('arm') not in ('masked', 'poi')
+        or not run.get('gpu_hours', 0) > 0
+        or (run['task'] == 'given_route' and run.get('max_new_tokens') != 768)):
+    raise ValueError('Complete matched Porto E-POI GPU validation required')
+terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
+if (cert.get('kind') != 'stage3_porto_e_poi_pilot10_sft_terminal' or cert.get('status') != 'passed'
+        or cert.get('test_dispatch_allowed') is not False or cert.get('source_run_sha256') != run['sft_sha256']
+        or any(cert.get(k) != run[k] for k in ('task', 'arm', 'seed', 'corpus_sha256'))):
+    raise ValueError('E-POI prediction must retain its own paired SFT terminal')
+files = {str(manifest): digest(run_path), str(terminal): terminal_sha}
+files.update(batched_shards(folder, manifest, run, 2422, 1024))
+print(json.dumps(dict(protocol='poi', inference=str(folder), verification=str(terminal),
     inference_sha256=files[str(manifest)], sft_verification_sha256=terminal_sha,
     city=run['city'], variant=run['variant'], arm=run['arm'], task=run['task'], files=files)))
 """
@@ -238,13 +270,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(

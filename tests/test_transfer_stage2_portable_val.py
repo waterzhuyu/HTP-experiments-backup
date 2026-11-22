@@ -151,3 +151,43 @@ def test_e4_transfer_requires_complete_matched_producer_receipt(tmp_path):
     run['shards'] = shards
     run['type_evaluation_allowed'] = True
     assert export().returncode != 0
+
+
+def test_poi_transfer_keeps_generation_horizon_and_matched_terminal(tmp_path):
+    plan = load_tool().POI_PLAN
+    inference = tmp_path / 'artifacts/inference/poi_given_route'
+    prediction_dir = inference / 'predictions'
+    prediction_dir.mkdir(parents=True)
+    terminal = tmp_path / 'artifacts/checks/poi_terminal.json'
+    terminal.parent.mkdir()
+
+    def write(path, value):
+        path.write_text(json.dumps(value))
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    scope = dict(arm='masked', task='given_route', seed=42, test_dispatch_allowed=False,
+                 corpus_sha256='a' * 64)
+    certificate = dict(scope, kind='stage3_porto_e_poi_pilot10_sft_terminal', status='passed',
+                       source_run_sha256='b' * 64)
+    run = dict(scope, kind='stage3_porto_e_poi_pilot10_eval', operation='infer',
+               status='completed', city='porto', variant='E3-c', split='validation',
+               gpu_hours=0.02, requested=2422, completed_samples=2422, max_new_tokens=768,
+               terminal_sha256=write(terminal, certificate), sft_sha256=certificate['source_run_sha256'],
+               command=['uv', '--terminal', str(terminal)], shards=[])
+    for i, rows in enumerate((1024, 1024, 374)):
+        path = prediction_dir / f'chunk_{i:06d}.parquet'
+        run['shards'].append(dict(path=str(path), rows=rows, sha256=write(path, {'rows': rows})))
+
+    def export():
+        write(inference / 'run.json', run)
+        return subprocess.run([sys.executable, '-c', plan, str(inference.relative_to(tmp_path))],
+                              cwd=tmp_path, capture_output=True, text=True)
+
+    complete = export()
+    assert complete.returncode == 0, complete.stderr
+    assert len(json.loads(complete.stdout)['files']) == 5
+    run['max_new_tokens'] = 767
+    assert export().returncode != 0
+    run['max_new_tokens'] = 768
+    run['terminal_sha256'] = write(terminal, dict(certificate, arm='poi'))
+    assert export().returncode != 0
