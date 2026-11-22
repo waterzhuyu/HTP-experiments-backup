@@ -28,9 +28,13 @@ TRAINER = 'scripts/run_e4_pilot10_20261122.sh'
 VALIDATOR = 'scripts/run_e4_pilot10_val_20261122.sh'
 WEAK = 'distill_weak'
 EXISTING = {'baseline': ('532067', '1191247305'), 'distill': ('532072', '1191247345')}
-BASE_READY = f'artifacts/checks/{PREFIX}_baseline_4090s_val_adapter_ready_seed42_20261122_attempt1.json'
-BASE_READY_SHA = '2b5ef518c6fa4779e593bce6ce9888ec2945b51702daca88f4fd60c5471d2456'
-BASE_ATTEMPT = '3090s_attempt1'
+VAL_READINESS = {
+    'baseline': ('stage3_porto_e4_baseline_val_adapter_readiness',
+                 '2b5ef518c6fa4779e593bce6ce9888ec2945b51702daca88f4fd60c5471d2456'),
+    'distill': ('stage3_e4_pilot10_val_adapter_readiness',
+                'bb3c852fc6212d7fa67b1e2de79750423c0277905ad953bc2a1afa02078757fa'),
+}
+LEGACY_ATTEMPT = '3090s_attempt1'
 TASKS = ('next_road', 'given_route')
 PUBLIC = {
     'next_road': ('cb80ff600783d95758b2e0cbb5094c7041df8138607c230cd210c9f9f64356a9', 2364, 595548),
@@ -57,13 +61,13 @@ else:
     else:
         print('live')
 """
-RETIRE_BASELINE = r"""
+RETIRE_WAITER = r"""
 from pathlib import Path
 import os
 import signal
 import sys
 
-pid, tick, *outputs = sys.argv[1:]
+pid, tick, arm, *outputs = sys.argv[1:]
 pid = int(pid)
 proc = Path('/proc') / str(pid)
 
@@ -72,15 +76,15 @@ def waiting():
     args = (proc / 'cmdline').read_bytes().split(b'\0')
     return (raw[19] == tick and raw[0] != 'Z'
             and b'/tmp/htp_wait_porto_e4_val_3090s_20261122.sh' in args
-            and b'baseline' in args and not any(Path(path).exists() for path in outputs))
+            and arm.encode() in args and not any(Path(path).exists() for path in outputs))
 
 if not waiting():
-    raise ValueError('Baseline waiter is no longer exclusively waiting for a GPU')
+    raise ValueError('Legacy validation waiter is no longer exclusively waiting for a GPU')
 os.kill(pid, signal.SIGSTOP)
 try:
     children = (proc / 'task' / str(pid) / 'children').read_text().split()
     if (not waiting() or any((Path('/proc') / child / 'comm').read_text().strip() != 'sleep' for child in children)):
-        raise ValueError('Baseline waiter has begun additional work')
+        raise ValueError('Legacy validation waiter has begun additional work')
     os.kill(pid, signal.SIGTERM)
 finally:
     os.kill(pid, signal.SIGCONT)
@@ -227,31 +231,51 @@ def legacy(arm):
         time.sleep(45)
 
 
-def verify_baseline_fallback():
-    if digest(PRIMARY, BASE_READY) != BASE_READY_SHA:
-        raise ValueError('Frozen Porto E4 baseline backup adapter receipt changed')
-    sft, terminal, _ = complete_fit(BACKUP, 'baseline', BASE_ATTEMPT)
-    read_expected(PRIMARY, BASE_READY, kind='stage3_porto_e4_baseline_val_adapter_readiness',
-                  status='passed', city=CITY, variant='E3-c', arm='baseline', seed=42, split='validation',
-                  gpu_hours=0, test_dispatch_allowed=False, real_validation_model_calls=0,
+def verify_val_fallback(arm):
+    kind, expected_sha = VAL_READINESS[arm]
+    ready_path = f'artifacts/checks/{PREFIX}_{arm}_4090s_val_adapter_ready_seed42_20261122_attempt1.json'
+    if digest(PRIMARY, ready_path) != expected_sha:
+        raise ValueError(f'Frozen Porto E4 {arm} adapter receipt changed')
+    sft, terminal, _ = complete_fit(BACKUP, arm, LEGACY_ATTEMPT)
+    read_expected(PRIMARY, ready_path, kind=kind, status='passed', city=CITY, variant='E3-c', arm=arm,
+                  seed=42, split='validation', gpu_hours=0, test_dispatch_allowed=False, real_validation_model_calls=0,
                   sft_sha256=digest(BACKUP, f'{sft}/run.json'), terminal_sha256=digest(BACKUP, terminal),
                   packet_sha256=PACKET_SHA)
-    complete_fit(PRIMARY, 'baseline', BASE_ATTEMPT)
+    complete_fit(PRIMARY, arm, LEGACY_ATTEMPT)
 
 
-def baseline():
+def val_attempt(host):
+    return LEGACY_ATTEMPT if host == BACKUP else '4090s_val_from_3090s_attempt1'
+
+
+def enroll_val(arm):
+    for host in (PRIMARY, BACKUP):
+        attempt = val_attempt(host)
+        outputs = [name for task in TASKS for name in (
+            prediction(arm, task, attempt), 'artifacts/logs/' + Path(prediction(arm, task, attempt)).name + '.log')]
+        if any(exists(host, path) for path in outputs):
+            raise RuntimeError(f'Observe the existing {host} {arm} inference before another launch')
+        if host == BACKUP:
+            pid, tick = EXISTING[arm]
+            if call(host, 'python3', '-c', PROCESS, pid, tick, arm, '1') == 'live':
+                if call(host, 'python3', '-c', RETIRE_WAITER, pid, tick, arm, *outputs) != 'retired':
+                    raise RuntimeError(f'The fixed-device {arm} waiter was not retired')
+    print(f'Porto E4 {arm} verified VAL queued on both hosts', flush=True)
+
+
+def dual_validation(arm):
     for host, gpu in idle((PRIMARY, BACKUP)):
-        sft, terminal, _ = complete_fit(host, 'baseline', BASE_ATTEMPT)
-        attempt = BASE_ATTEMPT if host == BACKUP else '4090s_val_from_3090s_attempt1'
-        launch = ['bash', VALIDATOR, '--infer-only', CITY, 'baseline', sft, terminal, '--gpu', str(gpu), attempt]
+        sft, terminal, _ = complete_fit(host, arm, LEGACY_ATTEMPT)
+        attempt = val_attempt(host)
+        launch = ['bash', VALIDATOR, '--infer-only', CITY, arm, sft, terminal, '--gpu', str(gpu), attempt]
         try:
-            run_owned(host, f'{PREFIX}_baseline_{attempt}_val',
+            run_owned(host, f'{PREFIX}_{arm}_{attempt}_val',
                       ['bash', '-c', GPU_PRECHECK, 'bash', str(gpu), *launch], gpu=gpu)
         except GpuUnavailable:
             continue
-        if not inference_ready(host, 'baseline', attempt):
-            raise RuntimeError('Baseline arm lacks full frozen E4 predictions')
-        return score(host, 'baseline', attempt)
+        if not inference_ready(host, arm, attempt):
+            raise RuntimeError(f'{arm} lacks full frozen E4 predictions')
+        return score(host, arm, attempt)
 
 
 def adopt_weak(details):
@@ -366,11 +390,13 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--adopt-weak', nargs=5, metavar=('HOST', 'GPU', 'PID', 'TICKS', 'LOG'))
     parser.add_argument('--baseline-dual', action='store_true')
+    parser.add_argument('--distill-dual', action='store_true')
     args = parser.parse_args()
     ready()
     adopted = adopt_weak(args.adopt_weak)
-    if args.baseline_dual:
-        verify_baseline_fallback()
+    dual = [arm for arm in EXISTING if getattr(args, arm + '_dual')]
+    for arm in dual:
+        verify_val_fallback(arm)
     if args.check:
         return
     for host in (PRIMARY, BACKUP):
@@ -379,15 +405,10 @@ def main():
         sft, terminal = student(WEAK, f'{host}_e3c_weak_workflow_attempt1')
         if any(exists(host, p) for p in (sft, terminal)):
             raise RuntimeError('A weak-label attempt already exists; inspect it before launching another')
-    if args.baseline_dual:
-        outputs = [path for task in TASKS for path in (prediction('baseline', task, BASE_ATTEMPT),
-                   'artifacts/logs/' + Path(prediction('baseline', task, BASE_ATTEMPT)).name + '.log')]
-        if call(BACKUP, 'python3', '-c', RETIRE_BASELINE, *EXISTING['baseline'], *outputs) != 'retired':
-            raise RuntimeError('The baseline waiter was not retired')
-        print('Replaced the single-GPU baseline wait with a two-host validation queue', flush=True)
+    for arm in dual:
+        enroll_val(arm)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks = dict(baseline=pool.submit(baseline) if args.baseline_dual else pool.submit(legacy, 'baseline'),
-                     distill=pool.submit(legacy, 'distill'))
+        tasks = {arm: pool.submit(dual_validation if arm in dual else legacy, arm) for arm in EXISTING}
         tasks[WEAK] = pool.submit(weak, adopted)
         compare({arm: job.result() for arm, job in tasks.items()})
 
