@@ -21,11 +21,13 @@ fit=$3
 terminal=$4
 gpu=$5
 attempt=$6
+inference_host=${E5_BASELINE_HOST-4090s}
+[[ $inference_host =~ ^(4090s|3090s)$ ]] || exit 2
 tag="stage3_${city}_e5_road_only_pilot10_${task}"
 pre="artifacts/checks/${tag}_sft_cpu_preflight_seed42_attempt1"
 equivalence="artifacts/checks/${tag}_e3c_equivalence_seed42_20261122_attempt1.json"
-inference="artifacts/inference/${tag}_reuse_e3c_math_4090s_seed42_${attempt}"
-score="artifacts/diagnostics/${tag}_reuse_e3c_math_4090s_seed42_${attempt}_score"
+inference="artifacts/inference/${tag}_reuse_e3c_math_${inference_host}_seed42_${attempt}"
+score="artifacts/diagnostics/${tag}_reuse_e3c_math_${inference_host}_seed42_${attempt}_score"
 case $phase in
     infer) outputs=("$inference") ;;
     score) outputs=("$score") ;;
