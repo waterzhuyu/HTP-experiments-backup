@@ -4,6 +4,7 @@
 import argparse
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import time
@@ -62,7 +63,9 @@ def infer(command, args):
             check = ['uv', 'run', '--frozen', 'python', '-c',
                      'import sys; from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved; '
                      'idle_unreserved(int(sys.argv[1]))', str(gpu)]
-            launch = ['bash','-c',f'{_quote(check)} && exec "$@"','h4-retry',*env,*command,*invocation]
+            log = shlex.quote(f'artifacts/logs/{Path(RETRY).name}.log')
+            launch = ['bash', '-c', f'{shlex.join(check)} && exec "$@" >{log} 2>&1',
+                      'h4-retry', *env, *command, *invocation]
             try:
                 run_owned(BACKUP, Path(RETRY).name, launch, gpu=gpu)
             except GpuUnavailable as error:
@@ -72,11 +75,6 @@ def infer(command, args):
                           total_requested_predictions=16954, **SCOPE)
             return
         time.sleep(45)
-
-
-def _quote(argv):
-    import shlex
-    return shlex.join(argv)
 
 
 def main():
@@ -92,8 +90,8 @@ def main():
     sent = json.loads(subprocess.check_output([sys.executable, str(sender), '--protocol', 'h4',
                            '--inference-run', RETRY], text=True))
     if (sent['status'], sent['city'], sent['arm']) != ('verified', 'porto', 'g_only'):
-        raise ValueError('UNEXPECTED H4 recovery transfer')
-    run_owned(PRIMARY, Path(RETRY).name+'_score', ['bash', 'scripts/score_stage4_pilot10_val_cpu.sh', RETRY])
+        raise ValueError('Unexpected H4 recovery transfer')
+    run_owned(PRIMARY, Path(RETRY).name+'_score', ['bash', 'scripts/score_stage4_pilot10_val_cpu.sh', RETRY, RUN])
 
 
 if __name__=='__main__':

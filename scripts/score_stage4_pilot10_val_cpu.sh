@@ -2,8 +2,8 @@
 # Score completed H4 VAL predictions using the authoritative CPU references on this host.
 set -euo pipefail
 
-if [[ $# != 1 ]]; then
-    printf 'Usage: %s INFERENCE_RUN_DIRECTORY\n' "$0" >&2
+if [[ $# != 1 && $# != 2 ]]; then
+    printf 'Usage: %s INFERENCE_RUN_DIRECTORY [ORIGINAL_RUN_STEM]\n' "$0" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
@@ -20,6 +20,12 @@ jq -e '
 ' "$manifest" >/dev/null
 digest=$(sha256sum "$manifest" | cut -d' ' -f1)
 stem=$(basename "$inference" _val)
+if [[ $# == 2 ]]; then
+    [[ $2 =~ ^[a-zA-Z0-9_]+$ && $stem == "$2"_retry* ]]
+    retry=${stem#"$2"_retry}
+    [[ $retry =~ ^[1-9][0-9]*$ ]]
+    stem=$2
+fi
 mkdir -p artifacts/logs artifacts/diagnostics
 
 score() {
