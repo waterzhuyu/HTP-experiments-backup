@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Re-evaluate a certified identical E3-c adapter with the E5 road_only VAL protocol.
 set -euo pipefail
+phase=all
+case ${1-} in
+    --check) phase=check; shift ;;
+    --infer-only) phase=infer; shift ;;
+    --score-only) phase=score; shift ;;
+esac
 if [[ $# != 6 || ! $1 =~ ^(chengdu|porto)$ || ! $2 =~ ^(given_route|destination)$ ||
       ! $5 =~ ^[0-9]+$ || ! $6 =~ ^[a-zA-Z0-9_]+$ ]]; then
-    printf 'Usage: %s CITY TASK E3_SFT_OR_VERIFIED_COPY E3_TERMINAL PHYSICAL_GPU ATTEMPT\n' "$0" >&2
+    printf 'Usage: %s [--check|--infer-only|--score-only] CITY TASK E3_SFT_OR_VERIFIED_COPY E3_TERMINAL PHYSICAL_GPU ATTEMPT\n' "$0" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
@@ -20,7 +26,12 @@ pre="artifacts/checks/${tag}_sft_cpu_preflight_seed42_attempt1"
 equivalence="artifacts/checks/${tag}_e3c_equivalence_seed42_20261122_attempt1.json"
 inference="artifacts/inference/${tag}_reuse_e3c_math_4090s_seed42_${attempt}"
 score="artifacts/diagnostics/${tag}_reuse_e3c_math_4090s_seed42_${attempt}_score"
-for path in "$inference" "$score"; do
+case $phase in
+    infer) outputs=("$inference") ;;
+    score) outputs=("$score") ;;
+    *) outputs=("$inference" "$score") ;;
+esac
+for path in "${outputs[@]}"; do
     if [[ -e "$path" || -e "artifacts/logs/${path##*/}.log" ]]; then
         printf 'Use an independent attempt because %s or its launch log already exists.\n' "$path" >&2
         exit 2
@@ -38,21 +49,32 @@ jq -e --arg city "$city" --arg task "$task" --arg fit "$fit_sha" '
  and .task == $task and .source_run_sha256 == $fit and .variant == "E3-c" and .test_dispatch_allowed == false
 ' "$terminal" >/dev/null
 
+if [[ $phase == check ]]; then
+    printf 'E5 exact baseline ready: %s %s\n' "$city" "$task"
+    exit 0
+fi
+
 mkdir -p artifacts/logs
-uv run --frozen python - "$gpu" <<'PY'
+if [[ $phase != score ]]; then
+    uv run --frozen python - "$gpu" <<'PY'
 import sys
 from htp_reproduction.diagnose_pilot10_sft_replay import idle_unreserved
 idle_unreserved(int(sys.argv[1]))
 PY
+fi
 export TOKENIZERS_PARALLELISM=false
 common=(--preflight "$pre" --preflight-sha256 "$pre_sha" --sft-run "$fit" --sft-sha256 "$fit_sha"
         --terminal "$terminal" --terminal-sha256 "$(digest "$terminal")"
         --baseline-equivalence "$equivalence" --baseline-equivalence-sha256 "$(digest "$equivalence")")
 module=htp_reproduction.stage3_e5_pilot10_val
-CUDA_VISIBLE_DEVICES="$gpu" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
-    uv run --frozen python -m "$module" "${common[@]}" --mode infer --gpu "$gpu" --output "$inference" \
-    >"artifacts/logs/${inference##*/}.log" 2>&1
-test "$(jq -er .status "$inference/run.json")" = completed
+if [[ $phase != score ]]; then
+    CUDA_VISIBLE_DEVICES="$gpu" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+        uv run --frozen python -m "$module" "${common[@]}" --mode infer --gpu "$gpu" --output "$inference" \
+        >"artifacts/logs/${inference##*/}.log" 2>&1
+    test "$(jq -er .status "$inference/run.json")" = completed
+fi
+if [[ $phase == infer ]]; then exit 0; fi
+
 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
     nice -n 10 ionice -c 3 uv run --frozen python -m "$module" "${common[@]}" --mode score \
     --inference "$inference" --inference-sha256 "$(digest "$inference/run.json")" --output "$score" \
