@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wait for a specific E2 producer, certify the adapter, then run two untouched VALs.
+# Certify one Porto E2 adapter and run its frozen city or D5 validation requests.
 set -euo pipefail
 cd /workspace/guozuyu/HTP-full-reproduction-20261113
 
@@ -37,9 +37,10 @@ test "$(jq -r '.status' "$sft/run.json")" = completed
 source=$(jq -r '.domain' "$sft/run.json")
 rep=$(jq -r '.representation' "$sft/run.json")
 case "$source" in
-    porto_west) other=porto_east ;;
-    porto_east) other=porto_west ;;
-    *) printf '%s\n' 'This launcher requires a real D5 Porto source region' >&2; exit 2 ;;
+    porto) targets=(porto) ;;
+    porto_west) targets=(porto_west porto_east) ;;
+    porto_east) targets=(porto_east porto_west) ;;
+    *) printf '%s\n' 'This launcher requires a Porto E2 source' >&2; exit 2 ;;
 esac
 [[ "$rep" == raw || "$rep" == factors ]]
 corpus=$(jq -er '.corpus' "$sft/run.json")
@@ -58,7 +59,7 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 test "$(jq -r '.status' "$terminal")" = passed
 tsha=$(sha256sum "$terminal" | cut -d' ' -f1)
 
-for target in "$source" "$other"; do
+for target in "${targets[@]}"; do
     stem="stage3_e2_${source}_to_${target}_${rep}_qwen_graph_val_seed42_20261122_attempt$attempt"
     predictions="artifacts/inference/$stem"
     score="artifacts/diagnostics/${stem}_scored"
@@ -76,8 +77,12 @@ for target in "$source" "$other"; do
     common=(--domain "$target" --representation "$rep" --decode graph --corpus "$corpus" --corpus-sha256 "$csha"
             --conditions "$conditions" --conditions-sha256 "$psha")
     printf 'inference %s on GPU %s\n' "$target" "$gpu"
+    evaluator=(-m htp_reproduction.stage3_e2_pilot10_route_eval)
+    if [[ "$source" == porto ]]; then
+        evaluator=(scripts/run_seeded_e2_validation.py htp_reproduction.stage3_e2_pilot10_route_eval)
+    fi
     CUDA_VISIBLE_DEVICES="$gpu" OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false \
-        uv run --frozen python -m htp_reproduction.stage3_e2_pilot10_route_eval "${common[@]}" \
+        uv run --frozen python "${evaluator[@]}" "${common[@]}" \
         --operation infer --sft-run "$sft" --sft-sha256 "$sftsha" --terminal "$terminal" --terminal-sha256 "$tsha" \
         --gpu "$gpu" --output "$predictions" > "artifacts/logs/$stem.log" 2>&1
     predsha=$(sha256sum "$predictions/run.json" | cut -d' ' -f1)
