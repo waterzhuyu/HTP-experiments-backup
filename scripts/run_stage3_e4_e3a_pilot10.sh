@@ -83,7 +83,7 @@ jq -e --arg city "$city" --arg train "$train_sha" --arg val "$val_sha" '
 if [[ $arm != baseline ]]; then
     source_sha=$(jq -er '.teacher_inputs_sha256' "$packet/run.json")
     jq -e --arg city "$city" --arg input "$source_sha" '
-        .kind=="stage3_e4_start_pilot10_features" and .status=="completed" and .mode=="full"
+        .kind=="stage3_e4_start_pilot10_frozen_features" and .status=="completed" and .mode=="full"
         and .city==$city and .split=="train" and .test_dispatch_allowed==false
         and .release_for_distillation==true and .labels_read==false and .inputs_sha256==$input
     ' "$features/run.json" >/dev/null
