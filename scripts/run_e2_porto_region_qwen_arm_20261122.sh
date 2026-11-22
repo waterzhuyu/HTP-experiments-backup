@@ -82,7 +82,6 @@ try:
     idle_unreserved(int(sys.argv[1]))
 except RuntimeError as error:
     if str(error).startswith(("Real argv reserves GPU:", "GPU no longer idle;")):
-        print(error, file=sys.stderr)
         sys.exit(75)
     raise
 PY
