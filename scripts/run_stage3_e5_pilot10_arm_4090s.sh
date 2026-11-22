@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # Engineer, train, independently certify, and score one E5 pilot10 arm.
 set -euo pipefail
+check_only=false
+if [[ "${1-}" == --check ]]; then
+    check_only=true
+    shift
+fi
 if [[ $# != 5 || ! $1 =~ ^(chengdu|porto)$ ||
       ! $2 =~ ^(road_only|rule_gap0s|rule_gap15s|rule_gap30s|rule_gap60s)$ ||
       ! $3 =~ ^(given_route|destination)$ || ! $4 =~ ^[0-9]+$ ||
       ! $5 =~ ^[a-zA-Z0-9_]+$ ]]; then
-    printf 'Usage: %s CITY LAYOUT TASK PHYSICAL_GPU ATTEMPT\n' "$0" >&2
+    printf 'Usage: %s [--check] CITY LAYOUT TASK PHYSICAL_GPU ATTEMPT\n' "$0" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
@@ -45,6 +50,11 @@ for path in "$engineering" "$fit" "$terminal" "$infer" "$score"; do
     fi
 done
 
+if [[ "$check_only" == true ]]; then
+    printf 'E5 frozen inputs passed for %s %s %s.\nTraining path %s\nInference path %s\n' "$city" "$layout" "$task" "$fit" "$infer"
+    exit 0
+fi
+
 export TOKENIZERS_PARALLELISM=false
 mkdir -p artifacts/logs
 uv run --frozen python - "$gpu" <<'PY'
@@ -83,3 +93,14 @@ cpu_run "$validator" "${common[@]}" "${proof[@]}" --mode score --inference "$inf
     >"artifacts/logs/${score##*/}.log" 2>&1
 test "$(jq -er .status "$score/run.json")" = completed
 sha256sum "$score/run.json"
+if [[ "$city" == porto && "$layout" == rule_gap0s ]]; then
+    eq=artifacts/checks/stage3_e5_pilot10_rule_arm_input_equivalence_seed42_20261122_attempt1.json
+    eq_sha=017b8db15627fa3a4ec30f5e76ff2cbe30b24461a1aedb1403957fac9f61f548
+    workpoint="artifacts/diagnostics/stage3_porto_e5_equivalent_rules_pilot10_${task}_seed42_${attempt}.json"
+    cpu_run htp_reproduction.stage3_e5_pilot10_equivalent_rules --task "$task" --equivalence "$eq" \
+        --equivalence-sha256 "$eq_sha" --inference "$infer" --inference-sha256 "$(digest "$infer/run.json")" \
+        --score "$score" --score-sha256 "$(digest "$score/run.json")" --output "$workpoint" \
+        >"artifacts/logs/${workpoint##*/}.log" 2>&1
+    test "$(jq -er .status "$workpoint")" = completed
+    sha256sum "$workpoint"
+fi
