@@ -301,6 +301,56 @@ print(json.dumps(dict(protocol='e2', inference=str(folder), verification=str(ter
     source=source, target=target, representation=rep, files=files)))
 """
 
+E5_BASELINE_PLAN=REMOTE_CHECKS+r"""
+folder = Path(sys.argv[1])
+if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
+    raise ValueError('Expected an E5 prediction directory')
+manifest = folder / 'run.json'
+run_path = regular(manifest)
+run = json.loads(run_path.read_bytes())
+city = run.get('city')
+rows = {'chengdu': 2605, 'porto': 2422}.get(city)
+expected = dict(kind='stage3_e5_pilot10_val', status='completed', mode='infer', layout='road_only',
+                task='given_route', adapter_origin='existing_exact_e3c', split='validation', seed=42,
+                requested_unique_samples=rows, completed_samples=rows, full_unique_coverage=True,
+                batch_size=16, max_new_tokens=1024, sdpa_backend='math', test_dispatch_allowed=False)
+if (rows is None or not run.get('gpu_hours', 0) > 0 or any(run.get(k) != v for k,v in expected.items())):
+    raise ValueError('Complete exact E5 road-only generation required')
+terminal, terminal_sha, cert = paired_terminal(run, 'terminal_sha256')
+expected = dict(kind='stage2_pilot10_portable_sft_terminal', status='passed', city=city,
+                task='given_route', variant='E3-c', source_run_sha256=run['sft_sha256'],
+                test_dispatch_allowed=False)
+if any(cert.get(k) != v for k,v in expected.items()):
+    raise ValueError('Mismatched frozen E3-c training certificate')
+fit = Path(run['sft_run']).relative_to(root) / 'run.json'
+preflight = Path(run['preflight']).relative_to(root) / 'run.json'
+equiv = Path(f'artifacts/checks/stage3_{city}_e5_road_only_pilot10_given_route_e3c_equivalence_seed42_20261122_attempt1.json')
+shared = {str(fit): run['sft_sha256'], str(terminal): terminal_sha,
+              str(preflight): run['preflight_sha256'], str(equiv): run['baseline_equivalence_sha256']}
+if any(digest(regular(name)) != sha for name,sha in shared.items()):
+    raise ValueError('Frozen E5 baseline sources differ')
+output = {'batches.jsonl'}
+for i, shard in enumerate(run['shards']):
+    name = f'predictions/chunk_{i:06d}.parquet'
+    count = min(1024, rows-i*1024)
+    if (count <= 0 or shard['rows'] != count or shard['path'] != str(root/folder/name)
+            or shard['sha256'] != run['output_sha256'].get(name)):
+        raise ValueError('E5 shard references differ')
+    output.add(name)
+actual = {str(path.relative_to(root/folder)) for path in (root/folder).rglob('*')
+          if path.is_file() and path != run_path}
+if actual != output or set(run['output_sha256']) != output or sum(s['rows'] for s in run['shards']) != rows:
+    raise ValueError('E5 prediction files are missing or unexpected')
+files = {str(manifest): digest(run_path)}
+for name, sha in run['output_sha256'].items():
+    path = folder/name
+    if digest(regular(path)) != sha:
+        raise ValueError('E5 prediction file changed: '+str(path))
+    files[str(path)] = sha
+print(json.dumps(dict(protocol='e5-baseline', city=city, inference=str(folder),
+    inference_sha256=files[str(manifest)], files=files, shared=shared)))
+"""
+
 STYLE_PLAN=REMOTE_CHECKS+r"""
 folder = Path(sys.argv[1])
 if folder.parts[:2] != ('artifacts', 'inference') or len(folder.parts) != 3:
@@ -413,13 +463,13 @@ def remote(host,argv,**options):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inference-run',required=True,help='Relative authoritative artifact path on 3090s')
-    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style'), default='stage2')
+    parser.add_argument('--protocol', choices=('stage2', 'h4', 'e4', 'poi', 'e2', 'style', 'e5-baseline'), default='stage2')
     args=parser.parse_args()
     path=PurePosixPath(args.inference_run)
     if (path.is_absolute() or '..' in path.parts or path.parts[:1]!=('artifacts',) or len(path.parts)<3
             or not re.fullmatch(r'[-a-zA-Z0-9_/]+',args.inference_run)):
         parser.error('Expected a relative inference artifact path')
-    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN}[args.protocol]
+    code = {'stage2': PLAN, 'h4': H4_PLAN, 'e4': E4_PLAN, 'poi': POI_PLAN, 'e2': E2_PLAN, 'style': STYLE_PLAN, 'e5-baseline': E5_BASELINE_PLAN}[args.protocol]
     raw=remote('3090s',['python3','-c',code,str(path)],capture_output=True, text=True).stdout
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(

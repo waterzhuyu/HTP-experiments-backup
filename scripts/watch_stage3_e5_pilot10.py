@@ -3,9 +3,13 @@
 
 import argparse
 from functools import lru_cache
+import json
+from pathlib import Path
+import subprocess
+import sys
 
 from watch_e2_chengdu_raw import call, exists
-from watch_paired_gpu_workflow import PRIMARY, monitor
+from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import digest, read_expected, run_owned
 
 RULE = 'scripts/run_stage3_e5_pilot10_arm_4090s.sh'
@@ -22,9 +26,9 @@ def stem(city, layout, task):
     return f'stage3_{city}_e5_{layout}_pilot10_{task}'
 
 
-def tag(city, layout, task):
+def tag(city, layout, task, host=PRIMARY):
     suffix = '_reuse_e3c' if layout == ROAD else ''
-    return f'{stem(city, layout, task)}{suffix}_math_4090s_seed42_{ATTEMPT}'
+    return f'{stem(city, layout, task)}{suffix}_math_{host}_seed42_{ATTEMPT}'
 
 
 @lru_cache(maxsize=len(CITIES))
@@ -41,10 +45,10 @@ def baseline_assets(city):
     return fit, terminal
 
 
-def invocation(city, layout, task, phase, gpu):
+def invocation(city, layout, task, phase, gpu, host=PRIMARY):
     if layout == ROAD:
         fit, terminal = baseline_assets(city)
-        return ['bash', BASELINE, phase, city, task, fit, terminal, str(gpu), ATTEMPT]
+        return ['env', f'E5_BASELINE_HOST={host}', 'bash', BASELINE, phase, city, task, fit, terminal, str(gpu), ATTEMPT]
     return ['bash', RULE, phase, city, layout, task, str(gpu), ATTEMPT]
 
 
@@ -52,8 +56,21 @@ def scope(city, layout, task):
     return dict(city=city, layout=layout, task=task, seed=42, test_dispatch_allowed=False)
 
 
-def check_arm(city, layout, task):
-    print(call(PRIMARY, *invocation(city, layout, task, '--check', 0)), flush=True)
+def check_arm(city, layout, task, host=PRIMARY):
+    print(call(host, *invocation(city, layout, task, '--check', 0, host)), flush=True)
+
+
+def ready_baseline(city):
+    name = stem(city, ROAD, 'given_route')
+    path = f'artifacts/checks/{name}_baseline_adapter_check_seed42_20261122_3090s_attempt1/run.json'
+    fit, terminal = baseline_assets(city)
+    read_expected(BACKUP, path, kind='stage3_e5_pilot10_val', status='completed', mode='adapter_check',
+                  task='given_route', layout=ROAD, city=city, seed=42, test_dispatch_allowed=False,
+                  validation_model_calls=0, synthetic_cache_probe_tokens=7,
+                  sft_sha256=digest(PRIMARY, f'{fit}/run.json'), terminal_sha256=digest(PRIMARY, terminal))
+    if digest(PRIMARY, BASELINE) != digest(BACKUP, BASELINE):
+        raise ValueError('E5 baseline phase launchers differ across hosts')
+    check_arm(city, ROAD, 'given_route', BACKUP)
 
 
 @lru_cache(maxsize=4)
@@ -79,9 +96,9 @@ def allowed(city, layout, task):
 
 
 def execute(city, layout, task, phase, host, gpu):
-    name = tag(city, layout, task)
+    name = tag(city, layout, task, host)
     print(f'{host} GPU {gpu} {city}/{layout}/{task} {phase}', flush=True)
-    run_owned(host, f'{name}_{phase}', invocation(city, layout, task, f'--{phase}-only', gpu))
+    run_owned(host, f'{name}_{phase}', invocation(city, layout, task, f'--{phase}-only', gpu, host))
     if phase == 'sft':
         read_expected(host, f'artifacts/checks/{name}_sft_terminal.json', status='passed',
                       **scope(city, layout, task))
@@ -96,12 +113,18 @@ def execute(city, layout, task, phase, host, gpu):
 
 def score(key, completed):
     city, layout, task = key
-    name = tag(*key)
-    run_owned(PRIMARY, f'{name}_score', invocation(*key, '--score-only', 0))
+    host, inference = completed[key]
+    name = tag(*key, host)
+    if host == BACKUP:
+        transfer = Path(__file__).with_name('transfer_stage2_portable_val.py')
+        receipt = json.loads(subprocess.check_output([sys.executable, str(transfer),
+                              '--protocol', 'e5-baseline', '--inference-run', inference], text=True))
+        if (receipt['status'], receipt['city'], receipt['inference']) != ('verified', city, inference):
+            raise ValueError('Unexpected transferred E5 baseline evidence')
+    run_owned(PRIMARY, f'{name}_score', invocation(*key, '--score-only', 0, host))
     score_dir = f'artifacts/diagnostics/{name}{"_val" if layout != ROAD else ""}_score'
     receipt = read_expected(PRIMARY, f'{score_dir}/run.json', status='completed',
                             mode='score', split='validation', **scope(*key))
-    _, inference = completed[key]
     if receipt['inference_sha256'] != digest(PRIMARY, f'{inference}/run.json'):
         raise ValueError('E5 scores must bind the completed formal inference')
     if city == 'porto' and layout == 'rule_gap0s':
@@ -113,6 +136,7 @@ def score(key, completed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--backup-baselines', action='store_true')
     args = parser.parse_args()
     rules = {'chengdu': ('rule_gap0s', 'rule_gap15s', 'rule_gap30s'), 'porto': ('rule_gap0s',)}
     ready = [(city, layout, task) for city in CITIES for layout in rules[city] for task in TASKS]
@@ -122,10 +146,13 @@ def main():
         check_arm(*arm)
     for city in CITIES:
         print(call(PRIMARY, 'bash', PREPARE_GAP60, '--check', city), flush=True)
+    if args.backup_baselines:
+        for city in CITIES:
+            ready_baseline(city)
     if not args.check:
         groups = {key: [key] for key in baselines + ready + future}
         monitor(groups, execute, score, 'E5', eligible_hosts=allowed,
-                trained_hosts=dict.fromkeys(baselines, PRIMARY))
+                trained_hosts=dict.fromkeys(baselines, HOSTS if args.backup_baselines else PRIMARY))
 
 
 if __name__ == '__main__':

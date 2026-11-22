@@ -46,7 +46,9 @@ def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts
                 used = {(host, gpu) for _, host, gpu, _ in active.values()}
                 for key, affinity in list(pending.items()):
                     phase = 'sft' if affinity is None else 'infer'
-                    if affinity is not None:
+                    if isinstance(affinity, tuple):
+                        hosts = affinity
+                    elif affinity is not None:
                         hosts = (affinity,)
                     else:
                         hosts = HOSTS if eligible_hosts is None else eligible_hosts(*key)
