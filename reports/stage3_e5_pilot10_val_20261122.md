@@ -93,3 +93,16 @@ bash scripts/run_stage3_e5_baseline_val_4090s.sh "$city" "$task" "$fit" "$termin
 ```
 
 等价与重载 revision `1fe5397`，后续 GPU VAL 启动脚本 revision `21f1527`。围绕已有推理、解码与训练审计的回归测试另有 67 项通过。
+
+## 两城 60 秒切分的独立训练与下游交接
+
+成都和 Porto 的完整 TRAIN CPU 入场分别观察到每轮 1,102,272 和 1,331,062 个有效支持，49,179 和 46,381 条轨迹的 tuple 数相对 gap0 变化。预检覆盖固定 seed42 的 51,653 和 51,377 条整 trip，TEST 封存。预检文件 `artifacts/checks/stage3_<city>_e5_rule_gap60s_pilot10_native_preflight_seed42_20261122_attempt1.json`，成都 SHA-256 `929742296e8e89ad63660325a415c2f0c4784cfb1379693fecb57a9951df3142`，Porto SHA-256 `e7ec16847df29efd8b61ed73ed2a0dba730a263ceef2e0faff057b5634b6afe6`。预检无优化更新。
+
+调度 Git `422c9bb016afb1d75be6296493912fb4ec0ce8be`。两条实际调度于 14:22 CST 启动，进程成都 158931、Porto 158932，日志 `artifacts/logs/launch_stage3_<city>_e5_gap60_pipeline_seed42_20261122_attempt1.log`。设置中每个数字三元组依次为 GPU、现有实验或验证的 PID、进程启动刻度。监控在已有工作结束、卡无 CUDA 进程且显存和利用率通过空闲复查后派发。
+
+```sh
+E5_ACTIVE_GPU_HOLDS=0:70448:1191194440,2:4086939:1190221050,5:4120266:1190441990 bash scripts/wait_stage3_e5_gap60_fit_4090s.sh chengdu 0,2,5
+E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 bash scripts/wait_stage3_e5_gap60_fit_4090s.sh porto 1,4,6
+```
+
+权重通过独立 CPU 终验后，`prepare_stage3_e5_gap60_val_4090s.sh` 使用同一 Gap60 输出准备两条下游链。给定路线从原生整程编码，目的地用 prefix80 独立匹配及目标标签；两者都依次生成可验证的语料、SFT 账本预检和冻结 VAL 提示。原生重建使用真实道路、支持点数和时间的 oracle 条件，输出独立 VAL 率失真记录。SFT 入口复用当时冻结的共同生成上限与预算。用 `--check` 核对了两个城市的 TRAIN 入口与全部 14 个下游输出路径。真实训练、重建及两个 SFT 任务的分数在各自完成后填写。
