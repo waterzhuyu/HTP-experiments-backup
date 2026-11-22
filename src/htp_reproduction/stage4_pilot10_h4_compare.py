@@ -121,6 +121,13 @@ def read_arm(paths, evidence):
     return g, u, run, train
 
 
+def arm_cost(inference, train):
+    return dict(training_gpu_hours=train['gpu_hours'], inference_gpu_hours=inference['gpu_hours'],
+                training_device=train['contract']['device'], inference_device=inference['device'],
+                actual_updates=train['optimizer_steps'], trained_target_tokens=train['trained_target_tokens'],
+                validation_requests=inference['total_requested_predictions'])
+
+
 def match_arms(inputs):
     g0, _, r0, t0 = inputs['g_only']
     signatures = ('city', 'variant', 'val_packet','val_packet_sha256', 'val_preflight_sha256', 'fixed_reservation')

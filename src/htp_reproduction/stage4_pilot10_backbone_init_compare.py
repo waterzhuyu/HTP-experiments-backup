@@ -13,7 +13,9 @@ from .h1_sources import Evidence
 from .stage2_pilot10_model_source import owned
 from .stage3_e5_pilot10_training import code_paths
 from .stage4_pilot10_backbone_initialization import SCHEMES, recipe
-from .stage4_pilot10_h4_compare import differences, generation_vector, read_arm, understanding_vectors
+from .stage4_pilot10_h4_compare import (
+    arm_cost, differences, generation_vector, read_arm, understanding_vectors,
+)
 from .stage4_pilot10_val_preflight import GENERATE
 
 
@@ -79,10 +81,8 @@ def main():
         evidence = Evidence()
         random, pretrained = (read_arm(getattr(a, name), evidence) for name in SCHEMES)
         scope = require_matched(random, pretrained, evidence)
-        costs = {name: dict(training_gpu_hours=item[3]['gpu_hours'], actual_updates=item[3]['optimizer_steps'],
-                            inference_gpu_hours=item[2]['gpu_hours'],
-                            trained_target_tokens=item[3]['trained_target_tokens'])
-                 for name, item in zip(SCHEMES, (random, pretrained), strict=True)}
+        costs = {name: arm_cost(inference, train)
+                 for name, (_, _, inference, train) in zip(SCHEMES, (random, pretrained), strict=True)}
         evidence.recheck()
         if any(sha256(ROOT / name) != digest for name, digest in code.items()):
             raise ValueError('Backbone comparison source changed')

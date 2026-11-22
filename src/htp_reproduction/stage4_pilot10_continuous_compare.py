@@ -13,7 +13,9 @@ from .h1_sources import Evidence
 from .stage2_pilot10_model_source import owned
 from .stage3_e5_pilot10_training import code_paths, verify_code
 from . import stage4_pilot10_continuous_layout as layout
-from .stage4_pilot10_h4_compare import differences, generation_vector, read_arm, understanding_vectors
+from .stage4_pilot10_h4_compare import (
+    arm_cost, differences, generation_vector, read_arm, understanding_vectors,
+)
 from .stage4_pilot10_val_preflight import GENERATE
 
 ARMS = ('discrete', 'continuous')
@@ -101,11 +103,13 @@ def main():
         evidence = Evidence()
         discrete, continuous = (read_arm(getattr(a, name), evidence) for name in ARMS)
         plan, spec = bind_pair(discrete, continuous, evidence)
+        costs = {name: arm_cost(inference, train)
+                 for name, (_, _, inference, train) in zip(ARMS, (discrete, continuous), strict=True)}
         evidence.recheck()
         if any(sha256(ROOT / name) != digest for name, digest in code.items()):
             raise ValueError('Continuous comparison source changed')
         r.update(status='completed', city=plan['city'], variant=plan['variant'], arm=discrete[2]['arm'],
-                 continuous_inputs=spec, metrics=compare(discrete, continuous, plan),
+                 continuous_inputs=spec, metrics=compare(discrete, continuous, plan), cost=costs,
                  same_training_gpu=discrete[3]['contract']['device'] == continuous[3]['contract']['device'],
                  same_inference_gpu=discrete[2]['device'] == continuous[2]['device'],
                  source_sha256=evidence.hashes.copy())

@@ -12,7 +12,9 @@ from .common import ROOT, dump_json, revision, sha256
 from .h1_sources import Evidence
 from .stage2_pilot10_model_source import owned
 from .stage3_e5_pilot10_training import code_paths
-from .stage4_pilot10_h4_compare import differences, generation_vector, read_arm, understanding_vectors
+from .stage4_pilot10_h4_compare import (
+    arm_cost, differences, generation_vector, read_arm, understanding_vectors,
+)
 from .stage4_pilot10_token_initialization import SCHEMES, SEED
 from .stage4_pilot10_val_preflight import GENERATE
 
@@ -77,12 +79,14 @@ def main():
         control, treatment = (read_arm(getattr(a, scheme), e) for scheme in SCHEMES)
         plan = comparable(control, treatment, e)
         i = control[2]
+        costs = {name: arm_cost(inference, train)
+                 for name, (_, _, inference, train) in zip(SCHEMES, (control, treatment), strict=True)}
         e.recheck()
         if any(sha256(ROOT / name) != digest for name, digest in hashes.items()):
             raise ValueError('Token comparison source changed')
         r.update(status='completed', city=i['city'], variant=i['variant'], arm=i['arm'], plan=plan,
                  same_training_gpu=control[3]['contract']['device'] == treatment[3]['contract']['device'],
-                 same_inference_gpu=i['device'] == treatment[2]['device'], metrics=scores(control, treatment),
+                 same_inference_gpu=i['device'] == treatment[2]['device'], metrics=scores(control, treatment), cost=costs,
                  source_sha256=e.hashes.copy())
     except BaseException:
         r.update(status='failed', error=traceback.format_exc())
