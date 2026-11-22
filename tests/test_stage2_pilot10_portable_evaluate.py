@@ -15,6 +15,24 @@ from test_stage2_pilot10_generation import fixture
 from test_stage2_pilot10_inference import prediction_fixture
 
 
+def test_frozen_prediction_tokenizer_reads_vocabulary_once():
+    class Tokenizer:
+        size_queries = 0
+
+        def __len__(self):
+            self.size_queries += 1
+            return 191693
+
+        def decode(self, ids, **kwargs):
+            return ids, kwargs
+
+    tok = Tokenizer()
+    fixed = bridge._FrozenPredictionTokenizer(tok)
+    assert [len(fixed) for _ in range(32)] == [191693] * 32
+    assert tok.size_queries == 1
+    assert fixed.decode([17], skip_special_tokens=False) == ([17], {'skip_special_tokens': False})
+
+
 @pytest.mark.parametrize('task,n',[('given_route',17),('destination',17)])
 def test_transported_predictions_require_exact_terminal_without_local_sft_copy(tmp_path,monkeypatch,task,n):
     out,r,kwargs,_,pop,tokenizer=prediction_fixture(tmp_path,monkeypatch,task,n)
