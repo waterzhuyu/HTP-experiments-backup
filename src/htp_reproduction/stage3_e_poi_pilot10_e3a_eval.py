@@ -73,9 +73,10 @@ def public(a,r,e):
     ids=np.load(file,allow_pickle=False)
     rows=table.to_pylist()
     layout,tokens=hashlib.sha256(),hashlib.sha256()
+    vocabulary_size=len(tok)
     for q in rows:
         n=q['prefix_tokens']
-        if (n!=len(q['prefix']) or n<=0 or any(t<0 or t>=len(tok) for t in q['prefix'])):
+        if (n!=len(q['prefix']) or n<=0 or any(t<0 or t>=vocabulary_size for t in q['prefix'])):
             raise ValueError('Actual public input or output reserve is invalid')
         if (pre['task']=='given_route' and (not q['given_route'] or
                 any(t<0 or t>=c['num_roads'] for t in q['given_route']))) or (
