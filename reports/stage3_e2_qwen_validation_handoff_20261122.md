@@ -12,7 +12,7 @@
 | encoder/downsampling | 不适用。Qwen 自回归路段序列。Qwen 基模型和独立验收的 LoRA/新增行冻结。 |
 | token 时间/空间支持 | raw 一符号/road occurrence；factor 四个顺序类型。共同上限 256 occurrence，对应最多 259 或 1,027 个输出 token，含两个控制符和 EOS；无时间锚点。 |
 | quantizer/codebook | 不启用可训练 VQ。静态长度 7、方位 9、截断入度 5、出度 5；固定离散类型字典。 |
-| decoder 与输出时间锚点 | 四样本批次，greedy，原生 Qwen 缓存。图解码仅允许合法后继和可达公共终点。因子逐 token 跟踪所有仍可能的道路，EOS 后按静态图精确回溯。相同分数按较小前驱 ID 固定解。未执行 GPS 解码。 |
+| decoder 与输出时间锚点 | 四样本批次、单 beam，复用原生 Qwen 缓存。Transformers 4.57.6 在两组西区源推理中继承模型采样参数，实际 temperature=0.6、top-k 20、top-p 0.95，详见终止审计。图解码仅允许合法后继和可达公共终点。因子逐 token 跟踪所有仍可能的道路，EOS 后按静态图精确回溯。相同分数按较小前驱 ID 固定解。未执行 GPS 解码。 |
 | 初始化与冻结模块 | 终态独立重放 TRAIN 账本及 checkpoint，保存适配器等于第 2 轮；源模型与词表 SHA。验收后按原 FP32 精度加载，冻结参数。 |
 | reconstruction/VQ loss | 不适用。 |
 | 新增 loss 与权重 | 评分无优化器。预检及评分不做新拟合。 |

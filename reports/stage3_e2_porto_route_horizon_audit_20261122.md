@@ -87,3 +87,40 @@ uv run --frozen python -m htp_reproduction.stage3_e2_pilot10_route_sft --mode pr
 | `artifacts/diagnostics/stage3_e2_porto_west_factors_qwen_graph_horizon_terminal_seed42_20261122_attempt1` | `a1a6220b6a28229e29f55d718cc229f25fc1029b` | `4a2e53513b421ae6ec4eb5929fae956133e539175f255445f49cc63bac` |
 
 西区的同一适配器已开始跑东区 773 条 VAL。[Notion 完整记录与运行命令](https://app.notion.com/p/41fc24a261be81d38bcbe17c454f4513)
+
+## Porto 西区原始道路 ID 与四因子的终止配对
+
+两臂使用相同的西区 8,121 条 TRAIN、2 轮 254 次更新、完整 368 条西区 VAL、公开 OD 和目标静态有向图。逐条比较两份终态审计，核对 canonical trip ID、参考道路出现数、参考重复道路出现数和图上最少道路出现数。原始道路 ID 每道路出现 1 个 token，四因子每道路出现 4 个 token。两臂各有 open、close、EOS，统一最多 256 次道路出现，对应 259 和 1,027 个输出 token。适配器与词表分别使用各自终态，基础模型相同。
+
+终态回放读取原始生成 token，在每个道路边界重放允许的后继与闭合。可行闭合是路线上存在通向公开终点的合法解析。首次合法闭合反事实截断同一次输出的前缀并补 close/EOS，随后按原图解码。评分和回放逐条使用相同真实路序与米制静态路长。CPU 没有加载任何权重、训练、GPS 重建或生成新模型输出。两个源推理在 Transformers 4.57.6 下继承同一模型采样配置，实际 do_sample=true、temperature=0.6、top_k=20、top_p=0.95、num_beams=1。seed42 固定数据和训练，源推理没有独立设置采样随机种子。
+
+| 西区 VAL，368 条 | 原始道路 ID | 四因子 |
+| --- | ---: | ---: |
+| 新增词表 | 10,539 | 28 |
+| TRAIN 每轮监督 token | 361,482 | 1,372,839 |
+| 实际输出平均 token | 237.44 | 970.18 |
+| 合法且到达公开端点 | 368 | 368 |
+| 256 次道路出现时强制闭合 | 276 | 286 |
+| 无可行后继时强制闭合 | 47 | 51 |
+| 尚有可行后继时选择闭合 | 45 | 31 |
+| 实际道路出现次数均值 | 234.44 | 241.80 |
+| 首次合法闭合反事实道路出现次数均值 | 211.45 | 215.59 |
+| 实际完整路序 exact | 18 / 368 | 9 / 368 |
+| 首次合法闭合反事实完整路序 exact | 36 / 368 | 31 / 368 |
+| 实际道路出现多重集 F1 | 18.72% | 15.09% |
+| 实际有向转移多重集 F1 | 17.31% | 13.59% |
+| 实际路长 MAE（m） | 17,096.25 | 21,756.91 |
+
+同一实际请求上，5 条两臂均准确、13 条仅原始道路 ID 准确、4 条仅四因子准确、346 条两臂均有路线差异。参考路线平均 41.89 次道路出现，图内最少道路出现平均 31.80 次。两臂均报告 368 个 EOS 和 0 个通用 token-cap，因此需要以图约束回放区分主动闭合和被上限强制闭合。四因子显著缩减新增词表，同时增加监督与生成序列长度。在这份单次西区生成中，原始道路 ID 的路线匹配与长度误差更好。两臂的首次合法闭合反事实仍明显长于参考；东区原始 ID 验证待通用 GPU 资源。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
+nice -n 10 ionice -c 3 uv run --frozen python -m htp_reproduction.stage3_e2_route_horizon_audit \
+  --mode terminal \
+  --inference artifacts/inference/stage3_e2_porto_west_to_porto_west_raw_qwen_graph_val_seed42_20261122_attempt1 \
+  --corpus artifacts/stage3_tasks/stage3_e2_pilot10_qwen_route_corpus_seed42_20261122_attempt1 \
+  --conditions artifacts/diagnostics/stage4_porto_pilot10_od_conditions_seed42_20261122_attempt1 \
+  --output artifacts/diagnostics/stage3_e2_porto_west_raw_qwen_graph_horizon_terminal_seed42_20261122_attempt1
+```
+
+原始 ID 回放运行 Git `3cecb870fcdb976a2a8554e33bff49a1a365527a`，终态 SHA-256 `81f2aa5223ccf139f47ba795bcd1a4ce6259093a2711972c6385b22219191b5b`，逐轨迹审计 SHA-256 `fe6100445c371c7d048eecb1fae6dfc5bb10ed3c9ebb46ca51dbd86f294fc657`。原始 ID 与因子评分的 run.json SHA-256 分别为 `11d10882a98003036918bd3607000017dc9624e6636a082dc33c9e011e402b90` 与 `b0cd91e1a007ade6b9de02c93fb4ce98ae4fcadd0fb92e197556ea20919379bc`。两套终态回放逐条 emitted 指标与正式评分一致。
