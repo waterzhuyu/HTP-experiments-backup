@@ -145,7 +145,11 @@ def execute(a, r, e):
     t, folder, given, gp, u, up = read_sources(a, e)
     ids, offsets, roads = teacher_layout(a, t, given, e)
     vocab, symbols = copy_tokenizer(a.output, folder, given, gp, e)
-    if u['vocabulary'] != given['vocabulary'] or u['context_capacity'] != given['context_capacity']:
+    if (u['vocabulary_size'] != vocab or u['context_capacity'] != given['context_capacity']
+            or owned(u['tokenizer']) != folder/'tokenizer'
+            or any(u['source_sha256'].get(str(folder/name)) != digest
+                   for name, digest in given['output_sha256'].items()
+                   if name.startswith('tokenizer/') or name == 'shared_vocabulary.json')):
         raise ValueError('Generation and understanding sources have different tokenizer contracts')
     capacity, eos = given['context_capacity'], 151645
     g = given['splits']['train']
