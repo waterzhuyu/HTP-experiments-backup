@@ -119,6 +119,18 @@ if (terminal_sha != run['sft_terminal_sha256']
         or any(cert.get(key) != run[key] for key in ('city', 'variant', 'arm', 'seed'))):
     raise ValueError('Own passed H4 SFT terminal required')
 
+train_folder = Path(cert['sft_run']).relative_to(root)
+if train_folder.parts[:3] != ('artifacts', 'runs', run['city']) or len(train_folder.parts) != 4:
+    raise ValueError('Expected the city-owned real H4 SFT run')
+train = train_folder / 'run.json'
+train_path = regular(train)
+train_sha = digest(train_path)
+fit = json.loads(train_path.read_bytes())
+if (train_sha != cert['sft_run_sha256'] or fit.get('kind') != 'stage4_pilot10_joint_sft_full'
+        or fit.get('status') != 'completed' or fit.get('test_dispatch_allowed') is not False
+        or any(fit.get(key) != run[key] for key in ('city', 'variant', 'arm', 'seed'))):
+    raise ValueError('Completed certified H4 training manifest needed for paired comparison')
+
 expected = {}
 for task in sorted(tasks):
     spec = run['tasks'][task]
@@ -139,7 +151,7 @@ inventory = {str(p.relative_to(root / folder)) for p in (root / folder).rglob('*
              if p.is_file() and p != run_path}
 if expected != run['output_sha256'] or inventory != set(expected):
     raise ValueError('Unexpected H4 inference output inventory or fingerprint')
-files = {str(manifest): digest(run_path), str(terminal): terminal_sha}
+files = {str(manifest): digest(run_path), str(terminal): terminal_sha, str(train): train_sha}
 for name, sha in expected.items():
     selected = folder / name
     if digest(regular(selected)) != sha:
