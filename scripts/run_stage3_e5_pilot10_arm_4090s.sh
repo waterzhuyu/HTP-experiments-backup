@@ -26,7 +26,12 @@ attempt=$5
 stem="stage3_${city}_e5_${layout}_pilot10_${task}"
 pre="artifacts/checks/${stem}_sft_cpu_preflight_seed42_attempt1"
 val="artifacts/checks/${stem}_val_input_preflight_seed42_20261122_attempt1"
-name="${stem}_math_4090s_seed42_$attempt"
+host=${E5_RULE_HOST:-4090s}
+case $host in
+    4090s|3090s) ;;
+    *) printf 'Unsupported E5 rule host: %s\n' "$host" >&2; exit 2 ;;
+esac
+name="${stem}_math_${host}_seed42_$attempt"
 engineering="artifacts/checks/${name}_engineering"
 fit="artifacts/runs/$city/${name}_sft"
 terminal="artifacts/checks/${name}_sft_terminal.json"

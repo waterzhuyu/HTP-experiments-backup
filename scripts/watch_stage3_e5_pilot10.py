@@ -49,7 +49,7 @@ def invocation(city, layout, task, phase, gpu, host=PRIMARY):
     if layout == ROAD:
         fit, terminal = baseline_assets(city)
         return ['env', f'E5_BASELINE_HOST={host}', 'bash', BASELINE, phase, city, task, fit, terminal, str(gpu), ATTEMPT]
-    return ['bash', RULE, phase, city, layout, task, str(gpu), ATTEMPT]
+    return ['env', f'E5_RULE_HOST={host}', 'bash', RULE, phase, city, layout, task, str(gpu), ATTEMPT]
 
 
 def scope(city, layout, task):
@@ -74,25 +74,27 @@ def ready_baseline(city):
 
 
 @lru_cache(maxsize=4)
-def require_ready_gap60(city, task, input_path):
-    read_expected(PRIMARY, input_path, status='completed', mode='preflight',
+def require_ready_gap60(city, task, host, input_path):
+    read_expected(host, input_path, status='completed', mode='preflight',
                   **scope(city, GAP60, task))
-    check_arm(city, GAP60, task)
-    return (PRIMARY,)
+    check_arm(city, GAP60, task, host)
+    return host
 
 
-def allowed(city, layout, task):
-    if layout == GAP60:
-        receipt = f'artifacts/checks/{stem(city, layout, task)}_val_input_preflight_seed42_20261122_attempt1/run.json'
-        if not exists(PRIMARY, receipt):
-            return ()
-        record = read_expected(PRIMARY, receipt, **scope(city, layout, task))
-        if record['status'] == 'running':
-            return ()
-        if record['status'] == 'failed':
-            raise RuntimeError(f'Gap60 preparation failed at {receipt}')
-        return require_ready_gap60(city, task, receipt)
-    return (PRIMARY,)
+def allowed(city, layout, task, *, gap60_backup=False):
+    if layout != GAP60:
+        return (PRIMARY,)
+    receipt = f'artifacts/checks/{stem(city, layout, task)}_val_input_preflight_seed42_20261122_attempt1/run.json'
+    hosts = HOSTS if gap60_backup and task == 'given_route' else (PRIMARY,)
+    eligible = []
+    for host in hosts:
+        if not exists(host, receipt):
+            continue
+        record = read_expected(host, receipt, **scope(city, layout, task))
+        if record['status'] in ('running', 'failed'):
+            continue
+        eligible.append(require_ready_gap60(city, task, host, receipt))
+    return tuple(eligible)
 
 
 def execute(city, layout, task, phase, host, gpu):
@@ -115,28 +117,31 @@ def score(key, completed):
     city, layout, task = key
     host, inference = completed[key]
     name = tag(*key, host)
-    if host == BACKUP:
+    if host == BACKUP and layout == ROAD:
         transfer = Path(__file__).with_name('transfer_stage2_portable_val.py')
         receipt = json.loads(subprocess.check_output([sys.executable, str(transfer),
                               '--protocol', 'e5-baseline', '--inference-run', inference], text=True))
         if (receipt['status'], receipt['city'], receipt['inference']) != ('verified', city, inference):
             raise ValueError('Unexpected transferred E5 baseline evidence')
-    run_owned(PRIMARY, f'{name}_score', invocation(*key, '--score-only', 0, host))
+    score_host = PRIMARY if layout == ROAD else host
+    run_owned(score_host, f'{name}_score', invocation(*key, '--score-only', 0, host))
     score_dir = f'artifacts/diagnostics/{name}{"_val" if layout != ROAD else ""}_score'
-    receipt = read_expected(PRIMARY, f'{score_dir}/run.json', status='completed',
+    receipt = read_expected(score_host, f'{score_dir}/run.json', status='completed',
                             mode='score', split='validation', **scope(*key))
-    if receipt['inference_sha256'] != digest(PRIMARY, f'{inference}/run.json'):
+    if receipt['inference_sha256'] != digest(score_host, f'{inference}/run.json'):
         raise ValueError('E5 scores must bind the completed formal inference')
     if city == 'porto' and layout == 'rule_gap0s':
         workpoint = f'artifacts/diagnostics/stage3_porto_e5_equivalent_rules_pilot10_{task}_seed42_{ATTEMPT}.json'
         read_expected(PRIMARY, workpoint, status='completed', task=task, test_dispatch_allowed=False)
-    print(f'{city}/{layout}/{task}: {score_dir}', flush=True)
+    print(f'{city}/{layout}/{task}: {score_host}:{score_dir}', flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--backup-baselines', action='store_true')
+    parser.add_argument('--gap60-backup', action='store_true',
+                        help='Permit certified given-route gap60 runs on 3090s')
     args = parser.parse_args()
     rules = {'chengdu': ('rule_gap0s', 'rule_gap15s', 'rule_gap30s'), 'porto': ('rule_gap0s',)}
     ready = [(city, layout, task) for city in CITIES for layout in rules[city] for task in TASKS]
@@ -149,9 +154,16 @@ def main():
     if args.backup_baselines:
         for city in CITIES:
             ready_baseline(city)
+    if args.gap60_backup:
+        for launcher in (RULE, PREPARE_GAP60):
+            if digest(PRIMARY, launcher) != digest(BACKUP, launcher):
+                raise ValueError(f'E5 backup launcher differs: {launcher}')
+        for city in CITIES:
+            print(call(BACKUP, 'bash', PREPARE_GAP60, '--check', '--given-route-only', city), flush=True)
     if not args.check:
         groups = {key: [key] for key in baselines + ready + future}
-        monitor(groups, execute, score, 'E5', eligible_hosts=allowed,
+        eligible = lambda city, layout, task: allowed(city, layout, task, gap60_backup=args.gap60_backup)
+        monitor(groups, execute, score, 'E5', eligible_hosts=eligible,
                 trained_hosts=dict.fromkeys(baselines, HOSTS if args.backup_baselines else PRIMARY))
 
 
