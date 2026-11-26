@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Complete the two-city H2 review after the three already dispatched Porto VAL arms."""
+"""Complete the two-city H2 review after the three Porto destination VAL arms."""
 import argparse
 import hashlib
 import json
@@ -26,6 +26,8 @@ def state(layout, pid, start):
             return path, hashlib.sha256(raw).hexdigest()
         if run['status'] == 'failed':
             raise RuntimeError(f'Porto E3-{layout} VAL score failed at {receipt}')
+    if pid is None:
+        return None
     proc = Path('/proc') / str(pid)
     try:
         fields = (proc / 'stat').read_text().rsplit(')', 1)[1].split()
@@ -46,13 +48,20 @@ def state(layout, pid, start):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--producer', nargs=2, action='append', required=True, metavar=('PID', 'STARTTICKS'))
+    wait = p.add_mutually_exclusive_group(required=True)
+    wait.add_argument('--producer', nargs=2, action='append', metavar=('PID', 'STARTTICKS'))
+    wait.add_argument('--watch-queued', action='store_true',
+                      help='Observe canonical score receipts across queued dispatch attempts')
     p.add_argument('--base-sha256', required=True)
     p.add_argument('--check', action='store_true')
     args = p.parse_args()
     os.chdir(Path(__file__).resolve().parents[1])
-    if len(args.producer) != len(VARIANTS) or any(not x.isdecimal() for row in args.producer for x in row):
-        p.error('Supply the waiting processes for a, b and c in that order')
+    if args.watch_queued:
+        producers = [(None, None)] * len(VARIANTS)
+    else:
+        producers = args.producer
+        if len(producers) != len(VARIANTS) or any(not x.isdecimal() for row in producers for x in row):
+            p.error('Supply the waiting processes for a, b and c in that order')
     raw = (BASE / 'run.json').read_bytes()
     review = json.loads(raw)
     cmd = review['command']
@@ -63,7 +72,7 @@ def main():
         raise ValueError('Expected the pinned completed primary-city review and a new output')
     last = None
     while True:
-        ready = [state(arm, pid, ticks) for arm, (pid, ticks) in zip(VARIANTS, args.producer)]
+        ready = [state(arm, pid, ticks) for arm, (pid, ticks) in zip(VARIANTS, producers, strict=True)]
         result = tuple(arm for arm, score in zip(VARIANTS, ready) if score is not None)
         if result != last:
             print('Completed Porto scores:', ', '.join(result) or 'waiting for all three', flush=True)
