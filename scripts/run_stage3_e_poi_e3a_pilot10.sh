@@ -109,7 +109,7 @@ case "$op" in
             ' "$score/run.json" >/dev/null
             printf 'Verified existing score for %s\n' "$run"
         else
-            CUDA_VISIBLE_DEVICES='' uv run --frozen python scripts/score_stage3_e_poi_e3a_cached_vocab.py \
+            CUDA_VISIBLE_DEVICES='' uv run --frozen python scripts/score_stage3_cached_vocab.py htp_reproduction.stage3_e_poi_pilot10_e3a_eval \
               --operation score "${blind[@]}" --predictions "$pred" --predictions-sha256 "$prediction_sha" \
               --output "$score" >"artifacts/logs/""$run""_val_scored.log" 2>&1
         fi

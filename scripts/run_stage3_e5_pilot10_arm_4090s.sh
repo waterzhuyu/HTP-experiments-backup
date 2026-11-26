@@ -111,7 +111,9 @@ if [[ $phase != score ]]; then
 fi
 if [[ $phase == infer ]]; then exit 0; fi
 
-cpu_run "$validator" "${common[@]}" "${proof[@]}" --mode score --inference "$infer" \
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    nice -n 10 ionice -c 3 uv run --frozen python scripts/score_stage3_cached_vocab.py "$validator" \
+    "${common[@]}" "${proof[@]}" --mode score --inference "$infer" \
     --inference-sha256 "$(digest "$infer/run.json")" --output "$score" \
     >"artifacts/logs/${score##*/}.log" 2>&1
 test "$(jq -er .status "$score/run.json")" = completed
