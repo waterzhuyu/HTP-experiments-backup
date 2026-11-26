@@ -85,7 +85,7 @@ case "$op" in
         ;;
     score)
         mkdir -p artifacts/gpu_locks
-        exec 9>"artifacts/gpu_locks/${run}_score.lock"
+        exec 9>>"artifacts/gpu_locks/${run}_score.lock"
         flock -x 9
         prediction_sha=$(digest "$pred/run.json")
         if [[ -e $score || -L $score ]]; then
