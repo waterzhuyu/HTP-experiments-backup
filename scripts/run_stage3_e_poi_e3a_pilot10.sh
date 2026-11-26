@@ -84,10 +84,35 @@ case "$op" in
         sha256sum "$pred/run.json"
         ;;
     score)
-        fresh "$score"
-        CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_e3a_eval \
-          --operation score "${blind[@]}" --predictions "$pred" --predictions-sha256 "$(digest "$pred/run.json")" \
-          --output "$score" >"artifacts/logs/""$run""_val_scored.log" 2>&1
+        mkdir -p artifacts/gpu_locks
+        exec 9>"artifacts/gpu_locks/${run}_score.lock"
+        flock -x 9
+        prediction_sha=$(digest "$pred/run.json")
+        if [[ -e $score || -L $score ]]; then
+            [[ -d $score && ! -L $score && ! -L $score/run.json && ! -L $score/metrics.json ]]
+            jq -e --arg p "$prediction_sha" --arg pre "$prep_sha" --arg corpus "$csha" \
+                --arg proof "$proofsha" --arg task "$task" --arg arm "$arm" \
+                --arg sha "$(digest "$score/metrics.json")" \
+                --slurpfile prediction "$pred/run.json" --slurpfile metrics "$score/metrics.json" '
+                .kind=="stage3_porto_e_poi_pilot10_e3a_eval" and .status=="completed"
+                and .operation=="score" and .device=="cpu" and .gpu_hours==0
+                and .city=="porto" and .variant=="E3-a" and .split=="validation" and .seed==42
+                and .test_dispatch_allowed==false and .task==$task and .arm==$arm
+                and .predictions_sha256==$p and .preflight_sha256==$pre
+                and .corpus_sha256==$corpus and .verification_sha256==$proof
+                and .sft_sha256==$prediction[0].sft_sha256
+                and .terminal_sha256==$prediction[0].terminal_sha256
+                and .val_requests==2422 and .val_support_count==$prediction[0].val_support_count
+                and .metrics_sha256==$sha and .metrics==$metrics[0]
+                and .val_support_count==(if $task=="given_route" then .metrics.requested_samples
+                                        else .metrics.has_next_road.trips end)
+            ' "$score/run.json" >/dev/null
+            printf 'Verified existing score for %s\n' "$run"
+        else
+            CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage3_e_poi_pilot10_e3a_eval \
+              --operation score "${blind[@]}" --predictions "$pred" --predictions-sha256 "$prediction_sha" \
+              --output "$score" >"artifacts/logs/""$run""_val_scored.log" 2>&1
+        fi
         sha256sum "$score/run.json"
         ;;
 esac
