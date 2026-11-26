@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """Finish the four matched Porto E3-c POI arms and run their frozen comparison."""
 
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
 import sys
 
 from stage_porto_e_poi_e3c_backup import (
-    CORPUS, CORPUS_SHA, PREFIX, SOURCES, VERIFICATION, VERIFICATION_SHA, checked, source,
+    CORPUS, CORPUS_SHA, PREFIX, SOURCES, VERIFICATION, VERIFICATION_SHA,
+    check_given_route_primary, checked, source,
 )
-from watch_e2_chengdu_raw import call, exists
+from watch_e2_chengdu_raw import OBSERVE, call, exists, observe
 from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import CPU, digest, read_expected, run_owned
 
@@ -192,10 +195,10 @@ def retire():
         raise RuntimeError('The two idle retry owners did not retire')
 
 
-def execute(task, arm, phase, host, gpu):
+def execute(task, arm, phase, host, gpu, *, fit_host=None):
     invocation = ['bash', '-c', GUARD, 'bash', str(gpu)]
     if task == 'given_route':
-        engineering, sft, terminal = given_paths(arm, host)
+        engineering, sft, terminal = given_paths(arm, fit_host or host)
     else:
         sft, terminal, _ = source(arm)
     if phase == 'sft':
@@ -234,7 +237,79 @@ def score(key, completed):
     return directory
 
 
+def check_resume(masked_pid, masked_ticks, masked_log):
+    name = stem('given_route', 'masked', BACKUP)
+    log = Path(masked_log)
+    if (not masked_pid.isdecimal() or not masked_ticks.isdecimal()
+            or log.parent != Path('artifacts/logs') or not log.name.startswith(f'{name}_sft.launcher.')
+            or log.suffix != '.log'):
+        raise ValueError('Use the actual original masked SFT PID, start ticks and launcher log')
+    state = call(BACKUP, 'bash', '-c', OBSERVE, 'bash', masked_pid, masked_ticks, masked_log + '.exit')
+    if state not in ('live', '0') or not exists(BACKUP, masked_log):
+        raise ValueError(f'Original masked training cannot be adopted: {state}')
+    _, masked_fit, _ = given_paths('masked', BACKUP)
+    read_expected(BACKUP, masked_fit + '/run.json', status='running' if state == 'live' else 'completed',
+                  task='given_route', arm='masked', seed=42, corpus_sha256=CORPUS_SHA,
+                  verification_sha256=VERIFICATION_SHA, test_dispatch_allowed=False)
+
+    check_given_route_primary()
+    checked('masked')
+    next_fit, next_terminal, _ = source('masked')
+    for host in HOSTS:
+        if (digest(host, next_fit + '/run.json'), digest(host, next_terminal)) != SOURCES['masked'][:2]:
+            raise ValueError(f'{host}: trained next-road masked model differs')
+        for key in (('next_road', 'masked'), ('given_route', 'poi'), ('given_route', 'masked')):
+            if any(exists(host, path) for path in paths(*key, host)):
+                raise ValueError(f'{host}: existing {key} validation requires reconciliation')
+    print(f'Authenticated Porto masked fit {BACKUP}:{masked_pid}/{masked_ticks} ({state}) '
+          'and both remaining validation inputs.', flush=True)
+
+
+def resume_dispatch(task, arm, phase, host, gpu):
+    if (task, arm) == ('given_route', 'poi'):
+        if phase != 'infer':
+            raise ValueError('Only inference is authorized for the completed given-route POI adapter')
+        return execute(task, arm, phase, host, gpu, fit_host=BACKUP)
+    return execute(task, arm, phase, host, gpu)
+
+
+def resume(masked_job):
+    check_resume(*masked_job)
+    masked_log = masked_job[2]
+
+    def complete_masked():
+        if observe(BACKUP, (*masked_job, masked_log + '.exit')) != 0:
+            raise RuntimeError(f'Original masked SFT failed: {masked_log}')
+        _, _, terminal = given_paths('masked', BACKUP)
+        read_expected(BACKUP, terminal, status='passed', task='given_route', arm='masked',
+                      corpus_sha256=CORPUS_SHA, test_dispatch_allowed=False)
+        key = ('given_route', 'masked')
+        monitor({key: [key]}, execute, score, 'Porto E3-c masked given route',
+                trained_hosts={key: BACKUP})
+
+    paired = [('given_route', 'poi'), ('next_road', 'masked')]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        masked = pool.submit(complete_masked)
+        paired_result = pool.submit(monitor, {key: [key] for key in paired},
+                                    resume_dispatch, score, 'Porto E3-c ready adapters',
+                                    trained_hosts=dict.fromkeys(paired, HOSTS))
+        paired_result.result()
+        masked.result()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--resume-masked', nargs=3, metavar=('PID', 'START_TICKS', 'LOG'))
+    parser.add_argument('--check-resume', action='store_true')
+    args = parser.parse_args()
+    if args.check_resume:
+        if args.resume_masked is None:
+            parser.error('--check-resume requires --resume-masked')
+        check_resume(*args.resume_masked)
+        return
+    if args.resume_masked is not None:
+        resume(args.resume_masked)
+        return
     verify_inputs()
     retire()
     groups = {key: [key] for key in KEYS}
