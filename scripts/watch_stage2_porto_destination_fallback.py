@@ -15,7 +15,7 @@ from transfer_stage2_portable_val import ROOT
 
 VARIANTS = ("a", "b", "c")
 PRIMARY, BACKUP = "4090s", "3090s"
-ATTEMPT = "attempt1"
+ATTEMPT, BACKUP_RETRY = "attempt1", "attempt2"
 SNAPSHOT = "artifacts/portable_sft/e3_all_tasks_20261121_attempt2/transfer_manifest.json"
 SNAPSHOT_SHA = "f8a94199924be097c8a3c89e3c8f9e898548b9db61ef5fb47e3a72055850dcdf"
 
@@ -41,16 +41,30 @@ idle = [int(index) for index, uuid, memory, utilization in query(
     '--query-gpu=index,uuid,memory.used,utilization.gpu')
     if uuid not in active and memory.isdecimal() and int(memory) <= 24 and utilization == '0']
 arms = {}
-for arm in 'abc':
-    stem = f'stage2_porto_e3{arm}_destination_pilot10'
-    inference = Path(f'artifacts/inference/{stem}_val_seed42_attempt1')
+def attempt_state(stem, attempt):
+    inference = Path(f'artifacts/inference/{stem}_val_seed42_{attempt}')
     inference_status = status(inference)
     digest = (hashlib.sha256((inference / 'run.json').read_bytes()).hexdigest()
               if inference_status == 'completed' else None)
-    arms[arm] = dict(
-        inference=inference_status, inference_sha256=digest,
-        score=status(Path(f'artifacts/diagnostics/{stem}_portable_score_seed42_attempt1')),
-        readiness=status(Path(f'artifacts/checks/{stem}_val_backup_ready_seed42_attempt1.json')))
+    return dict(inference=inference_status, inference_sha256=digest,
+                readiness=status(Path(f'artifacts/checks/{stem}_val_backup_ready_seed42_{attempt}.json')))
+
+
+for arm in 'abc':
+    stem = f'stage2_porto_e3{arm}_destination_pilot10'
+    first = attempt_state(stem, 'attempt1')
+    retryable = False
+    if first['inference'] == 'failed':
+        inference = Path(f'artifacts/inference/{stem}_val_seed42_attempt1')
+        record = json.loads((inference / 'run.json').read_text())
+        error = record.get('error', '').strip().splitlines()
+        retryable = (record.get('gpu_hours') == 0 and not (inference / 'predictions').exists()
+                     and bool(error) and error[-1].startswith((
+                         'RuntimeError: Real argv reserves GPU:',
+                         'RuntimeError: GPU no longer idle; refusing CUDA allocation:',
+                     )))
+    arms[arm] = dict(**first, pre_cuda_refusal=retryable, retry=attempt_state(stem, 'attempt2'),
+                     score=status(Path(f'artifacts/diagnostics/{stem}_portable_score_seed42_attempt1')))
 print(json.dumps(dict(idle=idle, arms=arms)))
 """
 
@@ -131,22 +145,24 @@ def primary_lease(arm, resume_sha=""):
             lease.wait()
 
 
-def paths(arm):
+def paths(arm, attempt=ATTEMPT):
     stem = f"stage2_porto_e3{arm}_destination_pilot10"
-    return (f"artifacts/inference/{stem}_val_seed42_{ATTEMPT}",
+    return (f"artifacts/inference/{stem}_val_seed42_{attempt}",
             f"artifacts/diagnostics/{stem}_portable_score_seed42_{ATTEMPT}",
             f"artifacts/checks/{stem}_portable_math_4090s_seed42_sft_terminal_attempt1.json")
 
 
-def dispatch(arm, gpu, lease):
-    inference, score, terminal = paths(arm)
+def dispatch(arm, gpu, lease, attempt=ATTEMPT):
+    inference, _, _ = paths(arm, attempt)
     if status(PRIMARY)["idle"] or lease.poll() is not None:
         return True
     if gpu not in status(BACKUP)["idle"]:
         return False
     print(f"E3-{arm} backup inference on {BACKUP} GPU {gpu}", flush=True)
-    runner = ("flock", "-n", "-E", "75", f"artifacts/gpu_locks/stage2_val_dispatch_{gpu}.lock", "bash",
-              "scripts/run_stage2_porto_destination_val_3090s.sh", "infer", f"E3-{arm}", ATTEMPT, str(gpu))
+    runner = ("flock", "-n", "-E", "75", f"artifacts/gpu_locks/stage2_val_dispatch_{gpu}.lock",
+              "flock", "-n", "-E", "75", f"artifacts/gpu_locks/pilot10_dispatch_gpu_{gpu}.lock",
+              "bash", "scripts/run_stage2_porto_destination_val_3090s.sh",
+              "infer", f"E3-{arm}", attempt, str(gpu))
     command = r"""
 set -euo pipefail
 mkdir -p artifacts/logs
@@ -165,7 +181,8 @@ fi
 exit "$code"
 """
     rc = subprocess.run(ssh(BACKUP, "bash", "-c", command, "bash", Path(inference).name, *runner)).returncode
-    current = status(BACKUP)["arms"][arm]["inference"]
+    current = status(BACKUP)["arms"][arm]
+    current = (current["retry"] if attempt == BACKUP_RETRY else current)["inference"]
     if current != "completed":
         if rc == 75 and current == "absent":
             print(f"E3-{arm} GPU {gpu} became unavailable before inference; checking other candidates", flush=True)
@@ -175,14 +192,14 @@ exit "$code"
         else:
             print(f"E3-{arm} backup inference exited {rc}, status {current}; primary remains eligible", flush=True)
         return True
-    finish(arm, lease)
+    finish(arm, lease, attempt)
     return True
 
 
-def finish(arm, lease):
+def finish(arm, lease, attempt=ATTEMPT):
     if lease.poll() is not None:
         raise RuntimeError(f"Lost the primary lease while preparing E3-{arm} transfer")
-    inference, score, terminal = paths(arm)
+    inference, score, terminal = paths(arm, attempt)
     tool = Path(__file__).resolve().with_name("transfer_stage2_portable_val.py")
     raw = subprocess.check_output([sys.executable, str(tool), "--inference-run", inference], text=True)
     receipt = json.loads(raw)
@@ -209,19 +226,21 @@ def monitor(interval, check_only):
                 enrolled = primary["arms"][arm]
                 if enrolled["score"] != "absent":
                     continue
-                stage = backup["arms"][arm]
+                first = backup["arms"][arm]
+                attempt, stage = ((BACKUP_RETRY, first["retry"]) if first["pre_cuda_refusal"]
+                                  else (ATTEMPT, first))
                 if stage["inference"] == "completed" and (enrolled["inference"] == "absent"
                         or enrolled["inference_sha256"] == stage["inference_sha256"]):
                     with primary_lease(arm, stage["inference_sha256"]) as lease:
                         if lease:
-                            finish(arm, lease)
+                            finish(arm, lease, attempt)
                     break
                 if (enrolled["inference"] == "absent" and not primary["idle"] and backup["idle"]
                         and stage["readiness"] == "passed" and stage["inference"] == "absent"):
                     with primary_lease(arm) as lease:
                         if lease:
                             for gpu in backup["idle"]:
-                                if dispatch(arm, gpu, lease):
+                                if dispatch(arm, gpu, lease, attempt):
                                     break
                     break
         except (OSError, RuntimeError, subprocess.SubprocessError, json.JSONDecodeError) as error:
