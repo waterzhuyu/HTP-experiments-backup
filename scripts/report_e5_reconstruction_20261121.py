@@ -1,4 +1,5 @@
-"""Collect only completed eight-arm native-VAL diagnostics; never set a gate."""
+"""Collect completed native-VAL diagnostics, including gap60 when requested."""
+import argparse
 import hashlib
 import json
 import math
@@ -7,20 +8,31 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYOUTS = ('road_only','rule_gap0s','rule_gap15s','rule_gap30s')
+GAP60 = 'rule_gap60s'
+VAL_ROWS = {'chengdu': 2605, 'porto': 2422}
+BITS_PER_TUPLE = 26
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def collect():
+def collect(*, include_gap60=False):
+    layouts = (*LAYOUTS, GAP60) if include_gap60 else LAYOUTS
     results = []
     for city in ('chengdu','porto'):
         population = None
-        for layout in LAYOUTS:
-            folder = ROOT/f'artifacts/diagnostics/e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt3'
+        for layout in layouts:
+            folder = ROOT/'artifacts/diagnostics'
+            if layout == GAP60:
+                folder /= f'stage3_{city}_e5_{layout}_pilot10_native_reconstruction_val_seed42_20261122_attempt1'
+            else:
+                folder /= f'e5_{city}_{layout}_pilot10_reconstruction_seed42_20261121_attempt3'
             path = folder/'run.json';r = json.loads(path.read_text())
-            if r['status'] != 'completed' or r['city'] != city or r['layout'] != layout:
+            scope = dict(status='completed', kind='e5_pilot10_native_validation_reconstruction',
+                         city=city, layout=layout, seed=42, split='validation', training=False,
+                         data_fraction=.1, expected_samples=VAL_ROWS[city], processed_samples=VAL_ROWS[city])
+            if any(r.get(key) != value for key, value in scope.items()):
                 raise ValueError('Every own arm must have completed: '+str(path))
             rows = [json.loads(x) for x in (folder/'per_trip.jsonl').read_text().splitlines()]
             if digest(folder/'per_trip.jsonl') != r['per_trip_sha256']:
@@ -28,9 +40,10 @@ def collect():
             ids = [x['traj_id'] for x in rows]
             if ids != sorted(set(ids)) or len(ids) != r['expected_samples'] or len(ids) != r['processed_samples']:
                 raise ValueError('Invalid complete canonical evaluation population')
-            if population is not None and population != ids:
-                raise ValueError('Paired arms differ in evaluation IDs')
-            population = ids
+            cohort = [(row['traj_id'], row['points']) for row in rows]
+            if population is not None and population != cohort:
+                raise ValueError('Paired arms differ in evaluation IDs or per-trip point counts')
+            population = cohort
             points = sum(x['points'] for x in rows)
             m = r['metrics']
             calculated = dict(gps_rmse_m=math.sqrt(sum(x['gps_mse_m2']*x['points'] for x in rows)/points),
@@ -55,6 +68,12 @@ def collect():
                 model=r['model_provenance'],samples=len(rows),metrics=m,
                 elapsed_seconds=r['elapsed_seconds'],decode_and_score_seconds=r['decode_and_score_seconds'],
                 command=r['command'],corpus_run_sha256=digest(corpus),per_trip_sha256=r['per_trip_sha256']))
+            if include_gap60:
+                tuples = sum(row['rq_tuples'] for row in rows)
+                if not all(level['tuples'] == tuples for level in m['codebook_statistics']):
+                    raise ValueError('Per-trip support count disagrees with codebook statistics')
+                results[-1].update(native_points=points, rq_tuples=tuples,
+                                   nominal_rq_bits_per_point=BITS_PER_TUPLE * tuples / points)
     for result in results:
         baseline=next(x for x in results if x['city']==result['city'] and x['layout']=='road_only')
         result['relative_to_road_only_percent']={
@@ -64,6 +83,29 @@ def collect():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--five-layout-output', type=Path,
+                        help='Write a new paired ten-arm receipt below artifacts/diagnostics')
+    args = parser.parse_args()
+    if args.five_layout_output is not None:
+        path = args.five_layout_output.resolve()
+        if not path.is_relative_to(ROOT/'artifacts/diagnostics') or path.suffix != '.json':
+            parser.error('Five-layout output must be a JSON file below artifacts/diagnostics')
+        rows = collect(include_gap60=True)
+        git = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        receipt = dict(kind='stage3_e5_five_layout_native_val_comparison', status='completed',
+                       split='validation', seed=42, data_fraction=.1, gpu_hours=0,
+                       reporting_git_revision=git, formal_hypothesis_result=False,
+                       actual_budget_matched=False, test_dispatch_allowed=False,
+                       command=['uv', 'run', '--frozen', 'python',
+                                'scripts/report_e5_reconstruction_20261121.py',
+                                '--five-layout-output', str(path)],
+                       scope='Oracle true route and native support. Nominal bits count RQ values only.',
+                       runs=rows)
+        with path.open('x') as output:
+            json.dump(receipt, output, ensure_ascii=False, indent=2, allow_nan=False)
+            output.write('\n')
+        return
     rows=collect()
     porto=[r for r in rows if r['city']=='porto' and r['layout']!='road_only']
     if (len({r['model']['checkpoint_sha256'] for r in porto})!=1
