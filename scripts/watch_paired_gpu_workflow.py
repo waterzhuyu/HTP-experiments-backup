@@ -10,12 +10,16 @@ from watch_stage3_equant_pilot10 import GpuUnavailable
 HOSTS = (PRIMARY, BACKUP)
 
 
-def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts=None):
+def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts=None, adopted_training=None):
+    """Observe adopted (host, GPU, wait callback) workers before dispatching their validation."""
     trained_hosts = trained_hosts or {}
     pending = {key: trained_hosts.get(key) for keys in groups.values() for key in keys}
     active, paired, scores, failures = {}, {}, {}, []
     previous = None
     with ThreadPoolExecutor(max_workers=6) as pool:
+        for key, (host, gpu, wait) in (adopted_training or {}).items():
+            del pending[key]
+            active[key] = ("sft", host, gpu, pool.submit(wait))
         while pending or active:
             for key, (phase, host, _, job) in list(active.items()):
                 if not job.done():

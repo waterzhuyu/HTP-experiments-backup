@@ -2,13 +2,14 @@
 """Run the three E4 E3-a students per city through the frozen four-task comparison."""
 
 import argparse
-from functools import lru_cache
+from functools import lru_cache, partial
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
-from watch_e2_chengdu_raw import call, exists
+from watch_e2_chengdu_raw import call, exists, observe
 from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import CPU, digest, read_expected, run_owned
 
@@ -61,9 +62,6 @@ def feature_hosts(city):
         if digest(BACKUP, key) != release['features_sha256']:
             raise ValueError('Porto released features differ on the backup host')
         hosts = HOSTS
-    for arm in ARMS[1:]:
-        for host in hosts:
-            print(f'{host} {call(host, *command(city, arm, "check", host, 0))}', flush=True)
     return hosts
 
 
@@ -84,8 +82,6 @@ def verified_chengdu_backup():
                   packet_sha256=digest(PRIMARY, f'{packet(city)}/run.json'))
     if digest(BACKUP, f'{features}/run.json') != features_sha:
         raise ValueError('Certified backup features differ from Chengdu START release')
-    for arm in ARMS[1:]:
-        print(f'{BACKUP} {call(BACKUP, *command(city, arm, "check", BACKUP, 0))}', flush=True)
     print(f'{BACKUP} Chengdu E4 release checks passed, {digest(BACKUP, receipt)}', flush=True)
     return HOSTS
 
@@ -104,7 +100,7 @@ def allowed(city, arm):
     return hosts
 
 
-def check():
+def check(adopted):
     if digest(PRIMARY, LAUNCHER) != digest(BACKUP, LAUNCHER):
         raise ValueError('E4 phase launcher differs between hosts')
     for city in CITIES:
@@ -112,10 +108,71 @@ def check():
                      f'artifacts/checks/{stem(city)}_val_preflight_seed42_20261122_attempt2/run.json'):
             if digest(PRIMARY, file) != digest(BACKUP, file):
                 raise ValueError(f'Student input manifests differ: {file}')
-        for host in HOSTS:
-            print(f'{host} {call(host, *command(city, "baseline", "check", host, 0))}', flush=True)
-        if allowed(city, 'distill') == ():
+        feature_candidates = allowed(city, 'distill')
+        if not feature_candidates:
             print(f'{city}: formal START release still pending', flush=True)
+        for arm in ARMS:
+            if (city, arm) in adopted:
+                continue
+            for host in HOSTS if arm == 'baseline' else feature_candidates:
+                print(f'{host} {call(host, *command(city, arm, "check", host, 0))}', flush=True)
+
+
+TRAIN_OWNER = r"""
+from pathlib import Path
+import sys
+
+pid, tick, donefile, *expected = sys.argv[1:]
+process = Path('/proc') / pid
+try:
+    fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
+    argv = (process / 'cmdline').read_bytes().decode().split(chr(0))[:-1]
+except FileNotFoundError:
+    fields, argv = [], []
+if fields and fields[0] != 'Z' and fields[19] == tick and argv[-len(expected):] == expected:
+    print('live')
+elif Path(donefile).is_file() and Path(donefile).read_text().strip() == '0':
+    print('completed')
+else:
+    raise ValueError('No matching E4 training launcher or successful exit receipt')
+"""
+
+
+def training_terminal(city, arm, host):
+    name = f'{stem(city)}_{arm}_seed42_20261122_{attempt_for(host)}'
+    source = f'artifacts/runs/{city}/{name}_student/run.json'
+    read_expected(host, f'artifacts/checks/{name}_student_terminal.json',
+                  kind='stage3_e4_pilot10_e3a_student_sft_terminal', source_run_sha256=digest(host, source),
+                  status='passed', city=city, arm=arm, variant='E3-a', seed=42,
+                  test_dispatch_allowed=False, type_evaluation_allowed=False)
+    return host
+
+
+def wait_training(city, arm, host, job):
+    if observe(host, job) != 0:
+        raise RuntimeError(f'{host} adopted {city}/{arm} exited unsuccessfully; see {job[2]}')
+    return training_terminal(city, arm, host)
+
+
+def adopt_training(entries):
+    adopted = {}
+    for city, arm, host, gpu, pid, tick, log in entries:
+        key = city, arm
+        if (city not in CITIES or arm not in ARMS or host not in HOSTS or key in adopted
+                or not all(re.fullmatch(r'[0-9]+', value) for value in (gpu, pid, tick))):
+            raise ValueError(f'Invalid E4 training adoption for {key}')
+        tag = f'{stem(city)}_{arm}_seed42_20261122_{attempt_for(host)}_train'
+        if not re.fullmatch(rf'artifacts/logs/{tag}\.launcher\.[A-Za-z0-9]{{8}}\.log', log):
+            raise ValueError(f'Wrong launcher log for {key}')
+        donefile = log + '.exit'
+        lock = f'artifacts/gpu_locks/pilot10_dispatch_gpu_{gpu}.lock'
+        argv = ['bash', donefile, 'flock', '-n', '-E', '75', lock, *command(city, arm, 'train', host, gpu)]
+        state = call(host, 'python3', '-c', TRAIN_OWNER, pid, tick, donefile, *argv)
+        if state == 'completed':
+            training_terminal(city, arm, host)
+        print(f'Adopting {host} GPU {gpu} {city}/{arm}, launcher {pid}/{tick}, {state}', flush=True)
+        adopted[key] = host, int(gpu), partial(wait_training, city, arm, host, (pid, tick, log, donefile))
+    return adopted
 
 
 def execute(city, arm, phase, host, gpu):
@@ -127,8 +184,7 @@ def execute(city, arm, phase, host, gpu):
     scope = dict(city=city, arm=arm, variant='E3-a', seed=42, test_dispatch_allowed=False,
                  type_evaluation_allowed=False)
     if phase == 'sft':
-        read_expected(host, f'artifacts/checks/{name}_student_terminal.json', status='passed', **scope)
-        return host
+        return training_terminal(city, arm, host)
     path = f'artifacts/inference/{name}_val'
     read_expected(host, f'{path}/run.json', status='completed', operation='infer', split='validation', **scope)
     return path
@@ -162,11 +218,14 @@ def compare(city, completed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--adopt-training', action='append', nargs=7, default=[],
+                        metavar=('CITY', 'ARM', 'HOST', 'GPU', 'PID', 'START_TICK', 'LOG'))
     args = parser.parse_args()
-    check()
+    adopted = adopt_training(args.adopt_training)
+    check(adopted)
     if not args.check:
         monitor({city: [(city, arm) for arm in ARMS] for city in CITIES},
-                execute, compare, 'E4', eligible_hosts=allowed)
+                execute, compare, 'E4', eligible_hosts=allowed, adopted_training=adopted)
 
 
 if __name__ == '__main__':
