@@ -2,12 +2,17 @@
 # Prepare both downstream tasks and native VAL from the city's independent gap60 fit.
 set -euo pipefail
 check=false
-if [[ "${1-}" == --check ]]; then
-    check=true
+tasks=(given_route destination)
+while [[ "${1-}" == --* ]]; do
+    case "$1" in
+        --check) check=true ;;
+        --given-route-only) tasks=(given_route) ;;
+        *) break ;;
+    esac
     shift
-fi
+done
 if [[ $# != 1 || ! $1 =~ ^(chengdu|porto)$ ]]; then
-    printf 'Usage: %s [--check] CITY\n' "$0" >&2
+    printf 'Usage: %s [--check] [--given-route-only] CITY\n' "$0" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
@@ -28,7 +33,11 @@ base=(--city "$city" --layout "$layout" --tokenizer "$tokenizer" --manifest "$ma
       --cost-terminal "$cost_terminal")
 digest() { sha256sum "$1" | cut -d' ' -f1; }
 
-for path in "$manifest" "$cost" "$matching" "$labels"; do
+required_inputs=("$manifest" "$cost")
+if (( ${#tasks[@]} == 2 )); then
+    required_inputs+=("$matching" "$labels")
+fi
+for path in "${required_inputs[@]}"; do
     jq -e --arg city "$city" '.status == "completed" and .city == $city and .seed == 42' "$path/run.json" >/dev/null
 done
 jq -e --arg city "$city" '.status == "passed" and .city == $city and .seed == 42' "$cost_terminal/run.json" >/dev/null
@@ -78,7 +87,7 @@ if [[ "$check" == false ]]; then
 fi
 stage verify_stage3_e5_pilot10_tokenizer passed "$model_terminal" "${base[@]}"
 certified=("${base[@]}" --model-terminal "$model_terminal")
-for task in given_route destination; do
+for task in "${tasks[@]}"; do
     view=full_native
     match=()
     targets=()
