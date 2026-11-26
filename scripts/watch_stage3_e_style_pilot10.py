@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from watch_e2_chengdu_raw import exists
 from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import CPU, digest, read_expected, run_owned
 
@@ -28,7 +29,7 @@ def paths(city):
 
 def arm_paths(city, arm, host):
     attempt = f'{host}_{ATTEMPT}'
-    stem = f'{name(city)}_{arm}_seed42_{attempt}'
+    stem = f'{name(city)}_{arm}_seed42_20261122_{attempt}'
     return attempt, f'artifacts/checks/{stem}_sft_terminal.json', f'artifacts/inference/{stem}_blind_val'
 
 
@@ -91,14 +92,46 @@ def score(city, completed):
 
 
 
+def verified_trained_hosts():
+    """Adopt only the four independently certified fits before dispatching VAL."""
+    trained = {}
+    for city in COUNTS:
+        for arm in ARMS:
+            owners = []
+            for host in HOSTS:
+                _, terminal, prediction = arm_paths(city, arm, host)
+                if exists(host, prediction):
+                    raise ValueError(f'Existing VAL must be reconciled: {host}:{prediction}')
+                if not exists(host, terminal):
+                    continue
+                proof = read_expected(host, terminal, status='passed', city=city,
+                                      arm=arm, variant='E3-a', seed=42, test_dispatch_allowed=False)
+                fit = f'artifacts/runs/{city}/{Path(terminal).name.removesuffix("_terminal.json")}/run.json'
+                updates = 1616 if city == 'chengdu' else 1606
+                read_expected(host, fit, status='completed', city=city, arm=arm, variant='E3-a',
+                              optimizer_steps=updates, test_dispatch_allowed=False)
+                if (digest(host, fit) != proof['source_run_sha256']
+                        or proof['training_audit']['verified_updates'] != updates):
+                    raise ValueError(f'Training proof and source differ: {host}:{fit}')
+                owners.append(host)
+            if len(owners) != 1:
+                raise ValueError(f'Expected one certified host for {city}/{arm}: {owners}')
+            trained[city, arm] = owners[0]
+            print(f'{city}/{arm}: certified {updates}-step fit on {owners[0]}', flush=True)
+    return trained
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--resume-trained', action='store_true',
+                        help='Only dispatch blind VAL for all four verified existing models')
     args = parser.parse_args()
     preflight()
+    trained = verified_trained_hosts() if args.resume_trained else {}
     if not args.check:
         groups = {city: [(city, arm) for arm in ARMS] for city in COUNTS}
-        monitor(groups, execute, score, 'E-style')
+        monitor(groups, execute, score, 'E-style', trained_hosts=trained)
 
 
 if __name__ == '__main__':
