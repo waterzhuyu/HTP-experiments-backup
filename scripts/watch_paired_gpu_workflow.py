@@ -48,6 +48,9 @@ def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts
                 if idle != previous:
                     print(f'{label} idle GPUs: {idle}', flush=True)
                     previous = idle
+                if not any(idle.values()):
+                    time.sleep(45)
+                    continue
                 used = {(host, gpu) for _, host, gpu, _ in active.values()}
                 for key, affinity in list(pending.items()):
                     phase = 'sft' if affinity is None else 'infer'
@@ -56,7 +59,14 @@ def monitor(groups, execute, score, label, *, eligible_hosts=None, trained_hosts
                     elif affinity is not None:
                         hosts = (affinity,)
                     else:
-                        hosts = HOSTS if eligible_hosts is None else eligible_hosts(*key)
+                        try:
+                            hosts = HOSTS if eligible_hosts is None else eligible_hosts(*key)
+                        except (OSError, subprocess.SubprocessError) as error:
+                            if isinstance(error, subprocess.CalledProcessError) and error.returncode != 255:
+                                raise
+                            print(f'{label} readiness observation delayed for {key}: {type(error).__name__}',
+                                  flush=True)
+                            break
                     available = [(host, gpu) for host in hosts for gpu in idle[host] if (host, gpu) not in used]
                     if not available:
                         continue
