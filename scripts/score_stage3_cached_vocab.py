@@ -8,6 +8,8 @@ import sys
 
 SCORE_MODES = {
     'htp_reproduction.stage3_e_poi_pilot10_e3a_eval': '--operation',
+    'htp_reproduction.stage3_e_poi_pilot10_eval': '--operation',
+    'htp_reproduction.stage3_e_style_pilot10_score': '--mode',
     'htp_reproduction.stage3_e5_pilot10_val': '--mode',
 }
 

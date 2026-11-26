@@ -85,7 +85,7 @@ def score(city, completed):
     for flag, path in inputs:
         key = path if flag == 'verification' else f'{path}/run.json'
         args += [f'--{flag}', path, f'--{flag}-sha256', digest(PRIMARY, key)]
-    run_owned(PRIMARY, Path(output).name, [*CPU, '-m', 'htp_reproduction.stage3_e_style_pilot10_score',
+    run_owned(PRIMARY, Path(output).name, [*CPU, 'scripts/score_stage3_cached_vocab.py', 'htp_reproduction.stage3_e_style_pilot10_score',
                                         '--mode', 'score', '--output', output, *args])
     record = read_expected(PRIMARY, f'{output}/run.json', status='completed', city=city, variant='E3-a')
     print(f"{city} E-style paired score: {record['experiment_gate_passed']} ({output})", flush=True)

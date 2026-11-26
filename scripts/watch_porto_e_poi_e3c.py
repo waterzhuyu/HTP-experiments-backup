@@ -229,7 +229,7 @@ def score(key, completed):
         if (plan['status'], plan['variant'], plan['task'], plan['arm']) != ('verified', 'E3-c', task, arm):
             raise ValueError('Only this complete, certified E3-c validation may be imported')
     _, directory, _ = paths(task, arm, host)
-    run_owned(PRIMARY, Path(directory).name, [*CPU, '-m', EVAL, *common(task, arm),
+    run_owned(PRIMARY, Path(directory).name, [*CPU, 'scripts/score_stage3_cached_vocab.py', EVAL, *common(task, arm),
         '--operation', 'score', '--predictions', prediction,
         '--predictions-sha256', digest(PRIMARY, f'{prediction}/run.json'), '--output', directory])
     read_expected(PRIMARY, f'{directory}/run.json', status='completed', operation='score', task=task,
