@@ -85,7 +85,7 @@ def allowed(city, layout, task, *, gap60_backup=False):
     if layout != GAP60:
         return (PRIMARY,)
     receipt = f'artifacts/checks/{stem(city, layout, task)}_val_input_preflight_seed42_20261122_attempt1/run.json'
-    hosts = HOSTS if gap60_backup and task == 'given_route' else (PRIMARY,)
+    hosts = HOSTS if gap60_backup else (PRIMARY,)
     eligible = []
     for host in hosts:
         if not exists(host, receipt):
@@ -141,7 +141,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--backup-baselines', action='store_true')
     parser.add_argument('--gap60-backup', action='store_true',
-                        help='Permit certified given-route gap60 runs on 3090s')
+                        help='Permit certified gap60 runs on 3090s once each task is ready')
     args = parser.parse_args()
     rules = {'chengdu': ('rule_gap0s', 'rule_gap15s', 'rule_gap30s'), 'porto': ('rule_gap0s',)}
     ready = [(city, layout, task) for city in CITIES for layout in rules[city] for task in TASKS]
