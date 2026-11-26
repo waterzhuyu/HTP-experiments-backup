@@ -648,10 +648,13 @@ with tempfile.TemporaryDirectory(prefix='.val-transfer-',dir=root/'artifacts') a
 """
 
 
+SSH = ['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=8',
+       '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3']
+
+
 def remote(host,argv,**options):
     command='cd '+shlex.quote(ROOT)+' && '+shlex.join(argv)
-    return subprocess.run(['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=8',host,command],
-                          check=True,**options)
+    return subprocess.run([*SSH,host,command],check=True,**options)
 
 
 def main():
@@ -668,9 +671,14 @@ def main():
     plan=json.loads(raw)
     source='cd '+shlex.quote(ROOT)+' && '+shlex.join(
         ['tar','--verbatim-files-from','--no-recursion','-cf','-','--',*plan['files']])
-    with subprocess.Popen(['ssh','-T','-o','BatchMode=yes','3090s',source],stdout=subprocess.PIPE) as export:
+    with subprocess.Popen([*SSH,'3090s',source],stdout=subprocess.PIPE) as export:
         try:
             remote('4090s',['python3','-c',RECEIVE,raw],stdin=export.stdout)
+        except BaseException:
+            # A failed receiver no longer consumes the archive.
+            if export.poll() is None:
+                export.terminate()
+            raise
         finally:
             export.stdout.close()
         if export.wait()!=0:
