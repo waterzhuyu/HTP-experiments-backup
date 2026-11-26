@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage the two certified E3-c next-road models and check their original VAL inputs."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -29,6 +30,37 @@ SOURCES = {
         '422bb0ca4eedfe72ad6c81e135e924ae3de582dd47116b0d2647e8c89c4fe66f',
     ),
 }
+GIVEN_SFT_SHA = '180121640d4e4f90fdf9c3d6368231551ef64b8a7c8df268dc8d6553b6d33b01'
+GIVEN_TERMINAL_SHA = '93ebe8f13c6eb6eb126d610e3e7cccb916c738f73386c5dab18ea89ebf599d1e'
+GIVEN_PREFLIGHT_SHA = '0d398579463e0a4d3816b2732edeb4b65096c9dd615643fe30e6d086d36f4a89'
+GIVEN_LAYOUT_SHA = 'b758f88854d7059c0d36c35e228e362a634555e8a65b71b807abc24303a9f027'
+GIVEN_STEM = f'{PREFIX}_given_route_poi_math_3090s_seed42'
+GIVEN_FIT = f'artifacts/runs/porto/{GIVEN_STEM}_sft_attempt1'
+GIVEN_TERMINAL = f'artifacts/checks/{GIVEN_STEM}_sft_terminal_attempt1.json'
+GIVEN_PREFLIGHT = f'artifacts/checks/{PREFIX}_given_route_poi_val_preflight_seed42_20261122_attempt1/run.json'
+GIVEN_READINESS = f'artifacts/checks/{PREFIX}_given_route_poi_4090s_ready_seed42_20261126_attempt1.json'
+
+GIVEN_PLAN = REMOTE_CHECKS + r"""
+sft, terminal, ssha, tsha, corpus_sha, verification_sha = sys.argv[1:]
+files = {sft + '/run.json': ssha, terminal: tsha}
+run = json.loads(regular(sft + '/run.json').read_bytes())
+proof = json.loads(regular(terminal).read_bytes())
+scope = dict(task='given_route', arm='poi', seed=42, corpus_sha256=corpus_sha, test_dispatch_allowed=False)
+if (any(run.get(k) != v or proof.get(k) != v for k, v in scope.items())
+        or run.get('status') != 'completed' or proof.get('status') != 'passed'
+        or run.get('optimizer_steps') != 1606 or proof.get('source_run_sha256') != ssha
+        or run.get('verification_sha256') != verification_sha):
+    raise ValueError('Expected the original certified Porto given-route POI fit')
+for name, sha in run['adapter_sha256'].items():
+    if Path(name).name != name:
+        raise ValueError('Expected a flat adapter export')
+    files[sft + '/adapter/' + name] = sha
+for name, sha in files.items():
+    if digest(regular(name)) != sha:
+        raise ValueError('Porto given-route production artifact differs: ' + name)
+print(json.dumps(dict(files=files)))
+"""
+
 PLAN = REMOTE_CHECKS + r"""
 arm, corpus, verification, sft, terminal, preflight, sft_sha, terminal_sha, preflight_sha = sys.argv[1:]
 files = {sft + '/run.json': sft_sha, terminal: terminal_sha, preflight: preflight_sha}
@@ -68,8 +100,8 @@ from htp_reproduction.stage2_pilot10_model_source import owned
 from htp_reproduction.stage3_e_poi_pilot10_eval import corpus_context, execute, restored
 
 torch.set_num_threads(1)
-arm, corpus, csha, verification, vsha, sft, ssha, terminal, tsha, preflight, psha, out = sys.argv[1:]
-args = SimpleNamespace(operation='preflight', task='next_road', arm=arm, corpus=owned(Path(corpus)),
+task, target, steps, arm, corpus, csha, verification, vsha, sft, ssha, terminal, tsha, preflight, psha, out = sys.argv[1:]
+args = SimpleNamespace(operation='preflight', task=task, arm=arm, corpus=owned(Path(corpus)),
     corpus_sha256=csha, verification=owned(Path(verification)), verification_sha256=vsha,
     sft_run=owned(Path(sft)), sft_sha256=ssha, terminal=owned(Path(terminal)), terminal_sha256=tsha)
 e = Evidence()
@@ -79,7 +111,7 @@ if e.hashes[str(owned(Path(preflight)))] != psha or Path(out).exists():
 result = {}
 execute(args, result, e)
 if any(original[k] != value for k, value in result.items()):
-    raise ValueError('Actual next-road VAL differs from the original public requests')
+    raise ValueError('Actual VAL differs from the original public requests')
 _, _, _, tok = corpus_context(args, e)
 model, trained = restored(args, e, tok)
 ids = torch.tensor([tok.encode('Trajectory:', add_special_tokens=False)
@@ -89,11 +121,11 @@ with torch.inference_mode(), torch.autocast('cpu', dtype=torch.bfloat16):
 if (probe.logits.shape != (1, ids.shape[1], len(tok)) or not torch.isfinite(probe.logits).all()
         or probe.past_key_values is None or probe.past_key_values.get_seq_length() != ids.shape[1]):
     raise ValueError('Certified Porto E-POI adapter failed the synthetic CPU cache probe')
-if trained['optimizer_steps'] != 1566:
-    raise ValueError('Expected the independently checked 1,566-step matched training schedule')
+if trained['optimizer_steps'] != int(steps):
+    raise ValueError('Training steps differ from the independent terminal')
 e.recheck()
-dump_json(Path(out), dict(kind='stage3_e_poi_e3c_next_road_backup_readiness', status='passed', arm=arm,
-    city='porto', variant='E3-c', task='next_road', seed=42, split='validation', test_dispatch_allowed=False,
+dump_json(Path(out), dict(kind=f'stage3_e_poi_e3c_{task}_{target}_readiness', status='passed', arm=arm,
+    city='porto', variant='E3-c', task=task, seed=42, split='validation', test_dispatch_allowed=False,
     gpu_hours=0, validation_model_calls=0, synthetic_cache_probe_tokens=int(ids.shape[1]), git_revision=revision(),
     source_sha256=e.hashes, train_sha256=ssha, terminal_sha256=tsha, preflight_sha256=psha, **result))
 """
@@ -116,7 +148,40 @@ def checked(arm):
     return out
 
 
+def check_given_route_primary():
+    return read_expected(PRIMARY, GIVEN_READINESS, kind='stage3_e_poi_e3c_given_route_primary_readiness',
+                         status='passed', city='porto', variant='E3-c', task='given_route', arm='poi',
+                         seed=42, test_dispatch_allowed=False, requested=2422, labeled=2422,
+                         prefix_tokens=1232576, validation_layout_sha256=GIVEN_LAYOUT_SHA,
+                         train_sha256=GIVEN_SFT_SHA, terminal_sha256=GIVEN_TERMINAL_SHA,
+                         preflight_sha256=GIVEN_PREFLIGHT_SHA, validation_model_calls=0,
+                         verification_sha256=VERIFICATION_SHA)
+
+
+def stage_given_route_primary():
+    plan = inventory(BACKUP, GIVEN_PLAN, GIVEN_FIT, GIVEN_TERMINAL, GIVEN_SFT_SHA,
+                     GIVEN_TERMINAL_SHA, CORPUS_SHA, VERIFICATION_SHA)
+    if digest(PRIMARY, GIVEN_PREFLIGHT) != GIVEN_PREFLIGHT_SHA:
+        raise ValueError('Original 4090s public VAL preflight changed')
+    missing = inventory(PRIMARY, MISSING, json.dumps(plan))
+    transfer(BACKUP, PRIMARY, missing)
+    if inventory(PRIMARY, MISSING, json.dumps(plan))['files']:
+        raise ValueError('Primary did not publish the complete verified POI assets')
+    print(f'given_route/poi: verified {len(plan["files"])} assets; {len(missing["files"])} transferred', flush=True)
+    if not exists(PRIMARY, GIVEN_READINESS):
+        run_owned(PRIMARY, Path(GIVEN_READINESS).stem, [*CPU, '-c', CHECK, 'given_route', 'primary', '1606',
+                  'poi', CORPUS, CORPUS_SHA, VERIFICATION, VERIFICATION_SHA, GIVEN_FIT, GIVEN_SFT_SHA,
+                  GIVEN_TERMINAL, GIVEN_TERMINAL_SHA, GIVEN_PREFLIGHT, GIVEN_PREFLIGHT_SHA, GIVEN_READINESS])
+    check_given_route_primary()
+    print(f'{PRIMARY}: {digest(PRIMARY, GIVEN_READINESS)} {GIVEN_READINESS}', flush=True)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--given-route-primary', action='store_true')
+    if parser.parse_args().given_route_primary:
+        stage_given_route_primary()
+        return
     for arm in SOURCES:
         sft, terminal, preflight = source(arm)
         ssha, tsha, psha = SOURCES[arm]
@@ -126,7 +191,7 @@ def main():
         print(f'{arm}: checked {len(plan["files"])} hashes, staged {len(missing["files"])} assets', flush=True)
         out = f'artifacts/checks/{PREFIX}_next_road_{arm}_backup_ready_seed42_20261122_attempt1.json'
         if not exists(BACKUP, out):
-            run_owned(BACKUP, Path(out).stem, [*CPU, '-c', CHECK, arm, CORPUS, CORPUS_SHA, VERIFICATION,
+            run_owned(BACKUP, Path(out).stem, [*CPU, '-c', CHECK, 'next_road', 'backup', '1566', arm, CORPUS, CORPUS_SHA, VERIFICATION,
                 VERIFICATION_SHA, sft, ssha, terminal, tsha, preflight, psha, out])
         checked(arm)
         print(f'{BACKUP}: {digest(BACKUP, out)} {out}', flush=True)
