@@ -1,6 +1,8 @@
 """Frozen E5 native-VAL rate/distortion, with explicit oracle point support."""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -17,9 +19,23 @@ import torch
 from .common import ROOT, dump_json, revision, sha256
 from .stage2_generation_decode import inverse_gps
 from .stage2_vector_check import geometry_bank
-from .stage3_e5_pilot10_cost import cpu_slot, owned
+from .stage3_e5_pilot10_cost import owned
 from .stage3_e5_pilot10_training import LAYOUTS, code_paths
 from .stage3_e5_evaluation_source import load_evaluation, validation_chunks, SCOPE
+
+
+NATIVE_RECONSTRUCTION_LOCK = 'stage3_e5_pilot10_native_reconstruction_cpu.lock'
+
+
+@contextmanager
+def reconstruction_slot():
+    # Frozen, single-threaded decoding reads certified inputs. Keep one scorer
+    # per host without blocking the shared fit/encoding/verification worker.
+    path = ROOT / 'artifacts' / 'gpu_locks' / NATIVE_RECONSTRUCTION_LOCK
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a') as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
 
 
 def point_errors(reference, prediction):
@@ -169,10 +185,11 @@ def main():
         p.error('Explicit empty CUDA_VISIBLE_DEVICES required')
     torch.set_num_threads(1); torch.manual_seed(42)
     git, started, output = revision(), time.monotonic(), owned(a.output)
-    with cpu_slot():
+    with reconstruction_slot():
         output.mkdir(parents=True, exist_ok=False)
         record = dict(experiment_id=output.name, kind='e5_pilot10_native_validation_reconstruction',
             status='running', phase='authenticate_sources', city=a.city, layout=a.layout,
+            cpu_lock=NATIVE_RECONSTRUCTION_LOCK,
             seed=42, git_revision=git, device='cpu', threads=1, batch_size=1, split='validation',
             data_fraction=.1, training=False, gps_support='ORACLE true native point counts and full route',
             formal_hypothesis_result=False, actual_budget_matched=False, gpu_hours=0.,
