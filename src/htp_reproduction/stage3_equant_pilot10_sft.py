@@ -2,9 +2,11 @@
 
 import argparse
 import gc
+import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import time
 from types import SimpleNamespace
@@ -37,6 +39,33 @@ CONTRACT_KEYS = ('city', 'variant', 'quantizer', 'corpus_sha256', 'control_corpu
                  'shared_vocabulary_sha256', 'training_config', 'base_model_files_sha256', 'data_order')
 
 
+# The old corpus only imports these reconstruction functions. The two versions
+# differ in the standalone reconstruction CLI's CPU lock and receipt.
+RECONSTRUCTION_SOURCE = 'src/htp_reproduction/stage3_e5_pilot10_reconstruction.py'
+CORPUS_RECONSTRUCTION_SHA256 = '1914d13fdd7205f831b2d719655a8a7b3cd2e1acd08be17053b3c4ba9865289a'
+CURRENT_RECONSTRUCTION_SHA256 = '0755ac6f4aa84a916aed9a3eaf1da291609937a750aa076a1894de3424a78621'
+
+
+def verify_corpus_code(record, evidence):
+    paths = code_paths(corpus_entry)
+    hashes = record['source_code_sha256']
+    source = ROOT / RECONSTRUCTION_SOURCE
+    if (RECONSTRUCTION_SOURCE not in paths
+            or hashes.get(RECONSTRUCTION_SOURCE) != CORPUS_RECONSTRUCTION_SHA256
+            or sha256(source) != CURRENT_RECONSTRUCTION_SHA256):
+        return verify_code(record, evidence, paths=paths)
+
+    if set(hashes) != set(paths):
+        raise ValueError('Complete source inventory required')
+    revision = record['git_revision']
+    archived = subprocess.check_output(['git', 'show', f'{revision}:{RECONSTRUCTION_SOURCE}'], cwd=ROOT)
+    if hashlib.sha256(archived).hexdigest() != CORPUS_RECONSTRUCTION_SHA256:
+        raise ValueError('E-quant reconstruction dependency differs from the corpus producer Git')
+    remaining = {name: checksum for name, checksum in hashes.items() if name != RECONSTRUCTION_SOURCE}
+    verify_code({**record, 'source_code_sha256': remaining}, evidence,
+                paths=[name for name in paths if name != RECONSTRUCTION_SOURCE])
+    evidence.check(source, CURRENT_RECONSTRUCTION_SHA256)
+
 def bound_corpus(path, digest, evidence):
     manifest = path / 'run.json'
     evidence.check(manifest, digest)
@@ -44,7 +73,7 @@ def bound_corpus(path, digest, evidence):
     required(r, dict(kind=CORPUS_KIND, status='completed', seed=42, data_fraction=.1,
                      population_policy=POLICY, task='given_route', base_model=str(BASE_MODEL),
                      test_dispatch_allowed=False))
-    verify_code(r, evidence, paths=code_paths(corpus_entry))
+    verify_corpus_code(r, evidence)
     pin_owned_files(evidence, path, {**r['output_sha256'], 'run.json': digest},
                     required=('tokenizer/tokenizer.json', 'shared_vocabulary.json'))
     return r
