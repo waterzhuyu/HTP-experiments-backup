@@ -3,8 +3,11 @@
 
 import argparse
 import fcntl
+import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 
 import watch_paired_gpu_workflow as queue
 import watch_stage3_e_style_pilot10 as style
@@ -38,6 +41,13 @@ def rejected(host, folder, kind, arm):
     return r
 
 
+def retry_target(path, arm, attempt):
+    suffix = "_val" if arm == JOINT else "_blind_val"
+    if not path.endswith(suffix):
+        raise ValueError(f"Unexpected validation path: {path}")
+    return f"{path.removesuffix(suffix)}_retry{attempt}{suffix}"
+
+
 def identity():
     states = {}
     for (city, arm) in GROUPS["style"] + GROUPS["joint"]:
@@ -62,8 +72,9 @@ def identity():
         pins = [("--terminal", "--terminal-sha256")]
         pins += [("--sft-run", "--sft-sha256")] if arm != JOINT else []
         for host in HOSTS:
-            if exists(host, path + "_retry2"):
-                raise RuntimeError(f"Existing retry must be adopted: {host}:{path}_retry2")
+            target = retry_target(path, arm, 2)
+            if exists(host, target):
+                raise RuntimeError(f"Existing retry must be adopted: {host}:{target}")
             for path_flag, sha_flag in pins:
                 source = command[command.index(path_flag) + 1]
                 if path_flag == "--sft-run":
@@ -78,7 +89,7 @@ def execute_retry(states, city, arm, phase, host, gpu):
     if city != PORTO or phase != "infer":
         raise ValueError("Expected only matched Porto validation")
     path, kind, prior, attempt = states[arm]
-    target = f"{path}_retry{attempt}"
+    target = retry_target(path, arm, attempt)
     command = list(prior)
     command[command.index("--gpu") + 1] = str(gpu)
     command[command.index("--output") + 1] = target
@@ -105,7 +116,14 @@ def score(group, completion):
     if group == "style":
         return style.score(PORTO, completion)
     host, inference = completion[(PORTO, JOINT)]
-    print(f"{PORTO}/{JOINT} independent score paths: {stage4.scored(host, inference, 'joint')}", flush=True)
+    if host == queue.BACKUP:
+        transfer = Path(stage4.__file__).with_name("transfer_stage2_portable_val.py")
+        receipt = json.loads(subprocess.check_output([sys.executable, str(transfer), "--protocol", "h4",
+                                                     "--inference-run", inference], text=True))
+        if (receipt["status"], receipt["inference"], receipt["variant"]) != ("verified", inference, "E3-a"):
+            raise RuntimeError("Unexpected H4 retry transfer receipt")
+    run_owned(queue.PRIMARY, H4_BASE + "_retry_score", ["bash", stage4.SCORER, inference, H4_BASE])
+    print(f"{PORTO}/{JOINT} independent score paths: {stage4.pair_paths(H4_BASE)}", flush=True)
 
 
 def main():
