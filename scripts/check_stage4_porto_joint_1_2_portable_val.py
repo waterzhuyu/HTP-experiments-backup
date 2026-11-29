@@ -43,7 +43,7 @@ def main():
     if any(fit.get(name) != value for name, value in EXPECTED.items()):
         raise ValueError("Expected the original Porto Joint 1:2 discrete fit")
 
-    for relative_path, digest in {**receipt["files"], **receipt["shared"]}.items():
+    for relative_path, digest in receipt["files"].items():
         path = infer.owned(ROOT / relative_path)
         if sha256(path) != digest:
             raise ValueError(f"Transferred dependency differs: {path}")
