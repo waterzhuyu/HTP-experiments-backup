@@ -11,7 +11,10 @@ import shlex
 import watch_stage3_equant_pilot10 as queue
 
 
-ROOT_REFUSAL = re.compile(r"GPU no longer idle; refusing CUDA allocation: \(\d+, \d+\)")
+RESERVATION_REFUSAL = re.compile(
+    r"(?:GPU no longer idle; refusing CUDA allocation: \(\d+, \d+\)"
+    r"|Real argv reserves GPU: \d+|GPU \d+ is already claimed by this workspace)"
+)
 FRESH = "20261122_workflow_attempt"
 MANIFESTS = {
     "rq": (0, "998bbdaba82ff45ff33e2da813a3f818f774a09778a1f0ed1f09e563cf2309b8"),
@@ -61,7 +64,21 @@ def cpu_guard_rejection(arm, host, path):
             and receipt.get("quantizer") == arm.method and receipt.get("gpu_hours") == 0
             and not receipt.get("optimizer_steps") and not receipt.get("physical_optimizer_updates")
             and receipt.get("test_dispatch_allowed") is False
-            and ROOT_REFUSAL.search(receipt.get("error", "")) is not None)
+            and RESERVATION_REFUSAL.search(receipt.get("error", "")) is not None)
+
+
+def launcher_refusal(host, gpu, output, error):
+    """Recognize an idle check before the immutable run directory was created."""
+    tag = re.escape(Path(output).name)
+    log = str(error).partition(" failed, see ")[2]
+    if (not re.fullmatch(rf"artifacts/logs/{tag}\.launcher\.[A-Za-z0-9]+\.log", log)
+            or queue.exists(host, output)):
+        return False
+    status = queue.call(host, "cat", log + ".exit")
+    tail = queue.call(host, "tail", "-n", "1", log)
+    if status == "3":
+        return tail == f"GPU {gpu} is occupied."
+    return status == "1" and RESERVATION_REFUSAL.fullmatch(tail.removeprefix("RuntimeError: ")) is not None
 
 
 def restore_native(arm, host, gpu):
@@ -69,10 +86,12 @@ def restore_native(arm, host, gpu):
     try:
         queue.run_owned(host, Path(output).name,
                         ["bash", queue.NATIVE, arm.city, arm.method, str(gpu), attempt], gpu=gpu)
-    except RuntimeError:
+    except RuntimeError as error:
         if cpu_guard_rejection(arm, host, output):
             arm.native_retries[host] = arm.native_retries.get(host, 2) + 1
             raise queue.GpuUnavailable(f"{host}: retained pre-CUDA refusal at {output}; fresh attempt queued") from None
+        if launcher_refusal(host, gpu, output, error):
+            raise queue.GpuUnavailable(f"{host}: GPU {gpu} reoccupied before {output}") from None
         raise
     return queue.completed_native(arm, host, output)
 
@@ -141,11 +160,7 @@ def recover_phase(arm, host, gpu):
             if cpu_guard_rejection(arm, host, arm.inference):
                 arm.inference_attempt += 1
                 raise queue.GpuUnavailable(f"{host}: retained pre-CUDA inference refusal; fresh attempt queued") from None
-            log = str(error).partition(" failed, see ")[2]
-            pattern = rf"artifacts/logs/{re.escape(Path(arm.inference).name)}\.launcher\.[A-Za-z0-9]+\.log"
-            if (re.fullmatch(pattern, log) and not queue.exists(host, arm.inference)
-                    and queue.call(host, "cat", log + ".exit") == "1"
-                    and ROOT_REFUSAL.search(queue.call(host, "tail", "-n", "1", log))):
+            if launcher_refusal(host, gpu, arm.inference, error):
                 raise queue.GpuUnavailable(f"{host}: GPU reoccupied before inference created output") from None
             raise
     return original_execute(arm, host, gpu)
