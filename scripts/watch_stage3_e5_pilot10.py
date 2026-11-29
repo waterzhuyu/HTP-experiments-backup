@@ -5,12 +5,13 @@ import argparse
 from functools import lru_cache
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 from watch_e2_chengdu_raw import call, exists
 from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
-from watch_stage3_equant_pilot10 import digest, read_expected, run_owned
+from watch_stage3_equant_pilot10 import GpuUnavailable, digest, read_expected, run_owned as launch_owned
 
 RULE = 'scripts/run_stage3_e5_pilot10_arm_4090s.sh'
 BASELINE = 'scripts/run_stage3_e5_baseline_val_4090s.sh'
@@ -20,6 +21,39 @@ TASKS = ('given_route', 'destination')
 ATTEMPT = '20261122_workflow_attempt1'
 GAP60 = 'rule_gap60s'
 ROAD = 'road_only'
+
+
+def run_owned(host, tag, command, *, gpu=None):
+    try:
+        return launch_owned(host, tag, command, gpu=gpu)
+    except GpuUnavailable:
+        raise
+    except RuntimeError as error:
+        prefix = f"{host} {tag} failed, see "
+        match = re.fullmatch(r"stage3_(chengdu|porto)_e5_[a-z0-9_]+_(sft|infer)", tag)
+        if gpu is None or not match or not str(error).startswith(prefix):
+            raise
+        log = str(error)[len(prefix):]
+        if not re.fullmatch(rf"artifacts/logs/{re.escape(tag)}\.launcher\.[A-Za-z0-9]+\.log", log):
+            raise
+        if call(host, "cat", log + ".exit") != "1":
+            raise
+        if not re.fullmatch(r"RuntimeError: GPU no longer idle; refusing CUDA allocation: \(\d+, \d+\)",
+                            call(host, "tail", "-n", "1", log)):
+            raise
+        city, phase = match.groups()
+        name = tag.removesuffix("_" + phase)
+        if phase == "sft":
+            outputs = [f"artifacts/checks/{name}_engineering",
+                       f"artifacts/runs/{city}/{name}_sft",
+                       f"artifacts/checks/{name}_sft_terminal.json"]
+        else:
+            inference = name if f"_e5_{ROAD}_" in name else name + "_val"
+            outputs = [f"artifacts/inference/{inference}"]
+        outputs += [f"artifacts/logs/{Path(path).name}.log" for path in tuple(outputs)]
+        if any(exists(host, output) for output in outputs):
+            raise
+        raise GpuUnavailable(f"{host}: GPU {gpu} reoccupied before E5 created outputs for {tag}; {log}") from None
 
 
 def stem(city, layout, task):
