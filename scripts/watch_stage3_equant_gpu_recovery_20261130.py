@@ -2,12 +2,11 @@
 """Recover the four E-quant arms interrupted by the 4090s idle recheck."""
 
 import argparse
+import fcntl
 import json
 from pathlib import Path
 import re
 import shlex
-import subprocess
-import sys
 
 import watch_stage3_equant_pilot10 as queue
 
@@ -26,6 +25,7 @@ class RecoveryArm(queue.Arm):
     native_retries = None
     next_sft_attempt = 2
     selected_sft = None
+    inference_attempt = 1
     engineering = None
 
     def native_output(self, host):
@@ -42,6 +42,11 @@ class RecoveryArm(queue.Arm):
         if self.selected_sft is None:
             return super().terminal
         return f"artifacts/checks/{self.selected_sft}_sft_terminal.json"
+
+    @property
+    def inference(self):
+        path = super().inference
+        return path if self.inference_attempt == 1 else f"{path}_retry{self.inference_attempt}"
 
 
 def get_record(host, path):
@@ -129,6 +134,20 @@ def recover_phase(arm, host, gpu):
         return restore_native(arm, host, gpu)
     if arm.phase == "sft":
         return restore_sft(arm, host, gpu)
+    if arm.phase == "infer":
+        try:
+            return original_execute(arm, host, gpu)
+        except RuntimeError as error:
+            if cpu_guard_rejection(arm, host, arm.inference):
+                arm.inference_attempt += 1
+                raise queue.GpuUnavailable(f"{host}: retained pre-CUDA inference refusal; fresh attempt queued") from None
+            log = str(error).partition(" failed, see ")[2]
+            pattern = rf"artifacts/logs/{re.escape(Path(arm.inference).name)}\.launcher\.[A-Za-z0-9]+\.log"
+            if (re.fullmatch(pattern, log) and not queue.exists(host, arm.inference)
+                    and queue.call(host, "cat", log + ".exit") == "1"
+                    and ROOT_REFUSAL.search(queue.call(host, "tail", "-n", "1", log))):
+                raise queue.GpuUnavailable(f"{host}: GPU reoccupied before inference created output") from None
+            raise
     return original_execute(arm, host, gpu)
 
 
@@ -160,6 +179,12 @@ def readiness():
     for arm in others:
         arm.native_retries = {}
         arm.engineering = {}
+        if arm.city == "chengdu":
+            _, previous = queue.Arm(arm.city, arm.method, "native").native_output(queue.PRIMARY)
+        else:
+            previous = arm.run
+        if not cpu_guard_rejection(arm, queue.PRIMARY, previous):
+            raise RuntimeError(f"Previous attempt is not a terminal pre-CUDA refusal: {previous}")
         if arm.city == "porto":
             gpu, expected = MANIFESTS[arm.method]
             original = f"artifacts/checks/{arm.stem}_engineering"
@@ -188,8 +213,10 @@ def main():
     arms = readiness()
     print("E-quant recovery inputs verified; four unfinished arms and completed Chengdu RQ adopted", flush=True)
     if args.dispatch:
-        queue.execute, queue.compare = recover_phase, compare
-        queue.monitor(arms, None)
+        with Path(__file__).with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            queue.execute, queue.compare = recover_phase, compare
+            queue.monitor(arms, None)
 
 
 if __name__ == "__main__":
