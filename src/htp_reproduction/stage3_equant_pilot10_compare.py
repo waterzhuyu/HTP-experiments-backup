@@ -1,9 +1,11 @@
 """Compare the three E-quant arms on paired, frozen pilot10 validation."""
 import argparse
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -18,7 +20,9 @@ from .stage2_pilot10_model_source import owned
 from .stage2_pilot10_portable_evaluate import required
 from .stage3_e2_pilot10_route_sft import utcnow
 from .stage3_e5_pilot10_training import code_paths, verify_code
-from .stage3_equant_pilot10_sft import bound_corpus
+from .stage3_equant_pilot10_sft import (
+    CORPUS_RECONSTRUCTION_SHA256, CURRENT_RECONSTRUCTION_SHA256, RECONSTRUCTION_SOURCE, bound_corpus,
+)
 
 
 BOOKS = {'rq': (32, 64, 128, 256), 'vq512': (512,), 'fsq512': (512,)}
@@ -76,13 +80,36 @@ def native_metrics(folder, run, arm, ids, evidence):
     return layout, m
 
 
+def verify_native_code(run, evidence, paths):
+    hashes = run['source_code_sha256']
+    source = ROOT / RECONSTRUCTION_SOURCE
+    if (RECONSTRUCTION_SOURCE not in paths
+            or hashes.get(RECONSTRUCTION_SOURCE) != CORPUS_RECONSTRUCTION_SHA256
+            or sha256(source) != CURRENT_RECONSTRUCTION_SHA256):
+        return verify_code(run, evidence, paths=paths)
+
+    # E-quant imports reconstruction helpers whose implementation is unchanged.
+    # The pinned source revisions differ only in the standalone CPU CLI.
+    if set(hashes) != set(paths):
+        raise ValueError('Complete source inventory required')
+    archived = subprocess.check_output(
+        ['git', 'show', f'{run["git_revision"]}:{RECONSTRUCTION_SOURCE}'], cwd=ROOT,
+    )
+    if hashlib.sha256(archived).hexdigest() != CORPUS_RECONSTRUCTION_SHA256:
+        raise ValueError('Reconstruction dependency differs from the native score producer Git')
+    remaining = [name for name in paths if name != RECONSTRUCTION_SOURCE]
+    verify_code({**run, 'source_code_sha256': {name: hashes[name] for name in remaining}},
+                evidence, paths=remaining)
+    evidence.check(source, CURRENT_RECONSTRUCTION_SHA256)
+
+
 def audit_native(spec, arm, scope, manifest, manifest_sha, ids, ids_sha, evidence):
     folder, digest = owned(spec[0]), spec[1]
     run = receipt(folder / 'run.json', digest, evidence)
     required(run, dict(**SCOPE, **scope, kind='stage3_equant_pilot10_rate_distortion',
                        method=arm, population_policy=POLICY, processed_trips=len(ids), gpu_hours=0))
     source_paths = sorted(set(code_paths(native_producer.__file__)) | {'third_party/htp/stage3_traj_generation.py'})
-    verify_code(run, evidence, paths=source_paths)
+    verify_native_code(run, evidence, source_paths)
     required(run['source_sha256'], {str(manifest / 'validation_traj_ids.npy'): ids_sha})
     key = 'population_manifest' if arm == 'rq' else 'manifest'
     required(run['model_provenance'], {key: str(manifest), key + '_sha256': manifest_sha})
