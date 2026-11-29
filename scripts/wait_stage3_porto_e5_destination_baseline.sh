@@ -45,11 +45,21 @@ if [[ ! $inference =~ ^artifacts/inference/${h2}_val_seed42_attempt[0-9]+$ ]]; t
     exit 1
 fi
 inference_sha=$(digest "$inference/run.json")
-jq -e --arg sha "$inference_sha" '
-    .kind == "stage2_pilot10_destination_evaluation" and .status == "completed"
-    and .city == "porto" and .task == "destination" and .variant == "E3-c"
-    and .split == "validation" and .selected_unique_coverage == 2422
-    and .source_inference_run_sha256 == $sha and .test_dispatch_allowed == false
+metrics_sha=
+if [[ $(jq -er '.kind' "$score/run.json") == stage2_pilot10_portable_score ]]; then
+    metrics_sha=$(digest "$score/metrics.json")
+fi
+jq -e --arg sha "$inference_sha" --arg metrics_sha "$metrics_sha" '
+    .status == "completed" and .city == "porto" and .task == "destination" and .variant == "E3-c"
+    and .split == "validation" and .source_inference_run_sha256 == $sha and .test_dispatch_allowed == false
+    and (
+        (.kind == "stage2_pilot10_destination_evaluation" and .selected_unique_coverage == 2422)
+        or
+        (.kind == "stage2_pilot10_portable_score" and .seed == 42 and .max_new_tokens == 1
+         and .metrics.all_trips.samples == 2422 and .prediction_audit.rows == 2422
+         and .prediction_audit.all_ids_prefixes_stop_flags_and_journal_verified
+         and .metrics_sha256 == $metrics_sha)
+    )
 ' "$score/run.json" >/dev/null
 printf 'Using verified inference %s (%s).\n' "$inference" "$inference_sha"
 if [[ $check_only == --check ]]; then exit 0; fi
