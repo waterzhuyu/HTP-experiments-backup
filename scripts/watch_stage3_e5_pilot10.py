@@ -132,7 +132,7 @@ def score(key, completed):
         raise ValueError('E5 scores must bind the completed formal inference')
     if city == 'porto' and layout == 'rule_gap0s':
         workpoint = f'artifacts/diagnostics/stage3_porto_e5_equivalent_rules_pilot10_{task}_seed42_{ATTEMPT}.json'
-        read_expected(PRIMARY, workpoint, status='completed', task=task, test_dispatch_allowed=False)
+        read_expected(score_host, workpoint, status='completed', task=task, test_dispatch_allowed=False)
     print(f'{city}/{layout}/{task}: {score_host}:{score_dir}', flush=True)
 
 
