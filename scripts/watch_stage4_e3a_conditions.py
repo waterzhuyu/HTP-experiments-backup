@@ -3,13 +3,15 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
 
-from watch_e2_chengdu_raw import call, exists
+from watch_e2_chengdu_raw import call
 from watch_paired_gpu_workflow import BACKUP, HOSTS, PRIMARY, monitor
 from watch_stage3_equant_pilot10 import digest, read_expected, run_owned
 
@@ -20,16 +22,22 @@ TRAIN_ARM = 'joint_1_1'
 ATTEMPT = '20261122_workflow_attempt1'
 
 
-def train_attempt(host):
-    return f'20261122_{host}_workflow_attempt1'
+def train_stem(city, attempt):
+    return f"stage4_{city}_e3a_pilot10_{TRAIN_ARM}_{attempt}"
 
 
-def train_stem(city, host):
-    return f'stage4_{city}_e3a_pilot10_{TRAIN_ARM}_{train_attempt(host)}'
+def command(city, task, phase, gpu, attempt):
+    return ["bash", LAUNCHER, phase, city, "E3-a", task, TRAIN_ARM, str(gpu), attempt, ATTEMPT]
 
 
-def command(city, task, phase, host, gpu):
-    return ['bash', LAUNCHER, phase, city, 'E3-a', task, TRAIN_ARM, str(gpu), train_attempt(host), ATTEMPT]
+def terminal_attempts(city, host):
+    prefix = f"20261122_{host}_workflow_attempt"
+    pattern = train_stem(city, prefix)
+    names = call(host, "find", "artifacts/checks", "-maxdepth", "1", "-type", "f",
+                 "-name", pattern + "*_sft_terminal.json", "-printf", "%f\n")
+    match = re.compile(re.escape(pattern) + r"([1-9][0-9]*)_sft_terminal\.json")
+    indices = sorted(int(m[1]) for name in names.splitlines() if (m := match.fullmatch(name)))
+    return [prefix + str(index) for index in indices]
 
 
 def preflight():
@@ -50,36 +58,38 @@ def preflight():
             raise ValueError(f'{city} CPU prompt budgets differ between hosts')
 
 
-def trained_host(city):
-    print(f'{city}: waiting for the independently verified default 1:1 H4 adapter', flush=True)
+def trained_source(city):
+    print(f"{city}: waiting for the independently verified default 1:1 H4 adapter", flush=True)
+    scope = dict(city=city, variant="E3-a", arm=TRAIN_ARM, seed=42, test_dispatch_allowed=False)
     while True:
         for host in HOSTS:
-            stem = train_stem(city, host)
-            terminal = f'artifacts/checks/{stem}_sft_terminal.json'
-            if not exists(host, terminal):
-                continue
-            scope = dict(city=city, variant='E3-a', arm=TRAIN_ARM, seed=42, test_dispatch_allowed=False)
-            proof = read_expected(host, terminal, kind='stage4_pilot10_joint_sft_terminal')
-            if proof['status'] == 'running':
-                continue
-            if proof['status'] != 'passed' or any(proof.get(k) != v for k,v in scope.items()):
-                raise ValueError(f'{host}: audited source adapter unavailable at {terminal}')
-            fit = f'artifacts/runs/{city}/{stem}_sft/run.json'
-            record = read_expected(host, fit, kind='stage4_pilot10_joint_sft_full',
-                                   status='completed', optimizer_steps=CITIES[city][1], **scope)
-            if digest(host, fit) != proof['sft_run_sha256'] or not record['gpu_hours'] > 0:
-                raise ValueError('The default joint fit differs from its independent terminal')
-            for task in TASKS:
-                print(call(host, *command(city, task, '--check', host, 0)), flush=True)
-            return host
+            for attempt in terminal_attempts(city, host):
+                stem = train_stem(city, attempt)
+                terminal = f"artifacts/checks/{stem}_sft_terminal.json"
+                proof = read_expected(host, terminal, kind="stage4_pilot10_joint_sft_terminal")
+                if proof["status"] == "running":
+                    continue
+                if proof["status"] != "passed" or any(proof.get(k) != v for k, v in scope.items()):
+                    raise ValueError(f"{host}: audited source adapter unavailable at {terminal}")
+                fit = f"artifacts/runs/{city}/{stem}_sft/run.json"
+                record = read_expected(host, fit, kind="stage4_pilot10_joint_sft_full",
+                                       status="completed", optimizer_steps=CITIES[city][1], **scope)
+                if digest(host, fit) != proof["sft_run_sha256"] or not record["gpu_hours"] > 0:
+                    raise ValueError("The default joint fit differs from its independent terminal")
+                if any(k in record["contract"] for k in ("continuous_inputs", "backbone_initialization",
+                                                         "token_initialization")):
+                    raise ValueError("Condition comparison requires the default discrete fit")
+                for task in TASKS:
+                    print(call(host, *command(city, task, "--check", 0, attempt)), flush=True)
+                return host, attempt
         time.sleep(45)
 
 
-def execute(city, task, phase, host, gpu):
+def execute(city, task, phase, host, gpu, *, attempt):
     if phase != 'infer':
         raise ValueError('The condition experiment must reuse the already trained adapter')
-    stem = f'{train_stem(city,host)}_condition_{task}_{ATTEMPT}'
-    run_owned(host, stem, command(city, task, '--infer-only', host, gpu), gpu=gpu)
+    stem = f'{train_stem(city, attempt)}_condition_{task}_{ATTEMPT}'
+    run_owned(host, stem, command(city, task, '--infer-only', gpu, attempt), gpu=gpu)
     inference = f'artifacts/inference/{stem}'
     read_expected(host, f'{inference}/run.json', status='completed', city=city, task=task,
                   variant='E3-a', seed=42, split='validation', sft_arm=TRAIN_ARM,
@@ -87,7 +97,7 @@ def execute(city, task, phase, host, gpu):
     return inference
 
 
-def score(key, completed):
+def score(key, completed, *, attempt):
     city, task = key
     host, inference = completed[key]
     if host == BACKUP:
@@ -97,7 +107,7 @@ def score(key, completed):
         if (receipt['status'], receipt['city'], receipt['task'], receipt['inference']) != ('verified', city, task, inference):
             raise ValueError('Unexpected paired condition prediction transfer')
     stem = Path(inference).name
-    run_owned(PRIMARY, f'{stem}_cpu_score', command(city, task, '--score-only', host, 0))
+    run_owned(PRIMARY, f'{stem}_cpu_score', command(city, task, '--score-only', 0, attempt))
     output = f'artifacts/diagnostics/{stem}_scored/run.json'
     read_expected(PRIMARY, output, kind='stage4_pilot10_condition_shuffle_score', status='completed',
                   city=city, task=task, variant='E3-a', sft_arm=TRAIN_ARM,
@@ -106,9 +116,10 @@ def score(key, completed):
 
 
 def city_workflow(city):
-    host = trained_host(city)
+    host, attempt = trained_source(city)
     keys = [(city, task) for task in TASKS]
-    monitor({key: [key] for key in keys}, execute, score, f'{city} H4 conditions',
+    monitor({key: [key] for key in keys}, partial(execute, attempt=attempt), partial(score, attempt=attempt),
+            f'{city} H4 conditions',
             trained_hosts=dict.fromkeys(keys, host))
 
 
