@@ -45,8 +45,9 @@ score() {
     fi
     (
         set -o noclobber
+        # Best-effort priority 7 preserves progress while other jobs read the disk.
         CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-            nice -n 10 ionice -c 3 uv run --frozen python -m "$module" \
+            nice -n 10 ionice -c 2 -n 7 uv run --frozen python -m "$module" \
                 --inference "$inference" --inference-sha256 "$digest" --output "$output" >"$log" 2>&1
     ) || return
     jq -e --arg sha "$digest" --arg kind "$kind" '
