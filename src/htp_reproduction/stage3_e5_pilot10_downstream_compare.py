@@ -110,10 +110,17 @@ def compare(args):
         if city not in CITIES or layout not in LAYOUTS or task not in TASKS or key in canonical:
             raise ValueError(f'Unexpected or duplicate score key: {key}')
         canonical[key] = checked_score(city, layout, task, Path(path), digest)
-    expected = set(product(CITIES, ('road_only',) if args.baseline_only else LAYOUTS, TASKS))
+    workpoint = getattr(args, 'paired_workpoint', None)
+    if workpoint is None:
+        expected = set(product(CITIES, ('road_only',) if args.baseline_only else LAYOUTS, TASKS))
+    else:
+        city, layout, task = workpoint
+        if city not in CITIES or layout not in LAYOUTS[1:] or task not in TASKS:
+            raise ValueError(f'Invalid E5 workpoint: {workpoint}')
+        expected = {(city, 'road_only', task), (city, layout, task)}
     equivalents = {}
     for task, path, digest in args.porto_equivalence:
-        if args.baseline_only or task not in TASKS or task in equivalents:
+        if args.baseline_only or workpoint is not None or task not in TASKS or task in equivalents:
             raise ValueError(f'Unexpected or duplicate Porto equivalence: {task}')
         reference = canonical['porto', PORTO_EQUIVALENT[0], task]
         equivalents[task] = checked_equivalence(task, Path(path), digest, reference)
@@ -131,7 +138,8 @@ def compare(args):
         baseline = canonical[city, 'road_only', task]
         if entry['validation_ids_sha256'] != baseline['validation_ids_sha256']:
             raise ValueError(f'Different frozen trajectory IDs for {city}/{layout}/{task}')
-        if entry['validation_ids_sha256'] != canonical[city, 'road_only', 'given_route']['validation_ids_sha256']:
+        if (workpoint is None and entry['validation_ids_sha256'] !=
+                canonical[city, 'road_only', 'given_route']['validation_ids_sha256']):
             raise ValueError(f'Validation populations differ between tasks for {city}')
         values = entry['values']
         delta = {name: value - baseline['values'][name]
@@ -149,14 +157,19 @@ def main():
                         metavar=('CITY', 'LAYOUT', 'TASK', 'SCORE_DIR', 'RUN_SHA256'))
     parser.add_argument('--porto-equivalence', nargs=3, action='append', default=[],
                         metavar=('TASK', 'PUBLISHED_JSON', 'SHA256'))
-    parser.add_argument('--baseline-only', action='store_true')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--baseline-only', action='store_true')
+    scope.add_argument('--paired-workpoint', nargs=3, metavar=('CITY', 'LAYOUT', 'TASK'))
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if os.environ.get('CUDA_VISIBLE_DEVICES') != '':
         parser.error('This comparison requires CPU-only visibility')
     result = compare(args)
+    mode = 'baseline_audit' if args.baseline_only else 'full_comparison'
+    if args.paired_workpoint:
+        mode = 'paired_workpoint'
     record = dict(kind='stage3_e5_pilot10_downstream_compare', status='completed',
-                  mode='baseline_audit' if args.baseline_only else 'full_comparison', seed=42, data_fraction=.1,
+                  mode=mode, seed=42, data_fraction=.1,
                   split='validation', test_dispatch_allowed=False, gpu_hours=0, validation_model_calls=0,
                   git_revision=revision(), comparison_code_sha256=sha256(Path(__file__)),
                   command=['uv', 'run', '--frozen', 'python', '-m', __spec__.name, *sys.argv[1:]],
