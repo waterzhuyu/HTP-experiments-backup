@@ -221,3 +221,11 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 3090s GPU 3，正式训练首轮 100 / 1,616 步，实际覆盖 6,400 条不同的冻结 TRAIN trip。逐批重建 seed 42 的索引与 trip ID 顺序，核对实际样本数、有限损失和有限梯度范数。累计 270,645 个监督 token，按 token 加权的训练损失 3.956486。索引序 SHA-256 `d4ede7d5ddb46e1553548bc31ec2b4df28abb1201ebac910af48a4fba50bb87d`，trip ID 序 SHA-256 `67daa01bb9023372950ac03fd65c1e6d31dfbfa86259bb930f85cb8e49310b0b`。
 
 日志 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/steps.jsonl` 的前 100 行 SHA-256 `88297d765aa57c3fa2adb97b6e69578b432c9370ec026b7ed0b547a8cfd5db55`。Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。这是步日志的采样核验，首份正式中间检查点计划在第 500 步保存。固定 2,605 条 VAL 待训练终验。TEST 封存。
+
+## 2026-12-02｜成都 FSQ512 验证输入双机核验
+
+两台机器分别用正式生成入口装配冻结成都 VAL。FSQ512 和 RQ 语料指纹、2,605 条请求、211 个输入文件、105 个代码文件、基础权重与 tokenizer 字节完全一致。生成上限为 256 token，计划 batch 16，seed 42。两次核验均未调用推理模型或占用 GPU。适配器加载、正式盲推和评分等待 SFT 终验。
+
+- 复现命令在实验工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < /workspace/guozuyu/HTP-stage4-val-reports-20261201/scripts/audit_chengdu_fsq512_val_input.py`。
+- 双机核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_dual_host_val_input_seed42_20261202_attempt1.json`，SHA-256 `b741d8971c43be838ae3a49edf20992b9f4775b98fd094cbee310d3b250af3c3`。收据记录两台机器各自的 Git 提交和基础模型文件哈希。
+- 输入指纹 `b9879a2ca3094c3f14656c476f0104d330b03e1c83138f45965ed75444510d42`，代码指纹 `62db7a1f24e527a11c6f1e45c72433eca4f9ce46b3a84a0ff1748069540bbd54`。
