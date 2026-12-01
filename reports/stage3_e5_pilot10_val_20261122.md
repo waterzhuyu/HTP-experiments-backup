@@ -334,3 +334,11 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 [Notion 正式训练记录](https://app.notion.com/p/429c24a261be816c8e0fe6fb6c97d370)
 
 成都 60 秒 VAL 选卡同时核对 GPU 占用和工作区预约锁。03:20 CST，3090s GPU 0 仍持有 30 秒训练预约。独立内存与预约探针分别测试已持锁、未持锁、无文件三种状态，并应用到双机队列。调度 Git `a4c7f38d5c5e1d55a17059dc40b488b70f06a548`。
+
+## 2026-12-02｜成都 30 秒目的地前 100 步核验
+
+3090s GPU 0 的正式训练前 100 / 1,616 步通过独立核验。按 seed 42 重建每步 64 条的冻结 TRAIN 调度，逐批比对样本索引和 trip ID 哈希，覆盖 6,400 条不同的原生轨迹。每步监督 128 个 token，对应每条的目的地道路与 EOS，累计 12,800。训练损失均值 7.829386，第 100 步 6.111763，所有步的损失和梯度范数均有限。
+
+- 科学工作区 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，CPU 预检 SHA-256 `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84`。采样顺序 SHA-256 `d4ede7d5ddb46e1553548bc31ec2b4df28abb1201ebac910af48a4fba50bb87d`，trip ID 顺序 SHA-256 `67daa01bb9023372950ac03fd65c1e6d31dfbfa86259bb930f85cb8e49310b0b`。
+- 原步日志 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/steps.jsonl`，前 100 行 SHA-256 `c89ba74378334de330f4dd138f5381f93c3d4a4bbec01a6ce4a2df574401689c`。核验脚本 `scripts/audit_chengdu_e5_gap30_destination_first100.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "<fit>" < <script>` 执行，`<fit>` 为步日志父目录。
+- 核验收据 `artifacts/checks/stage3_e5_chengdu_gap30_destination_first100_seed42_20261202_attempt1.json`。冻结 VAL 2,605 条待正式终验后盲推，TEST 封存。
