@@ -179,3 +179,10 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 3090s GPU 2，前 100 / 1,616 步逐步匹配冻结日程。每步 64 条，共 6,400 次任务样本曝光与 262,435 个监督 token，按实际监督 token 加权的训练损失为 5.285767。给定路线、起终点、目的地、下一道路、出行类型、拥堵、异常停车曝光分别为 1,590、1,660、597、618、646、645、644。每步损失与梯度范数有限。训练仍在进行，VAL 待独立终验。TEST 封存。
 
 冻结日程 `artifacts/checks/stage4_chengdu_e3a_pilot10_sft_stream_preflight_seed42_20261122_attempt1/joint_1_1_steps.jsonl` 的 SHA-256 为 `5a3307542b72fa6c18bb9338204659378042c3f7e972383110a806796ecb8af8`。正式日志 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/steps.jsonl` 前 100 行 SHA-256 为 `17870dcaed862a96c258b926fd1265bbeaa4720f5145ae2438febe398e42e2ff`。Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。
+
+## 2026-12-02｜H4 随机骨干适配器跨机接续核验
+
+使用已完成的 Porto 随机骨干正式 run 作为参照，通过 3090s 到 4090s 传输并核验 13 个文件。4090s 的正式验证入口在 CPU 上按原初始化契约重建冻结骨干并恢复精确适配器，核对 118 个文件及 seed 42 的 2,422 条验证轨迹、7 项任务、16,954 个请求。验证模型调用和 GPU 小时均为 0。
+
+- 参照训练清单 SHA-256 `3ef274d65fda9f20ee00326d83df45a6365d37ed6056531b197f29403f43ecb4`，终验 SHA-256 `0e84cf275666a6e98b1e5a6e57a880c32b8bbf95cc3eb9a6678c90f5bf399b7e`，参照收据 `artifacts/checks/stage4_porto_h4_random_backbone_4090s_transport_reference_seed42_20261202_attempt1.json`。
+- 跨机脚本 Git `2c291af1ac4e3ac753d4466a22e8a404591687d9`，复现命令 `python3 -B -u stage_h4_primary.py --porto-reference porto random_backbone 20261122_3090s_workflow_attempt1`。成都真实 fit 待原 3090s 启动器 3964015/1273995372 独立终验成功。PID 74734 持续观察该启动器，等待后在 4090s 执行正式入口的 CPU 装配检验。成都 2,605 条七任务 VAL 待适配器终验和空闲 GPU，TEST 封存。
