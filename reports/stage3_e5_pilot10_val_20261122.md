@@ -251,3 +251,9 @@ bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 
 状态文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_sft/checkpoints/update_001500/state.pt`，1,193,302,621 字节，SHA-256 `ac8f3107b8952c64015e0171db7cd64c2417c8a330d0a6344c302dd02eae126e`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。完整预算 1,616 步，独立终验后用本机原预检对 2,605 条冻结 VAL 推理及评分。TEST 封存。
 
 - [成都 60 秒目的地 Notion 运行记录](https://app.notion.com/p/429c24a261be8199bc43c165c584eda4)
+
+## 2026-12-02｜三项待跑目的地正式进入双机队列
+
+成都 0 秒、成都 30 秒、Porto 60 秒的目的地训练均已获准从空闲的 4090s 或 3090s 启动。3090s 使用各自已预检的独立 NVMe，训练、独立终验、VAL 推理和 CPU 评分使用同一宿主机已认证的输入。02:39 CST 两台均无空卡，三项等候中。
+
+成都 30 秒和 Porto 60 秒候选 attempt202 / attempt203。调度 Git `c9d72a20f13af9c1928d5b72106f9b6541462215`。交接时核对 Porto 60 秒给定路线已有的 4090s GPU 1 启动凭据，继续由原运行 PID 2793685 / 1272424864 训练，沿用 attempt6。终验后，同一队列会接该给定路线的 VAL。TEST 封存。
