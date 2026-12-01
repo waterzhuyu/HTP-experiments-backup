@@ -260,3 +260,11 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - 3090s 状态文件 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/update_001000/state.pt`，SHA-256 `05ea62c626dd95b3e9ae328136ad75849b637f883cb57a99477e5c6af9951331`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 第二轮前 192 行训练日志 SHA-256 `8390d6d88409371ff61f999f3f3f1774aa010c9a82fe14d8860646a872d52966`。复现脚本 `scripts/audit_chengdu_fsq512_checkpoint1000.py`，在 3090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。冻结 VAL 2,605 条待终验，TEST 封存。
 - 核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_checkpoint1000_seed42_20261202_attempt1.json`，SHA-256 `853fea692e9df6e651ba2bacdb3b209f39c8c7f7d6a2c428d21578f2624e2e38`。
+
+## 2026-12-02｜成都 FSQ512 第 1,500 步检查点
+
+3090s GPU 3 完成正式第 1,500 / 1,616 步。以已核验首轮为起点，从冻结 TRAIN 分片逐批核对第二轮前 692 个优化步，共 44,288 条不同训练行程、1,866,542 个监督 token。该段按监督 token 加权训练交叉熵 0.723352。累计 95,941 次行程曝光、4,042,784 个监督 token。1,205,885,533 字节状态文件的 SHA-256 与检查点和训练清单一致。剩余 116 步仍在训练，2,605 条冻结 VAL 待训练终验。TEST 封存。
+
+- 状态 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/update_001500/state.pt`，SHA-256 `be0c027a13b91a204852842bb996c7245e461dee6e96550dc56e3cc60401bff7`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。第二轮前 692 步日志 SHA-256 `840d6777221041f089fb1167cbd7e1f8808cae039c61932ec64914fc5d3861c8`。
+- 复现脚本 `scripts/audit_chengdu_fsq512_checkpoint1500.py`，在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_checkpoint1500_seed42_20261202_attempt1.json`，SHA-256 `44d3bd01b439ec471d7a1c8ce528d84ea6436c89bdbca06349429b0f6ab9dca6`。
