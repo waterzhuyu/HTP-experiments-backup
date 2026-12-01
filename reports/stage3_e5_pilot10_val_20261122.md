@@ -441,3 +441,11 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 
 - 观察命令 `python3 -B -u stage_chengdu_e5_primary.py --follow`，本地进程 `20379`。实际 3090s launcher `3995978/1274048001` 经终验成功才允许在 4090s 发布 adapter 并完成同一 CPU 加载。训练进程 `4039648/1274122922` 继续运行。
 - 接续命令 `python3 -B -u resume_e5_validation_on_both_hosts.py --dispatch`，本地进程 `20596`，日志 `dispatch_e5_dual_val.log`。接续 Git `c75c70c8bafae3fe6e1a2aceb5646b8f37099278`，按任务读取就绪凭据的调度 Git `91221dfa0aa303bc6dea17fc636476b5585bfc14`。4090s 适配器检查通过时优先用 4090s，否则 3090s 空卡可维持正式验证。Porto 60 秒给定路线沿用两机已核验的同一适配器，继续等空卡。TEST 封存。
+
+### 成都 E5 30 秒目的地第 1,000 步检查点
+
+3090s GPU 0 完成第 1,000 / 1,616 步。以已核验首轮为起点，逐步重建第二轮前 192 步的冻结索引与 trip ID 顺序，覆盖 12,288 条不同训练行程、24,576 个道路 ID 与 EOS 监督 token。该阶段按监督 token 加权训练交叉熵为 3.162290，累计 63,941 次训练曝光、127,882 个监督 token。训练状态 1,193,302,621 字节，SHA-256 与检查点、训练清单一致。训练继续，冻结 VAL 2,605 条待终验。TEST 封存。
+
+- 状态文件 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/checkpoints/update_001000/state.pt`，SHA-256 `7c11cc32ba26f168f91b79c931e8a289fe50d396336a10c3ec6e0bd79a3f157b`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 第二轮前 192 步日志 SHA-256 `2c41ae58600f784b06182ae3a21223ba82f0fd4341aa8a73e4ca74e70af12901`。复现脚本 `scripts/audit_chengdu_e5_gap30_destination_checkpoint1000.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage3_chengdu_e5_gap30_destination_checkpoint1000_seed42_20261202_attempt1.json`，SHA-256 `3115888a3f504f0ac3106973316524bc6f79624a42a74ba34c1e97d005d6b9d5`。
