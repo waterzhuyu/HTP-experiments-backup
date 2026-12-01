@@ -357,3 +357,9 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 
 - 为保留各机器的证据，备机 NVMe 路径 `/home/guozuyu/htp-private-e5-val-20261202.HmVToxGj` 仅在验证进程内挂载七份原始清单。备机使用 3090s Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2` 的同一 rule-gap 验证入口。最初的入口在 Python 启动前因 snap 权限退出，已改用同一已安装 uv 的实际二进制。成功版本 `672aa77662167398f8eb8c87aecf7b629dc18087`。
 - CPU 预检命令 `python3 -B prepare_porto_gap60_portable_val.py /home/guozuyu/htp-private-e5-val-20261202.HmVToxGj`。备机预检 SHA-256 `7effed1c153e608280420f55397c5cb8d716d1f7a03945fdb92034b1c8dbb7be`，双机核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_dual_host_val_input_seed42_20261202_attempt1.json`，TEST 封存。
+
+### 05:07 CST｜Porto 60 秒给定路线完成训练
+
+4090s GPU 1 的 1,606 个优化步和两个完整 TRAIN epoch 已完成。共 102,754 次样本曝光、24,638,004 个监督 token、6.302938 GPU 小时。训练清单 SHA-256 `29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，路径 `artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/run.json`。
+
+05:07:24 已核实独立 CPU 终验进程 3375262 正在执行，外层启动器仍为 2793685/1272424864。GPU 1 已无 CUDA 进程，现有启动器在终验期间保留派发锁。原队列接续 4090s 的冻结 2,422 条 VAL。备机适配器准备进程 88116 观察同一终验，在 4090s 正式验证尚未开始时校验 3090s 的准确加载。TEST 封存。
