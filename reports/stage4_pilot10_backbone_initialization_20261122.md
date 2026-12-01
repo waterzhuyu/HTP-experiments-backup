@@ -210,3 +210,11 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 - 复现命令从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" < "$epoch_script"`，脚本为 `scripts/audit_chengdu_random_backbone_epoch1.py`。同序两臂执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 808 < "$pair_script"`，脚本为 `scripts/audit_chengdu_h4_backbone_matched_training.py`。
 - 随机和预训练前 808 步日志 SHA-256 分别为 `33ea46e4832dd30b9c59d95467da0c614784e7a9107eb788b038e2684d61ec0f` 和 `d643e43ee37820edb807fd591a064c9475b808dcdc3d5c636c303f401acb236d`。预训练完整日志由已通过的训练和终验清单绑定。
 - 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_epoch1_seed42_20261202_attempt1.json`，SHA-256 `c939b5ed4c3aa2ebc63cdfcc7000d49cf0018cf6b9774c1f80bd7b04ff430877`。
+
+### 成都随机骨干第 1,000 步及第二轮训练配对
+
+3090s GPU 2 随机骨干第 1,000 / 1,616 步正式检查点通过验证。两臂在同一冻结七任务课表上逐步核对累计 63,942 次任务行程曝光、2,604,385 个监督 token，前 1,000 步按真实监督 token 加权的训练交叉熵分别为随机 1.744064、预训练 1.628763。第二轮前 192 步恰好为 12,288 次曝光及 500,526 个监督 token，对应随机 1.107906、预训练 0.970163。检查点与训练清单和状态文件 SHA-256 一致。随机臂继续运行，冻结 VAL 2,605 条和 TEST 安排沿用预注册范围，七任务 VAL 待终验。
+
+- 状态 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/checkpoints/update_001000/state.pt`，SHA-256 `ea60210d45a58e706b4a51857da899926068c84c4e86623be03db2936ff6188b`。训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。运行档案和两臂原始日志摘要见收据。
+- 在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 1000 < "$script"`，脚本 `scripts/audit_chengdu_h4_backbone_matched_training.py`。
+- 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_matched_training1000_seed42_20261202_attempt1.json`，SHA-256 `bbbf6aa35f0063d6931b6b325dc0c9d16f662d7c474992e4f48223b00b088679`。
