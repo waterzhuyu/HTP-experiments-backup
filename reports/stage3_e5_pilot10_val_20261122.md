@@ -224,3 +224,22 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 
 - 文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/checkpoints/epoch_001/state.pt`，481,434,205 字节，SHA-256 `ba96867d05376d4caddfbe7cca945798f511dcfd1607338e63421ec892f2edcc`。第二轮训练中，计划 1,606 步。正式 VAL 和评分待终验，TEST 封存。
 - [Notion 运行记录](https://app.notion.com/p/429c24a261be812f9bb7f6251917af80)
+
+## 2026-12-02｜3090s 待跑目的地任务的存储路径
+
+3090s 共享训练盘可用约 4.59 GB，当前还有训练检查点写入。独立 NVMe 可用约 119.43 GB。成都 0 秒、成都 30 秒和 Porto 60 秒目的地的 TRAIN 与 VAL 预检在各自隔离目录内通过，冻结源文件 SHA-256 与原作业一致，VAL 预检执行了零次模型调用。挂载只在各自进程内可见，外部共享路径保持原值。
+
+成都 0 秒已接管原排队任务，空卡仍优先选 4090s。若由 3090s 接单，用该机 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2` 的官方脚本和 `uv run --frozen`，保留工程回放、正式训练、独立终验、VAL 推理及 CPU 评分步骤。待启动目录 `/home/guozuyu/htp-private-e5-20261202.UnkGrQxS`，初始候选 attempt201。队列 Git `a9f75b08b97608684dc16b1dae407391841f2095`，运行脚本 SHA-256 `06eca195d283b2e85a707f905af6dcd7d552856c6915abf82e1f17b31fb283d8`。共享目录只发布逐项校验过的适配器和推理评分文件，完整检查点保留在 NVMe。两个其余目的地任务的 NVMe 路径已预检。02:18 CST 两台机器均无空卡，三项均等待 GPU。TEST 封存。
+
+| 待运行目的地配置 | 3090s TRAIN 预检 SHA-256 | 3090s VAL 预检 SHA-256 |
+| --- | --- | --- |
+| 成都 0 秒 | `5cd05a33f8bcae9feaf1db1e8a8be3759f00c21200b6cc6c47fe9f294c0abe41` | `aa498862d95f89359a57824f90f4d89831f59fedf9e6a5fc70fee21c7bec7e49` |
+| 成都 30 秒 | `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84` | `d3f39e326ebf3b7da7c9992721c4a0abadaaa5ccce20a573f4094a40e8423a50` |
+| Porto 60 秒 | `81f16f0d30619ec2744de9da2e40939aee840e2967b823d0be3921c14317e5ec` | `de283ee3540df081f7dfa6f0c132df3b2bed730e7e0bbd1968ae25cec83647a4` |
+
+成都 0 秒的预检命令如下。成都 30 秒与 Porto 60 秒使用各自的隔离路径，分别为 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG` 和 `/home/guozuyu/htp-private-e5-20261202.6PTnLvWO`。预检中的 GPU 号只作参数验证。
+
+```sh
+scratch=/home/guozuyu/htp-private-e5-20261202.UnkGrQxS
+bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 20261122_workflow_attempt201
+```
