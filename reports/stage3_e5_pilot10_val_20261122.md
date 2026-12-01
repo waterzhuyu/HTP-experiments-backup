@@ -218,3 +218,9 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 ```
 
 [Notion E5 切分进度](https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4)
+## 2026-12-02｜Porto 60 秒给定路线第一轮训练核验
+
+4090s GPU 1，正式训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，seed 42。原生固定 10% TRAIN 的 51,377 条不同 trip 全部完成一次曝光。803 步，含 49 条尾批，共 12,319,002 个监督 token，目标 token 加权平均损失 1.387263，历时约 3.1213 GPU 小时。实现沿用本报告的 E5 训练合同。核验逐步日志、冻结的第一轮采样表和检查点元数据一致，索引序 SHA-256 `bf5561cd14c25796577fbe5763d9f9f3c2b528a0ce255a25178297bf97b144bb`，trip ID 序 SHA-256 `83f42cdaf205d51899ef3330290b0bc12dff5f7d1d300f2ce775393f2c3177f5`。
+
+- 文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/checkpoints/epoch_001/state.pt`，481,434,205 字节，SHA-256 `ba96867d05376d4caddfbe7cca945798f511dcfd1607338e63421ec892f2edcc`。第二轮训练中，计划 1,606 步。正式 VAL 和评分待终验，TEST 封存。
+- [Notion 运行记录](https://app.notion.com/p/429c24a261be812f9bb7f6251917af80)

@@ -149,3 +149,8 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 
 - 4090s 单臂比较 `artifacts/checks/stage4_chengdu_pilot10_joint_1_2_vs_single_task_val_seed42_20261202_attempt1.json`，SHA-256 `a5dd9039d319141b060746d4d2793bad91e68b2135c10089e78cca8d4a4b39c4`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。使用正式比较模块的 `read_arm`、`match_arms`、`generation_vector`、`understanding_vectors` 与 `differences`，保留逐项结果。
 - 1:2 原推理 3.5220 GPU 小时，SHA-256 `a2b56918fd070ff1a79d855dbd7a88bfd7519cf08b6d9ac1607231a06ee01e75`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。生成评分 SHA-256 `f1b3a6c7d2210fcfa8af81ed71b34d4ffd1f1c0ff7cb11636b6d5f21b82e2ff7`，理解评分 SHA-256 `b95b8c35cc5082fbe056f97936de9b8003207295e7d6f8e288eef93a456a9021`。确切输入路径见配对收据。
+## 2026-12-02｜成都 Joint 1:1 给定路线任务验收
+
+3090s GPU 1，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。逐一核对冻结 prompt 的 trip ID、顺序、匹配状态和哈希，给定路线全部 2,605 条请求有独立输出。输入 527,680 token，生成 172,004 token，0 条触及生成上限，耗时约 0.5750 GPU 小时。该臂余下推理和七任务评分仍在进行，TEST 封存。
+
+- `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_val/given_route` 的批日志 SHA-256 `4c1b269dd449d72910629fbca2565edd926605df387f23e7ab26f68379c7f43e`，三个输出 SHA-256 依次为 `9a90cebb90a817bd7249f0c3a50a9c5e94cd291778ebb6746f9a6d70a7913d41`、`efa67f3966b48327323ca58f06a94c5c2c741bffc43217f847e09f7d50b94b56`、`cec451ae762d44680688f9a48fc372067073af4e6b6040a73e147619e7da8c98`。原始 VAL 包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`。核验代码 Git `256d814e09debad814622a682942a1396a8860c5` 的 `audit_completed_route_task.py --task given_route`。
