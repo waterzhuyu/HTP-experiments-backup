@@ -121,3 +121,11 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 ```sh
 uv run --frozen python -m htp_reproduction.stage4_pilot10_backbone_init_compare --random artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val_g_score/run.json 1c0bb8fd12011b0c39ce81c57d40c840aeb8a66eefcbc6108d2b7122c4960e90 artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val_u_score.json 8f94edf106340fb86edbea2258d4fdb0a44332eff72f263c009b51008d13be8d --pretrained artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_pretrained_backbone_20261122_3090s_workflow_attempt1_val_g_score/run.json fd8926f412fc11999d78e0333be62dc6b0ade0640a38ee193d71f77b5b3fc33e artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_pretrained_backbone_20261122_3090s_workflow_attempt1_val_u_score.json c3cfde90ea2ae1a9ee6302e4fc84e4378ecd9958eedc1ae0d08f680111877a15 --output artifacts/diagnostics/stage4_porto_e3a_pilot10_backbone_comparison_seed42_20261122_workflow_attempt1.json
 ```
+
+## 2026-12-02｜成都随机骨干双机排队
+
+成都随机骨干的 TRAIN、采样预检、冻结种子及初始化、七任务 VAL 输入均已通过双机预检。3090s 私有目录 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y`，候选 `20261122_3090s_workflow_attempt201`。固定 cohort TRAIN 51,653 / VAL 2,605，seed 42。02:33 CST 暂无空卡，仍在排队。
+
+队列优先用 4090s，也可在 3090s 空卡上用独立 NVMe 写训练与检查点。官方启动脚本、`uv run --frozen` 和独立 CPU 终验照常执行，终验通过后把带哈希的适配器、训练日志和终验凭据发布到规范路径，再接七任务 VAL 及评分。TEST 封存。3090s 科研代码 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `771d1b5dabc199b67211a239b27ee73488dbe778`，存储启动脚本 SHA-256 `68f470ce57c0cf4dfde4a09e97daf121e9630b939774beb5845a80b79e3144c0`。
+
+3090s 读回的 TRAIN 包 SHA-256 `d560b552a228454c1f55e7340bedfcfcae0e6f2ebc94b2d0e33e2b2a47b813a5`，初始化回执 `f0701edce9d36dce09fb46a92db8e85da7539b9e01a96e9db143fb804546a8ca`，VAL prompt 包 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`。
