@@ -106,3 +106,72 @@ E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 b
 ```
 
 权重通过独立 CPU 终验后，`prepare_stage3_e5_gap60_val_4090s.sh` 使用同一 Gap60 输出准备两条下游链。给定路线从原生整程编码，目的地用 prefix80 独立匹配及目标标签；两者都依次生成可验证的语料、SFT 账本预检和冻结 VAL 提示。原生重建使用真实道路、支持点数和时间的 oracle 条件，输出独立 VAL 率失真记录。SFT 入口复用当时冻结的共同生成上限与预算。用 `--check` 核对了两个城市的 TRAIN 入口与全部 14 个下游输出路径。真实训练、重建及两个 SFT 任务的分数在各自完成后填写。
+
+## 2026-12-01｜已评分的 E5 下游配对
+
+每城固定 seed 42 原生整趟 10%，成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422。文首记录早期输入检查，本节纳入后来完成的 60 秒给定路线配对。计划 20 个逻辑工作点包含 16 个独立评分。Porto 的 0/15/30 秒在同任务冻结语料通过逐值等价认证后共享评分。现已核验 8 个独立工作点，含四个道路粒度基线和表中的四个规则工作点。TEST 封存。
+
+| 方法组成 | 道路粒度对照 | 规则切分 |
+| --- | --- | --- |
+| 样本物理单元 | 完整冻结 trip 或其前缀任务 | 同一整趟 ID 和任务 |
+| 视图与覆盖 | 给定路线用完整原生道路，目的地取前 floor(0.8N) 原生点并独立地图匹配 | 同一可见范围，在道路内增加因果规则边界 |
+| 输入特征与单位 | MBR 归一化经纬度、秒级时间、原道路顺序 | 相同 GPS；Haversine 米／真实正秒差仅用于切分 |
+| 编码与降采样 | E3-c 三次 stride 2 块内编码、块间因果注意力 | 相同结构，使用各布局独立训练权重 |
+| Token 支持 | 非空道路出现形成一块，空道路保留 | 停车状态变化（速度≤0.5 m/s）或相邻速度变化≥3 m/s 提出候选。仅观察当前及此前点，闭块至少两点且满足 0/15/30/60 秒布局间隔。换路强制切，重复时间速度未知，保留短尾 |
+| 量化与码本 | 每非空块一个 64 维四阶 32/64/128/256 RQ tuple 和 16 档时长 | 相同容量与文法，独立训练权重及实际块数随布局变化 |
+| 解码与锚点 | 输出时长桶、公开路线与 cadence 确定点数和时间。冻结解码器还原路径沿程与经纬度偏移 | 同一生成规则，用各布局认证权重。目的地道路排序使用预测道路半弧长点与真实终点的距离 |
+| 初始化与冻结 | 认证 E3-c tokenizer 和等价语料 SFT，Qwen3-1.7B 冻结 BF16，FP32 LoRA 和新增词行 | 各布局 tokenizer 独立 seed 42 初始化与训练，SFT 使用同一基座和适配策略 |
+| 重建与量化损失 | 原训练按有效点均值计算重建、有效块均值计算量化。下游冻结 tokenizer | 相同公式，实际块数分母随布局变化 |
+| 下游损失与权重 | 答案和 EOS 的 CE 之和除以该步监督 token | 相同 CE，无其他损失 |
+| 数据与超参 | 两轮、微批 2、累积 32、有效批 64，AdamW 5e−4、权重衰减 1e−4、裁剪 1、5% warmup 后线性衰减、math SDPA | 相同步数与优化合同，实际 SFT 与生成 token 随布局变化 |
+| 评估对齐与指标 | 同一 trip ID。给定路线 batch 16 和 1,024 新 token，统计可解码覆盖、HTP8、PR-W 和物理分布。目的地以 1 个位置对全部请求报 Acc@1/5 和距离 | 同一分母和输出预留。给定路线空间指标使用可用几何，单独报告全请求覆盖 |
+
+### 成都给定路线
+
+| 布局 | 可解码 / 2,605 | 实际平均输出 token | PR-W（m） | 速度 JSD | 最长停留 JSD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 道路粒度 | 2,505 | 162.8864 | 4.515716 | 0.043719 | 0.207147 |
+| 0 秒 | 2,503 | 199.1063 | 4.565462 | 0.056653 | 0.239650 |
+| 15 秒 | 2,500 | 202.0741 | 4.538733 | 0.056891 | 0.238642 |
+| 60 秒 | 2,504 | 165.3397 | 4.496126 | 0.039036 | 0.226855 |
+
+60 秒规则相对道路粒度平均输出增加 2.4534 token，PR-W 降低 0.019589 m，可解码少一趟，最长停留 JSD 增加。0 秒与 15 秒实际输出分别增加 36.2200 和 39.1877 token。成都 30 秒给定路线仍在训练。
+
+### Porto 目的地
+
+| 布局 | Acc@1 | Acc@5 | 平均距离误差（m） |
+| --- | ---: | ---: | ---: |
+| 道路粒度 | 23.86% | 50.91% | 420.176 |
+| 0/15/30 秒等价工作点 | 25.60% | 51.53% | 418.830 |
+
+0/15/30 秒共享结果相对道路粒度，Acc@1 增加 1.7341 个百分点，Acc@5 增加 0.6193 个百分点，平均距离误差降低 1.346 m。后续全矩阵仍需 Porto 60 秒、规则给定路线与成都剩余任务。
+
+### 复现与证据
+
+均重新核对原始分母、评分与度量文件 SHA-256、与道路基线的原单位差值。以下确切命令来自权威配对收据。Porto 目的地等价发布 `artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap0s_destination/equivalence.json`，SHA-256 `b0d0562d4d315b8a4c46684f10058a20553859a8d67381d599b5d10e376d0dc9`。
+
+- chengdu given_route rule_gap0s 正式配对 `artifacts/diagnostics/stage3_e5_chengdu_rule_gap0s_given_route_paired_comparison_seed42_20261201_attempt1.json`，SHA-256 `046f3cccadbb124e723ed383b60bed152182fbbbb92d19c2a444b64d6aca2551`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap0s given_route --score chengdu road_only given_route artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt1_score 2883e9d15f3ef53e719c9c24a39fa47a80e57f74344b8ef74308455877af9f3b --score chengdu rule_gap0s given_route artifacts/diagnostics/stage3_chengdu_e5_rule_gap0s_pilot10_given_route_math_3090s_seed42_20261122_workflow_attempt1_val_score e0bc4d04b39c36094df3060fda89830550231f65909e45ffe53548bab99ae8a2 --output artifacts/diagnostics/stage3_e5_chengdu_rule_gap0s_given_route_paired_comparison_seed42_20261201_attempt1.json
+```
+
+- chengdu given_route rule_gap15s 正式配对 `artifacts/diagnostics/stage3_e5_chengdu_rule_gap15s_given_route_paired_comparison_seed42_20261201_attempt1.json`，SHA-256 `756e02a80437da85b5d33829e53e12d9820b86121ed78694cab5d2ef13496f89`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap15s given_route --score chengdu road_only given_route artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt1_score 2883e9d15f3ef53e719c9c24a39fa47a80e57f74344b8ef74308455877af9f3b --score chengdu rule_gap15s given_route artifacts/diagnostics/stage3_chengdu_e5_rule_gap15s_pilot10_given_route_math_3090s_seed42_20261122_workflow_attempt1_val_score f6ade07ba21a7e528869677feb330a6a01271de397c8391fe3f88c1c3ab7fd89 --output artifacts/diagnostics/stage3_e5_chengdu_rule_gap15s_given_route_paired_comparison_seed42_20261201_attempt1.json
+```
+
+- chengdu given_route rule_gap60s 正式配对 `artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_given_route_vs_road_only_pilot10_seed42_20261201_attempt1.json`，SHA-256 `a44f04f08164895481e4f5c32b7313c545450b3c3dc61c9d93e0194634a9592d`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap60s given_route --score chengdu road_only given_route artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt1_score 2883e9d15f3ef53e719c9c24a39fa47a80e57f74344b8ef74308455877af9f3b --score chengdu rule_gap60s given_route artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_3090s_score_pair_inputs_seed42_20261201_attempt1 3751807c426d87de32008feca7dc6dacdb318877875f4e9854d623c9083a20a7 --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_given_route_vs_road_only_pilot10_seed42_20261201_attempt1.json
+```
+
+- porto destination rule_gap0s 正式配对 `artifacts/diagnostics/stage3_e5_porto_rule_gap0s_destination_paired_comparison_seed42_20261201_attempt1.json`，SHA-256 `0108ce0bcdb898b53f2a4a0f6878118989bc36f03d83ac30e64d5496895017aa`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint porto rule_gap0s destination --score porto road_only destination artifacts/diagnostics/stage3_porto_e5_road_only_pilot10_destination_reused_e3c_predictions_seed42_20261122_attempt1 5c6bd6088157c78762fcfbcf0f722bc23e2c9dea6924b236e4a9f83fdccc025e --score porto rule_gap0s destination artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap0s_destination fe99ef16c8c1fbcf412329d001ddc27f71daa5216520e493b243dc683c885f7e --output artifacts/diagnostics/stage3_e5_porto_rule_gap0s_destination_paired_comparison_seed42_20261201_attempt1.json
+```
+
+[Notion E5 切分进度](https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4)
