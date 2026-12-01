@@ -237,3 +237,11 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - Porto 参照收据 `artifacts/checks/stage3_equant_porto_fsq512_4090s_transport_reference_seed42_20261202_attempt1.json`，SHA-256 `348eef0744fc9de4932b45ec294fec12ec28d916681cb37394cce5f6d86da14d`。参照训练清单 SHA-256 `c393e41a00ce96ffaa8c7968123f6dd6b5038a65abde0457ea853ec879be1a7d`，终验 SHA-256 `c01a089ffed16d0bc6aa3bf931e5c2af36ae7acadd627b061286430ff25e29b3`。
 - 传输与 CPU 加载脚本 Git `5fdc84d`，双机续跑 Git `34ad7be76d40a457270d722d518743c30d35c521`。参照执行命令 `python3 -B -u stage_fsq512_adapter.py --porto-reference`。
 - 成都接续监控 PID 67554，原 3090s 启动进程 3816375/1273653595 与训练进程 3826190 继续运行。监控等待正式终验后，在 4090s 安装适配器并进行 CPU 等值核验。若 4090s 没有可领取的空卡，3090s 发布通过后也可派发。正式评分在 4090s，TEST 封存。
+
+## 2026-12-02｜成都 FSQ512 第 500 步检查点核验
+
+3090s GPU 3 的首份正式检查点已写入。独立程序重算 `state.pt` 的 SHA-256，与检查点清单和训练清单逐字节绑定，文件 1,205,885,533 字节。前 500 个优化步按冻结训练批序逐批核验，覆盖 32,000 条不同的成都 TRAIN trip，共 1,349,185 个监督 token，按 token 加权的训练损失 1.547096。训练计划 1,616 步，2,605 条冻结 VAL 待正式训练终验，TEST 封存。
+
+- 检查点 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/update_000500/state.pt`，SHA-256 `72789f6d31491b15bab7ce03f474a31f6ee05d47d9ae954bcc28704910bf0aa7`，科学工作区 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 索引序 SHA-256 `4e4f11d3c0972ccc30d07d83f665dc33b58c6658b95a4fe367263307b4e11d1d`，trip ID 序 SHA-256 `893983e2723245ee6777451f68146de2123ffc81971c4c9c54a636df24c80e82`。核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_checkpoint500_seed42_20261202_attempt1.json`。
+- 核验脚本 `scripts/audit_chengdu_fsq512_checkpoint500.py`，从科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" "$checkpoint" < "$script"` 执行，`$fit` 与 `$checkpoint` 分别为训练目录及检查点目录，`$script` 为核验脚本路径。
