@@ -193,3 +193,11 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 
 - 状态文件 1,193,302,493 字节，SHA-256 `699b72af3d39fddc013e681384dbe1a421c156cc21d415ad98ad9d73837a61d5`。步日志前 500 行 SHA-256 `5a098b48706848895438d567bb773a0e6ca0ebd23b6c317a0c79ccaa52f54b9b`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 核验收据 `artifacts/checks/stage4_chengdu_random_backbone_checkpoint500_seed42_20261202_attempt1.json`，复现脚本 `scripts/audit_chengdu_random_backbone_checkpoint500.py`。从科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行，`$fit` 为训练目录。
+
+### 成都首 500 步随机骨干与预训练骨干同序训练比较
+
+在 3090s CPU 上逐步配对原生 seed 42 成都 E3-a Joint 1:1 TRAIN。训练 Git 同为 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，训练合同字段与超参数一致，骨干初始化方案为唯一差异。两臂前 500 个 AdamW 优化步按同一冻结采样、任务和答案边界校验，均覆盖 32,000 次行程曝光、1,305,741 个监督 token、6,115,224 个上下文 token。按真实监督 token 加权的训练交叉熵，随机骨干 2.320864，预训练骨干 2.229843，随机减预训练为 +0.091021。随机骨干继续训练，七任务 VAL 待终验。TEST 封存。
+
+- 预训练终验 SHA-256 `1c8e1168f030d613e81684d6bebe3a515f8ae3cfd990711d3a3d2053c8469d94`。随机前 500 步日志 SHA-256 `5a098b48706848895438d567bb773a0e6ca0ebd23b6c317a0c79ccaa52f54b9b`，与原检查点核验证据一致。预训练前 500 步日志 SHA-256 `8abd1df7ccff1f3f15df83ec220465479f08ca14854c2e71164a1da454b70a0d`，完整日志由已通过的终验 SHA-256 绑定。
+- 复现脚本 `scripts/audit_chengdu_h4_backbone_matched_training.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 500 < "$script"`。CPU 审计 GPU 小时和验证模型调用均为 0。
+- 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_matched_training500_seed42_20261202_attempt1.json`，SHA-256 `c73adb28aea6c7c1d333957e74a358a0f0853a9cc9861038923adad58dcf7168`。
