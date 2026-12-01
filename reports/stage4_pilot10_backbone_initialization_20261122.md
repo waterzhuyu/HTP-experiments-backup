@@ -186,3 +186,10 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 
 - 参照训练清单 SHA-256 `3ef274d65fda9f20ee00326d83df45a6365d37ed6056531b197f29403f43ecb4`，终验 SHA-256 `0e84cf275666a6e98b1e5a6e57a880c32b8bbf95cc3eb9a6678c90f5bf399b7e`，参照收据 `artifacts/checks/stage4_porto_h4_random_backbone_4090s_transport_reference_seed42_20261202_attempt1.json`。
 - 跨机脚本 Git `2c291af1ac4e3ac753d4466a22e8a404591687d9`，复现命令 `python3 -B -u stage_h4_primary.py --porto-reference porto random_backbone 20261122_3090s_workflow_attempt1`。成都真实 fit 待原 3090s 启动器 3964015/1273995372 独立终验成功。PID 74734 持续观察该启动器，等待后在 4090s 执行正式入口的 CPU 装配检验。成都 2,605 条七任务 VAL 待适配器终验和空闲 GPU，TEST 封存。
+
+## 2026-12-02｜成都随机骨干第 500 步检查点核验
+
+3090s GPU 2 的前 500 / 1,616 步逐批匹配冻结 1:1 七任务课表、样本数和 token 边界。累计 32,000 次任务样本曝光和 1,305,741 个监督 token，按 token 加权的训练损失 2.320864。随机骨干和 LoRA seed 42、共享新增行 seed 43。检查点状态字节与运行清单一致，冻结骨干由已绑定初始化契约重建。正式对照仍训练，终验后使用成都 2,605 条冻结 VAL，TEST 封存。
+
+- 状态文件 1,193,302,493 字节，SHA-256 `699b72af3d39fddc013e681384dbe1a421c156cc21d415ad98ad9d73837a61d5`。步日志前 500 行 SHA-256 `5a098b48706848895438d567bb773a0e6ca0ebd23b6c317a0c79ccaa52f54b9b`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 核验收据 `artifacts/checks/stage4_chengdu_random_backbone_checkpoint500_seed42_20261202_attempt1.json`，复现脚本 `scripts/audit_chengdu_random_backbone_checkpoint500.py`。从科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行，`$fit` 为训练目录。
