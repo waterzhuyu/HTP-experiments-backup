@@ -69,3 +69,10 @@ Porto 随机与投影两臂分别通过 TRAIN、采样预检、初始化表及�
 ```bash
 bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sft-only /home/guozuyu/htp-private-h4-20261202.13pNHV6O porto projected_tokens 1 20261122_3090s_workflow_attempt220
 ```
+
+### 第 100 步采样与初始化核验
+
+3090s GPU 1 的 Porto QR 投影 token 正式训练前 100 / 1,606 步与冻结七任务课表逐批一致，64 条任务样本每步，累计 6,400 次曝光和 243,425 个监督 token，按监督 token 加权训练损失 6.666946。生成两任务各 1,601 和 1,616 次，理解五任务逐项计数保存在收据。输入题目和目标边界逐批核验，所有损失与梯度范数均有限。运行合同绑定投影表和 480 个 RQ 新词行，TEST 封存。
+
+- 步日志前 100 行 SHA-256 `b725f983e013fe0a7e97156a27cf1d115ccb46538fda3edf00bc27d968ed5074`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。复现脚本 `scripts/audit_porto_projected_tokens_first100.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行。
+- 核验收据 `artifacts/checks/stage4_porto_projected_tokens_first100_seed42_20261202_attempt1.json`。正式终验与 2,422 条 VAL 的七任务推理待训练完成。
