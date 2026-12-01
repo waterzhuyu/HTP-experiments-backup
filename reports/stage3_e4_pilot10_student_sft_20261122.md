@@ -139,3 +139,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 状态文件 SHA-256 `d1343b57e06915c060e2a71ea7fbad86eac24b510862e7306243cfbe1be61e0e`，辅助文件 SHA-256 `a96f9b76e644849ac1a02d9cb6123f39548658ecd2f41b378a0b72c77f404f81`；独立重算两份均一致。步日志前 5,000 行 SHA-256 `ed2edb250537f1c08e57add67be6489e9941cb7a5c48b85a041e03e4cc7851e4`。科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，seed 42。
 - 核验收据 `artifacts/checks/stage3_chengdu_e4_baseline_checkpoint5000_seed42_20261202_attempt1.json`，脚本 `scripts/audit_chengdu_e4_baseline_checkpoint5000.py`。从科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，`$fit` 为正式训练目录。
 - 成都四任务各 2,605 条 VAL 待训练终验。出行类型和 TEST 封存。
+
+## 2026-12-02｜3090s E4 备用验证加载核验
+
+以已完成的 Porto 基线正式 fit 进行备用流程实测。在 3090s 上重新传输并按训练及终验证据核对 11 个适配器和词表文件及 2 份清单，再从私有 NVMe 以正式 E4 验证入口加载 Qwen 和适配器。CPU 复建冻结 VAL 的 2,422 条行程，四任务合计 9,688 个请求，核对 178 个来源文件。给定路线、下一道路、拥堵及异常停留的输出预算依次为 768、1、8、8 token。GPU 小时和模型生成调用均为 0。出行类型和 TEST 未进入验证。
+
+- Porto 已完成基线 fit SHA-256 `1f341182d403bd0d3df645da24c9f7fe62b2c5f69d2bf23db52049f021b7c987`，独立终验 SHA-256 `9dc47aca7ed7d79ef3d6975276577f668b9c03a8c8418fa751cc0ff26a1d0015`。3090s 运行 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 收据 `4090s:/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_e4_porto_baseline_private_val_reference_seed42_20261202_attempt1.json`，SHA-256 `19c5146a1eb26c7b2d62fbfec5944fffc676c767d505e3b9623b6d777723905c`。备用流程 Git `fb5c62b08ba74b82988201052d77c89033ffebf5`，执行命令 `python3 -B -u prepare_e4_backup_val.py porto-reference`，私有目录 `/home/guozuyu/htp-private-e4-val-20261202.C9Ks2yFI`。
+- 三个待验证分支接上终验监听，成都基线、成都弱蒸馏、Porto 完整蒸馏分别等待 4090s 的 launcher `1295413/1267618478`、`2641227/1271863805`、`1295720/1267618557`。启动日志成功退出且 6,382 步适配器通过独立终验后，监听器在 3090s 准备各自专用适配器并执行 CPU 加载检查。监听 Git `e3a6230e6b59748d11666a84d3d8f0f54ca11988`，命令 `python3 -B -u watch_e4_backup_preparation.py <workpoint>`。当前正式 GPU 验证仍由原 4090s 调度接续。
