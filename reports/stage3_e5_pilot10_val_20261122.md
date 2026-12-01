@@ -267,3 +267,9 @@ bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 
 ## 2026-12-02｜正式训练写入完成
 
 02:49:52 CST，3090s GPU 0 完成本次正式 SFT 两轮共 1,616 次更新，103,306 次样本曝光，累计 6.08713 GPU 小时。训练清单 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_sft/run.json`，SHA-256 `66a76ee66f8e847ac23c38eee9702fde8305a9e277e604bb0c399d9a1bae274f`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。02:50:01 启动的独立 CPU 终验已锁定该 SHA，正在核对保存状态和最终适配器。随后在 3090s 执行成都 2,605 条冻结 VAL。TEST 封存。
+
+## 2026-12-02｜独立 SFT 终验通过
+
+03:02:56 CST，3090s 完成独立终验，核对两轮 1,616 步全部采样顺序、五个检查点、393 个适配器张量及优化器布局。最终适配器与第二轮保存一致，CPU 合成前向 logits 有限。TRAIN 每轮 51,653 条不同 trip、103,306 个监督 token；按 token 加权的损失为 5.524003 和 3.375944。正式 GPU 用时 6.08713 小时。
+
+训练清单 SHA-256 `66a76ee66f8e847ac23c38eee9702fde8305a9e277e604bb0c399d9a1bae274f`，终验 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_sft_terminal.json` 的 SHA-256 `622bba6d4f1d28ad79d12a1488802f88f4378f4bb3793e058472758f44048b2f`，epoch 2 状态 SHA-256 `35d64acfb5e1ddb2a24fa1a839b74c45806dc709104aa554ffa6c7932d7334df`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。固定成都 2,605 条 VAL 已具备同机执行所需训练输入，等待 GPU。TEST 封存。

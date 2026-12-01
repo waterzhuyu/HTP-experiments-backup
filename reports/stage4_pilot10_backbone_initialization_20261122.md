@@ -138,3 +138,38 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_backbone_init_compare 
 scratch=/home/guozuyu/htp-private-h4-20261202.KpvPlv2y
 bash "$scratch/run_h4_private_storage.sh" sft-only "$scratch" chengdu random_backbone 2 20261122_3090s_workflow_attempt203
 ```
+
+## 2026-12-02｜成都随机骨干正式训练 attempt203
+
+## 固定协议与研究问题
+
+使用成都 seed 42 固定 10% 原生整趟，TRAIN 51,653 / VAL 2,605。先从车辆隔离的原 TRAIN/VAL 内各自选整趟，再派生同一旅程的不同任务 prompt，避免分割后跨集合或共享未来轨迹字段。七项任务标签和锚点跟随原始 trip ID，TEST 封存。比较冻结预训练骨干在匹配容量、Joint 1:1 和 LoRA 条件下的增量。判定依据为同预算同分母的原始指标差、生成覆盖及实际 GPU 小时。结果组保留负结果。
+
+| 方法组成 | 成都预训练骨干对照 | 本次随机骨干 | 是否变化 |
+| --- | --- | --- | --- |
+| 样本物理单元 | 成都单条原生完整行程，原 TRAIN/VAL 整趟 10% | 同一冻结原生 trip ID 集 | 否 |
+| 视图构造与覆盖范围 | 给定路线和起终点生成按原索引提供公开条件，目的地和下一道路独立取前 floor(0.8N) 个原点并匹配编码。三类理解分类用完整整趟 | 同一任务包、原索引和原时间边界。无重采样或另建多视图 | 否 |
+| 输入特征与单位 | 成都 MBR 归一化经纬度及 TRAIN 统计归一化的沿程增量与经纬偏移。原偏移单位为度。LLM 读道路、RQ、时长及任务文本 token，按有效位置作 attention mask | 同一词表、输入和掩码。VAL 每批 16 条左填充 | 否 |
+| encoder/downsampling | 冻结 E3-a 原生全趟 RQVAE，三个 stride 2 层，潜空间每位置 64 维 | 同一权重 | 否 |
+| token 时间/空间支持 | N 个原生点对应 ceil(N/8) 个潜码位置，末端长度由三层长度位恢复；每位置四层 RQ tuple，物理时长依原生采样 | 同一边界和点支持 | 否 |
+| quantizer/codebook | 逐阶以最小平方欧氏距离对残差量化，四阶 32/64/128/256，每级 64 维 | 同一冻结四级码本，SFT 直接使用已编码 tuple | 否 |
+| decoder 与输出时间锚点 | SFT 未执行 GPS 解码。VAL 以四层码向量之和和长度位还原原点数，沿公开或生成道路插值相对沿程并叠经纬偏移；相对 0 秒起按成都 10 秒点间隔 | 同一冻结解码器，原 trip ID 对齐参考，非法生成进入全请求覆盖分母 | 否 |
+| 初始化与冻结模块 | Qwen3-1.7B 本地认证预训练权重，冻结 BF16；重置 seed 42 附 LoRA，新增共享词行以独立 CPU seed 43 的 FP32 N(0,0.02²) 初始化 | 相同形状的冻结 BF16 骨干由 CPU seed 42 随机构造。LoRA 与新增词行仍采用同种子及同初始化，各臂预检 393 张量一致 | 仅冻结骨干权重来源变化 |
+| reconstruction/VQ loss | 不适用，冻结 Encoder、四级码本和 Decoder | 不适用 | 否 |
+| 新增 loss 与权重 | L = Σ CE(logits, 答案 token 含 EOS) / 单次更新的实际监督 token 数，权重 1，prompt 与 padding 忽略 | 同一 CE。无一致性、对比或蒸馏损失 | 否 |
+| 训练数据与超参数 | 固定 Joint 1:1 任务日程，2 轮、1,616 步、103,308 次曝光、4,210,911 个监督 token。AdamW，lr 5e-4，weight decay 1e-4，β 0.9/0.999，ε 1e-8，裁剪 1，5% warmup 后线性衰减 | 相同数值，microbatch 2、累积 32、有效批 64；LoRA r16/α32/dropout .05，q/k/v/o/gate/up/down；BF16 骨干、FP32 LoRA/新词行；math SDPA，非重入梯度检查点 | 否 |
+| 评估对齐与指标 | 7×2,605 VAL 按冻结 ID 和任务掩码匹配。给定路线/起终点/目的地/下一道路/出行类型/拥堵/异常停车上限依次 768/768/1/1/8/8/8 | 相同。生成 HTP8 E、有效 GPS、起终点道路合法性；目的地与下一道路 Acc@1/5、目的地距离误差（m）；三分类 accuracy/Macro-F1。同一单 seed | 否 |
+
+## 启动与结果
+
+3090s GPU 2，科研 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `771d1b5dabc199b67211a239b27ee73488dbe778`。使用 TRAIN 包 SHA-256 `d560b552a228454c1f55e7340bedfcfcae0e6f2ebc94b2d0e33e2b2a47b813a5`、采样预检 SHA-256 `6027c7fc993d80ed96eb205533175d18f65216c1b4e7f03870791cf816272c92`，VAL 包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`。
+
+```sh
+bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sft-only /home/guozuyu/htp-private-h4-20261202.KpvPlv2y chengdu random_backbone 2 20261122_3090s_workflow_attempt203
+```
+
+工程回放 SHA-256 `9a4d9f523a177f9ce7208793b02e0eb218dfb578598bbddd04bc574f2a84f6a9`，393 个张量逐值一致，最大绝对差 0，回放前后 loss 同为 12.4579085121。正式首步 64 个样本、2,828 个监督 token、loss 12.4826046173，日程哈希 `3f3d5b45524df82caf5e26f9672c24e60917351300a62a8a0ad098fae134ba32`。验收前置为 GPU 空卡检查及同臂回放。早先 GPU 锁抵触的尝试以 75 退出，未启动训练。
+
+正式清单 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/run.json`，同目录 `steps.jsonl` 记录逐步日志。官方程序在命名空间中使用 `artifacts/runs/chengdu/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft`；检查点保留在 NVMe。正式训练与独立终验仍待完成，之后运行七任务 VAL 并与成都预训练臂的已认证分数配对。
+
+[Notion 正式训练记录](https://app.notion.com/p/429c24a261be8170b932e5e249f5e5b8)

@@ -166,3 +166,24 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 ## 2026-12-02｜成都 Joint 2:1 七任务推理完成
 
 02:53:52 CST，3090s GPU 2 完成固定成都 VAL 七任务共 18,235 条请求，每项 2,605 条，耗时 3.52768 GPU 小时。逐一核对 28 份输出文件和配套 SFT 终验 SHA-256 `d4ee3c872b93d58c79da481250d947c3e9645a083d2b0eb717548ad854e65fd9`。原始推理清单 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val/run.json`，SHA-256 `f5b51a1b0f7dc43c53ee3353a55fcb368337fa79a6a158da602e8f88d9c656b6`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。原始预测已开始交接 4090s 的 CPU 生成和理解评分。TEST 封存。
+
+## 2026-12-02｜成都 Joint 2:1 单臂配对结果
+
+固定成都 seed 42 的 10% 原生整趟，VAL 2,605 条，每臂共 18,235 个请求。严格匹配训练任务包、适配器与代码证据、冻结 VAL 请求、词表和预算。生成与 G-only 比较，理解与 U-only 比较，共核验 117 份来源文件。
+
+| 指标 | 单任务对照 | Joint 2:1 | 绝对或相对变化 |
+| --- | ---: | ---: | ---: |
+| 给定路线 HTP8 E | 0.081710 | 0.077506 | −5.15% |
+| 起终点 HTP8 E | 0.175144 | 0.184614 | +5.41% |
+| 起终点有效 GPS | 52.78% | 49.52% | −3.26 个百分点 |
+| 目的地 Acc@1 | 12.40% | 9.14% | −3.26 个百分点 |
+| 下一道路 Acc@1 | 31.17% | 64.76% | +33.59 个百分点 |
+| 出行类型 Macro-F1 | 0.68330 | 0.51970 | −0.16360 |
+| 拥堵 Macro-F1 | 0.49002 | 0.49002 | 0 |
+| 异常停车 Macro-F1 | 0.48301 | 0.48301 | 0 |
+
+2:1 的起终点 HTP8 E 比 G-only 高 5.41%，超过 3% 相对退化线。成都最终五臂比较还等默认 1:1 的推理与评分，TEST 封存。
+
+- 4090s 配对文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage4_chengdu_pilot10_joint_2_1_vs_single_task_val_seed42_20261202_attempt1.json`，SHA-256 `01ec9b9993c48f86a98bd5c25d1b287555ee45b849ae3e88e7e36c9a22f8a4e1`，科研 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+- 正式生成评分 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val_g_score/run.json`，SHA-256 `07410f20daa48a67c868b47b3256d3a8719c36c02011c43b6b0ec276f953e3d5`；理解评分 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val_u_score.json`，SHA-256 `43861ce43b593529823aa8d02161904da5688f90f04840e21c506a6fad8d1393`。固定原始推理 SHA-256 `f5b51a1b0f7dc43c53ee3353a55fcb368337fa79a6a158da602e8f88d9c656b6`。
+- 核验脚本 `audit_chengdu_joint_2_1_pair.py`，Git `ec28318f7156b8388d46cd74881ca3fb51cc1ef6`，脚本 SHA-256 `80a4e6eb00ca649ad42e620a0c11fe37e4340db877b9a28f4a78a3b5dc1e4869`。
