@@ -350,3 +350,10 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 - 状态文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/checkpoints/update_001500/state.pt`，SHA-256 `50ba34bfa28ebb3118823580a6439fad125032a59db952fd64b8516de40f6c51`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
 - 训练步日志前 1,500 行 SHA-256 `e45fc19c161118adab3aa86fe4a42cb0b8ca1e7af92c0af870f6184237529070`。复现脚本 `scripts/audit_porto_e5_gap60_given_route_checkpoint1500.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行。收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_checkpoint1500_seed42_20261202_attempt1.json`。
 - 训练终验后接续固定 2,422 条 Porto VAL 给定路线盲推与评分，TEST 封存。
+
+## 2026-12-02｜Porto 60 秒给定路线备机验证准备
+
+4090s 和 3090s 正式验证入口读出同一批 2,422 条冻结请求、641,838 个公开提示 token、上下文容量 40,960 与共同生成上限 1,024。重算两份预检的 33 个非代码来源，逐项 SHA-256 一致。最高目标长度从两城固定 TRAIN 逐布局验证，按 256 向上取整。两份预检的模型调用数和 GPU 小时均为 0。当前适配器仍在 4090s 训练，备机正式验证待原训练终验、准确加载和空卡。
+
+- 为保留各机器的证据，备机 NVMe 路径 `/home/guozuyu/htp-private-e5-val-20261202.HmVToxGj` 仅在验证进程内挂载七份原始清单。备机使用 3090s Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2` 的同一 rule-gap 验证入口。最初的入口在 Python 启动前因 snap 权限退出，已改用同一已安装 uv 的实际二进制。成功版本 `672aa77662167398f8eb8c87aecf7b629dc18087`。
+- CPU 预检命令 `python3 -B prepare_porto_gap60_portable_val.py /home/guozuyu/htp-private-e5-val-20261202.HmVToxGj`。备机预检 SHA-256 `7effed1c153e608280420f55397c5cb8d716d1f7a03945fdb92034b1c8dbb7be`，双机核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_dual_host_val_input_seed42_20261202_attempt1.json`，TEST 封存。
