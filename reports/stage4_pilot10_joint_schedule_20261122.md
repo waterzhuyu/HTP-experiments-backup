@@ -130,3 +130,22 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
   --pair artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_2_20261122_3090s_workflow_attempt1_val_g_score/run.json 1d9dbc29f3768a3e7e6d7dcba32b6c30a7e32244ed2c7b257c4ddb931dd64ac6 artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_2_20261122_3090s_workflow_attempt1_val_u_score.json bbbefb5a879954801a9c092b065e30b9720a60db723aa17517a7ca2a93edc7ca \
   --output artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_comparison_seed42_20261122_workflow_attempt1.json
 ```
+
+## 2026-12-02｜成都 Joint 1:2 单臂配对
+
+成都冻结 seed 42 的 10% 原生 trip，TRAIN 51,653 条、VAL 2,605 条。与上节同样使用 E3-a、两种生成和五项理解；GPS 解码采用成都 10 秒 cadence。每臂七项请求共 18,235 条。比较程序核对三臂全部 117 份证据文件，匹配训练包、词表、优化预算、已认证权重、VAL 包与请求口径。生成参照 G-only，理解参照 U-only。TEST 封存。
+
+| 主指标 | 单任务对照 | Joint 1:2 | 有利方向的相对变化 |
+| --- | ---: | ---: | ---: |
+| 给定路线 HTP8 E | 0.081710 | 0.076042 | 6.94% |
+| 起终点 HTP8 E | 0.175144 | 0.240500 | -37.32% |
+| 目的地 Acc@1 | 12.40% | 11.94% | -3.72% |
+| 下一道路 Acc@1 | 31.17% | 64.72% | 107.63% |
+| 出行类型 Macro-F1 | 0.68330 | 0.62741 | -8.18% |
+| 拥堵 Macro-F1 | 0.49002 | 0.49002 | 0.00% |
+| 异常停车 Macro-F1 | 0.48301 | 0.48301 | 0.00% |
+
+起终点有效 GPS 由 52.78% 降至 36.62%，分母为 2,605。下一道路 Acc@1 增加 33.55 个百分点，目的地 Acc@1 和出行类型 Macro-F1 下降。起终点 HTP8 E 增加 37.32%，超过 3% 相对退化线。此处记录成都 1:2 与两个单任务对照，1:1、2:1 正在验证。
+
+- 4090s 单臂比较 `artifacts/checks/stage4_chengdu_pilot10_joint_1_2_vs_single_task_val_seed42_20261202_attempt1.json`，SHA-256 `a5dd9039d319141b060746d4d2793bad91e68b2135c10089e78cca8d4a4b39c4`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。使用正式比较模块的 `read_arm`、`match_arms`、`generation_vector`、`understanding_vectors` 与 `differences`，保留逐项结果。
+- 1:2 原推理 3.5220 GPU 小时，SHA-256 `a2b56918fd070ff1a79d855dbd7a88bfd7519cf08b6d9ac1607231a06ee01e75`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。生成评分 SHA-256 `f1b3a6c7d2210fcfa8af81ed71b34d4ffd1f1c0ff7cb11636b6d5f21b82e2ff7`，理解评分 SHA-256 `b95b8c35cc5082fbe056f97936de9b8003207295e7d6f8e288eef93a456a9021`。确切输入路径见配对收据。

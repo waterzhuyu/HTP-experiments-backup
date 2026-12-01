@@ -109,7 +109,7 @@ E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 b
 
 ## 2026-12-01｜已评分的 E5 下游配对
 
-每城固定 seed 42 原生整趟 10%，成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422。文首记录早期输入检查，本节纳入后来完成的 60 秒给定路线配对。计划 20 个逻辑工作点包含 16 个独立评分。Porto 的 0/15/30 秒在同任务冻结语料通过逐值等价认证后共享评分。截至 2026-12-02 00:06（北京时间），已核验 10 个独立工作点，含四个道路粒度基线和六个规则工作点。TEST 封存。
+每城固定 seed 42 原生整趟 10%，成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422。文首记录早期输入检查，本节纳入后来完成的 60 秒给定路线配对。计划 20 个逻辑工作点包含 16 个独立评分。Porto 的 0/15/30 秒在同任务冻结语料通过逐值等价认证后共享评分。截至 2026-12-02 01:49（北京时间），已核验 11 个独立工作点，含四个道路粒度基线和七个规则工作点。TEST 封存。
 
 | 方法组成 | 道路粒度对照 | 规则切分 |
 | --- | --- | --- |
@@ -156,9 +156,18 @@ E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 b
 
 在相同 2,422 个 trip 上，共享规则的可解码轨迹少 11 条（−0.4542 个百分点），平均输出增加 14.5045 token，PR-W 增加 0.186880 m，速度与最长停留 JSD 均上升。JSD 使用 HTP 实现的底数 2 Jensen-Shannon 散度。
 
+### 成都 15 秒目的地
+
+| 布局 | Acc@1 | Acc@5 | 平均距离误差（m） |
+| --- | ---: | ---: | ---: |
+| 道路粒度 | 10.79% | 23.19% | 3020.339 |
+| 15 秒规则 | 2.84% | 6.56% | 6002.036 |
+
+2,605 条冻结 VAL 全部推理并独立评分。输入为同一个 trip 的前 floor(4N/5) 原生点，先独立地图匹配再按道路内规则切分和重编码。模型生成 1 个道路位置的 logits，Acc@1/5 使用道路排行；距离用 Top1 道路半弧长点与该旅程最后一个原生 GPS 的 Haversine 米数。此任务未执行轨迹解码。相对道路粒度，Acc@1 下降 7.95 个百分点、Acc@5 下降 16.62 个百分点，平均距离误差增加 2,981.697 m。两臂用同一冻结 10% 与 seed 42，TEST 封存。
+
 ### 剩余独立测点
 
-成都目的地的道路基线已核验，2,605 条 VAL 的 Acc@1 为 10.7869%，Acc@5 为 23.1862%，平均距离误差为 3,020.339 m。剩余成都 0、15、30、60 秒目的地，以及 Porto 60 秒给定路线和目的地。当前 10 个独立评分可覆盖 14 个逻辑工作点。Porto 0/15/30 秒的共享结果按任务各计一次独立评分。完整矩阵结论在 16 个独立评分齐备后形成。
+成都目的地的道路基线已核验，2,605 条 VAL 的 Acc@1 为 10.7869%，Acc@5 为 23.1862%，平均距离误差为 3,020.339 m。剩余成都 0、30、60 秒目的地，以及 Porto 60 秒给定路线和目的地。当前 11 个独立评分可覆盖 15 个逻辑工作点。Porto 0/15/30 秒的共享结果按任务各计一次独立评分。完整矩阵结论在 16 个独立评分齐备后形成。
 
 ### 复现与证据
 
@@ -201,5 +210,11 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 ```
 
 - Porto 给定路线等价发布 `artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap0s_given_route/equivalence.json`，SHA-256 `45ec1278c932e3d913f955dcd58d9cdbdfd8bed37362261ce8a0f6cdffb9e087`。
+
+- 成都 15 秒目的地配对 `artifacts/diagnostics/stage3_chengdu_e5_rule_gap15s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json`，SHA-256 `8a1b3419ab14469dcc0e57291aefb312172a40ba0e478d7c63e0c97575ae1bbc`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap15s destination --score chengdu road_only destination artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_destination_reused_e3c_predictions_seed42_20261122_attempt1 6990695dbcd1838eddaa25c35a17c45301f4b834e305351f9c7bebcda20654bb --score chengdu rule_gap15s destination artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/chengdu_rule_gap15s_destination 4a0ff83731cb4172864eaab05d8707fadb91a7468ced0b1b3e96bb82564d14c0 --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap15s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json
+```
 
 [Notion E5 切分进度](https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4)
