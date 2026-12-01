@@ -54,3 +54,60 @@ python3 scripts/wait_stage4_backup_val_score.py --city chengdu --variant E3-a --
 ```
 
 两个客户端监控均通过实际 `--check`，不匹配的起始刻度被拒绝。原校验传输测试 5 项通过。固定 VAL 物理样本是整 trip；Porto 2,422 条、成都 2,605 条。两生成任务各请求每城的全部冻结 VAL，使用 768 个新 token 上限。目的地和下一路段保留 1 token，其余三个分类任务保留 8 token。生成评分使用原冻结解码器与独立路线、端点和 GPS 参考。理解评分按原任务支持数计算。监控验证期间 GPU 推理调用数为 0。
+
+## 2026-12-02｜Porto 五臂正式 VAL
+
+固定 Porto 原生整旅程 10% 数据，TRAIN 51,377 条，VAL 2,422 条，seed 42。五臂各 1,606 次更新，两轮、有效批 64，共用 E3-a tokenizer、冻结 Qwen3-1.7B 基座及 LoRA 配置。G-only 只训练给定路线和起终点任务，U-only 只训练五类理解任务。联合臂按生成与理解的样本比例混合。训练监督 token 由各任务实际答案长度决定，附表保留实际值。七项 VAL 都对每个臂请求 16,954 条，五臂共 84,770 条；全部在 RTX 3090 推理，4090s CPU 独立解码、评分和比较。两种生成的预算上限均为 768 新 token。TEST 封存。
+
+### 生成任务
+
+| 配置 | 给定路线 HTP8 E | 路线有效 GPS | 起终点 HTP8 E | 起终点有效 GPS | 合法路线且两端匹配 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| G-only | 0.064241 | 100.00% | 0.079606 | 80.84% | 78.16% |
+| U-only | 未定义 | 0.00% | 未定义 | 0.00% | 0.00% |
+| Joint 1:1 | 0.072190 | 100.00% | 0.087117 | 71.26% | 67.18% |
+| Joint 2:1 | 0.063161 | 100.00% | 0.085654 | 71.39% | 68.54% |
+| Joint 1:2 | 0.067484 | 100.00% | 0.119105 | 67.59% | 61.07% |
+
+HTP8 E 对四个距离项和四个相似度的反向项各取等权平均，数值较低表示分布误差较小。HTP8 E 按可用 GPS 计算，覆盖率、合法路线且两端匹配率均以每任务 2,422 条请求为分母。U-only 的两个生成任务均无有效 GPS，HTP8 E 保留为未定义。起终点按模型生成的路径解码，给定路线按公开道路条件解码。
+
+### 理解任务与训练成本
+
+| 配置 | 目的地 Acc@1 | 下一道路 Acc@1 | 出行类型 Macro-F1 | 拥堵 Macro-F1 | 异常停车 Macro-F1 | 训练监督 token | 训练 GPU h |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| G-only | 0.04% | 0.17% | 0.0000 | 0.0000 | 0.0000 | 7,609,273 | 5.9942 |
+| U-only | 22.25% | 60.24% | 0.7220 | 0.4914 | 0.4833 | 205,512 | 6.1777 |
+| Joint 1:1 | 18.41% | 72.63% | 0.6359 | 0.4914 | 0.4833 | 3,905,766 | 5.9050 |
+| Joint 2:1 | 16.89% | 70.85% | 0.3200 | 0.4914 | 0.4833 | 5,139,811 | 5.8954 |
+| Joint 1:2 | 19.45% | 72.25% | 0.6828 | 0.4914 | 0.4833 | 2,671,486 | 5.7749 |
+
+目的地准确率分母为全部 2,422 条请求，下一道路准确率分母为存在后续道路的 2,364 条请求，保留其中 17 条前缀匹配失败。分类按冻结标签支持计算。所有理解指标及每任务分母保存在独立评分文件。
+
+### 预设 3% 相对退化线
+
+| 联合比例 | 生成指标超过退化线 | 理解指标超过退化线 | 起终点 HTP8 E 相对变化 |
+| --- | ---: | ---: | ---: |
+| Joint 1:1 | 19 / 34 | 5 / 11 | 9.44% |
+| Joint 2:1 | 17 / 34 | 5 / 11 | 7.60% |
+| Joint 1:2 | 21 / 34 | 4 / 11 | 49.62% |
+
+生成参照 G-only，理解参照 U-only。三个比例的下一道路 Acc@1 上升 10.62–12.39 个百分点；目的地 Acc@1 和出行类型 Macro-F1 均下降，拥堵及异常停车 Macro-F1 相同。2:1 的给定路线 HTP8 E 下降 1.68%，起终点 HTP8 E 增加 7.60%。三个联合比例均在起终点 HTP8 E 单项超过 3% 退化线，因此 Porto 的固定 VAL 上均未通过联合门槛。成都验证正在运行。完整比较保留每项方向、差值和相对变化。
+
+### 复现与证据
+
+- 4090s 正式五臂报告 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `d501a204c1afa7931f7ee12664c2747489081d884afe301b78709963abd7907a`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。复核十份评分清单与五份原始推理清单的 SHA-256，并用报告程序从同一输入重新计算全部成对差值。
+- G-only 生成 `artifacts/diagnostics/stage4_porto_e3a_pilot10_g_only_20261122_3090s_attempt1_val_g_score/run.json`（SHA-256 `dd06aa0f82a28fb20c5bc9c3d3f83c368efc0bdc6e99864873fe4a82333576e4`），理解 `artifacts/diagnostics/stage4_porto_e3a_pilot10_g_only_20261122_3090s_attempt1_val_u_score.json`（SHA-256 `c1daa9f47fe9b0d47be67e21e52ac632f42ef71ef5fad73d37ad4197bcd28b99`）；同一推理清单 SHA-256 `5611a3597c5879dcca3ba158f1991e9e87263a3a0c9ecb6674f495f8823bffde`，推理 2.6363 GPU 小时。
+- U-only 生成 `artifacts/diagnostics/stage4_porto_e3a_pilot10_u_only_20261122_3090s_workflow_attempt1_val_g_score/run.json`（SHA-256 `c020b35e5af00b682c2783872a2a3d8cd02d202aac92d15f0cef5a773cc60a85`），理解 `artifacts/diagnostics/stage4_porto_e3a_pilot10_u_only_20261122_3090s_workflow_attempt1_val_u_score.json`（SHA-256 `4485b862a9218ca4ccf78bf0a9c900dfbf6bae58f9cb66f008879477a95f5cff`）；同一推理清单 SHA-256 `5bf0a2957784577b05048814ebaaa4e44a8457a7be175496c58ed9abb2a01410`，推理 0.1190 GPU 小时。
+- Joint 1:1 生成 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_val_g_score/run.json`（SHA-256 `fc50a84ea94328f01f37f1a63086d02f4203968f2205ce100f6a7e03946810ab`），理解 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_val_u_score.json`（SHA-256 `dc8d79f72c9e8657d7cdde797b691fb00639e3e325f8e044fbfaa9f854c98eb8`）；同一推理清单 SHA-256 `7210494013af75929b485ed5d0d63a06d683d10ea0cf07c8bf7ff44091803e30`，推理 2.5994 GPU 小时。
+- Joint 2:1 生成 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt158_val_g_score/run.json`（SHA-256 `1760b86a0d7d40d3885f569dbac1cea7d2434ea89851c318886cbeab3751081c`），理解 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt158_val_u_score.json`（SHA-256 `65164093d0c42e6037ed7546fef29fa647f53a214cd63a43c6d7933c50482e43`）；同一推理清单 SHA-256 `56ed301c9a76ba486f77596e4f59da1979210212df3ff57f72336a31b9a78cf6`，推理 2.6357 GPU 小时。
+- Joint 1:2 生成 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_2_20261122_3090s_workflow_attempt1_val_g_score/run.json`（SHA-256 `1d9dbc29f3768a3e7e6d7dcba32b6c30a7e32244ed2c7b257c4ddb931dd64ac6`），理解 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_2_20261122_3090s_workflow_attempt1_val_u_score.json`（SHA-256 `bbbefb5a879954801a9c092b065e30b9720a60db723aa17517a7ca2a93edc7ca`）；同一推理清单 SHA-256 `1c17c7070d983ab470de6a7b34b0781a20a1614ad83e7f1c32b63b7de51d28e8`，推理 2.6355 GPU 小时。
+
+```sh
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m htp_reproduction.stage4_pilot10_h4_compare \
+  --pair artifacts/diagnostics/stage4_porto_e3a_pilot10_g_only_20261122_3090s_attempt1_val_g_score/run.json dd06aa0f82a28fb20c5bc9c3d3f83c368efc0bdc6e99864873fe4a82333576e4 artifacts/diagnostics/stage4_porto_e3a_pilot10_g_only_20261122_3090s_attempt1_val_u_score.json c1daa9f47fe9b0d47be67e21e52ac632f42ef71ef5fad73d37ad4197bcd28b99 \
+  --pair artifacts/diagnostics/stage4_porto_e3a_pilot10_u_only_20261122_3090s_workflow_attempt1_val_g_score/run.json c020b35e5af00b682c2783872a2a3d8cd02d202aac92d15f0cef5a773cc60a85 artifacts/diagnostics/stage4_porto_e3a_pilot10_u_only_20261122_3090s_workflow_attempt1_val_u_score.json 4485b862a9218ca4ccf78bf0a9c900dfbf6bae58f9cb66f008879477a95f5cff \
+  --pair artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_val_g_score/run.json fc50a84ea94328f01f37f1a63086d02f4203968f2205ce100f6a7e03946810ab artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_val_u_score.json dc8d79f72c9e8657d7cdde797b691fb00639e3e325f8e044fbfaa9f854c98eb8 \
+  --pair artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt158_val_g_score/run.json 1760b86a0d7d40d3885f569dbac1cea7d2434ea89851c318886cbeab3751081c artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt158_val_u_score.json 65164093d0c42e6037ed7546fef29fa647f53a214cd63a43c6d7933c50482e43 \
+  --pair artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_2_20261122_3090s_workflow_attempt1_val_g_score/run.json 1d9dbc29f3768a3e7e6d7dcba32b6c30a7e32244ed2c7b257c4ddb931dd64ac6 artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_2_20261122_3090s_workflow_attempt1_val_u_score.json bbbefb5a879954801a9c092b065e30b9720a60db723aa17517a7ca2a93edc7ca \
+  --output artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_comparison_seed42_20261122_workflow_attempt1.json
+```
