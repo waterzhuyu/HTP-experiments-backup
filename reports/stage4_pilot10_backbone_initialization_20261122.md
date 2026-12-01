@@ -173,3 +173,9 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 正式清单 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/run.json`，同目录 `steps.jsonl` 记录逐步日志。官方程序在命名空间中使用 `artifacts/runs/chengdu/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft`；检查点保留在 NVMe。正式训练与独立终验仍待完成，之后运行七任务 VAL 并与成都预训练臂的已认证分数配对。
 
 [Notion 正式训练记录](https://app.notion.com/p/429c24a261be8170b932e5e249f5e5b8)
+
+## 2026-12-02｜正式前 100 步账目核验
+
+3090s GPU 2，前 100 / 1,616 步逐步匹配冻结日程。每步 64 条，共 6,400 次任务样本曝光与 262,435 个监督 token，按实际监督 token 加权的训练损失为 5.285767。给定路线、起终点、目的地、下一道路、出行类型、拥堵、异常停车曝光分别为 1,590、1,660、597、618、646、645、644。每步损失与梯度范数有限。训练仍在进行，VAL 待独立终验。TEST 封存。
+
+冻结日程 `artifacts/checks/stage4_chengdu_e3a_pilot10_sft_stream_preflight_seed42_20261122_attempt1/joint_1_1_steps.jsonl` 的 SHA-256 为 `5a3307542b72fa6c18bb9338204659378042c3f7e972383110a806796ecb8af8`。正式日志 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/steps.jsonl` 前 100 行 SHA-256 为 `17870dcaed862a96c258b926fd1265bbeaa4720f5145ae2438febe398e42e2ff`。Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。

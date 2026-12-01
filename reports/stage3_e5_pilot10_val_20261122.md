@@ -297,3 +297,40 @@ bash "$scratch/run_chengdu_gap60_portable_val.sh" check "$scratch" 0
 scratch=/home/guozuyu/htp-private-e5-20261202.94CwAZoG
 bash "$scratch/run_e5_private_storage.sh" sft-only "$scratch" chengdu rule_gap30s 0 20261122_workflow_attempt203
 ```
+
+## 2026-12-02｜成都 30 秒目的地正式训练 attempt203
+
+## 固定协议与目标
+
+成都 seed 42 固定 10% 原生整趟，TRAIN 51,653、VAL 2,605。先按原车辆隔离的 TRAIN/VAL 各抽整趟，再构造同一 trip 的目的地视图。冻结 split 与 ID 保持队列全程一致。对比同城道路基线，考察路内分段对道路排序和定位的影响，同时报告两布局不同的原生量化支持数。TEST 封存。
+
+| 方法组成 | 道路基线 | 本次成都 30 秒 | 是否变化 |
+| --- | --- | --- | --- |
+| 样本物理单元 | 成都固定原生整趟，从同一趟派生观察前缀和独立目的地标签 | 同一冻结 trip 集及任务 | 否 |
+| 视图构造与覆盖范围 | 前 floor(0.8N) 个原生点独立匹配，按道路出现分块，无插值、重采样或后续原点输入 | 使用相同 prefix80 及独立匹配。路变必切；路内符合因果事件与最短块规则时再切 | 路内切分 |
+| 输入特征与单位 | 冻结成都 MBR 归一化经纬度、有效长度与路内点索引；LoRA 输入为分段道路、RQ 和时长词符 | 同一 GPS 输入与任务词符，路内切分还读取相邻 haversine 米与正时间差秒，得到后向速度 m/s | 分段统计 |
+| encoder/downsampling | E3-c 因果三次 stride 2，64 维，每布局独立训练的冻结编码器 | 同一架构，加载该布局自身 100 epoch、2,600 步的最终 Tokenizer 权重 `ceaf62a1d83ac944e5e3e8912e07b4e4a1143bef0b31a9063c9b1f574dc9fe47` | 拟合权重不同 |
+| token 时间/空间支持 | 每个非空道路出现一个运动 RQ tuple 并带时长桶，空道路有显式空标记 | 每个非空得到的路内块一个 tuple，仍按原道路出现顺序组织。相邻两段速度必须同一路且有效；其一跨过 0.5 m/s 或差值至少 3 m/s 才提议在当前点前切。前块至少两点且当前点到块起点 ≥30 秒；保留空出现及短末块。时长为 t[stop−1]−t[max(0,start−1)] | 支持范围与数量 |
+| quantizer/codebook | 四级平方欧氏距离残差量化，64 维，码本 32/64/128/256；每个支持输出完整四元组 | 相同结构与距离函数。同一布局内特定的码本与编码器已冻结，原生 TRAIN 每轮 1,247,776 个非空支持，对照 1,030,270 | 码本参数与支持数 |
+| decoder 与输出时间锚点 | 目的地输出道路 ID；无坐标轨迹解码或生成锚点 | 同为道路排序，未执行 GPS 解码。距离指标采用预测道路静态中点和冻结真实末点坐标，单位 m | 否 |
+| 初始化与冻结模块 | 使用已认证并与 road-only 等价的 E3-c 目的地 SFT 适配器，源 SFT SHA-256 `9c4b284f3a03ea7c2de0052a509aef34aad18ec71606da002cdb0c39251bc9a2` | 该规则臂自己的 math SDPA SFT，冻结 Qwen3-1.7B BF16，训练 LoRA 与新增词行 FP32。词表扩展 mean resize，seed 42 | 适配器独立拟合 |
+| reconstruction/VQ loss | 目的地 SFT 不适用，Tokenizer 冻结 | 不适用 | 否 |
+| 新增 loss 与权重 | 监督目的地道路和 EOS 的交叉熵 | 两个目标词的 CE 之和除以该更新的实际监督 token 数，权重 1。prompt 和 padding 屏蔽，无额外损失或多视图目标 | 无新增目标 |
+| 训练数据与超参数 | 使用认证的道路对照，按来源保留已实际执行预算。实际量化次数及计算量未配平 | seed 42 加零基轮次打乱 canonical ID，microbatch 2、累积 32、有效 64，每轮 808 步、尾批 5，2 轮总 1,616 步。AdamW 5e-4、weight decay 1e-4、β .9/.999、ε 1e-8、裁剪 1、5% warmup 后线性衰减。LoRA r16/α32/dropout .05，q/k/v/o/gate/up/down，非重入梯度检查点 | 保留各源实际预算 |
+| 评估对齐与指标 | 冻结成都 2,605 VAL 按 trip ID 成对，单位置道路排序，报告 Acc@1/5 与平均末点误差 | 最大输出预留 1，按最后有效 prompt 位置的道路 logits 排全体静态道路，同分用较小 ID。按全部请求和冻结真实标签计分，原单位报告配对差 | 否 |
+
+## 执行、证据与状态
+
+3090s GPU 0，SFT Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `c9d72a20f13af9c1928d5b72106f9b6541462215`。训练输入预检 SHA-256 `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84`，验证输入预检 SHA-256 `d3f39e326ebf3b7da7c9992721c4a0abadaaa5ccce20a573f4094a40e8423a50`，前缀预检总计 540,297 token。
+
+```sh
+bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sft-only /home/guozuyu/htp-private-e5-20261202.94CwAZoG chengdu rule_gap30s 0 20261122_workflow_attempt203
+```
+
+工程 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/checks-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_engineering/run.json`，SHA-256 `90ed5773189db70e2fd4d7e05c71f482ea86747af8f8b1ac5e558ab8930f02b9`。两步回放的 393 个张量逐值一致，最大差值 0，恢复与连续更新 loss 均为 22.3903657794。正式显卡启动 03:22:47 CST。首步 64 条不同 TRAIN trip、128 个监督 token、loss 22.6213591695，索引与 trip ID 哈希分别为 `e332f53a2c61acc36db3127632169c1ee7c5fe840d0b4720de9f20f9fe3131f0`、`cae37ab0e21231680ec9117d65c1d40872d85659383cfe3b9742acc42f46eb81`。先前的 GPU 占用拒绝未开训，保留原失败日志。
+
+正式输出 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/run.json`，逐步写入同目录 `steps.jsonl`。正式训练、CPU 终验、固定 VAL 和独立评分继续进行。最终比较给出实际值及与道路基线的差值，保留负结果。
+
+[Notion 正式训练记录](https://app.notion.com/p/429c24a261be816c8e0fe6fb6c97d370)
+
+成都 60 秒 VAL 选卡同时核对 GPU 占用和工作区预约锁。03:20 CST，3090s GPU 0 仍持有 30 秒训练预约。独立内存与预约探针分别测试已持锁、未持锁、无文件三种状态，并应用到双机队列。调度 Git `a4c7f38d5c5e1d55a17059dc40b488b70f06a548`。
