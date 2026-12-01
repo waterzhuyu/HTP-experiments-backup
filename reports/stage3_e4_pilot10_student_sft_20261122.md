@@ -154,3 +154,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 
 - 接续 Git `7082ec838b15dcdd65dbb2c9f05e4a658fd1a283`。命令 `python3 -B -u follow_e4_terminal_validation.py --dispatch`，工作目录为本机 `~/Library/Logs/Codex/trajectory-tokenizer/20261201-e4-recovery-verified-uy0mq6bt`，日志 `dispatch_dual_host.log`。复用的 E4 评分和调度入口来自本仓库 `dd4457a81122be5859ee00c9901bcd9f96e900ef:scripts/watch_stage3_e4_e3a_pilot10.py`，SHA-256 `43d1e691bb161eafb424a8a40e72de5cd9c02e634599a47c5986b2d150701fcb`。
 - 各臂训练独立终验后优先使用 4090s 空卡。3090s 需要同一适配器的独立终验、备用 CPU 加载收据和 GPU 锁，候补推理结果会按四任务协议传回 4090s 后独立评分。调度分支已用模拟卡位验证，覆盖三臂接续、4090s 优先、3090s 未就绪退回队列及两城评分回调。两机尚无可用 GPU，正式推理仍待各臂训练结束。冻结 VAL 不含出行类型，TEST 封存。
+
+### Porto E4 完整蒸馏第 5,500 步检查点
+
+4090s GPU 2 完成并保存第 5,500 / 6,382 步。CPU 逐步重建冻结课表和 START 对齐，核对 351,986 次任务样本曝光、4,996,694 个答案 token、3,903,275 次道路位置对齐。训练 loss 每步满足答案交叉熵加 0.1 倍蒸馏损失，弱监督项为 0。按答案 token 加权的训练交叉熵 0.843146。485,629,213 字节主状态及 2,124,046 字节辅助状态均与清单一致。正式训练继续，四任务冻结 VAL 等待训练终验。出行类型及 TEST 封存。
+
+- 路径 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student/checkpoints/update_005500`。主状态 SHA-256 `12d5e828d3fa72bb09462ae841f1376b925b2b8c198a80bc296548366a60478e`，辅助状态 SHA-256 `50e8d2cadbf60effc69fd50160b9fbc3a50903bfa01c6c464eb11b6d7c078c12`。训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+- 前 5,500 步日志 SHA-256 `fda7a512dfda161aa3c511db52e50090321ada04dea56292e581940fcd5a3765`，复现脚本 `scripts/audit_porto_e4_distill_checkpoint5500.py`。从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。核验 GPU 小时和模型验证调用均为 0。
+- 核验收据 `artifacts/checks/stage3_porto_e4_distill_checkpoint5500_seed42_20261202_attempt1.json`，SHA-256 `5df8db5e6d4f11760586fd66d02638f65b5d86b8afb4433040dc659b87a670f0`。
