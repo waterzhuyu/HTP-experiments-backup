@@ -194,3 +194,10 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 
 - 验证任务包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，训练终验 SHA-256 `9b4ca6cb627f1c411a0bf60419f726690173adace98a0b0927a1059d6f147c7e`，推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。
 - 核验收据 `artifacts/checks/stage4_chengdu_joint_1_1_given_route_sealed_val_seed42_20261202_attempt1.json`。复现脚本 `scripts/audit_chengdu_joint_1_1_sealed_val_task.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$val" given_route < "$script"` 执行，`$val` 为默认 Joint 1:1 的绝对推理目录，`$script` 为核验脚本路径。
+
+## 2026-12-02｜成都 Joint 1:1 起终点生成盲推文件核验
+
+起终点生成覆盖全部 2,605 条冻结 VAL、163 批。CPU 沿用给定路线核验脚本和正式逐行验证器，核对 prompt、顺序、生成 token、解码文本、批日志及三个分片的 SHA-256。265,710 个输入 token，1,256,926 个输出 token。1,283 条以 EOS 终止，1,322 条触及 768 token 上限，占 50.75%。汇总仍以全部请求为分母。此次只读核验的模型调用数和 GPU 小时均为 0，其余五项任务及正式质量评分待完成，TEST 封存。
+
+- 验证任务包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，终验 SHA-256 `9b4ca6cb627f1c411a0bf60419f726690173adace98a0b0927a1059d6f147c7e`，推理提交 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 核验收据 `artifacts/checks/stage4_chengdu_joint_1_1_origin_destination_sealed_val_seed42_20261202_attempt1.json`。复现时使用 `scripts/audit_chengdu_joint_1_1_sealed_val_task.py`，将最后一个位置参数置为 `origin_destination`。
