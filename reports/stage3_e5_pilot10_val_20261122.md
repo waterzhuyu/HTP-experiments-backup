@@ -243,3 +243,11 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 scratch=/home/guozuyu/htp-private-e5-20261202.UnkGrQxS
 bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 20261122_workflow_attempt201
 ```
+
+## 2026-12-02｜第 1,500 步检查点验收
+
+3090s GPU 0。正式训练第二轮已完成 692 次优化器更新，覆盖 44,288 条不同 TRAIN trip 和 88,576 个监督 token。两轮累计 95,941 次样本曝光。用冻结的 51,653 条 TRAIN ID 和 seed 42 加轮次的采样规则重建第二轮的 692 个更新批次，逐批核对索引、trip ID、样本数和训练游标。索引序 SHA-256 `4cdc31f882a997780a3ab96b0a91db641654ff45caaf7a5ff260352200e72ae1`，trip ID 序 SHA-256 `ff84dc8b034a4baff7acc38c98112e0211002e785434403b14800afb975129c3`。
+
+状态文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_sft/checkpoints/update_001500/state.pt`，1,193,302,621 字节，SHA-256 `ac8f3107b8952c64015e0171db7cd64c2417c8a330d0a6344c302dd02eae126e`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。完整预算 1,616 步，独立终验后用本机原预检对 2,605 条冻结 VAL 推理及评分。TEST 封存。
+
+- [成都 60 秒目的地 Notion 运行记录](https://app.notion.com/p/429c24a261be8199bc43c165c584eda4)
