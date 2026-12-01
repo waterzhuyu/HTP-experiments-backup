@@ -342,3 +342,11 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 - 科学工作区 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，CPU 预检 SHA-256 `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84`。采样顺序 SHA-256 `d4ede7d5ddb46e1553548bc31ec2b4df28abb1201ebac910af48a4fba50bb87d`，trip ID 顺序 SHA-256 `67daa01bb9023372950ac03fd65c1e6d31dfbfa86259bb930f85cb8e49310b0b`。
 - 原步日志 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/steps.jsonl`，前 100 行 SHA-256 `c89ba74378334de330f4dd138f5381f93c3d4a4bbec01a6ce4a2df574401689c`。核验脚本 `scripts/audit_chengdu_e5_gap30_destination_first100.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "<fit>" < <script>` 执行，`<fit>` 为步日志父目录。
 - 核验收据 `artifacts/checks/stage3_e5_chengdu_gap30_destination_first100_seed42_20261202_attempt1.json`。冻结 VAL 2,605 条待正式终验后盲推，TEST 封存。
+
+## 2026-12-02｜Porto 60 秒给定路线第 1,500 步核验
+
+4090s GPU 1 已写入第 1,500 / 1,606 步检查点。逐一校验 51 份 TRAIN 分片和全部原始样本的目标长度，按 seed 42 重建两个 epoch 的实际索引，逐批比对行数、trip ID 和监督 token。首轮 51,377 条，第二轮观察到前 44,608 条，共 95,985 次样本曝光、23,007,806 个监督 token，按 token 加权的训练损失 0.940479。状态文件 481,434,205 字节，SHA-256 与检查点、训练清单一致。
+
+- 状态文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/checkpoints/update_001500/state.pt`，SHA-256 `50ba34bfa28ebb3118823580a6439fad125032a59db952fd64b8516de40f6c51`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+- 训练步日志前 1,500 行 SHA-256 `e45fc19c161118adab3aa86fe4a42cb0b8ca1e7af92c0af870f6184237529070`。复现脚本 `scripts/audit_porto_e5_gap60_given_route_checkpoint1500.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行。收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_checkpoint1500_seed42_20261202_attempt1.json`。
+- 训练终验后接续固定 2,422 条 Porto VAL 给定路线盲推与评分，TEST 封存。
