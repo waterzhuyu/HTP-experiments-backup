@@ -147,3 +147,10 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - Porto 已完成基线 fit SHA-256 `1f341182d403bd0d3df645da24c9f7fe62b2c5f69d2bf23db52049f021b7c987`，独立终验 SHA-256 `9dc47aca7ed7d79ef3d6975276577f668b9c03a8c8418fa751cc0ff26a1d0015`。3090s 运行 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 收据 `4090s:/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_e4_porto_baseline_private_val_reference_seed42_20261202_attempt1.json`，SHA-256 `19c5146a1eb26c7b2d62fbfec5944fffc676c767d505e3b9623b6d777723905c`。备用流程 Git `fb5c62b08ba74b82988201052d77c89033ffebf5`，执行命令 `python3 -B -u prepare_e4_backup_val.py porto-reference`，私有目录 `/home/guozuyu/htp-private-e4-val-20261202.C9Ks2yFI`。
 - 三个待验证分支接上终验监听，成都基线、成都弱蒸馏、Porto 完整蒸馏分别等待 4090s 的 launcher `1295413/1267618478`、`2641227/1271863805`、`1295720/1267618557`。启动日志成功退出且 6,382 步适配器通过独立终验后，监听器在 3090s 准备各自专用适配器并执行 CPU 加载检查。监听 Git `e3a6230e6b59748d11666a84d3d8f0f54ca11988`，命令 `python3 -B -u watch_e4_backup_preparation.py <workpoint>`。当前正式 GPU 验证仍由原 4090s 调度接续。
+
+## 2026-12-02｜E4 验证队列接入 3090s
+
+在三个 4090s 训练 launcher 仍存活且两台机器均无同名 VAL 产物时接续观察。旧本地进程 38446 交接给本地进程 2092。新进程持有同一调度锁，原 4090s 训练 launcher、CUDA 进程与起始 tick 保持一致，分别继续至成都基线 5,111，成都弱蒸馏 2,286，Porto 完整蒸馏 5,350 步。
+
+- 接续 Git `7082ec838b15dcdd65dbb2c9f05e4a658fd1a283`。命令 `python3 -B -u follow_e4_terminal_validation.py --dispatch`，工作目录为本机 `~/Library/Logs/Codex/trajectory-tokenizer/20261201-e4-recovery-verified-uy0mq6bt`，日志 `dispatch_dual_host.log`。复用的 E4 评分和调度入口来自本仓库 `dd4457a81122be5859ee00c9901bcd9f96e900ef:scripts/watch_stage3_e4_e3a_pilot10.py`，SHA-256 `43d1e691bb161eafb424a8a40e72de5cd9c02e634599a47c5986b2d150701fcb`。
+- 各臂训练独立终验后优先使用 4090s 空卡。3090s 需要同一适配器的独立终验、备用 CPU 加载收据和 GPU 锁，候补推理结果会按四任务协议传回 4090s 后独立评分。调度分支已用模拟卡位验证，覆盖三臂接续、4090s 优先、3090s 未就绪退回队列及两城评分回调。两机尚无可用 GPU，正式推理仍待各臂训练结束。冻结 VAL 不含出行类型，TEST 封存。
