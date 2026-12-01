@@ -142,3 +142,63 @@ bash scripts/run_stage3_equant_pilot10_arm_4090s.sh --native-fit NATIVE_FIT_DIR 
 ```
 
 传输 Git `d859f9451e3686c398865af488294eac2ff495e2` 只接纳完成 100 轮、2,600 更新和真实 GPU 运行的 E3-a VQ/FSQ 拟合，逐个校验 1/25/50/75/100 轮 checkpoint、终态模型和训练账本。接续 Git `1cf5c516666087dd0b8b435429d7b5f5b7090e96` 可以使用同一原生输出的 SHA 先以 CPU 做冻结 VAL 率失真以及共同词表给定路线语料，随后在 GPU 空闲时运行 SFT 与生成。预检核对了两城方法和 RQ 对照输入，且拒绝将 RQ 权重当作 VQ 候选与缺候选时预先评分。正式候选拟合和跨机权重交接仍待获得空闲 GPU。
+
+## 2026-12-01｜E3-a 冻结 VAL 原生率失真与给定路线结果
+
+当前正式比较采用 E3-a。沿用文首十二项方法差异表的 E3-a 设定。两个城市分别从各自原始 TRAIN/VAL 内按 seed 42 选择原生整趟的固定 10%。Porto TRAIN 51,377、VAL 2,422，Chengdu TRAIN 51,653、VAL 2,605。原生率失真在冻结道路、原生点支持及秒级时间上逐轨迹逐原点配对，GPS RMSE 以有效点求均方根。本节的三个量化器都使用各自的端到端训练权重。名义位数按运动码固定宽度计算。模型实际 token 和 GPU 耗时另列。TEST 封存。
+
+给定路线比较以每条冻结请求的公开道路序列为模型条件，生成上限为 256 token，batch 16。相同 Qwen3-1.7B 冻结 BF16 骨干、共享词表与训练课表。两轮 LoRA SFT，microbatch 2、累积 32、有效批 64。AdamW 5e−4，weight decay 1e−4，β 0.9/0.999，ε 1e−8，裁剪 1，5% warmup 后线性衰减。LoRA r16、α32、dropout 0.05，目标 q/k/v/o/gate/up/down。新增词行以 mean resize 初始化。损失为答案与 EOS 位置交叉熵总和除以该步实际监督 token。Porto 每臂 1,606 步和 102,754 次样本曝光。实际 token 数会随量化符号格式变化，VQ512 与 FSQ512 的监督与上下文预算相同。
+
+生成解码以公开路线为锚，点数由生成长度位与运动码数恢复。各臂冻结解码器将沿程与二维偏移映射为 GPS，时间采用 Chengdu 10 秒、Porto 15 秒的固定原生节奏，从相对 0 秒起算。生成失败留在全请求分母。空间指标使用生成几何，速度、停留和点数的扩充直方图保留所有请求。生成给定路线与原生重建的误差各有对应的对齐和分母。
+
+### Porto 三臂正式配对
+
+| 指标 | RQ | VQ512 | FSQ512 |
+| --- | ---: | ---: | ---: |
+| 原生 GPS RMSE（m） | 193.536 | 246.608 | 198.911 |
+| 名义运动码位数／支持 | 26 | 9 | 9 |
+| 观察到的联合 tuple／单码数 | 6,836 | 11 | 443 |
+| 经验码熵（bit／支持） | 11.5560 | 2.7597 | 8.1653 |
+| 给定路线可解码数 | 2,422 / 2,422 | 2,422 / 2,422 | 2,422 / 2,422 |
+| 平均输出 token | 49.6284 | 32.5549 | 32.5363 |
+| 生成 PR-W（m） | 4.071528 | 4.103353 | 4.008117 |
+| 速度 JSD | 0.053183 | 0.081332 | 0.039468 |
+| 最长停留 JSD | 0.403868 | 0.487642 | 0.291751 |
+| 点数 JSD | 0.0004400 | 0.0000473 | 0.0004527 |
+| 每轮 SFT 监督 token | 2,594,420 | 1,698,578 | 1,698,578 |
+| 每轮 SFT 未补齐上下文 token | 16,422,589 | 15,526,747 | 15,526,747 |
+| 盲推 GPU 小时 | 0.304692 | 0.196437 | 0.209506 |
+
+Porto 在相同 9 bit/支持下，FSQ 相对 VQ 的原生 GPS RMSE 低 47.697 m，生成 PR-W、速度 JSD 和最长停留 JSD 也更低。FSQ 相对 RQ 的原生 GPS RMSE 高 5.375 m，平均生成少 17.0921 token。给定路线覆盖均为 100%。这些结果描述 seed 42 的同城冻结 VAL。
+
+### Chengdu 原生三臂与已评分的生成臂
+
+| 指标 | RQ | VQ512 | FSQ512 |
+| --- | ---: | ---: | ---: |
+| 原生 GPS RMSE（m） | 363.355 | 414.490 | 401.070 |
+| 名义运动码位数／支持 | 26 | 9 | 9 |
+| 观察到的联合 tuple／单码数 | 10,984 | 14 | 489 |
+| 经验码熵（bit／支持） | 12.8117 | 3.2712 | 8.2980 |
+
+| 指标 | RQ | VQ512 |
+| --- | ---: | ---: |
+| 给定路线可解码数 | 2,604 / 2,605 | 2,605 / 2,605 |
+| 平均输出 token | 66.3309 | 42.6334 |
+| 生成 PR-W（m） | 4.105481 | 4.357579 |
+| 速度 JSD | 0.026808 | 0.055241 |
+| 最长停留 JSD | 0.179272 | 0.362244 |
+| 点数 JSD | 0.0042369 | 0.0021795 |
+
+成都 FSQ512 已有原生率失真。完整给定路线配对仍待该臂的 SFT、盲推及评分。现有两臂的覆盖差异是 1 条，运动码、token 用量和生成质量分别由各自报告解释。
+
+### 运行和复现证据
+
+- Porto 完整配对 `artifacts/diagnostics/stage3_equant_porto_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1/run.json`，SHA-256 `f43489b41ad8f679ac02599875adde8992777bc89f62a151f628aa54be5298b3`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。命令逐一绑定三份原生与三份生成评分清单。
+- Chengdu 原生配对 `artifacts/diagnostics/stage3_equant_chengdu_e3a_vq512_fsq512_vs_rq_native_pair_seed42_20261201_attempt1/run.json`，SHA-256 `79a0cbdf6bbe0e77370c66dab6ce0048606ed4afe9992890bce0131c55781586`，Git `adb6684b86f7e510ecef8a420d42d781df1cf4de`。评分命令与所有输入见该清单。
+- [Notion E-quant 记录](https://app.notion.com/p/417c24a261be81faba3ef2bda075e8e7)
+- Chengdu rq 生成评分 `artifacts/diagnostics/stage3_equant_chengdu_e3a_rq_pilot10_seed42_20261122_workflow_attempt2_val_score/run.json`，SHA-256 `bef46bb88830fdffe3441a10e307dd54169e2a4b20338a0b1100db8bfb53dfea`，Git `0fa745e012d457cf669bcb3327e2e02da1cb08e2`。完整评分命令与预测指纹位于清单。
+- Chengdu vq512 生成评分 `artifacts/diagnostics/stage3_equant_chengdu_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_val_score/run.json`，SHA-256 `b97e4539f60b92ba495206d45e2f1d208135591535319e0d13ee97a523cdf71b`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。完整评分命令与预测指纹位于清单。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_compare --mode compare --city porto --variant E3-a --rq-corpus artifacts/stage3_tasks/stage3_equant_porto_e3a_rq_given_route_pilot10_seed42_20261122_attempt1 0cbbdb6f71097da683f5a2c9d1f36f8619d52dae844e98d04e31a2815a9abce4 --rq-native artifacts/diagnostics/stage3_porto_e3a_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1 5fa9c0d331a4cfe76f10697f7d14e175dee3ea401049fef5f471a61823656e2a --rq-generation artifacts/diagnostics/stage3_equant_porto_e3a_rq_pilot10_seed42_20261122_workflow_attempt1_val_score 6add8931044878ab23ee2926e044310f773dbc93c49570a952612b3e93b64012 --vq512-native artifacts/diagnostics/stage3_equant_porto_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion 65de424ecdc63f75ba3c3a2fe9cda1d9b06b85f73cb365f66e47bb06005e1336 --vq512-generation artifacts/diagnostics/stage3_equant_porto_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_val_score 244aff14592892c196c269ea075c59e550204ac906434c14e82e86eb48ee80cc --fsq512-native artifacts/diagnostics/stage3_equant_porto_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion d6db754638302219ca4bee51dd4ad98cc53496a8bc19cae34417ab5510fd9979 --fsq512-generation artifacts/diagnostics/stage3_equant_porto_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val_score 191e400db96d1cba023e415eee3619e567ed11040662c1742926f872f6abb4a9 --output artifacts/diagnostics/stage3_equant_porto_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1
+```
