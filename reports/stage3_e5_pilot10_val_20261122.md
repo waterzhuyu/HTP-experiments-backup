@@ -370,3 +370,13 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 
 - 训练清单 `artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/run.json`，SHA-256 `29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64`。
 - 终验 `artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft_terminal.json`，SHA-256 `240d08bedb4d053f09b0d7fa2e3a76bfa225d6d9b7e5e55e6eb4da1e07626f3d`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+### 成都 30 秒目的地第 500 步核验
+
+3090s GPU 0 第 500 / 1,616 步独立核验通过。按 seed 42 的冻结课表逐批匹配 32,000 条不同的 TRAIN trip 和 64,000 个监督 token，平均训练损失 5.888434。状态文件 1,193,302,621 字节，SHA-256 `7164420c0f42b33a222800e4f86cee31ad5809b6969e9d36350e083af83bcb0a`，步日志前 500 行 SHA-256 `4cd38876e221de9f00d5bb92ae836cb554dc3a07805e58670b7bf9af5fa67e70`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。收据 `artifacts/checks/stage3_e5_chengdu_gap30_destination_checkpoint500_seed42_20261202_attempt1.json`，脚本 `scripts/audit_chengdu_e5_gap30_destination_checkpoint500.py`，执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+
+### Porto 60 秒给定路线双机可派发
+
+3090s 私有包 `/home/guozuyu/htp-private-e5-val-20261202.HmVToxGj` 使用原 4090s 正式适配器，回验 13 个新增文件和 159 项已认证来源。同一冻结 2,422 条 VAL，最大输出 1,024，原适配器 7 token 合成缓存探针通过，实际验证模型调用数与 GPU 小时均为 0。备机正式入口 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，收据 SHA-256 `5045be432db5c1afbe731bdb7d17e3387c8cb6d6accfeae2335c79f33beaa61b`。
+
+接续 Git `04f4f86076418876b27febb4bf2f55d14143d814`，观察进程 92306 已通过双机状态校验，Porto 给定路线优先派发 4090s、可接 3090s。成都 30 秒原训练启动器 3995978/1274048001 继续运行，独立验证仍沿用原计划。TEST 封存。
