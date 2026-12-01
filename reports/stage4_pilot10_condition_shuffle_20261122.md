@@ -126,3 +126,43 @@ bash scripts/run_stage4_pilot10_condition_4090s.sh --score-only chengdu E3-a ori
 bash scripts/run_stage4_pilot10_condition_4090s.sh --infer-only porto E3-a given_route joint_1_1 6 20261122_3090s_workflow_attempt44 20261122_workflow_attempt1
 bash scripts/run_stage4_pilot10_condition_4090s.sh --score-only porto E3-a given_route joint_1_1 0 20261122_3090s_workflow_attempt44 20261122_workflow_attempt1
 ```
+
+## 2026-12-01｜Porto E3-a 起终点正式 VAL
+
+Porto 固定原生 10% 整趟，TRAIN 51,377，VAL 两臂各 2,422。使用同一个完成独立终验的 E3-a Joint 1:1 适配器。同城同任务使用冻结 seed 42 无自配对置换，打乱臂替换为供体的两个公开端点。接收方 trip ID、参考、采样随机流和固定生成上限 768 token 保留，batch 16，BF16 math SDPA，temperature 0.7、top-k 20、top-p 0.95。两臂各 244,622 个提示 token。冻结 E3-a 按生成道路、RQ tuple 及长度位恢复几何，以 Porto 15 秒节奏重建相对时间，沿原接收方参考评分。评估期无新增训练或损失，TEST 封存。
+
+| 指标 | 真实起终点 | 打乱起终点 |
+| --- | ---: | ---: |
+| 同时匹配两端道路 | 70.85% | 0.00% |
+| 合法有向路线 | 68.04% | 67.67% |
+| 有效 GPS 覆盖 | 71.55% | 71.64% |
+| 起点 GPS 平均误差（m） | 52.13 | 2885.95 |
+| 终点 GPS 平均误差（m） | 119.28 | 3466.82 |
+| HTP8 E | 0.095537 | 0.094722 |
+| PR Wasserstein（m） | 47.77245 | 69.61964 |
+
+有效覆盖、路线合法性和道路端点匹配均按各臂 2,422 条计算。GPS 误差按各自的有效端点配对计算，真实臂 1,733 对，打乱臂 1,735 对。打乱后同时匹配两端道路的比例降到 0，起点和终点误差分别增加 2.83 km 和 3.35 km。有效覆盖近似持平，HTP8 E 下降 0.85%。
+
+- 3090s GPU 2 推理 4.395213 GPU 小时，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。原始推理 `artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_condition_origin_destination_20261122_workflow_attempt1/run.json`，SHA-256 `85151cc576a3a5c45d353f04a4108cfcb5b10e4748f39a51847f4056e99e8332`。
+- 4090s CPU 独立评分 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_condition_origin_destination_20261122_workflow_attempt1_scored/run.json`，SHA-256 `b03f0217acfb012d76b16c0ecf0a9b4faa7ff7b01e0bfda5762e92b6ab2adbf7`。20 份原始预测分片和 20 份解码分片逐件重算 SHA-256 均通过。
+- [Notion Porto 起终点对照](https://app.notion.com/p/429c24a261be81b3a042ecd964108ae1)
+
+```sh
+bash scripts/run_stage4_pilot10_condition_4090s.sh --infer-only porto E3-a origin_destination joint_1_1 2 20261122_3090s_workflow_attempt44 20261122_workflow_attempt1
+bash scripts/run_stage4_pilot10_condition_4090s.sh --score-only porto E3-a origin_destination joint_1_1 0 20261122_3090s_workflow_attempt44 20261122_workflow_attempt1
+```
+
+## 四项正式配对汇总
+
+表中每格按真实条件到打乱条件列出。起终点 GPS 误差按有效配对计算，两臂都与相同的真实接收方参考对齐。
+
+| 城市 | 任务 | 每臂请求数 | 起点平均误差（m） | 终点平均误差（m） | 有效 GPS 覆盖 | HTP8 E |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 成都 | 给定路线 | 2,605 | 96.40 → 6506.45 | 164.48 → 6650.48 | 100.00% → 100.00% | 0.077675 → 0.077379 |
+| 成都 | 起终点 | 2,605 | 161.38 → 6454.14 | 193.49 → 6488.76 | 44.57% → 41.54% | 0.182871 → 0.194070 |
+| Porto | 给定路线 | 2,422 | 33.42 → 2926.49 | 103.16 → 3478.87 | 100.00% → 100.00% | 0.069127 → 0.064084 |
+| Porto | 起终点 | 2,422 | 52.13 → 2885.95 | 119.28 → 3466.82 | 71.55% → 71.64% | 0.095537 → 0.094722 |
+
+四个配对的起点与终点平均误差均增加数公里。起终点任务下，同时匹配两端道路的比例在成都从 43.84% 降至 0，Porto 从 70.85% 降至 0。两城给定路线的有效覆盖均为 100%。HTP8 E 在成都起终点上增加 6.12%，其余三个配对中下降。给定路线的端点结果包含供给道路用于 GPS 解码锚点的贡献，起终点任务沿模型输出道路评分。两组指标分别量化逐轨迹条件符合程度和有效轨迹的聚合分布。
+
+四项独立评分合计覆盖 20,108 次生成请求，推理用时 11.686609 GPU 小时。复核同城两任务的适配器、验证请求包、冻结置换及采样预算，并逐件校验 84 份原始预测分片与 84 份解码分片。权威汇总核验 `artifacts/checks/stage4_e3a_pilot10_condition_shuffle_complete_audit_seed42_20261201_attempt1.json`，SHA-256 `c7d03e407d1d3601cda51ec3a179f9240c7d2363165339c479e8e95aae510bc6`。固定 10% VAL、seed 42，TEST 封存。
