@@ -33,3 +33,41 @@ H4 推理增加随机骨干恢复路径后，用同一冻结公众提示重新�
 | Porto | `artifacts/checks/stage4_porto_pilot10_condition_shuffle_seed42_20261122_attempt2` | `4d5583ad6694fb5e295cf3c1780f697268a277e74dcb60d59450897fe8df69b2` |
 
 H4 接入连续输入后更新到 attempt3。双城的四份供体文件、输入预算与 attempt2 一致。当前可用 `run.json` SHA256 为 Chengdu `991542d44cf4174d2d68b1821bdbb8a9accc67f8911b93880e52cadae2cb5cec` 和 Porto `aa30de0f57bcb3e1ffa7422b15c78f4ca7b93378a37d8aaac475306eb7330a94`。
+
+## 2026-12-01｜成都 E3-a 给定路线正式 VAL
+
+检验固定生成器在公开路线被同城供体路线替换时，对真实接收方行程的条件敏感性。两臂同为 2,605 条接收方请求，来自固定原生整趟 10% Chengdu VAL。使用 seed 42 的冻结 attempt3 条件置换，禁止自配对。TRAIN 为对应冻结 51,653 条整趟，原 TRAIN/VAL 用户隔离。测试集封存。
+
+| 方法组成 | 真实路线 | 打乱路线 |
+| --- | --- | --- |
+| 样本物理单元 | 接收方的完整原生 trip | 同一接收方完整原生 trip |
+| 视图构造与覆盖范围 | 给定接收方原始完整道路序列 | 使用同城 VAL 同任务无自配对置换，提供供体的完整公开道路序列，目标继续使用接收方 |
+| 输入特征与单位 | 原公开道路 ID 的提示文本，batch 16 左填充，按有效 token 构造注意力掩码和位置 ID | 以相同模板替换路线；单批填充长度依实际道路序列 |
+| 编码器与降采样 | 冻结 E3-a 全趟 RQVAE，三层 stride 2，潜空间 64 维 | 复用同一 E3-a 语义，盲推无新增编码训练 |
+| Token 时间与空间支持 | 输出完整 RQ tuple 和三层长度位，长 N 的原生视图对应 ceil(N/8) 个潜码位置 | 同一输出支持 |
+| 量化器与码本 | 冻结残差量化四阶 32/64/128/256，每层 64 维，逐层最小平方欧氏距离 | 同一码本 |
+| 解码器与输出锚点 | 生成点数来自长度位和 tuple 数。沿真实提示路线按去标准化累积沿程插值并叠加经纬度偏移，生成时间从 0 起每 10 秒一点 | 以供体的公开提示路线为解码锚，仍以真实接收方 GPS 评分 |
+| 初始化与冻结 | 同一个已通过独立终验的成都 E3-a Joint 1:1 适配器和 BF16 骨干 | 同一冻结适配器、骨干与解码器 |
+| 重建/VQ 损失 | 不适用，评估期不训练 | 不适用 |
+| 附加损失及权重 | 不适用 | 不适用 |
+| 训练数据与超参数 | 共用原 Joint 1:1 训练运行，评估无优化器更新。逐接收方/城市/任务绑定 seed 42 的采样，temperature 0.7、top-k 20、top-p 0.95、上限 768 token、math SDPA | 同一采样流、停止条件和预算 |
+| 评估对齐与指标 | 以接收方 trip ID 配对。端点 GPS 均值按有效坐标与真实接收方计算；覆盖率按全部请求，HTP8 及物理分布按冻结协议 | 同一接收方 GPS 与分母，打乱臂同样完整解码 2,605 条 |
+
+| 指标 | 真实路线 | 打乱路线 |
+| --- | ---: | ---: |
+| 起点 GPS 平均误差（m） | 96.40 | 6506.45 |
+| 终点 GPS 平均误差（m） | 164.48 | 6650.48 |
+| HTP8 E | 0.077675 | 0.077379 |
+| PR Wasserstein（m） | 4.26050 | 4.25683 |
+| 可解码覆盖 | 100.00% | 100.00% |
+
+打乱路线使起点和终点平均误差增加 6,410.05 m 与 6,486.00 m，HTP8 聚合误差近似持平。该同城对照支持空间端点对给定路线敏感。结论对应冻结 VAL 的给定路线任务。成都起终点与 Porto 两项需各自完成配对。
+
+- 3090s GPU 2 盲推 1.133830 GPU 小时，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。预检 SHA-256 `991542d44cf4174d2d68b1821bdbb8a9accc67f8911b93880e52cadae2cb5cec`，Joint 1:1 独立终验 SHA-256 `9b4ca6cb627f1c411a0bf60419f726690173adace98a0b0927a1059d6f147c7e`。
+- 输入预测与正式盲推命令 `artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_given_route_20261122_workflow_attempt1/run.json`，SHA-256 `d650401ce346e5e42dc5458a7c20149e2db63d9188608ea8fbd9cb3c5ef5a417`。
+- 4090s CPU 评分 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，评分 JSON `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_given_route_20261122_workflow_attempt1_scored/run.json`，SHA-256 `e660a6cc9fe70527424603d4b46ce61f750899535079f76b9802cdd8eaea1701`。报告包含全体请求、原始与打乱臂的独立预测、GPS 输出指纹和逐项差值。
+- [Notion 成都给定路线对照](https://app.notion.com/p/429c24a261be8164acc9ea163d664660)
+
+```sh
+uv run --frozen python -m htp_reproduction.stage4_pilot10_condition_score --inference artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_given_route_20261122_workflow_attempt1 --inference-sha256 d650401ce346e5e42dc5458a7c20149e2db63d9188608ea8fbd9cb3c5ef5a417 --output artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_given_route_20261122_workflow_attempt1_scored
+```

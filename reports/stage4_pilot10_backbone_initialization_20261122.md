@@ -70,3 +70,52 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 - chengdu 预检 `run.json` SHA256 `f0701edce9d36dce09fb46a92db8e85da7539b9e01a96e9db143fb804546a8ca`，Git `625cdd4459945c111bf96049c3b9a24ac669408a`。
 - porto 预检 `run.json` SHA256 `630900d31ddcb4609c23ec10d5ad9010e573dfecc662c9791744a7a86511f40c`，Git `625cdd4459945c111bf96049c3b9a24ac669408a`。
 - 生产入口 `scripts/run_stage4_pilot10_arm_4090s.sh` 支持 `random_backbone` / `pretrained_backbone`，并支持连续输入和新增词对照。条件打乱使用独立运行入口。入口 Git `86eda491950510a63b4ecd80b7ebb067930e473c`，阶段四 34 项测试通过。
+
+## 2026-12-01｜Porto E3-a 同预算正式 VAL
+
+检验相同模型容量、Tokenizer、Joint 1:1 训练任务和 LoRA 参数范围下，预训练骨干对生成和理解的影响。两臂采用 seed 42 的 Porto 原生整趟 10% 冻结抽样，TRAIN 51,377、VAL 2,422。继承原 TRAIN/VAL 车辆隔离，依 [10% 协议](../docs/stage234_pilot10_protocol.md) 先选完整 trip 再构造各任务视图。共 16,954 条请求，每项 2,422 条。TEST 封存。
+
+| 方法组成 | 预训练骨干对照 | 随机骨干 |
+| --- | --- | --- |
+| 样本物理单元 | Porto 原生整趟 | Porto 原生整趟 |
+| 视图构造与覆盖范围 | 给定路线及公开起终点生成。下一道路/目的地从原序列取前 floor(0.8N) 点独立匹配和编码，三个分类读取完整整趟 | 使用相同冻结任务包、原索引与时间边界 |
+| 输入特征与单位 | Porto MBR 归一化经纬度。归一化沿程增量与经纬度偏移使用 TRAIN 统计，原偏移单位为度。LLM 读道路、RQ 或任务文本标记，VAL 每批 16 条左填充，按有效位生成注意力掩码 | 同一冻结输入与掩码规则 |
+| 编码器与降采样 | 原 E3-a 全趟 RQVAE，三层 stride 2、潜空间 64 维 | 同一冻结编码器 |
+| Token 时间与空间支持 | 一趟 N 点生成 ceil(N/8) 个潜码位置，携带三层长度位和完整 RQ tuple | 同一支持及边界规则 |
+| 量化器与码本 | 以平方欧氏距离逐层量化残差，32/64/128/256 四阶码本，每层 64 维 | 同一冻结码本 |
+| 解码器与输出锚点 | 四层码向量求和，长度位逆变换恢复生成点数。冻结解码器预测沿程增量与经纬度偏移，沿输入或生成路线插值后叠加偏移。相对 0 秒起算，Porto 每 15 秒一点 | 同一解码器。给定路线取公开路线，起终点取实际生成路线 |
+| 初始化与冻结 | 认证 Qwen3-1.7B 预训练权重，冻结 BF16 骨干 | 相同架构的冻结 BF16 骨干由 CPU seed 42 随机初始化 |
+| 重建/VQ 损失 | Tokenizer 冻结，SFT 阶段不适用 | 不适用 |
+| 附加损失及权重 | 仅答案及 EOS 位置的交叉熵之和除以单步监督 token 数，权重 1 | 相同 CE，无附加损失 |
+| 训练数据与超参数 | Joint 1:1、2 轮、1,606 步、102,756 次样本曝光、3,905,766 个监督 token。LoRA seed 42，新增共享 FP32 词行 seed 43 和正态标准差 0.02。AdamW 5e-4，weight decay 1e-4，β 0.9/0.999，ε 1e-8，裁剪 1，warmup 5% 后线性衰减。LoRA r16/α32/dropout 0.05 用于 q/k/v/o/gate/up/down。microbatch 2、累积 32、有效批 64，math SDPA 和非重入梯度检查点 | 相同预算、课表、可训练参数和初始适配张量 |
+| 评估对齐与指标 | 固定 trip ID 和任务掩码。给定路线与起终点各 768 输出上限。理解报告目的地及下一道路 Acc@1/5、目的地误差、分类准确率和 macro-F1。生成报告有效覆盖、HTP8 及条件端点/合法性指标 | 同一评估入口，覆盖和条件命中以全部请求为分母，空间指标随可用几何及覆盖率一起报告 |
+
+两臂在 3090s 的 RTX 3090 完成训练与盲推。预训练臂训练/盲推耗时 5.776759 / 2.683221 GPU 小时，随机臂 5.834635 / 0.960205 GPU 小时。两臂训练 Git 为 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。考察实际运行成本时，各臂实际生成长度随结果变化。
+| 指标 | 随机骨干 | 预训练骨干 |
+| --- | ---: | ---: |
+| 给定路线 HTP8 E | 0.07567 | 0.06352 |
+| 给定路线可解码覆盖 | 100.00% | 100.00% |
+| 给定起终点 HTP8 E | 0.13607 | 0.10487 |
+| 给定起终点可解码覆盖 | 99.13% | 61.73% |
+| 给定起终点双端均命中 | 7.84% | 61.15% |
+| 给定起终点双端均命中且道路合法 | 7.84% | 56.40% |
+| 目的地 Acc@1 | 13.21% | 17.38% |
+| 目的地 Acc@5 | 32.04% | 37.41% |
+| 目的地平均距离误差（m） | 885.90 | 746.66 |
+| 下一道路 Acc@1 | 19.25% | 70.30% |
+| 下一道路 Acc@5 | 36.00% | 83.54% |
+| 出行类型 macro-F1 | 0.4412 | 0.2766 |
+| 拥堵 macro-F1 | 0.5270 | 0.4914 |
+| 异常停车 macro-F1 | 0.4949 | 0.4833 |
+
+预训练臂提高下一道路、目的地和起终点双端命中率。给定起终点的可解码覆盖下降 37.41 个百分点，三个分类任务的 macro-F1 也下降。两项 HTP8 的 E 值下降，其中起终点任务的质量与覆盖变化需要一起解释。结果为单 seed、同城 10% 冻结 VAL。成都随机骨干仍待 GPU，本组继续进行。
+
+- Porto 随机臂训练清单 `artifacts/runs/porto/stage4_porto_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_sft/run.json`，SHA-256 `3ef274d65fda9f20ee00326d83df45a6365d37ed6056531b197f29403f43ecb4`，独立终验 SHA-256 `0e84cf275666a6e98b1e5a6e57a880c32b8bbf95cc3eb9a6678c90f5bf399b7e`。
+- Porto 预训练臂训练清单 `artifacts/runs/porto/stage4_porto_e3a_pilot10_joint_1_1_pretrained_backbone_20261122_3090s_workflow_attempt1_sft/run.json`，SHA-256 `976c26c21156657c45b8a356ca3fe4b86e43e8079b1e737b2842a8b373b7ead6`，独立终验 SHA-256 `4d24e721d545092fafcc7ad1f8fa10beb7153b199735fd622023174f206ce44d`。
+- 两份训练清单包含完整训练命令和解析配置。两臂 VAL 使用相同提示包 SHA-256 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`。
+- 4090s CPU 评分 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。配对比较和完整指标 `artifacts/diagnostics/stage4_porto_e3a_pilot10_backbone_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `165f12ae39f15c1dd02dde81c05c6939af565af815716d7f08fa5786ca1ff81b`。四份源评分及指纹见下方正式比较命令。
+- [Notion 骨干对照记录](https://app.notion.com/p/417c24a261be81a09c68e76e3790a10b)
+
+```sh
+uv run --frozen python -m htp_reproduction.stage4_pilot10_backbone_init_compare --random artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val_g_score/run.json 1c0bb8fd12011b0c39ce81c57d40c840aeb8a66eefcbc6108d2b7122c4960e90 artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val_u_score.json 8f94edf106340fb86edbea2258d4fdb0a44332eff72f263c009b51008d13be8d --pretrained artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_pretrained_backbone_20261122_3090s_workflow_attempt1_val_g_score/run.json fd8926f412fc11999d78e0333be62dc6b0ade0640a38ee193d71f77b5b3fc33e artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_pretrained_backbone_20261122_3090s_workflow_attempt1_val_u_score.json c3cfde90ea2ae1a9ee6302e4fc84e4378ecd9958eedc1ae0d08f680111877a15 --output artifacts/diagnostics/stage4_porto_e3a_pilot10_backbone_comparison_seed42_20261122_workflow_attempt1.json
+```
