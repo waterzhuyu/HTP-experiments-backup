@@ -202,3 +202,16 @@ Porto 在相同 9 bit/支持下，FSQ 相对 VQ 的原生 GPS RMSE 低 47.697 m�
 ```sh
 uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_compare --mode compare --city porto --variant E3-a --rq-corpus artifacts/stage3_tasks/stage3_equant_porto_e3a_rq_given_route_pilot10_seed42_20261122_attempt1 0cbbdb6f71097da683f5a2c9d1f36f8619d52dae844e98d04e31a2815a9abce4 --rq-native artifacts/diagnostics/stage3_porto_e3a_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1 5fa9c0d331a4cfe76f10697f7d14e175dee3ea401049fef5f471a61823656e2a --rq-generation artifacts/diagnostics/stage3_equant_porto_e3a_rq_pilot10_seed42_20261122_workflow_attempt1_val_score 6add8931044878ab23ee2926e044310f773dbc93c49570a952612b3e93b64012 --vq512-native artifacts/diagnostics/stage3_equant_porto_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion 65de424ecdc63f75ba3c3a2fe9cda1d9b06b85f73cb365f66e47bb06005e1336 --vq512-generation artifacts/diagnostics/stage3_equant_porto_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_val_score 244aff14592892c196c269ea075c59e550204ac906434c14e82e86eb48ee80cc --fsq512-native artifacts/diagnostics/stage3_equant_porto_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion d6db754638302219ca4bee51dd4ad98cc53496a8bc19cae34417ab5510fd9979 --fsq512-generation artifacts/diagnostics/stage3_equant_porto_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val_score 191e400db96d1cba023e415eee3619e567ed11040662c1742926f872f6abb4a9 --output artifacts/diagnostics/stage3_equant_porto_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1
 ```
+
+## 2026-12-02｜成都 FSQ512 启动备机训练
+
+3090s GPU 3 使用独立 NVMe 保存本臂的检查点。CPU 预检和工程模式成功，工程重放核对 393 个张量，正式 SFT 的首个优化步已写出。冻结成都 TRAIN 51,653 条，VAL 2,605 条，seed 42，计划 1,616 步。正式训练、独立终验、给定路线 VAL 及三臂比较在同一队列接续，TEST 封存。
+
+- 训练提交 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，私有存储启动脚本 `251832b0af84a65fc47c6166f440c5b1c2f9978a`，接续脚本 `611876bbc9b199d20e050a281d7fe60f5203ba61`。
+- 挂载只影响本臂进程可见的 `artifacts/runs/chengdu` 与 `artifacts/checks`。实际写入 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper` 和 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/checks-upper`。原路径用于一致的训练和独立终验。终验后发回正式评分所需的适配器、清单和步账，保留 NVMe 上全部检查点。
+- CPU 预检 SHA-256 `eb39f193d225da2d28ab899280dc45c9e4d187bb27a5a39e6ed8319dcd63f3d3`，工程收据 SHA-256 `5320d58145542aea4a1c704b6ab25b2a620885727c9a51e0dab9ee839a5fd98e`。工程状态文件写入 1,205,885,405 字节，文件设备号与共享工作区不同。
+- [成都 FSQ512 运行记录](https://app.notion.com/p/429c24a261be815ea5c3d6778549774a)
+
+```sh
+bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh train /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou 3 20261122_workflow_attempt154
+```
