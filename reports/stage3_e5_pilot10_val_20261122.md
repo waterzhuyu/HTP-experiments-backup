@@ -434,3 +434,10 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 - 训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，预检 SHA-256 `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84`。检查点 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/checkpoints/epoch_001/state.pt`，状态 SHA-256 `a15f4ca401caff15d0fc1f90459256aa8c8ae1282b633327ca07eb0d2125dee8`。
 - 前 808 步日志 SHA-256 `b871080e18db729633cd31c7508df01f06c8171cc81c382353e7c964a7ed1efd`。复现脚本 `scripts/audit_chengdu_e5_gap30_destination_epoch1.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
 - 核验收据 `artifacts/checks/stage3_chengdu_e5_gap30_destination_epoch1_seed42_20261202_attempt1.json`，SHA-256 `3c11c77475f65777b4a1feb1f3949d361c159753963e214c474865e846376b7b`。
+
+### 成都 30 秒目的地的 4090s 验证接续
+
+两机的 30 秒 SFT 预检 SHA-256 `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84` 和 VAL 输入预检 SHA-256 `d3f39e326ebf3b7da7c9992721c4a0abadaaa5ccce20a573f4094a40e8423a50` 一致。用已通过终验的成都 15 秒目的地适配器实测从 3090s 到 4090s，逐个校验 11 个适配器及词表文件、训练和终验清单。在 4090s Git `85a0737c0c22d586d4474db9c61b0ed9d23996de` 上调用正式 E5 验证入口，CPU 复核 153 个来源、2,605 条冻结 VAL 和 1 token 输出上限。验证模型调用和 GPU 小时均为 0。参照收据 `artifacts/checks/stage3_e5_chengdu_gap30_destination_4090s_private_adapter_check_seed42_20261202_attempt1_gap15_reference/run.json`，SHA-256 `449cd4bd1701f4cc155a3f1bd383d0a2c2eb220ce5981e3fedb76c84c60a6936`。
+
+- 观察命令 `python3 -B -u stage_chengdu_e5_primary.py --follow`，本地进程 `20379`。实际 3090s launcher `3995978/1274048001` 经终验成功才允许在 4090s 发布 adapter 并完成同一 CPU 加载。训练进程 `4039648/1274122922` 继续运行。
+- 接续命令 `python3 -B -u resume_e5_validation_on_both_hosts.py --dispatch`，本地进程 `20596`，日志 `dispatch_e5_dual_val.log`。接续 Git `c75c70c8bafae3fe6e1a2aceb5646b8f37099278`，按任务读取就绪凭据的调度 Git `91221dfa0aa303bc6dea17fc636476b5585bfc14`。4090s 适配器检查通过时优先用 4090s，否则 3090s 空卡可维持正式验证。Porto 60 秒给定路线沿用两机已核验的同一适配器，继续等空卡。TEST 封存。
