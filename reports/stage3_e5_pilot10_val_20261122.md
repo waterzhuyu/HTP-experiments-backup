@@ -288,3 +288,12 @@ bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 
 scratch=/home/guozuyu/htp-private-e5-val-20261202.1GBf1Hgv
 bash "$scratch/run_chengdu_gap60_portable_val.sh" check "$scratch" 0
 ```
+
+## 2026-12-02｜成都 30 秒目的地工程回放通过
+
+3090s GPU 0，`20261122_workflow_attempt203`。两步工程回放已通过，393 个适配器张量逐值一致，最大绝对差 0。连续与恢复更新的损失均为 22.3903657794。科研 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。工程清单 SHA-256 `90ed5773189db70e2fd4d7e05c71f482ea86747af8f8b1ac5e558ab8930f02b9`，位于 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/checks-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_engineering/run.json`。正式进程已开始输入验证，首个正式更新待核验。随后按计划跑 1,616 步及独立终验，VAL 固定 2,605 条。TEST 封存。
+
+```sh
+scratch=/home/guozuyu/htp-private-e5-20261202.94CwAZoG
+bash "$scratch/run_e5_private_storage.sh" sft-only "$scratch" chengdu rule_gap30s 0 20261122_workflow_attempt203
+```
