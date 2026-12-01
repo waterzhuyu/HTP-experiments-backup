@@ -82,3 +82,9 @@ bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sf
 本地观察器 2865 已接上实际 3090s 私有 NVMe 训练 launcher `31528/1274582592`。训练编号 `20261122_3090s_workflow_attempt220` 保持，训练 GPU 1。接续不占 GPU。观察器只接受 launcher 成功退出，并复核正式 1,606 步与独立终验；自动把 11 个带 SHA-256 的适配器和词表文件、训练和终验清单同步到 4090s。通过正式入口的 CPU 检查须加载同一模型，严格覆盖固定 seed 42 Porto VAL 2,422 条行程、七任务 16,954 个请求。此时产生备用就绪凭据，尚无正式模型预测。
 
 - 观察命令 `python3 -B -u watch_porto_projected_primary.py`，本地日志 `porto_projected_primary_follow.log`，Git `94ada4d1d17d76c7a6fee784708a967befb23f4e`。复用传输与 CPU 加载核心 Git `2c291af`，其同一流程已用 Porto 随机骨干正式适配器实测。预计就绪收据 `porto_projected_tokens_4090s_ready.json`。现有 H4 训练和 GPU 队列继续运行，Porto 随机方向待空卡。TEST 封存。
+
+### H4 接续原有训练和双机验证
+
+调度进程 7464 接续正在 3090s GPU 1 训练的 Porto QR 投影分支和 GPU 2 训练的成都随机骨干分支。交接前后两个 launcher PID 与起始 tick 分别为 `31528/1274582592`、`3964015/1273995372`，对应 CUDA 进程 `38431`、`3984726`，训练继续。经过独立终验后，这两个分支优先使用 4090s 已通过 CPU 加载检查的同一适配器，也可在 3090s 发布同一适配器后使用空卡。两机均沿用固定七任务 VAL。Porto 随机 token 对照仍在训练队列，优先 4090s。
+
+- 接续 Git `650c8236dd54af60c634a2ae724ef2ff0f04fd65`，命令 `python3 -B -u resume_private_h4_validation.py --dispatch`，本地日志 `dispatch_dual_h4.log`。调度模拟覆盖两个已有 fit、缺失随机对照从队列派发、双机单次验证及两组评分回调。实际两机尚无空卡。TEST 封存。
