@@ -426,3 +426,11 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 ```bash
 E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only porto rule_gap60s destination 1 20261122_workflow_attempt23
 ```
+
+### 成都 E5 30 秒目的地首轮检查点
+
+3090s GPU 0 完成 808 / 1,616 步。按固定 seed 42 重建首轮采样和 trip ID 序，逐步匹配冻结预检与训练日志。首轮 51,653 条不同 TRAIN 行程，末批 5 条，每条监督道路 ID 和 EOS 两个 token，共 103,306 个监督 token。首轮按监督 token 加权交叉熵 5.355082，首轮账本用时 11,064.90 秒。状态文件 1,193,302,621 字节，实际 SHA-256 与检查点清单和训练首轮凭据一致。已进入第二轮，冻结 VAL 2,605 条待终验。TEST 封存。
+
+- 训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，预检 SHA-256 `f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84`。检查点 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/checkpoints/epoch_001/state.pt`，状态 SHA-256 `a15f4ca401caff15d0fc1f90459256aa8c8ae1282b633327ca07eb0d2125dee8`。
+- 前 808 步日志 SHA-256 `b871080e18db729633cd31c7508df01f06c8171cc81c382353e7c964a7ed1efd`。复现脚本 `scripts/audit_chengdu_e5_gap30_destination_epoch1.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage3_chengdu_e5_gap30_destination_epoch1_seed42_20261202_attempt1.json`，SHA-256 `3c11c77475f65777b4a1feb1f3949d361c159753963e214c474865e846376b7b`。
