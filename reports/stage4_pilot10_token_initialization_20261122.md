@@ -43,3 +43,29 @@ Porto 随机与投影两臂分别通过 TRAIN、采样预检、初始化表及�
 队列优先用 4090s，也可在 3090s 空卡上用独立 NVMe 写训练与检查点。官方启动脚本、`uv run --frozen` 和独立 CPU 终验照常执行，终验通过后把带哈希的适配器、训练日志和终验凭据发布到规范路径，再接七任务 VAL 及评分。TEST 封存。3090s 科研代码 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `771d1b5dabc199b67211a239b27ee73488dbe778`，存储启动脚本 SHA-256 `68f470ce57c0cf4dfde4a09e97daf121e9630b939774beb5845a80b79e3144c0`。
 
 3090s 读回的 TRAIN 包 SHA-256 `a8ea273c7626ce0eb0e0a7b76352962ea95099801e53d26bf2c5a8588bf3c6eb`，两臂同源初始化清单 `24f18c0487ce69bc08ac75b6c6bde50115cd0487cb01aa0ef9d1e09db0f852ab`，VAL prompt 包 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`。
+
+## 2026-12-02｜Porto 投影词行正式训练 attempt220
+
+3090s GPU 1 接续成都 Joint 验证释放的资源。工程回放检查 393 个张量，差异为 0，原始与恢复损失均为 19.2550596653，耗时 0.032675 GPU 小时。正式训练第 1 步含 64 个任务样本、2,204 个监督 token，训练损失 19.003713。已观察到第 14 / 1,606 步继续运行，随机方向对照仍排队。此轮在 3090s 的独立 NVMe 保存检查点；此前 4090s 的工程尝试在 GPU 占用复查退出且无正式更新。正式 VAL 和配对待训练终验。
+
+| 方法组成 | 随机方向对照 | Porto QR 投影臂 | 是否变化 |
+| --- | --- | --- | --- |
+| 样本物理单元 | Porto 原生整趟轨迹为抽样及分区单位。每个 SFT 样本为一趟轨迹的一项问答。固定 H4 生成与理解 1:1。 | 同一文档化样本流。TRAIN 51,377 个唯一 trip，VAL 2,422，TEST 封存。 | 无 |
+| 视图构造与覆盖范围 | 给定路线、起终点及三项分类使用完整原生轨迹。目的地和下一道路取原 N 点的前 floor(4N/5) 个点，前缀单独匹配与编码。请求按可支持状态保留。 | 同一索引、时间边界、匹配及前缀规则，沿用原生 15 秒，无插值。 | 无 |
+| 输入特征与单位 | GPS 经纬度以度计，按 Porto MBR 逐轴归一，FP32 B×T×2，保留有效长度。Qwen 输入道路 ID、完整 RQ4、长度标志和任务文本，VAL 左填充和注意力掩码。 | 同一词表和提示。给定路线提供道路序列，起终点提供公开首尾道路、当地出发时刻、日类、城市及 15 秒间隔。 | 无 |
+| Encoder／downsampling | 冻结 E3-a U-Net，基础通道 64、倍率 1/2/2/4、每层 2 个残差块、三次 stride 2，投影至 64 维。在有效点内编码。 | 同一 tokenizer 第 100 轮终态，SHA-256 d0ac1f81a920418fd1c712a50bf7fd2a5afcd61c2570a4b0d10d1968f0d53334。 | 无 |
+| Token 时间／空间支持 | 每个运动 tuple 的下采样步幅为 8 个原生点，尾部向上取整并保留三层奇偶位。道路 ID 单独编码。 | 同一支持和编码语法。 | 无 |
+| Quantizer／codebook | 四层残差平方欧氏最近邻，32/64/128/256 个 64 维码本向量，保留完整 tuple。原量化使用直通估计，当前码本冻结。 | 仅把既有 480 个码向量用于初始化对应 Qwen 词行。 | 更新初值 |
+| Decoder 与输出时间锚点 | 给定道路取公开几何，起终点用模型生成的道路。冻结解码器输入道路几何、RQ4 和奇偶位，预测归一化路段比例及二维偏移，按 TRAIN 统计反归一恢复经纬度。点数逐级 n←2n−bit，时间 0、15、30…相对秒。 | 同一解码语义。当前处于训练阶段，未执行解码。理解任务解码 GPS 不适用。 | 无 |
+| 初始化与冻结模块 | 同一冻结 BF16 Qwen3-1.7B。NumPy SeedSequence(42) 第二子流独立高斯方向，逐行缩放至对应投影行 L2 范数。 | 第一子流生成 2048×64 高斯矩阵，薄 QR 后按 R 对角固定列符号，码向量乘 Q 的转置，整体缩放至 RMS L2＝0.02×√2048。逐行范数最大差 2.38e−7。非 RQ 新增行与 LoRA 初值共享。两臂训练 FP32 新词行和 LoRA，r16、α32、dropout 0.05，作用于 q/k/v/o 与 gate/up/down。 | 480 个 RQ 词行方向 |
+| Reconstruction／VQ loss | 不适用。轨迹 tokenizer、量化器及解码器冻结。 | 不适用。 | 无 |
+| 新增 loss 与权重 | L＝本步答案与 EOS 的交叉熵总和／实际监督 token 数，共同权重 1，输入与填充掩码。 | 同一损失公式。 | 无 |
+| 训练数据与超参数 | seed 42 固定 10% 原生整趟，生成:理解 1:1 的冻结任务配额。同一有效批 64（微批 2、累积 32，轮末 50），两轮 1,606 步，102,756 次曝光，3,905,766 监督 token。AdamW LR 5e−4、weight decay 1e−4、β 0.9/0.999、ε 1e−8、裁剪 1、5% warmup 后线性衰减，math SDPA。 | 始终复用同一 TRAIN 包、课表、模型、预算及裁剪。本臂 3090s GPU 1。 | 初始化方向为比较变量 |
+| 评估对齐与指标 | 同一 Porto VAL 2,422 条，每臂七项 16,954 请求，batch 16，生成上限 768，目的地／下一道路 1，分类 8。生成 HTP8、PR-W、JSD 和有效覆盖，理解 Acc@1/5、距离误差和 Macro-F1，另核对训练收敛与四级词行位移。 | 同一 VAL ID、提示、预算与评分。两臂全部通过正式终验并完成配对后给实验组结论。 | 无 |
+
+- 正式 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。TRAIN 包 SHA-256 `a8ea273c7626ce0eb0e0a7b76352962ea95099801e53d26bf2c5a8588bf3c6eb`，SFT 预检 `a535ddd3b3c3def1533ef3f4e594f4260170593cc4292a8a8bd239a556932534`，初始化表 `24f18c0487ce69bc08ac75b6c6bde50115cd0487cb01aa0ef9d1e09db0f852ab`，矩阵 `e248267133b026558f0efa52642a435f4fdb1f911023e37e99861dd3b4ce2a48`，VAL `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`。
+- CPU 独立终验待运行。工程清单 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/checks-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_engineering/run.json`，SHA-256 `7f676e06644d856db5c08391237f45423c5bbfc0897dc503cf5e7acb18577c15`。正式运行及 `steps.jsonl` 位于 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft`。外层日志 `artifacts/logs/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft_nvme.launcher.1RPohe22.log`，PID 31528/1274582592，调度 Git `771d1b5dabc199b67211a239b27ee73488dbe778`。
+
+```bash
+bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sft-only /home/guozuyu/htp-private-h4-20261202.13pNHV6O porto projected_tokens 1 20261122_3090s_workflow_attempt220
+```
