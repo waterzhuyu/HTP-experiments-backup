@@ -201,3 +201,12 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 - 预训练终验 SHA-256 `1c8e1168f030d613e81684d6bebe3a515f8ae3cfd990711d3a3d2053c8469d94`。随机前 500 步日志 SHA-256 `5a098b48706848895438d567bb773a0e6ca0ebd23b6c317a0c79ccaa52f54b9b`，与原检查点核验证据一致。预训练前 500 步日志 SHA-256 `8abd1df7ccff1f3f15df83ec220465479f08ca14854c2e71164a1da454b70a0d`，完整日志由已通过的终验 SHA-256 绑定。
 - 复现脚本 `scripts/audit_chengdu_h4_backbone_matched_training.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 500 < "$script"`。CPU 审计 GPU 小时和验证模型调用均为 0。
 - 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_matched_training500_seed42_20261202_attempt1.json`，SHA-256 `c73adb28aea6c7c1d333957e74a358a0f0853a9cc9861038923adad58dcf7168`。
+
+### 成都随机骨干首轮及两臂同序训练比较
+
+3090s GPU 2 完成 808 / 1,616 步。核验冻结七任务日程的每个采样及监督边界，首轮 51,654 次任务行程曝光，2,103,859 个监督 token、9,868,736 个上下文 token，轮末批 6 项。随机骨干的首轮检查点状态为 1,193,302,493 字节，清单与实际文件 SHA-256 一致。两臂在各自 3090s 运行，同一课表、优化器、模型布局与 seed，骨干初始化方案是训练合同唯一变化。按真实监督 token 加权的首轮 TRAIN 交叉熵，随机骨干 1.895412，预训练骨干 1.785449，差 0.109963。随机臂已进入第二轮，冻结 VAL 2,605 条的七任务结果待终验。TEST 封存。
+
+- 状态文件 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/checkpoints/epoch_001/state.pt`，SHA-256 `d325f2f1a2c2adfd36d65462b35e9594b83e5595e92e7457cd7a0c951f09decc`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 复现命令从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" < "$epoch_script"`，脚本为 `scripts/audit_chengdu_random_backbone_epoch1.py`。同序两臂执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 808 < "$pair_script"`，脚本为 `scripts/audit_chengdu_h4_backbone_matched_training.py`。
+- 随机和预训练前 808 步日志 SHA-256 分别为 `33ea46e4832dd30b9c59d95467da0c614784e7a9107eb788b038e2684d61ec0f` 和 `d643e43ee37820edb807fd591a064c9475b808dcdc3d5c636c303f401acb236d`。预训练完整日志由已通过的训练和终验清单绑定。
+- 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_epoch1_seed42_20261202_attempt1.json`，SHA-256 `c939b5ed4c3aa2ebc63cdfcc7000d49cf0018cf6b9774c1f80bd7b04ff430877`。
