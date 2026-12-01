@@ -109,7 +109,7 @@ E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 b
 
 ## 2026-12-01｜已评分的 E5 下游配对
 
-每城固定 seed 42 原生整趟 10%，成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422。文首记录早期输入检查，本节纳入后来完成的 60 秒给定路线配对。计划 20 个逻辑工作点包含 16 个独立评分。Porto 的 0/15/30 秒在同任务冻结语料通过逐值等价认证后共享评分。现已核验 8 个独立工作点，含四个道路粒度基线和表中的四个规则工作点。TEST 封存。
+每城固定 seed 42 原生整趟 10%，成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422。文首记录早期输入检查，本节纳入后来完成的 60 秒给定路线配对。计划 20 个逻辑工作点包含 16 个独立评分。Porto 的 0/15/30 秒在同任务冻结语料通过逐值等价认证后共享评分。截至 2026-12-02 00:06（北京时间），已核验 10 个独立工作点，含四个道路粒度基线和六个规则工作点。TEST 封存。
 
 | 方法组成 | 道路粒度对照 | 规则切分 |
 | --- | --- | --- |
@@ -133,9 +133,10 @@ E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 b
 | 道路粒度 | 2,505 | 162.8864 | 4.515716 | 0.043719 | 0.207147 |
 | 0 秒 | 2,503 | 199.1063 | 4.565462 | 0.056653 | 0.239650 |
 | 15 秒 | 2,500 | 202.0741 | 4.538733 | 0.056891 | 0.238642 |
+| 30 秒 | 2,503 | 182.9282 | 4.529957 | 0.055134 | 0.265086 |
 | 60 秒 | 2,504 | 165.3397 | 4.496126 | 0.039036 | 0.226855 |
 
-60 秒规则相对道路粒度平均输出增加 2.4534 token，PR-W 降低 0.019589 m，可解码少一趟，最长停留 JSD 增加。0 秒与 15 秒实际输出分别增加 36.2200 和 39.1877 token。成都 30 秒给定路线仍在训练。
+60 秒规则相对道路粒度平均输出增加 2.4534 token，PR-W 降低 0.019589 m，可解码少一趟，最长停留 JSD 增加。0 秒与 15 秒实际输出分别增加 36.2200 和 39.1877 token。30 秒规则实际输出增加 20.0418 token，PR-W 增加 0.014241 m，可解码少两趟，速度 JSD 增加 0.011415，最长停留 JSD 增加 0.057940。
 
 ### Porto 目的地
 
@@ -144,7 +145,20 @@ E5_ACTIVE_GPU_HOLDS=1:70453:1191194470,4:70443:1191194409,6:4120245:1190441885 b
 | 道路粒度 | 23.86% | 50.91% | 420.176 |
 | 0/15/30 秒等价工作点 | 25.60% | 51.53% | 418.830 |
 
-0/15/30 秒共享结果相对道路粒度，Acc@1 增加 1.7341 个百分点，Acc@5 增加 0.6193 个百分点，平均距离误差降低 1.346 m。后续全矩阵仍需 Porto 60 秒、规则给定路线与成都剩余任务。
+0/15/30 秒共享结果相对道路粒度，Acc@1 增加 1.7341 个百分点，Acc@5 增加 0.6193 个百分点，平均距离误差降低 1.346 m。Porto 60 秒目的地仍待评分。
+
+### Porto 给定路线
+
+| 布局 | 可解码 / 2,422 | 实际平均输出 token | PR-W（m） | 速度 JSD | 最长停留 JSD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 道路粒度 | 2,389 | 228.6164 | 4.067591 | 0.037650 | 0.160137 |
+| 0/15/30 秒等价工作点 | 2,378 | 243.1210 | 4.254471 | 0.052848 | 0.305299 |
+
+在相同 2,422 个 trip 上，共享规则的可解码轨迹少 11 条（−0.4542 个百分点），平均输出增加 14.5045 token，PR-W 增加 0.186880 m，速度与最长停留 JSD 均上升。JSD 使用 HTP 实现的底数 2 Jensen-Shannon 散度。
+
+### 剩余独立测点
+
+成都目的地的道路基线已核验，2,605 条 VAL 的 Acc@1 为 10.7869%，Acc@5 为 23.1862%，平均距离误差为 3,020.339 m。剩余成都 0、15、30、60 秒目的地，以及 Porto 60 秒给定路线和目的地。当前 10 个独立评分可覆盖 14 个逻辑工作点。Porto 0/15/30 秒的共享结果按任务各计一次独立评分。完整矩阵结论在 16 个独立评分齐备后形成。
 
 ### 复现与证据
 
@@ -173,5 +187,19 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 ```sh
 uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint porto rule_gap0s destination --score porto road_only destination artifacts/diagnostics/stage3_porto_e5_road_only_pilot10_destination_reused_e3c_predictions_seed42_20261122_attempt1 5c6bd6088157c78762fcfbcf0f722bc23e2c9dea6924b236e4a9f83fdccc025e --score porto rule_gap0s destination artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap0s_destination fe99ef16c8c1fbcf412329d001ddc27f71daa5216520e493b243dc683c885f7e --output artifacts/diagnostics/stage3_e5_porto_rule_gap0s_destination_paired_comparison_seed42_20261201_attempt1.json
 ```
+
+- 成都 30 秒给定路线正式配对 `artifacts/diagnostics/stage3_chengdu_e5_rule_gap30s_given_route_vs_road_only_pilot10_seed42_20261201_attempt1.json`，SHA-256 `ae1715365d38496dc7ddaa681a6e66981283308d55542ad5ab7054919ce08deb`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap30s given_route --score chengdu road_only given_route artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt1_score 2883e9d15f3ef53e719c9c24a39fa47a80e57f74344b8ef74308455877af9f3b --score chengdu rule_gap30s given_route artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/chengdu_rule_gap30s_given_route 9a71826a978d7210b36f62068195823acf0fccf722b6d67b59db301dfd224547 --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap30s_given_route_vs_road_only_pilot10_seed42_20261201_attempt1.json
+```
+
+- Porto 0/15/30 秒给定路线（0 秒作等价代表）正式配对 `artifacts/diagnostics/stage3_porto_e5_rule_gap0s_given_route_vs_road_only_pilot10_seed42_20261201_attempt1.json`，SHA-256 `d1033dee5089f340e01e4962a666fb05c76da7f1874418f8d33579a023fb2c3f`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint porto rule_gap0s given_route --score porto road_only given_route artifacts/diagnostics/stage3_porto_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt2_score a6fbd01cb74f16629b7edf8e37c0905bf41e3ecf24db836079caabe78067b875 --score porto rule_gap0s given_route artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap0s_given_route f214553b96d1f3dccf4bc4c18ae9ad4d3e086db591075cd3556fb70d7a7b7dd5 --output artifacts/diagnostics/stage3_porto_e5_rule_gap0s_given_route_vs_road_only_pilot10_seed42_20261201_attempt1.json
+```
+
+- Porto 给定路线等价发布 `artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap0s_given_route/equivalence.json`，SHA-256 `45ec1278c932e3d913f955dcd58d9cdbdfd8bed37362261ce8a0f6cdffb9e087`。
 
 [Notion E5 切分进度](https://app.notion.com/p/417c24a261be81e9b1caf54481cf0df4)
