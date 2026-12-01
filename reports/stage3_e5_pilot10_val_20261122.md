@@ -380,3 +380,22 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 3090s 私有包 `/home/guozuyu/htp-private-e5-val-20261202.HmVToxGj` 使用原 4090s 正式适配器，回验 13 个新增文件和 159 项已认证来源。同一冻结 2,422 条 VAL，最大输出 1,024，原适配器 7 token 合成缓存探针通过，实际验证模型调用数与 GPU 小时均为 0。备机正式入口 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，收据 SHA-256 `5045be432db5c1afbe731bdb7d17e3387c8cb6d6accfeae2335c79f33beaa61b`。
 
 接续 Git `04f4f86076418876b27febb4bf2f55d14143d814`，观察进程 92306 已通过双机状态校验，Porto 给定路线优先派发 4090s、可接 3090s。成都 30 秒原训练启动器 3995978/1274048001 继续运行，独立验证仍沿用原计划。TEST 封存。
+
+## 2026-12-02｜成都 60 秒目的地同城配对完成
+
+固定 seed 42 的 2,605 条成都 VAL，一致的 prefix80 与单位置道路排序；全部冻结请求纳入分母。4090s GPU 1 使用经认证的 3090s 正式适配器完成验证，batch 16、163 批、最大 1 token、0.018355 GPU 小时。独立 CPU 评分逐条验证 ID、提示、终止位和批日志。平均误差按预测道路静态半弧长中点到冻结真实末点的 haversine 米数计算。两臂的原训练和实际计算预算各自保留。
+
+| 指标 | 道路基线 | 60 秒切分 | 配对差 |
+| --- | ---: | ---: | ---: |
+| Acc@1 | 10.79% | 16.39% | +5.60 个百分点 |
+| Acc@5 | 23.19% | 34.59% | +11.40 个百分点 |
+| 平均末点距离误差 | 3,020.34 m | 943.38 m | −2,076.96 m |
+
+固定 VAL 上三项均改善。该结果对应成都 60 秒目的地，整体切分组的其余工作点仍在运行或排队。TEST 封存。
+
+- 推理 SHA-256 `8b0d4b7722a4deda28d818d9d9dc7715199914e73cef22fad57d1a7c81b8603c`，评分 SHA-256 `fa10481173e535093cf1f4aa45c29d0829dd8b40122f56844440af1b77c9f312`，道路基线 `6990695dbcd1838eddaa25c35a17c45301f4b834e305351f9c7bebcda20654bb`。验证 ID SHA-256 `9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6`。
+- 正式配对 `artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json`，SHA-256 `f7872e39322c519135e3e166badd3db1df7f0966f346a64fe31bd5b4ac033253`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。独立复核重新哈希 4 份预测产物、两臂评分和指标文件，并逐项复算配对差。核验收据 `artifacts/checks/stage3_chengdu_e5_gap60_destination_pair_audit_seed42_20261202_attempt1.json`。
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap60s destination --score chengdu road_only destination artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_destination_reused_e3c_predictions_seed42_20261122_attempt1 6990695dbcd1838eddaa25c35a17c45301f4b834e305351f9c7bebcda20654bb --score chengdu rule_gap60s destination artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_val_score fa10481173e535093cf1f4aa45c29d0829dd8b40122f56844440af1b77c9f312 --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json
+```
