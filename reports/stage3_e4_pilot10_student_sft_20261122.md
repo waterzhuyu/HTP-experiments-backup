@@ -71,3 +71,55 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_student_sft --mode 
 在权威工作区用 `scripts/run_e4_pilot10_20261122.sh` 启动正式教师或三臂学生。教师入口会接续全 TRAIN 冻结特征导出，学生入口会接续实际训练终态核验。
 
 [成都记录](https://app.notion.com/p/41fc24a261be81a299aacf9f1351039f) · [Porto 记录](https://app.notion.com/p/41fc24a261be8154b5bcc4f1ebf670f6)
+
+## 2026-12-01｜E3-a 四任务正式学生对照
+
+检验 START 道路蒸馏和 TRAIN 弱标签能否在维持生成质量的前提下提升理解。按 seed 42 固定原生整趟 10%，成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422。继承原 TRAIN/VAL 车辆隔离，先选整趟再构造任务视图。每城三臂使用同一固定课表，两轮各臂合计 6,382 步。TEST 封存。
+
+| 方法组成 | 纯语言基线 | START 蒸馏 | START 蒸馏＋弱标签 |
+| --- | --- | --- | --- |
+| 样本物理单元 | 给定路线及两个分类以原生整趟为单位，下一道路用整趟的前缀事件 | 同一旅程与任务包 | 同一旅程与任务包 |
+| 视图与覆盖 | 下一道路先取原生前 floor(0.8N) 点，再单独地图匹配。给定路线、拥堵、异常停车用原生整趟 | 同一视图和轨迹 ID | 同一视图和轨迹 ID |
+| 输入与单位 | 共同道路和 RQ 词表。经纬度按同城 MBR 归一化、原始时间为秒 | 额外使用按旅程和道路出现位置匹配的冻结 256 维 START 向量，只读 TRAIN | 教师向量及 TRAIN 出行类型标签 |
+| 编码与下采样 | E3-a 全趟编码器三次 stride 2，ceil(N/8) 个 64 维潜码位置 | 同一冻结编码器 | 同一冻结编码器 |
+| Token 支持 | 原三层长度位、原生点边界。学生用公开提示道路 token 的因果隐藏态 | 同一路段出现次序逐槽位监督，零点道路出现保留 | 同一对齐 |
+| 量化与码本 | 冻结四阶 32/64/128/256，每阶 64 维，逐层量化残差 | 相同 RQ 与共同词表 | 相同 RQ 与共同词表 |
+| 解码与锚点 | 以生成长度位和 tuple 数恢复点数，沿公开路线插值并叠加经纬度偏移。生成从相对 0 秒以成都 10 秒、Porto 15 秒固定节奏输出 | 同一冻结解码器 | 同一冻结解码器 |
+| 初始化与冻结 | Qwen3-1.7B BF16 冻结骨干，训练 LoRA 和新增词行，辅助头冻结 | 同一骨干与策略，激活 seed 42 的无偏置 256 维线性投影，START 冻结 | 同一投影，并激活弱标签线性头 |
+| 重建和量化损失 | Tokenizer 冻结。SFT 语言损失为答案及 EOS 的 CE 之和除以该步监督 token 数 | 相同 CE | 相同 CE |
+| 附加损失与权重 | 蒸馏与弱标签权重均为 0 | 0.1 × 当前更新内对齐道路出现的平均 1−cos，教师向量停止梯度 | 0.1 × 蒸馏项，加 0.05 × 当前更新置入弱标签的 TRAIN trip 的 CE 均值，先平均公开道路槽位隐藏态 |
+| 训练与超参 | 两轮 6,382 步，microbatch 2、累积 32、有效批 64。AdamW 5e−4，权重衰减 1e−4，β 0.9/0.999、ε 1e−8，裁剪 1，5% warmup 后线性衰减。LoRA r16/α32/dropout 0.05，math SDPA | 同一课表和优化器，训练激活投影 | 同一课表和优化器，训练激活投影和标签头 |
+| 对齐和指标 | 冻结 trip IDs。给定路线、下一道路、拥堵、异常停车输出上限 768、1、8、8。下一道路和分类指标按固定标签掩码，生成报告覆盖和 HTP8 E | 同一四任务口径 | 同一四任务口径，类型标签限 TRAIN |
+
+理解门槛为下一道路 Acc@1 与两项分类 macro-F1 的等权绝对增益均值达到 +1 个百分点。生成要求 HTP8 E 相对增加至多 5%，可解码覆盖相对降低至多 5%。联合判定要求三项全部通过。HTP8 E 取 T_Dist、S_Dist、Radius、PR_Dist 及 1−G_Den、1−G_Pat、1−R_Den、1−R_Pat 的平均。
+
+| Porto 冻结 VAL 指标 | 纯语言基线 | START 蒸馏＋弱标签 |
+| --- | ---: | ---: |
+| 下一道路 Acc@1 | 71.40% | 71.91% |
+| 拥堵 macro-F1 | 0.7241 | 0.7527 |
+| 异常停车 macro-F1 | 0.4831 | 0.4895 |
+| 给定路线 HTP8 E | 0.059822 | 0.064632 |
+| 给定路线可解码率 | 100.00% | 100.00% |
+
+Porto 两臂各有 2,422 个 VAL 请求、2,364 个下一道路标签，共用 6,382 步预算。弱蒸馏的理解均值提升 1.335 个百分点，覆盖门槛通过。HTP8 E 增加 8.04%，弱蒸馏对基线的联合门槛未通过。Porto 完整蒸馏仍在训练。
+
+成都完整蒸馏已评分，有效标签数为下一道路 2,480、拥堵 2,605、异常停车 2,602。成都基线在训练，蒸馏＋弱标签等待空卡。正式配对在同城其余评分完成后计算。
+
+### 复现与证据
+
+4090s CPU Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。按正式比较器的约束校验评分清单、独立指标、来源 Git 与 SHA，共核对 142 项证据。对 Porto 两份评分的 `metrics` 调用 `htp_reproduction.stage3_e4_pilot10_e3a_compare.metrics_pair`。配对核对公共 TRAIN/VAL、提示合同与标签掩码、训练课表和训练预算，并核对两臂学生 checkpoint 身份独立。
+
+- porto baseline CPU 评分 `artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_baseline_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score_early/run.json`，SHA-256 `9696f8468adee66fdf492f5ac336f731faea55a3a5c1a4bfa4f733b443c3bf48`，运行 Git `eeb199a8dc58d551c6f021cbdb121b5945afdeb8`。
+
+- porto distill_weak CPU 评分 `artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_distill_weak_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score/run.json`，SHA-256 `37262a43b964fcebce23cd9d89c252221ded93f0c26adfaaf555265d8408d749`，运行 Git `32d5f17e6763d7bddfebecb47407e4dc40d28bee`。
+
+- chengdu distill CPU 评分 `artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_distill_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score_early/run.json`，SHA-256 `06c31cf96dbb6ff48c599e0d0246057a3f47d7c69d6018d5a1666e9fb02a00ec`，运行 Git `adb6684b86f7e510ecef8a420d42d781df1cf4de`。
+
+Porto 两份评分的实际命令：
+
+```sh
+uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation score --arm baseline --train-packet /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_tasks/stage3_porto_e4_pilot10_e3a_train_packet_seed42_20261122_attempt1 --train-packet-sha256 2501b2532f970ade9ccbc1b298dede18bf63caca7719eb446e7da47a52d2dc9a --val-packet /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage4_val_packets/stage4_porto_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7 --predictions artifacts/inference/stage3_porto_e4_pilot10_e3a_baseline_seed42_20261122_3090s_workflow_attempt1_val --predictions-sha256 d59e8912692f23067868c89d4782ab275f3e8a8204e159182b26e4d6d743e5d6 --output artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_baseline_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score_early
+uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation score --arm distill_weak --train-packet /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage3_tasks/stage3_porto_e4_pilot10_e3a_train_packet_seed42_20261122_attempt1 --train-packet-sha256 2501b2532f970ade9ccbc1b298dede18bf63caca7719eb446e7da47a52d2dc9a --val-packet /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage4_val_packets/stage4_porto_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7 --predictions artifacts/inference/stage3_porto_e4_pilot10_e3a_distill_weak_seed42_20261122_3090s_workflow_attempt1_val --predictions-sha256 6c2c03399c1d104d41032b364fdf2a4cff07d5cf6548562c69e1d122fe9d3072 --output artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_distill_weak_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score
+```
+
+[Notion E4 实验进度](https://app.notion.com/p/417c24a261be8123aed8ff7c1ed90582)
