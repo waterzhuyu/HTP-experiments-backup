@@ -363,3 +363,10 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 4090s GPU 1 的 1,606 个优化步和两个完整 TRAIN epoch 已完成。共 102,754 次样本曝光、24,638,004 个监督 token、6.302938 GPU 小时。训练清单 SHA-256 `29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，路径 `artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/run.json`。
 
 05:07:24 已核实独立 CPU 终验进程 3375262 正在执行，外层启动器仍为 2793685/1272424864。GPU 1 已无 CUDA 进程，现有启动器在终验期间保留派发锁。原队列接续 4090s 的冻结 2,422 条 VAL。备机适配器准备进程 88116 观察同一终验，在 4090s 正式验证尚未开始时校验 3090s 的准确加载。TEST 封存。
+
+### 05:15 CST｜Porto 60 秒给定路线训练终验通过
+
+正式 SFT 与独立 CPU 终验均已完成。终验重放两轮训练步骤，核验 5 份检查点、优化器布局、最终适配器与第二轮状态一致，并通过 7 token 的合成缓存探针。独立回读确认 11 个适配器文件 SHA-256。训练累计 1,606 步、102,754 次样本曝光、24,638,004 个监督 token，GPU 小时 6.302938。冻结 2,422 条 VAL 接续，TEST 封存。
+
+- 训练清单 `artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/run.json`，SHA-256 `29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64`。
+- 终验 `artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft_terminal.json`，SHA-256 `240d08bedb4d053f09b0d7fa2e3a76bfa225d6d9b7e5e55e6eb4da1e07626f3d`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
