@@ -88,3 +88,11 @@ bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sf
 调度进程 7464 接续正在 3090s GPU 1 训练的 Porto QR 投影分支和 GPU 2 训练的成都随机骨干分支。交接前后两个 launcher PID 与起始 tick 分别为 `31528/1274582592`、`3964015/1273995372`，对应 CUDA 进程 `38431`、`3984726`，训练继续。经过独立终验后，这两个分支优先使用 4090s 已通过 CPU 加载检查的同一适配器，也可在 3090s 发布同一适配器后使用空卡。两机均沿用固定七任务 VAL。Porto 随机 token 对照仍在训练队列，优先 4090s。
 
 - 接续 Git `650c8236dd54af60c634a2ae724ef2ff0f04fd65`，命令 `python3 -B -u resume_private_h4_validation.py --dispatch`，本地日志 `dispatch_dual_h4.log`。调度模拟覆盖两个已有 fit、缺失随机对照从队列派发、双机单次验证及两组评分回调。实际两机尚无空卡。TEST 封存。
+
+### Porto QR 投影第 500 步检查点核验
+
+3090s GPU 1 的正式第 500 / 1,606 步已保存。用冻结 TRAIN 课表逐批核对前 500 个优化步的七任务、输入和答案边界。合计 32,000 次任务行程曝光、1,212,218 个监督 token、6,596,611 个上下文 token，按真实监督 token 加权的训练交叉熵 2.121765。逐字节核对 481,434,077 字节状态文件、检查点与训练清单，均一致。初始化凭据与 QR 投影词行矩阵继续按固定哈希校验。正式训练已超过 500 步，随机方向对照仍待 GPU。TEST 封存。
+
+- 状态文件 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft/checkpoints/update_000500/state.pt`，SHA-256 `9bb194555839645e39129c651c7bbd99de2569c0ed762f5d6be55f61ce62516b`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 前 500 步日志 SHA-256 `f19adfde8da28a1fac486b2c94396420b4d7ac1a9a66836f04c26f0b523d7100`。复现脚本 `scripts/audit_porto_projected_tokens_checkpoint500.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage4_porto_projected_tokens_checkpoint500_seed42_20261202_attempt1.json`，SHA-256 `5c8ac4195e9d7d9937937e616ad68e452b8e9ef7fbb3cca622f7ff26c7ab61cd`。
