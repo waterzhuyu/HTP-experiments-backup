@@ -399,3 +399,30 @@ bash /home/guozuyu/htp-private-e5-20261202.94CwAZoG/run_e5_private_storage.sh sf
 ```bash
 uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap60s destination --score chengdu road_only destination artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_destination_reused_e3c_predictions_seed42_20261122_attempt1 6990695dbcd1838eddaa25c35a17c45301f4b834e305351f9c7bebcda20654bb --score chengdu rule_gap60s destination artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_val_score fa10481173e535093cf1f4aa45c29d0829dd8b40122f56844440af1b77c9f312 --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap60s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json
 ```
+
+## 2026-12-02｜Porto 60 秒目的地正式训练 attempt23
+
+4090s GPU 1 在成都 60 秒目的地验证结束后接续。工程阶段 393 个适配器张量逐值一致，最大差值 0；连续与恢复损失均为 20.5835259557。新臂正式 CUDA 启动为北京时间 05:34:31，首步 64 条不同的训练轨迹，128 个监督 token，训练损失 20.3232287169。先前启动被 GPU 派发检查拒绝的尝试保留日志。当前正式训练、独立终验、VAL 与同城配对按同一队列接续。
+
+| 方法组成 | 道路基线 | Porto 60 秒切分 | 是否变化 |
+| --- | --- | --- | --- |
+| 样本物理单元 | Porto 原生整趟为分割单位，从同一轨迹派生观察前缀和独立目的地标签。 | 同一冻结整趟及任务。 | 无 |
+| 视图构造与覆盖范围 | 前 floor(0.8N) 个原生点独立地图匹配，按道路出现分块。固定原生间隔 15 秒，原点顺序保持。 | 同一前缀和匹配，路变切分，路内增加因果事件切分。无插值与重采样。 | 路内切分 |
+| 输入特征与单位 | Porto MBR 逐轴归一 GPS 经纬度，经因果 encoder 得到道路、RQ 和时长词符。模型按有效长度和掩码读前缀。 | 同样输入。切分统计从相邻原生点计算 haversine 距离（米）、正时间差（秒）和后向速度（m/s）。 | 分段统计 |
+| Encoder 与降采样 | E3-c 因果三次 stride 2，64 维。道路布局的 tokenizer 已独立拟合并冻结。 | 同架构，使用 100 轮、第 2,600 步的本布局冻结权重 `1c61d8fe527afb2620bcaef2889c1467a9595d21e3194e2b74e72f2f05a21320`。 | 训练权重 |
+| Token 时间与空间支持 | 每个非空道路出现一个运动 tuple 和时长桶，空道路单列。 | 每个非空路内块一个 tuple。相邻两个有效速度须同路，跨越 0.5 m/s 或速度差至少 3 m/s 时提出在当前点前切分。前块至少两点，当前点至块起点至少 60 秒。保留短末块和空出现，时长 t[stop−1]−t[max(0,start−1)]。 | 支持范围与数量 |
+| Quantizer 与 codebook | 四级平方欧氏距离残差量化，32/64/128/256 个 64 维码向量，输出全部四码。 | 同结构与距离函数，冻结此布局独立训练的码本。实际原生 TRAIN 每轮 1,331,062 个非空支持。 | 码本参数与支持数 |
+| Decoder 与输出时间锚点 | 目的地输出道路 ID。GPS 解码及重建时间锚点不适用。 | 同一道路排序。用预测道路静态半弧长中点到冻结真实末点的 haversine 米数评估。 | 无 |
+| 初始化与冻结模块 | 道路对照复用已认证的 E3-c 适配器，训练 SHA-256 `6e56bc3f00337b293a52e685f230ab9f5536fdd93af57e91c17cf03140cacff7`，来源实际预算单列。 | 同 Qwen3-1.7B 冻结 BF16，mean resize 新增词表，FP32 新词和 LoRA 可训练。seed 42，math SDPA，独立 SFT。 | 适配器独立拟合 |
+| Reconstruction 或 VQ loss | 任务 SFT 不适用，轨迹 tokenizer 与量化器冻结。 | 不适用。 | 无 |
+| 新增 loss 与权重 | 监督目的地道路和 EOS。 | 每步按目的地道路与 EOS 的交叉熵和除以实际监督 token，权重 1。prompt 和 padding 屏蔽。 | 无新增损失 |
+| 训练数据与超参数 | 同冻结 Porto TRAIN 51,377 趟，实际优化预算和码率按对应来源记录。 | 两轮各 803 步，总 1,606 步、102,754 次任务样本曝光、205,508 个监督 token。seed 42 加零基轮次对 canonical ID 排列，microbatch 2、累积 32、有效批 64、轮末 49。AdamW 5e−4、weight decay 1e−4、β 0.9/0.999、ε 1e−8、裁剪 1、5% warmup 后线性衰减。LoRA r16、α32、dropout 0.05，q/k/v/o/gate/up/down。 | 记录真实预算 |
+| 评估对齐与指标 | 同一 Porto VAL 2,422 条，固定 trip ID 配对，输出预留 1，batch 16。报告 Acc@1/5、平均末点距离误差。 | 最后有效提示位对全体静态道路打分，同分按道路 ID，保留全部请求。核验正式终验、冻结请求和评分配对后给出差值，TEST 封存。 | 无 |
+
+- 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。SFT 输入预检 SHA-256 `1ae48a3b194a61d939492df971f594e9536ff01ba514502d8013f1ca81dcddcb`，VAL 预检 `7b0771c85dc3b6f72644f5cd1bc28439d7185915980ef1592e974ab5a42036bb`，公开提示总计 601,393 token。
+- 工程清单 `artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_engineering/run.json`，SHA-256 `ff1ba20800740b4f1b5b39a0d1c5a7b850068f9561ad97edab81ab7f40e84560`。首步索引及 trip ID SHA-256 分别为 `494769a40f3094d615fa8fa06b874a52786e449d3d63fd5e88dc61eb5661a40e` 和 `ca9cdb70928d866bc41edb43733904de4c25f360936ece5a74b4df6e8943de7f`。
+- 正式目录 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft`，总控日志 `artifacts/logs/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft.launcher.dn86LZWh.log`，启动器 3400616/1274860035，正式 Python 进程 3422249。TEST 封存。
+
+```bash
+E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only porto rule_gap60s destination 1 20261122_workflow_attempt23
+```
