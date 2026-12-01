@@ -101,3 +101,28 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_condition_score --infe
 bash scripts/run_stage4_pilot10_condition_4090s.sh --infer-only chengdu E3-a origin_destination joint_1_1 1 20261122_3090s_workflow_attempt1 20261122_workflow_attempt1
 bash scripts/run_stage4_pilot10_condition_4090s.sh --score-only chengdu E3-a origin_destination joint_1_1 0 20261122_3090s_workflow_attempt1 20261122_workflow_attempt1
 ```
+
+## 2026-12-01｜Porto E3-a 给定路线正式 VAL
+
+沿用成都给定路线的冻结条件打乱方法。Porto TRAIN 51,377，VAL 每臂 2,422 个原生整趟。受体 trip ID、真实参考及逐请求随机流固定。真实臂输入接收方路线，打乱臂输入同城同任务无自配对供体的完整公开路线。每臂 641,838 个有效提示 token。两臂使用同一独立终验适配器和冻结 E3-a 码本、解码器。固定 batch 16 左填充、BF16 math SDPA、temperature 0.7、top-k 20、top-p 0.95、输出上限 768 token 和 seed 42。评分沿实际供给路线以长度位和输出 RQ tuple 恢复 GPS，时间从相对 0 秒起按 Porto 15 秒节奏。参考均为真实接收方。无新训练、损失或优化器更新，TEST 封存。
+
+| 指标 | 真实路线 | 打乱路线 |
+| --- | ---: | ---: |
+| 起点 GPS 平均误差（m） | 33.42 | 2926.49 |
+| 终点 GPS 平均误差（m） | 103.16 | 3478.87 |
+| 有效 GPS 覆盖 | 100.00% | 100.00% |
+| HTP8 E | 0.069127 | 0.064084 |
+| PR Wasserstein（m） | 4.07167 | 4.11642 |
+| 速度分布 JS | 0.05522 | 0.05466 |
+
+两臂覆盖率和有效 GPS 端点分母均为 2,422。打乱后起点和终点平均误差分别增加 2,893.07 m 与 3,375.70 m，HTP8 E 下降 7.29%。两城给定路线对照都表现出明显的端点误差增量，覆盖率持平。聚合分布误差与逐轨迹端点误差反映不同方向。Porto 起终点对照待完成。
+
+- 4090s GPU 6 推理 0.539463 GPU 小时，CPU 评分 GPU 工时 0，Git 均为 `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+- 冻结计划 SHA-256 `aa30de0f57bcb3e1ffa7422b15c78f4ca7b93378a37d8aaac475306eb7330a94`，VAL 请求包 SHA-256 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`，适配器终验 SHA-256 `0658893f5e36fbcdb8b1f7edebc075e9af184ca2b1ab887ea959c176f4dd8f04`。
+- 推理 `artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_condition_given_route_20261122_workflow_attempt1/run.json`，SHA-256 `cc886d6da336edd31f75247caf51e95c8b5235da96ae01b4ff62833b7d3f050e`。评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt44_condition_given_route_20261122_workflow_attempt1_scored/run.json`，SHA-256 `5fa9c070953cebc11815fea592a1654b7b3bdc7c49c93cb709775a4bb6622b40`。20 个原始预测及 20 个解码分片复核通过。
+- [Notion Porto 给定路线对照](https://app.notion.com/p/429c24a261be81b4971edc3383bee91b)
+
+```sh
+bash scripts/run_stage4_pilot10_condition_4090s.sh --infer-only porto E3-a given_route joint_1_1 6 20261122_3090s_workflow_attempt44 20261122_workflow_attempt1
+bash scripts/run_stage4_pilot10_condition_4090s.sh --score-only porto E3-a given_route joint_1_1 0 20261122_3090s_workflow_attempt44 20261122_workflow_attempt1
+```
