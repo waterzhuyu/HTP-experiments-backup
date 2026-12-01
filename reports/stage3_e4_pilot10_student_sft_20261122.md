@@ -131,3 +131,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 主状态 SHA-256 `00611ca5879d47f10987fee067b2b5a0a5341de04abe5ffbcd795ea53b6bb845`，辅助状态 SHA-256 `db3b8c37f8767e4d48b29114f9781248806b389a4523a770373c57bfc8dc8f0d`。前 5,000 行步日志 SHA-256 `d0e5f4a567c998aa99e36e5b06a47cb44c60dcaa880921260ac93292c9079fff`。训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，seed 42。
 - 收据 `artifacts/checks/stage3_porto_e4_distill_checkpoint5000_seed42_20261202_attempt1.json`。核验脚本 `scripts/audit_porto_e4_distill_checkpoint5000.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行，`$fit` 为正式学生目录。
 - Porto 四项各 2,422 条 VAL 待训练终验。出行类型和 TEST 封存。
+
+## 2026-12-02｜成都 E4 基线第 5,000 步核验
+
+4090s GPU 0 成都基线已写入第 5,000 / 6,382 步检查点。逐批核对冻结课表、任务样本索引、监督 token 和道路位置计数，累计 319,973 次任务样本曝光、5,736,696 个语言监督 token、2,060,551 个道路位置。按语言 token 加权的训练 CE 为 1.021011，各步蒸馏与弱标签损失权重和实际项均为 0。
+
+- 状态文件 SHA-256 `d1343b57e06915c060e2a71ea7fbad86eac24b510862e7306243cfbe1be61e0e`，辅助文件 SHA-256 `a96f9b76e644849ac1a02d9cb6123f39548658ecd2f41b378a0b72c77f404f81`；独立重算两份均一致。步日志前 5,000 行 SHA-256 `ed2edb250537f1c08e57add67be6489e9941cb7a5c48b85a041e03e4cc7851e4`。科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，seed 42。
+- 核验收据 `artifacts/checks/stage3_chengdu_e4_baseline_checkpoint5000_seed42_20261202_attempt1.json`，脚本 `scripts/audit_chengdu_e4_baseline_checkpoint5000.py`。从科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，`$fit` 为正式训练目录。
+- 成都四任务各 2,605 条 VAL 待训练终验。出行类型和 TEST 封存。
