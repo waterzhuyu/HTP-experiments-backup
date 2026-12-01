@@ -229,3 +229,11 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - 复现命令在实验工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < /workspace/guozuyu/HTP-stage4-val-reports-20261201/scripts/audit_chengdu_fsq512_val_input.py`。
 - 双机核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_dual_host_val_input_seed42_20261202_attempt1.json`，SHA-256 `b741d8971c43be838ae3a49edf20992b9f4775b98fd094cbee310d3b250af3c3`。收据记录两台机器各自的 Git 提交和基础模型文件哈希。
 - 输入指纹 `b9879a2ca3094c3f14656c476f0104d330b03e1c83138f45965ed75444510d42`，代码指纹 `62db7a1f24e527a11c6f1e45c72433eca4f9ce46b3a84a0ff1748069540bbd54`。
+
+## 2026-12-02｜准备成都 FSQ512 适配器跨机验证
+
+以已完成的 Porto FSQ512 正式 fit 为参照，在 3090s 与 4090s 间传输并逐个核对 13 个文件，其中 11 个为最终适配器和词表文件，2 个为训练与独立终验清单。4090s 用正式生成入口重建 2,422 条 Porto 冻结 VAL 请求并精确加载适配器。验证模型调用数和 GPU 小时均为 0。成都端仍待训练终验，预检在终验产生前禁止发布其适配器。
+
+- Porto 参照收据 `artifacts/checks/stage3_equant_porto_fsq512_4090s_transport_reference_seed42_20261202_attempt1.json`，SHA-256 `348eef0744fc9de4932b45ec294fec12ec28d916681cb37394cce5f6d86da14d`。参照训练清单 SHA-256 `c393e41a00ce96ffaa8c7968123f6dd6b5038a65abde0457ea853ec879be1a7d`，终验 SHA-256 `c01a089ffed16d0bc6aa3bf931e5c2af36ae7acadd627b061286430ff25e29b3`。
+- 传输与 CPU 加载脚本 Git `5fdc84d`，双机续跑 Git `34ad7be76d40a457270d722d518743c30d35c521`。参照执行命令 `python3 -B -u stage_fsq512_adapter.py --porto-reference`。
+- 成都接续监控 PID 67554，原 3090s 启动进程 3816375/1273653595 与训练进程 3826190 继续运行。监控等待正式终验后，在 4090s 安装适配器并进行 CPU 等值核验。若 4090s 没有可领取的空卡，3090s 发布通过后也可派发。正式评分在 4090s，TEST 封存。
