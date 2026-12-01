@@ -187,3 +187,10 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 - 4090s 配对文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage4_chengdu_pilot10_joint_2_1_vs_single_task_val_seed42_20261202_attempt1.json`，SHA-256 `01ec9b9993c48f86a98bd5c25d1b287555ee45b849ae3e88e7e36c9a22f8a4e1`，科研 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
 - 正式生成评分 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val_g_score/run.json`，SHA-256 `07410f20daa48a67c868b47b3256d3a8719c36c02011c43b6b0ec276f953e3d5`；理解评分 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val_u_score.json`，SHA-256 `43861ce43b593529823aa8d02161904da5688f90f04840e21c506a6fad8d1393`。固定原始推理 SHA-256 `f5b51a1b0f7dc43c53ee3353a55fcb368337fa79a6a158da602e8f88d9c656b6`。
 - 核验脚本 `audit_chengdu_joint_2_1_pair.py`，Git `ec28318f7156b8388d46cd74881ca3fb51cc1ef6`，脚本 SHA-256 `80a4e6eb00ca649ad42e620a0c11fe37e4340db877b9a28f4a78a3b5dc1e4869`。
+
+## 2026-12-02｜成都 Joint 1:1 给定路线盲推文件核验
+
+3090s GPU 1 的默认 1:1 适配器已完成给定路线阶段。CPU 复用正式评分器的逐行验证逻辑，逐条核对冻结 prompt 顺序、身份、token 数、生成终止位及解码文本，并核对独立批日志和三个输出分片的 SHA-256。总计 2,605 条 VAL、163 批、527,680 个输入 token、172,004 个输出 token。全部 2,605 条以 EOS 终止，未触及 768 token 上限。此次审计记录推理完整性，无模型调用或质量评分。完整七任务 VAL 与同城配对仍待下游任务结束，TEST 封存。
+
+- 验证任务包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，训练终验 SHA-256 `9b4ca6cb627f1c411a0bf60419f726690173adace98a0b0927a1059d6f147c7e`，推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。
+- 核验收据 `artifacts/checks/stage4_chengdu_joint_1_1_given_route_sealed_val_seed42_20261202_attempt1.json`。复现脚本 `scripts/audit_chengdu_joint_1_1_sealed_val_task.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$val" given_route < "$script"` 执行，`$val` 为默认 Joint 1:1 的绝对推理目录，`$script` 为核验脚本路径。
