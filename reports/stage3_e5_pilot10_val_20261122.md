@@ -273,3 +273,18 @@ bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 
 03:02:56 CST，3090s 完成独立终验，核对两轮 1,616 步全部采样顺序、五个检查点、393 个适配器张量及优化器布局。最终适配器与第二轮保存一致，CPU 合成前向 logits 有限。TRAIN 每轮 51,653 条不同 trip、103,306 个监督 token；按 token 加权的损失为 5.524003 和 3.375944。正式 GPU 用时 6.08713 小时。
 
 训练清单 SHA-256 `66a76ee66f8e847ac23c38eee9702fde8305a9e277e604bb0c399d9a1bae274f`，终验 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/checks/stage3_chengdu_e5_rule_gap60s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt3_sft_terminal.json` 的 SHA-256 `622bba6d4f1d28ad79d12a1488802f88f4378f4bb3793e058472758f44048b2f`，epoch 2 状态 SHA-256 `35d64acfb5e1ddb2a24fa1a839b74c45806dc709104aa554ffa6c7932d7334df`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。固定成都 2,605 条 VAL 已具备同机执行所需训练输入，等待 GPU。TEST 封存。
+
+## 2026-12-02｜成都 60 秒目的地 VAL 双机就绪
+
+3090s 的已终验适配器和 20 份必要来源文件由 4090s 独立挂载验证。CPU 探针核对 153 份来源文件、冻结 2,605 条 VAL 输入及 7 个合成 token 的 cache 恢复，真实 VAL 模型调用为零。回读的 SFT、终验和 preflight 指纹与 3090s 证据相同。两机目的地规则臂的输入、模型加载、推理和评分路径一致。4090s 额外支持复用道路基线预测的分支，该规则臂不会进入此分支。
+
+4090s 科研 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，调度 Git `a68044a09c5608e220172d602aded3d595248012`，输入清单 SHA-256 `00f16ea7255f675ac895fecd996bba97f6d7941e37b1a1328280002abaaf5087`，存储脚本 SHA-256 `786a0ce82926febd44be3ce08a55916261f8b3fa97165c12afa0d0cbb50c8304`。CPU 适配器核验 `/home/guozuyu/htp-private-e5-val-20261202.1GBf1Hgv/package/artifacts/checks/stage3_chengdu_e5_rule_gap60s_pilot10_destination_4090s_portable_adapter_check_seed42_20261202_attempt1/run.json`，SHA-256 `802ee6db400aa6b689be14958c953a0a58fd34cff246468f6626b0a9a7b4ef38`。
+
+同一正式验证仅由一个队列接续，空卡优先使用 4090s。后续做独立 CPU 评分并与同城 road-only 配对。03:14 CST 两机均无可用空卡，等待 GPU。TEST 封存。
+
+4090s CPU 核验的执行命令如下。
+
+```sh
+scratch=/home/guozuyu/htp-private-e5-val-20261202.1GBf1Hgv
+bash "$scratch/run_chengdu_gap60_portable_val.sh" check "$scratch" 0
+```
