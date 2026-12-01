@@ -201,3 +201,23 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 
 - 验证任务包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，终验 SHA-256 `9b4ca6cb627f1c411a0bf60419f726690173adace98a0b0927a1059d6f147c7e`，推理提交 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 核验收据 `artifacts/checks/stage4_chengdu_joint_1_1_origin_destination_sealed_val_seed42_20261202_attempt1.json`。复现时使用 `scripts/audit_chengdu_joint_1_1_sealed_val_task.py`，将最后一个位置参数置为 `origin_destination`。
+
+## 2026-12-02｜Joint 两城五臂配对完成
+
+在固定 seed 42 的 10% 原生整趟 VAL 上，成都和 Porto 各完成 G-only、U-only、Joint 1:1、1:2、2:1。各臂使用同城相同的 2,605 或 2,422 条验证轨迹与七任务固定请求，生成以 G-only、理解以 U-only 为对照。各城五臂在同型号 GPU 推理，固定预留、提示、评分和分母一致，TEST 封存。
+
+| 城市 | 生成:理解 | 给定路线 HTP8 E（相对变化） | 起终点 HTP8 E（相对变化） | 起终点覆盖（百分点） | 目的地 Acc@1（百分点） | 下一道路 Acc@1（百分点） | 出行类型 Macro-F1（百分点） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 成都 | 1:1 | −6.95% | +9.16% | −10.06 | −2.19 | +34.31 | −22.05 |
+| 成都 | 1:2 | −6.94% | +37.32% | −16.16 | −0.46 | +33.55 | −5.59 |
+| 成都 | 2:1 | −5.15% | +5.41% | −3.26 | −3.26 | +33.59 | −16.36 |
+| Porto | 1:1 | +12.37% | +9.44% | −9.58 | −3.84 | +12.39 | −8.61 |
+| Porto | 1:2 | +5.05% | +49.62% | −13.25 | −2.81 | +12.01 | −3.92 |
+| Porto | 2:1 | −1.68% | +7.60% | −9.45 | −5.37 | +10.62 | −40.20 |
+
+两城三个 Joint 配比的起终点 HTP8 E 均相对增加超过 3%，因此未通过 H4 的联合退化门槛。六个配比均提高下一道路 Acc@1，目的地 Acc@1 和出行类型 Macro-F1 均下降，拥堵与异常停留 Macro-F1 在各城相同。完整评分清单保留每一项指标、代价和 3% 退化标记。
+
+- 成都 配对清单 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `93d172847f8974fa2787d9adc3c355dcb88f92d68033d203d8bfbcb087ba6685`。
+- Porto 配对清单 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `d501a204c1afa7931f7ee12664c2747489081d884afe301b78709963abd7907a`。
+
+评分提交 `85a0737c0c22d586d4474db9c61b0ed9d23996de`。独立复核 506 个文件、12 份去重预测清单、211,134 条预测。收据 `artifacts/reports/stage4_pilot10_joint_continuous_completion_audit_seed42_20261202_attempt1.json` 记录四份正式产物、命令及 SHA-256。

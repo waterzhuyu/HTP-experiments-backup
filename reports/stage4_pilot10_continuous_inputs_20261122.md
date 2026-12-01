@@ -78,3 +78,21 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_continuous_compare \
   --continuous artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_continuous_20261122_3090s_workflow_attempt1_val_g_score/run.json 5b11621fe25c1589cd291c4549e67bdbd105219a143abe31c347f18edf58581a artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_continuous_20261122_3090s_workflow_attempt1_val_u_score.json fc7ebc88c6c627f4493d40c3fb79505fd39769814fbac118ebb94e4da586ed85 \
   --output artifacts/diagnostics/stage4_porto_e3a_pilot10_continuous_comparison_seed42_20261201_discrete_ready_attempt1.json
 ```
+
+## 2026-12-02｜连续输入与离散输出两城配对完成
+
+同城使用固定 seed 42 的原生整趟、Joint 1:1、相同冻结七任务请求与离散输出。连续嵌入替换理解任务的指定输入位，生成仍沿用冻结离散提示。成都每臂 18,235 个请求，Porto 每臂 16,954。成都两臂训练使用同型号 GPU，连续与离散验证分别使用 RTX 4090 和 RTX 3090，推理成本按各臂设备记录。Porto 两臂训练和验证分别保持同型号。TEST 封存。
+
+| 指标 | 成都离散 → 连续 | Porto 离散 → 连续 |
+| --- | ---: | ---: |
+| 五项理解主指标平均变化 | −0.6653 个百分点 | +1.9685 个百分点 |
+| 最差单项理解相对变化 | −6.1583%（出行类型） | −1.7937%（目的地） |
+| 给定路线 HTP8 E | 0.076030 → 0.080704（+6.15%） | 0.072190 → 0.066942（−7.27%） |
+| 起终点 HTP8 E | 0.191191 → 0.196169（+2.60%） | 0.087117 → 0.101991（+17.07%） |
+
+预设门槛为每座城市五项等权平均增益至少 1 个百分点，且任一项相对退化最多 3%。Porto 达标，成都两项条件均未达到。固定小样本结果未支持连续输入在双城稳定优于离散输入。
+
+- 成都 配对清单 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_continuous_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `e55db2b6752da6357248dddd43fa8f64dd5c5927693985be9cc8a3f8a24d694a`。
+- Porto 配对清单 `artifacts/diagnostics/stage4_porto_e3a_pilot10_continuous_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `adba1cbd7a920289f7535a937a3edf5212df3db0837909f19f1bae968222a454`。
+
+评分提交 `85a0737c0c22d586d4474db9c61b0ed9d23996de`。独立复核 506 个文件、12 份去重预测清单、211,134 条预测。收据 `artifacts/reports/stage4_pilot10_joint_continuous_completion_audit_seed42_20261202_attempt1.json` 记录四份正式产物、命令及 SHA-256。
