@@ -252,3 +252,11 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 
 - 检查点 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/epoch_001/state.pt`，SHA-256 `e6b5c538830a4c0159f9aaa1450743966b75daa44abea66d85e7e4b833e192fd`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 首轮 808 行步日志 SHA-256 `1f36b6c657efcba6db1fa7aed4454a4d7b8254746ae698797a9cb2022b7506f2`。核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_epoch1_seed42_20261202_attempt1.json`，复现脚本 `scripts/audit_chengdu_fsq512_epoch1.py`，在科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，参数为训练目录。
+
+## 2026-12-02｜成都 FSQ512 第 1,000 步检查点核验
+
+3090s GPU 3 已保存并通过 CPU 审计的第 1,000 / 1,616 步检查点。以已核验的首轮为起点，从冻结 TRAIN 分片重建第二轮前 192 个优化步。逐批验证 seed 42 索引、trip ID 及真实监督 token，确认第二轮阶段覆盖 12,288 条不同 TRAIN 行程，521,157 个监督 token，按监督 token 加权的第二轮阶段训练损失 0.746935。累计 63,941 次行程曝光、2,697,399 个监督 token。状态 1,205,885,533 字节，与训练及检查点清单一致。
+
+- 3090s 状态文件 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/update_001000/state.pt`，SHA-256 `05ea62c626dd95b3e9ae328136ad75849b637f883cb57a99477e5c6af9951331`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 第二轮前 192 行训练日志 SHA-256 `8390d6d88409371ff61f999f3f3f1774aa010c9a82fe14d8860646a872d52966`。复现脚本 `scripts/audit_chengdu_fsq512_checkpoint1000.py`，在 3090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。冻结 VAL 2,605 条待终验，TEST 封存。
+- 核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_checkpoint1000_seed42_20261202_attempt1.json`，SHA-256 `853fea692e9df6e651ba2bacdb3b209f39c8c7f7d6a2c428d21578f2624e2e38`。
