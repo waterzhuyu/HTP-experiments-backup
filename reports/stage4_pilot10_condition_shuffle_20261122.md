@@ -73,3 +73,31 @@ HTP8 聚合 E 是 T_Dist、S_Dist、Radius、PR_Dist 和 1−G_Den、1−G_Pat�
 ```sh
 uv run --frozen python -m htp_reproduction.stage4_pilot10_condition_score --inference artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_given_route_20261122_workflow_attempt1 --inference-sha256 d650401ce346e5e42dc5458a7c20149e2db63d9188608ea8fbd9cb3c5ef5a417 --output artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_given_route_20261122_workflow_attempt1_scored
 ```
+
+## 2026-12-01｜成都 E3-a 起终点正式 VAL
+
+起终点任务在同城同任务冻结 VAL 交换供体的两个公开端点。接收方仍用相同的完整原生 trip、trip ID 和真实参考。两臂使用同一个已独立验收的 E3-a Joint 1:1 适配器及对应冻结 RQVAE、四层残差码本和骨干。样本、输入张量对齐、逐 trip 随机流与配对预算沿用前述方法。每臂 2,605 个成都 VAL 请求，batch 16 左填充，BF16 math SDPA，temperature 0.7、top-k 20、top-p 0.95，生成上限 768 token，seed 42。评估期无优化、训练损失或新增模型参数，TEST 封存。
+
+起终点任务沿模型输出的道路序列定位几何并解码 GPS，使用 E3-a RQ tuple、长度位和冻结解码器恢复原生点支持及时间锚点。道路匹配、合法性和覆盖率按全部 2,605 个请求与接收方原条件比较。GPS 误差按有效端点配对报告，真实臂 1,161 对，打乱臂 1,082 对。
+
+| 指标 | 真实起终点 | 打乱起终点 |
+| --- | ---: | ---: |
+| 有效 GPS 覆盖 | 44.57% | 41.54% |
+| 合法有向路线 | 39.77% | 36.78% |
+| 同时匹配两端道路 | 43.84% | 0.00% |
+| 起点 GPS 平均误差（m） | 161.38 | 6454.14 |
+| 终点 GPS 平均误差（m） | 193.49 | 6488.76 |
+| HTP8 E | 0.182871 | 0.194070 |
+| PR Wasserstein（m） | 193.32 | 249.85 |
+
+真实条件使生成同时符合两端道路的比例提高 43.84 个百分点，且起终点平均 GPS 误差较低。打乱使覆盖率下降 3.03 个百分点、HTP8 E 增加 6.12%。结合成都给定路线配对，两个任务的端点对输入条件都敏感。聚合生成误差对起终点置换有反应，对给定路线置换近似持平。该结论适用于固定 seed 的成都 10% VAL，Porto 两项待独立评分。
+
+- 3090s GPU 1 推理用时 5.618103 GPU 小时，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。计划 SHA-256 `991542d44cf4174d2d68b1821bdbb8a9accc67f8911b93880e52cadae2cb5cec`，VAL 请求包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，适配器终验 SHA-256 `9b4ca6cb627f1c411a0bf60419f726690173adace98a0b0927a1059d6f147c7e`。
+- 推理清单 `artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_origin_destination_20261122_workflow_attempt1/run.json`，SHA-256 `2d6a901fdf939e97db7e897debf5e34c62d0691c53be2d6b2d8d5325cf50c7dc`。
+- 4090s 独立评分 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，评分清单 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_condition_origin_destination_20261122_workflow_attempt1_scored/run.json`，SHA-256 `6e9ae266477616d4ffd1727392a32661c2fb5f8542e95860b6f0c8c117bd799e`。复核 22 个原始预测分片和 22 个独立解码分片的 SHA-256，全部通过。
+- [Notion 成都起终点对照](https://app.notion.com/p/429c24a261be817e9ca2e798853e6dc8)
+
+```sh
+bash scripts/run_stage4_pilot10_condition_4090s.sh --infer-only chengdu E3-a origin_destination joint_1_1 1 20261122_3090s_workflow_attempt1 20261122_workflow_attempt1
+bash scripts/run_stage4_pilot10_condition_4090s.sh --score-only chengdu E3-a origin_destination joint_1_1 0 20261122_3090s_workflow_attempt1 20261122_workflow_attempt1
+```
