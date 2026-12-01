@@ -96,3 +96,12 @@ bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sf
 - 状态文件 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft/checkpoints/update_000500/state.pt`，SHA-256 `9bb194555839645e39129c651c7bbd99de2569c0ed762f5d6be55f61ce62516b`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 前 500 步日志 SHA-256 `f19adfde8da28a1fac486b2c94396420b4d7ac1a9a66836f04c26f0b523d7100`。复现脚本 `scripts/audit_porto_projected_tokens_checkpoint500.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
 - 核验收据 `artifacts/checks/stage4_porto_projected_tokens_checkpoint500_seed42_20261202_attempt1.json`，SHA-256 `5c8ac4195e9d7d9937937e616ad68e452b8e9ef7fbb3cca622f7ff26c7ab61cd`。
+
+### Porto QR 投影首轮 803 步核验
+
+3090s GPU 1 完成首轮 803 / 1,606 步。逐批匹配冻结七任务课表和真实监督边界，51,378 次任务行程曝光、1,950,740 个监督 token、10,600,775 个上下文 token，轮末批 50 项。按监督 token 加权首轮训练交叉熵 1.593390。QR 初始化收据及词行矩阵固定哈希核对通过。首轮状态 481,434,077 字节，实际 SHA-256 与训练及检查点清单一致。已进入第二轮，Porto 随机方向对照等待空卡，TEST 封存。
+
+- 状态 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft/checkpoints/epoch_001/state.pt`，SHA-256 `d300656ff8bff9195e91c015e96ebf57f7bbe57bb33c2f85ec11257107ddbe8c`，步日志前 803 行 SHA-256 `0433af9fd6ffbba50f46da0bc434028a63534e87b1bff795755b84c175675377`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。复现脚本 `scripts/audit_porto_projected_tokens_epoch1.py`。
+
+- 在对应科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage4_porto_projected_tokens_epoch1_seed42_20261202_attempt1.json`，SHA-256 `9581ce0eb88a45435849660a1a62410358e46d18b0f80092f2dbebaa137415cf`。

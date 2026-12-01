@@ -449,3 +449,12 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 - 状态文件 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/checkpoints/update_001000/state.pt`，SHA-256 `7c11cc32ba26f168f91b79c931e8a289fe50d396336a10c3ec6e0bd79a3f157b`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 第二轮前 192 步日志 SHA-256 `2c41ae58600f784b06182ae3a21223ba82f0fd4341aa8a73e4ca74e70af12901`。复现脚本 `scripts/audit_chengdu_e5_gap30_destination_checkpoint1000.py`，从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
 - 核验收据 `artifacts/checks/stage3_chengdu_e5_gap30_destination_checkpoint1000_seed42_20261202_attempt1.json`，SHA-256 `3115888a3f504f0ac3106973316524bc6f79624a42a74ba34c1e97d005d6b9d5`。
+
+### Porto E5 60 秒目的地第 500 步检查点
+
+4090s GPU 1 正式第 500 / 1,606 步检查点通过。用 seed 42 重算冻结 TRAIN 采样及 trip ID 序，与每步记录匹配。前 500 步覆盖 32,000 条不同 TRAIN 行程，64,000 个道路 ID 和 EOS 监督 token。按真实监督 token 加权 TRAIN 交叉熵 4.283279。状态 481,434,205 字节，重算 SHA-256 与训练及检查点清单一致。固定冻结 VAL 2,422 条待训练终验，TEST 封存。
+
+- 状态 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft/checkpoints/update_000500/state.pt`，SHA-256 `f4ed2d1f4070326d8247dc4312697feba8d2297eebbc63c3b5decac8209e7096`，训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，日志前缀 SHA-256 `1422b137b9ec14f3cdbde6f7a3e60be309abdef9fc573f27eafa321510841e9d`。复现脚本 `scripts/audit_porto_e5_gap60_destination_checkpoint500.py`。
+
+- 在对应科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage3_porto_e5_gap60_destination_checkpoint500_seed42_20261202_attempt1.json`，SHA-256 `c5282a3d3af6b29d0563b1426a6797e6c8aa9fa0fb18c544aa26b0b03e67dac7`。

@@ -180,3 +180,12 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 弱监督第 2,500 步主状态 SHA-256 `5dd2c44e36f39e414cdd8869da8e25c7303b7e1828e273fb515b35585f8998e8`，辅助状态 SHA-256 `69beb25cdbb8c38b37f0a3ef03d36d72370c5cfe640eb986b30dcda4dbf259ff`。训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
 - 复现脚本 `scripts/audit_chengdu_e4_distill_weak_checkpoint.py` 和 `scripts/audit_chengdu_e4_matched_train_prefix.py`。各自从科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 2500 < "$checkpoint_script"` 与 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" "$arm" 2500 < "$match_script"`。各臂训练输出、日志前缀和输入哈希记录在收据中。
 - 核验收据 `artifacts/checks/stage3_chengdu_e4_matched_training_checkpoint2500_seed42_20261202_attempt1.json`，SHA-256 `091b77decd17bef95062857e60d80910f1f04282e94c9e02d72159944da9dec4`。
+
+### 成都 E4 基线第 5,500 步检查点
+
+4090s GPU 0 正式第 5,500 / 6,382 步检查点通过。逐步匹配冻结 task 课表、351,973 次任务行程曝光、6,322,030 个答案 token 和 2,270,598 道路位置。蒸馏与弱监督损失均为 0。按答案 token 加权训练交叉熵 0.992360。主状态、辅助状态 SHA-256 均与清单一致。继续正式训练，四任务 VAL 待独立终验。出行类型与 TEST 封存。
+
+- 检查点 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_student/checkpoints/update_005500`。主状态 SHA-256 `a25a93daa596fa111de40bdb792800ac2182251d80a7a15c8509bffd6a0ce201`，辅助状态 SHA-256 `a96f9b76e644849ac1a02d9cb6123f39548658ecd2f41b378a0b72c77f404f81`。训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，日志前缀 SHA-256 `ec11253e45693dcd13405d8a912c39e376c1e1f532564b8cb09907295b87ca96`。复现脚本 `scripts/audit_chengdu_e4_baseline_checkpoint5500.py`。
+
+- 在对应科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
+- 核验收据 `artifacts/checks/stage3_chengdu_e4_baseline_checkpoint5500_seed42_20261202_attempt1.json`，SHA-256 `239e938658d5a8a974738930f6c965caff6609d23a9064db30a4396a048cf8a0`。
