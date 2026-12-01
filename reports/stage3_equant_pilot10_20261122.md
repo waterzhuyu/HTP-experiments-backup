@@ -245,3 +245,10 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - 检查点 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/update_000500/state.pt`，SHA-256 `72789f6d31491b15bab7ce03f474a31f6ee05d47d9ae954bcc28704910bf0aa7`，科学工作区 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 索引序 SHA-256 `4e4f11d3c0972ccc30d07d83f665dc33b58c6658b95a4fe367263307b4e11d1d`，trip ID 序 SHA-256 `893983e2723245ee6777451f68146de2123ffc81971c4c9c54a636df24c80e82`。核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_checkpoint500_seed42_20261202_attempt1.json`。
 - 核验脚本 `scripts/audit_chengdu_fsq512_checkpoint500.py`，从科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" "$checkpoint" < "$script"` 执行，`$fit` 与 `$checkpoint` 分别为训练目录及检查点目录，`$script` 为核验脚本路径。
+
+## 2026-12-02｜成都 FSQ512 首轮训练核验
+
+3090s GPU 3 完成第 808 / 1,616 步和首轮 SFT。CPU 复核冻结 TRAIN 语料和全部分片，重建 seed 42 索引，每步比对 trip ID、样本数及真实监督 token。首轮覆盖 51,653 条不同的原生 TRAIN，2,176,242 个监督 token，按监督 token 加权的训练损失 1.270359。检查点 1,205,885,533 字节，逐字节 SHA-256 与首轮账本一致。第二轮仍运行，2,605 条冻结 VAL 等训练终验，TEST 封存。
+
+- 检查点 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/epoch_001/state.pt`，SHA-256 `e6b5c538830a4c0159f9aaa1450743966b75daa44abea66d85e7e4b833e192fd`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 首轮 808 行步日志 SHA-256 `1f36b6c657efcba6db1fa7aed4454a4d7b8254746ae698797a9cb2022b7506f2`。核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_epoch1_seed42_20261202_attempt1.json`，复现脚本 `scripts/audit_chengdu_fsq512_epoch1.py`，在科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，参数为训练目录。
