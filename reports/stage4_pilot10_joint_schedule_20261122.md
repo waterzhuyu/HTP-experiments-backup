@@ -154,3 +154,11 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 3090s GPU 1，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。逐一核对冻结 prompt 的 trip ID、顺序、匹配状态和哈希，给定路线全部 2,605 条请求有独立输出。输入 527,680 token，生成 172,004 token，0 条触及生成上限，耗时约 0.5750 GPU 小时。该臂余下推理和七任务评分仍在进行，TEST 封存。
 
 - `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_20261122_3090s_workflow_attempt1_val/given_route` 的批日志 SHA-256 `4c1b269dd449d72910629fbca2565edd926605df387f23e7ab26f68379c7f43e`，三个输出 SHA-256 依次为 `9a90cebb90a817bd7249f0c3a50a9c5e94cd291778ebb6746f9a6d70a7913d41`、`efa67f3966b48327323ca58f06a94c5c2c741bffc43217f847e09f7d50b94b56`、`cec451ae762d44680688f9a48fc372067073af4e6b6040a73e147619e7da8c98`。原始 VAL 包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`。核验代码 Git `256d814e09debad814622a682942a1396a8860c5` 的 `audit_completed_route_task.py --task given_route`。
+
+## 2026-12-02｜起终点 VAL 推理验收
+
+3090s GPU 2，成都 Joint 2:1 的起终点任务完成冻结 VAL 全部 2,605 条请求，逐条核对 prompt 的 trip ID、顺序、匹配状态及哈希，三个输出分片与 163 批日志一致。共输入 265,710 token、生成 1,159,221 token，1,156 条触及生成上限（44.38%）。起终点任务推理耗时约 2.8822 GPU 小时。这是生成账目，解码有效率与 HTP8 由独立评分另行给出。其余理解任务继续运行，TEST 封存。
+
+目录 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val/origin_destination`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。VAL prompt 包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，批日志 `bbeb491b3bc6937aef5e0cd053198914d383f19512aa74f11f4a187f6d02f802`。三个分片 SHA-256 依次为 `02c2cd1158a56f7ac9b15588b2cf4c2bdec28f0a29294546e1969df54d078b96`、`a18645ea0e60d6224f0de45b98b54fd3e6ee6144100ae89c01b8beedd374f925`、`e2f7062a42507d80cb38d1d5668bbf4f567f08aac08630e22dac634b0ae0e5c2`。
+
+独立核验程序为 `audit_completed_route_task.py --task origin_destination`，Git `256d814e09debad814622a682942a1396a8860c5`。

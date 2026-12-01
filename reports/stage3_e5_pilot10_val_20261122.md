@@ -257,3 +257,9 @@ bash "$scratch/run_e5_private_storage.sh" check "$scratch" chengdu rule_gap0s 0 
 成都 0 秒、成都 30 秒、Porto 60 秒的目的地训练均已获准从空闲的 4090s 或 3090s 启动。3090s 使用各自已预检的独立 NVMe，训练、独立终验、VAL 推理和 CPU 评分使用同一宿主机已认证的输入。02:39 CST 两台均无空卡，三项等候中。
 
 成都 30 秒和 Porto 60 秒候选 attempt202 / attempt203。调度 Git `c9d72a20f13af9c1928d5b72106f9b6541462215`。交接时核对 Porto 60 秒给定路线已有的 4090s GPU 1 启动凭据，继续由原运行 PID 2793685 / 1272424864 训练，沿用 attempt6。终验后，同一队列会接该给定路线的 VAL。TEST 封存。
+
+## 2026-12-02｜第 1,000 步检查点验收
+
+4090s GPU 1。第二轮前 197 次更新覆盖 12,608 条不同 TRAIN trip 和 3,021,471 个监督 token，两轮累计 63,985 次样本曝光。按冻结 TRAIN ID 和 seed 42 重建第二轮每一步，核对日志索引、trip ID、样本数与保存位置。索引序 SHA-256 `d5dc101d07fab47c934ab1542db6c02b176ce33840baccda257e7aaf74d0c8ba`，trip ID 序 SHA-256 `3e8be7b9c48beffc22c7e13885a40b7a772a333d839daeeb575accb3e99a03c6`。
+
+状态文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft/checkpoints/update_001000/state.pt`，481,434,205 字节，SHA-256 `ad38711907bf8cb5e251a8a5ec04928f272be518c3ab9a4f6b4dd4dafedb87a9`，Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。正式训练仍在运行，计划 1,606 步。固定 2,422 条 VAL 待训练终验。TEST 封存。
