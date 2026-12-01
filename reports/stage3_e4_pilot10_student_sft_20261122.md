@@ -123,3 +123,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 ```
 
 [Notion E4 实验进度](https://app.notion.com/p/417c24a261be8123aed8ff7c1ed90582)
+
+## 2026-12-02｜Porto 完整蒸馏第 5,000 步核验
+
+4090s GPU 2 的 E4 完整 START 蒸馏已写入第 5,000 / 6,382 步状态。逐批核对冻结课表、任务曝光、监督 token 和对齐道路 occurrence。累计 319,986 次任务样本曝光、4,543,664 个语言监督 token、3,548,825 个对齐道路 occurrence，按监督 token 加权的语言 CE 为 0.867898。各步目标为语言 CE 加 0.1 倍蒸馏项，弱标签不开启。
+
+- 主状态 SHA-256 `00611ca5879d47f10987fee067b2b5a0a5341de04abe5ffbcd795ea53b6bb845`，辅助状态 SHA-256 `db3b8c37f8767e4d48b29114f9781248806b389a4523a770373c57bfc8dc8f0d`。前 5,000 行步日志 SHA-256 `d0e5f4a567c998aa99e36e5b06a47cb44c60dcaa880921260ac93292c9079fff`。训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，seed 42。
+- 收据 `artifacts/checks/stage3_porto_e4_distill_checkpoint5000_seed42_20261202_attempt1.json`。核验脚本 `scripts/audit_porto_e4_distill_checkpoint5000.py`，在科学工作区以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"` 执行，`$fit` 为正式学生目录。
+- Porto 四项各 2,422 条 VAL 待训练终验。出行类型和 TEST 封存。
