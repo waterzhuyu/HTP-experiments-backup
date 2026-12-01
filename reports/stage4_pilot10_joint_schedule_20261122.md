@@ -162,3 +162,7 @@ CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS
 目录 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val/origin_destination`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。VAL prompt 包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，批日志 `bbeb491b3bc6937aef5e0cd053198914d383f19512aa74f11f4a187f6d02f802`。三个分片 SHA-256 依次为 `02c2cd1158a56f7ac9b15588b2cf4c2bdec28f0a29294546e1969df54d078b96`、`a18645ea0e60d6224f0de45b98b54fd3e6ee6144100ae89c01b8beedd374f925`、`e2f7062a42507d80cb38d1d5668bbf4f567f08aac08630e22dac634b0ae0e5c2`。
 
 独立核验程序为 `audit_completed_route_task.py --task origin_destination`，Git `256d814e09debad814622a682942a1396a8860c5`。
+
+## 2026-12-02｜成都 Joint 2:1 七任务推理完成
+
+02:53:52 CST，3090s GPU 2 完成固定成都 VAL 七任务共 18,235 条请求，每项 2,605 条，耗时 3.52768 GPU 小时。逐一核对 28 份输出文件和配套 SFT 终验 SHA-256 `d4ee3c872b93d58c79da481250d947c3e9645a083d2b0eb717548ad854e65fd9`。原始推理清单 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage4_chengdu_e3a_pilot10_joint_2_1_20261122_3090s_workflow_attempt1_val/run.json`，SHA-256 `f5b51a1b0f7dc43c53ee3353a55fcb368337fa79a6a158da602e8f88d9c656b6`，Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42。原始预测已开始交接 4090s 的 CPU 生成和理解评分。TEST 封存。

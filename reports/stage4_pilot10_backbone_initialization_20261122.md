@@ -129,3 +129,12 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_backbone_init_compare 
 队列优先用 4090s，也可在 3090s 空卡上用独立 NVMe 写训练与检查点。官方启动脚本、`uv run --frozen` 和独立 CPU 终验照常执行，终验通过后把带哈希的适配器、训练日志和终验凭据发布到规范路径，再接七任务 VAL 及评分。TEST 封存。3090s 科研代码 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `771d1b5dabc199b67211a239b27ee73488dbe778`，存储启动脚本 SHA-256 `68f470ce57c0cf4dfde4a09e97daf121e9630b939774beb5845a80b79e3144c0`。
 
 3090s 读回的 TRAIN 包 SHA-256 `d560b552a228454c1f55e7340bedfcfcae0e6f2ebc94b2d0e33e2b2a47b813a5`，初始化回执 `f0701edce9d36dce09fb46a92db8e85da7539b9e01a96e9db143fb804546a8ca`，VAL prompt 包 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`。
+
+## 2026-12-02｜成都随机骨干开始工程回放
+
+成都 Joint 2:1 验证释放的 3090s GPU 2 已接续随机骨干对照。02:54:25 CST 工程启动，GPU 空卡复查为 1 MiB、0% 利用率。正式候选 `20261122_3090s_workflow_attempt203`，科研 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，seed 42，E3-a 七任务、Joint 1:1，骨干方案 `random`。进程 3964746，独立 NVMe 档案 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y`。工程回放仍在进行，待其通过后提交 1,616 步正式训练。TEST 封存。
+
+```sh
+scratch=/home/guozuyu/htp-private-h4-20261202.KpvPlv2y
+bash "$scratch/run_h4_private_storage.sh" sft-only "$scratch" chengdu random_backbone 2 20261122_3090s_workflow_attempt203
+```
