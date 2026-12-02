@@ -276,3 +276,52 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_val_inference --gpu 2 
 - 原任务运行快照 `artifacts/checks/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val_given_route_snapshot_seed42_20261202_attempt1.json`，SHA-256 `e9f4291cee437554dc55a3701d1dda95617a25d145717b3b2967984a8d76e401`。四个给定路线文件与快照逐一核对。主运行清单由原七任务推理继续写入。
 - 4090s CPU 子任务评分为 `artifacts/diagnostics/stage4_chengdu_e3a_random_backbone_complete_given_route_task_score_seed42_20261202_attempt1.json`，SHA-256 `321dec307d2ab4dfabf92d8f7dc54f2b2df768b076a8d1e499d5bc7c6b869eb2`，验证 336 个来源，GPU 小时和正式模型调用为 0。同城预训练正式 G 评分 SHA-256 `9ce5e20fcb7060dc136920b7e603a95ca0a9b6d58cc93d68aa54a5b323a0abac`。正式七任务评分完成后复核给定路线的逐指标一致性。
 - 子任务核验脚本 Git `024c7a84cbe7d0fedbf8bb63d88c40045e72222f`。从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - chengdu --snapshot "$snapshot" --snapshot-sha256 e9f4291cee437554dc55a3701d1dda95617a25d145717b3b2967984a8d76e401 < score_h4_completed_given_route_task.py`，`$snapshot` 为上列快照。4090s 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+## 2026-12-02｜两城七任务冻结 VAL 配对完成
+
+两城使用相同的冻结 E3-a Tokenizer 和 Qwen3-1.7B 布局，分别将原 Qwen 权重与同规模随机权重作为冻结骨干。原生整趟 10% TRAIN／VAL，seed 42，Joint 1:1，两轮。成都每臂 1,616 步、4,210,911 个监督 token，验证 2,605 条整趟、18,235 个请求。Porto 每臂 1,606 步、3,905,766 个监督 token，验证 2,422 条整趟、16,954 个请求。两臂训练和推理均使用 RTX 3090。TEST 封存。
+
+| 指标 | 成都随机 | 成都预训练 | Porto 随机 | Porto 预训练 |
+| --- | --- | --- | --- | --- |
+| 给定路线 HTP8 E | 0 | 0.1 | 0 | 0.1 |
+| 给定路线 GPS 可解码覆盖 | 100.00% | 100.00% | 100.00% | 100.00% |
+| 给定路线 PR Wasserstein（m） | 4.4931 | 4.2544 | 4.1197 | 4.0297 |
+| 给定起终点 HTP8 E | 0 | 0.2 | 0 | 0.1 |
+| 起终点 GPS 可解码覆盖 | 98.08% | 27.60% | 99.13% | 61.73% |
+| 起终点双道路命中 | 0.61% | 27.14% | 7.84% | 61.15% |
+| 合法且双道路命中 | 0.61% | 21.42% | 7.84% | 56.40% |
+| 目的地 Acc@1 | 4.03% | 8.91% | 13.21% | 17.38% |
+| 目的地 Acc@5 | 7.10% | 14.78% | 32.04% | 37.41% |
+| 目的地平均距离（m） | 4283.69 | 2756.02 | 885.90 | 746.66 |
+| 下一道路 Acc@1 | 2.06% | 54.96% | 19.25% | 70.30% |
+| 下一道路 Acc@5 | 6.09% | 73.35% | 36.00% | 83.54% |
+| 出行类型 macro-F1 | 0.6098 | 0.5025 | 0.4412 | 0.2766 |
+| 拥堵 macro-F1 | 0.4900 | 0.4900 | 0.5270 | 0.4914 |
+| 异常停车 macro-F1 | 0.4830 | 0.4830 | 0.4949 | 0.4833 |
+
+下一道路的 Acc@1/5 只纳入有后续道路标签的旅程，成都 2,480、Porto 2,364。双道路命中与 GPS 解码覆盖按全部冻结请求计，HTP8 空间分数使用存在可用生成几何的轨迹。目的地指标包含全部固定 trip，距离为预测道路半弧长中点到原始最后 GPS 的大圆距离。三类理解任务使用各自有标签的冻结样本计算 macro-F1。
+
+预训练在两城均提高下一道路 Acc@1，成都增加 52.90 个百分点，Porto 增加 51.06 个百分点。目的地 Acc@1 和起终点双道路命中也均提高。预训练的起终点 GPS 可解码覆盖分别下降 70.48 和 37.41 个百分点，同时两城出行类型 macro-F1 下降。成都给定路线及起终点 HTP8 E 均上升，Porto 两项均下降。两城每个条件均为单 seed 的冻结 VAL。 两城冻结主干初始化对照已完成。第 16 项的结论按任务记录。
+
+| 成本 | 成都随机 | 成都预训练 | Porto 随机 | Porto 预训练 |
+| --- | --- | --- | --- | --- |
+| 训练 GPU 小时 | 6.311073 | 6.051537 | 5.834635 | 5.776759 |
+| 验证推理 GPU 小时 | 1.748656 | 4.042448 | 0.960205 | 2.683221 |
+
+### 停止规则和输出核验
+
+随机骨干继承 EOS [151645]，预训练臂使用 [151645, 151643]。独立 CPU 核对 25,135 条随机骨干生成记录，成都 13,025 条、Porto 12,110 条，额外 token 151643 的出现次数均为 0。其余生成配置与 logits 处理器一致，统一采用双 EOS 会保留这些随机骨干输出的实际停机位置。两项道路排序无生成停机规则。预训练臂以额外 token 结束的起终点请求为成都 130、Porto 106。
+
+- 两城完整停止规则核验收据 `artifacts/checks/stage4_h4_backbone_shared_eos_audit_seed42_20261202_two_city_final.json`，SHA-256 `970e17c368723a9d2bcac8d869dd308011811679582148b92a729b922daa961c`。在 3090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < audit_h4_backbone_eos_coverage.py`。脚本 Git `5b62d2c26b9e81e604ab9bc4fa6c76926a6edaf9`。
+- 成都随机臂于北京时间 17:01:55 结束正式推理，独立验证七项各 2,605 条。4090s 正式给定路线评分与先行子任务的 15 个字段逐项完全一致（解码耗时另记）。4090s 的 CPU 评分、比较和停止规则核验均使用 0 GPU 小时。
+
+| 城市和骨干 | 推理清单 SHA-256 | G 评分 SHA-256 | U 评分 SHA-256 |
+| --- | --- | --- | --- |
+| chengdu random | `b3a8576815516b97e7355182934502856fca229a9ba90eab5a8a8dafafe11c28` | `a0ffde20b7a85e8fc2458ae4e0f8aef91f0eaff50629b0caedddf5f20cdcc6a9` | `a3aa108a592565f56ff3b806503bd2b67edae293273e120ef3ba7e18bd611a4f` |
+| chengdu pretrained | `6ff7acf796fce442f83916cb011ee139b6a36c6a5dedf5d539be4a0b58bd2c4f` | `9ce5e20fcb7060dc136920b7e603a95ca0a9b6d58cc93d68aa54a5b323a0abac` | `c2cda8978d3b84fbbdf12dd0f36a419bf353fc23739545baa6917b89e33ca4ba` |
+| porto random | `e3fd239b068a128a607529e7273ff4b46daa84422025f0a3045ebc445f8f3181` | `1c0bb8fd12011b0c39ce81c57d40c840aeb8a66eefcbc6108d2b7122c4960e90` | `8f94edf106340fb86edbea2258d4fdb0a44332eff72f263c009b51008d13be8d` |
+| porto pretrained | `b27a079daeb2da61e3bb0d1ef16a651538da6c93c7e01edb2e444e82f4821f9c` | `fd8926f412fc11999d78e0333be62dc6b0ade0640a38ee193d71f77b5b3fc33e` | `c3cfde90ea2ae1a9ee6302e4fc84e4378ecd9958eedc1ae0d08f680111877a15` |
+
+- 成都对照 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_backbone_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `5d64f3322b92b40b3765e41c289580750d8108fce9239c10cb11a41c6a67a4ef`。
+- Porto 对照 `artifacts/diagnostics/stage4_porto_e3a_pilot10_backbone_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `165f12ae39f15c1dd02dde81c05c6939af565af815716d7f08fa5786ca1ff81b`。
+- 3090s 训练与推理科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。4090s 评分科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。经 `transfer_stage2_portable_val.py --protocol h4 --inference-run "$inference"` 逐文件校验原输出后，运行 `bash scripts/score_stage4_pilot10_val_cpu.sh "$inference"`。完整对照命令均绑定在比较文件的 `command` 字段。
