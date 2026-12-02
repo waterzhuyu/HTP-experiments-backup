@@ -231,3 +231,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 
 - 准备程序 `python3 -B -u watch_e4_backup_preparation.py chengdu-baseline`，Git `090c5de821a6685fa534e6dfade86bc8f53f9c85`。上一传输超时后，将已签名的 432,875,520 字节适配器归档分成独立下载和上传，收件端重新核验每个 SHA-256。验证源文件依旧由正式终验绑定。
 - 3090s 收据 `/home/guozuyu/htp-private-e4-val-20261202.f9eQ2tdh/ready.json`，SHA-256 `a6286948a6d3d9c546a6843fc0c505c122697206d4f05fe790dce8bcdb606961`。传输计划 SHA-256 `cb27e8a4a257cae1094e68faba99787215dd6b7c70b08e4657f6f5cef93ea70b`。已交给现有双机空卡队列。
+
+### 成都 START＋弱标签第 4,500 步核验
+
+4090s GPU 6 的第 78 次正式 E4 弱标签蒸馏，核验前 4,500 / 6,382 步。每步重建 seed 42 冻结四任务 TRAIN 课表、任务行程 SHA-256、道路 occurrence 对齐及辅助标签输入。跨轮重置内部索引，累计 287,973 次任务行程曝光、5,164,268 个答案 token、1,854,321 个道路对齐位置与 72,773 次弱头 TRAIN 参与。逐步核对总损失等于答案 CE 加 0.1×START 蒸馏项与 0.05×弱标签项。逐答案 token 加权 CE 1.042383。道路加权蒸馏项 0.182126，按弱头访问数加权 CE 0.477125。验证只做四任务，出行类型未用于验证。CPU 核验正式模型调用和 GPU 小时为 0，TEST 封存。
+
+- 主状态 1,197,532,253 字节，SHA-256 `4fa79649725cff838f63f3345f2425c44bf3eaa86bd0e0440b2ba7787330be17`，辅助状态 SHA-256 `fdbc7bfc1acfaec522882fad5d93c0d2ed2a739d842dc5fbe789fbdabeb7d237`。与正式检查点及活动清单匹配。
+- 核验收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint4500_seed42_20261202_attempt1.json`，SHA-256 `5c13835f8c64036df72de7bb0c073063a1f43f862b0659fde2d2a04fe66f8084`，前 4,500 行日志 SHA-256 `3758d9e960b413d51c1fe83b3edc858ba77ae6a2c2f6d3c555015fc65c026fb9`。
+- 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 4500 < audit_chengdu_e4_distill_weak_checkpoint.py`，`$fit` 为第 78 次正式训练目录。核验代码 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。正式训练继续。
