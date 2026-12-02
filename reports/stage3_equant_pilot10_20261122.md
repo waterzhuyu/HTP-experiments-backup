@@ -291,3 +291,56 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - 3090s launcher `713003/1276325002`，GPU 进程 713101。实际 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，fit SHA-256 `225ed32d07f5f0027c8877375424d93249d35d44370d95105f2be10d0e00e74c`，终验 SHA-256 `fd352316f05576210d779112a0b43b8d54f268bacabe3064a65edb43c075de71`，输出 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val`。
 - 冻结验证行程 ID SHA-256 `9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6`，首批日志 SHA-256 `2bc3d06404236e7124d123fc5c0dab56121559f852f10e779b8bfc58c08521e9`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < "$script"`，脚本 `scripts/audit_chengdu_fsq512_val_first_batch.py`。
 - 首批核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_val_first_batch_seed42_20261202_attempt1.json`，SHA-256 `26e3602df6e80fb46349ea11549b250d381cd0811bab3274a2af1d1b92274137`。
+
+## 2026-12-02｜两城 E3-a 正式三臂比较完成
+
+成都 FSQ512 在 3090s GPU 2 逐条盲推 2,605 条 `validation`，163 批，生成上限 256，验证 ID 与两份成都对照一致。预测推理 0.371969 GPU 小时，正式训练 6.239891 GPU 小时，分别计量。4090s CPU 独立复查逐条 ID、公共提示、停止标记和批日志后进行解码，全部预测覆盖且 2,605 条均可解码。两城最终比较主机为 4090s，均使用固定 seed 42 的 10% 原生整趟；成都 TRAIN/VAL=51,653/2,605，Porto=51,377/2,422。TEST 封存。
+
+| 城市 | 量化器 | 名义 bit/支持 | 名义 bit/趟 | 量化符号/趟 | 原生 GPS RMSE (m) | 给定路线有效/请求 | 实测生成 token/趟 | 速度 JSD | 最长停留 JSD |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 成都 | 四阶 RQ | 26 | 196.33 | 30.20 | 363.36 | 2,604/2,605 | 66.33 | 0.026808 | 0.179272 |
+| 成都 | VQ512 | 9 | 67.96 | 7.55 | 414.49 | 2,605/2,605 | 42.63 | 0.055241 | 0.362244 |
+| 成都 | FSQ512 | 9 | 67.96 | 7.55 | 401.07 | 2,605/2,605 | 42.79 | 0.045864 | 0.274702 |
+| Porto | 四阶 RQ | 26 | 147.99 | 22.77 | 193.54 | 2,422/2,422 | 49.63 | 0.053183 | 0.403868 |
+| Porto | VQ512 | 9 | 51.23 | 5.69 | 246.61 | 2,422/2,422 | 32.55 | 0.081332 | 0.487642 |
+| Porto | FSQ512 | 9 | 51.23 | 5.69 | 198.91 | 2,422/2,422 | 32.54 | 0.039468 | 0.291751 |
+
+同 9 bit/支持下，FSQ 在成都用码 489/512、熵 8.2980 bit，VQ 为 14/512、3.2712 bit。Porto FSQ 为 443/512、8.1653 bit，VQ 为 11/512、2.7597 bit。RQ 的城市逐级用码数为成都 22/38/46/53，Porto 25/34/40/55，联合元组熵分别 12.8117 和 11.5560 bit。完整 HTP8、PR Wasserstein、点数 JSD、码本直方图和训练开销保存在两份认证清单。给定路线公共提示与训练日程在城内冻结。成都每轮监督 token RQ 3,358,020、VQ/FSQ 各 2,176,242，Porto 分别为 2,594,420、1,698,578。SFT 的更新和样本配对，实际监督和总上下文 token 随编码布局改变。
+
+同 9 bit 的 FSQ 在两城原生重建 RMSE、码本使用和这两项物理分布指标均优于 VQ，其他生成指标有变化。RQ 原生 GPS RMSE 在两城最低，同时名义码率高于两种替代量化器。成都 FSQ 的速度和停留 JSD 高于 RQ，Porto 两项均低于 RQ。原方案没有数值验收门槛，结果为冻结单 seed 下的率失真与生成比较。量化器参数化和原生量化损失一起变化，RQ 与两种替代项另有码率差异。
+
+- 科学 Git，3090s 推理 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，4090s 评分和比较 `85a0737c0c22d586d4474db9c61b0ed9d23996de`。成都 FSQ 推理清单 SHA-256 `32feb70953063b68039a2b981b57d06334a56b94e920d3b33c8c5f12448699bf`，评分 `5854ad96b49c7d3fd801d449eb2705eecdfa297542d47d1e1c612d56d54d46e4`，指标 `ff3a5ca13331bfa2494ff14b92fd1f556a68008ac91bcf90ef9aafa250b1ed46`。
+- 成都三臂清单 `artifacts/diagnostics/stage3_equant_chengdu_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1/run.json`，SHA-256 `65ce50bf279be2f6a83f99b525a0afbd3232a5c32ce2e1439054cf3d77b357e5`，冻结 VAL ID SHA-256 `9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6`。
+- Porto 三臂清单 `artifacts/diagnostics/stage3_equant_porto_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1/run.json`，SHA-256 `f43489b41ad8f679ac02599875adde8992777bc89f62a151f628aa54be5298b3`，冻结 VAL ID SHA-256 `249ed1f6e87313ff6e1e66a862b683838b9b3ad1c5218556544cb4ecbe504f0a`。
+
+### 3090s GPU 2 成都 FSQ512 推理
+
+`artifacts/inference/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_generate --operation infer --gpu 2 --sft-run artifacts/runs/chengdu/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft --sft-sha256 225ed32d07f5f0027c8877375424d93249d35d44370d95105f2be10d0e00e74c --terminal artifacts/checks/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft_terminal.json --terminal-sha256 fd352316f05576210d779112a0b43b8d54f268bacabe3064a65edb43c075de71 --output artifacts/inference/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val
+```
+
+### 4090s CPU 成都 FSQ512 评分
+
+`artifacts/diagnostics/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val_score/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_generate --operation score --inference artifacts/inference/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val --inference-sha256 32feb70953063b68039a2b981b57d06334a56b94e920d3b33c8c5f12448699bf --output artifacts/diagnostics/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val_score
+```
+
+### 4090s CPU 成都三臂比较
+
+`artifacts/diagnostics/stage3_equant_chengdu_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_compare --mode compare --city chengdu --variant E3-a --rq-corpus artifacts/stage3_tasks/stage3_equant_chengdu_e3a_rq_given_route_pilot10_seed42_20261122_attempt1 f23f401ba6fca750d705bb56f766f86e8eb1118fbaf5b0f525a99b57571daa1c --rq-native artifacts/diagnostics/stage3_chengdu_e3a_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1 24e990376e9e87906e72ed12ca6b6c182c9f4b364cd8bcc39cdc9331bd8690fb --rq-generation artifacts/diagnostics/stage3_equant_chengdu_e3a_rq_pilot10_seed42_20261122_workflow_attempt2_val_score bef46bb88830fdffe3441a10e307dd54169e2a4b20338a0b1100db8bfb53dfea --vq512-native artifacts/diagnostics/stage3_equant_chengdu_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion 45bb6651a1487512a95f8b0e130924e3eaecddb02a267eaf965534d9605539c2 --vq512-generation artifacts/diagnostics/stage3_equant_chengdu_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_val_score b97e4539f60b92ba495206d45e2f1d208135591535319e0d13ee97a523cdf71b --fsq512-native artifacts/diagnostics/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion df2c56f4a037a73f9fdadcf0afef760e9b54d432f3b6f31c25ab6b42bcf494d2 --fsq512-generation artifacts/diagnostics/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val_score 5854ad96b49c7d3fd801d449eb2705eecdfa297542d47d1e1c612d56d54d46e4 --output artifacts/diagnostics/stage3_equant_chengdu_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1
+```
+
+### 4090s CPU Porto 三臂比较
+
+`artifacts/diagnostics/stage3_equant_porto_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_equant_pilot10_compare --mode compare --city porto --variant E3-a --rq-corpus artifacts/stage3_tasks/stage3_equant_porto_e3a_rq_given_route_pilot10_seed42_20261122_attempt1 0cbbdb6f71097da683f5a2c9d1f36f8619d52dae844e98d04e31a2815a9abce4 --rq-native artifacts/diagnostics/stage3_porto_e3a_pilot10_equant_rq_rate_distortion_seed42_20261122_attempt1 5fa9c0d331a4cfe76f10697f7d14e175dee3ea401049fef5f471a61823656e2a --rq-generation artifacts/diagnostics/stage3_equant_porto_e3a_rq_pilot10_seed42_20261122_workflow_attempt1_val_score 6add8931044878ab23ee2926e044310f773dbc93c49570a952612b3e93b64012 --vq512-native artifacts/diagnostics/stage3_equant_porto_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion 65de424ecdc63f75ba3c3a2fe9cda1d9b06b85f73cb365f66e47bb06005e1336 --vq512-generation artifacts/diagnostics/stage3_equant_porto_e3a_vq512_pilot10_seed42_20261122_workflow_attempt1_val_score 244aff14592892c196c269ea075c59e550204ac906434c14e82e86eb48ee80cc --fsq512-native artifacts/diagnostics/stage3_equant_porto_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_native_distortion d6db754638302219ca4bee51dd4ad98cc53496a8bc19cae34417ab5510fd9979 --fsq512-generation artifacts/diagnostics/stage3_equant_porto_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val_score 191e400db96d1cba023e415eee3619e567ed11040662c1742926f872f6abb4a9 --output artifacts/diagnostics/stage3_equant_porto_e3a_full_pilot10_comparison_seed42_20261122_workflow_attempt1
+```
