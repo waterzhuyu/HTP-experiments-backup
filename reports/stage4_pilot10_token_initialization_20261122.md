@@ -256,3 +256,27 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 - 原终验 `3090s:/home/guozuyu/htp-private-h4-20261202.CTE33ZaG/checks-upper/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json`，SHA-256 `2169f0a06b05aca5a6efa3e28de8a01d658a0a160c3dd8db8ffa530dff1aaf4d`。原 launcher `1168423/1278436540` 退出码 0，与原主运行指纹一致。
 - 3090s GPU 1 于 21:04:02 CST 启动正式七任务 VAL，实际模型进程 1882613 已持卡并写出首批给定路线预测。固定 Porto 原生 10% VAL 2,422 条，每条七任务，计划 16,954 个请求，seed 42。推理使用同一原适配器和验证包 SHA-256 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`。
 - `bash /home/guozuyu/htp-private-h4-20261202.CTE33ZaG/run_porto_h4_private_val.sh infer /home/guozuyu/htp-private-h4-20261202.CTE33ZaG random 1 artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val`。完整推理子命令在输出 `3090s:artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val/run.json` 的 `command` 字段；启动器 `1882578/1280533705`。投影臂已独立评分，待随机臂完成后同城配对。
+
+### 2026-12-02｜Porto 随机与 QR 投影全训练及词行位移配对
+
+两个原正式 SFT 均使用 RTX 3090、seed 42、固定 Porto 原生整趟 10% E3-a Joint 1:1 训练包。两次各 1,606 步和 3,905,766 个答案及 EOS 监督 token。正式动态核对匹配任务行程、顺序和实际监督分母，冻结课表 SHA-256 `99e09aac484f3ff35b6b0288a05185cb4289a9a178f00817deb16d571e333307`。原随机与投影科学训练 Git 同为 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。两臂的 RQ 初值按行范数匹配，方向采用独立高斯或 QR 投影。各臂训练实际消耗为随机 5.731679、投影 5.820437 GPU 小时。
+
+| TRAIN 区间 | 监督 token | 随机方向 CE | QR 投影 CE |
+| --- | --- | --- | --- |
+| 1–803 步 | 1,950,740 | 1.576739 | 1.593390 |
+| 804–1606 步 | 1,955,026 | 0.621481 | 0.614285 |
+| 1–1606 步 | 3,905,766 | 1.098586 | 1.103301 |
+
+QR 投影的第二轮 CE 低 0.007196，两轮累计 CE 高 0.004715。逐行比较保存的新增输入／输出共享词行与初值，两臂四级合计均有 480 行更新。
+
+| RQ 层 | 随机方向已更新行 | 随机 RMS L2 | QR 投影已更新行 | 投影 RMS L2 |
+| --- | --- | --- | --- | --- |
+| 1 | 32/32 | 0.569730 | 32/32 | 0.530119 |
+| 2 | 64/64 | 0.521292 | 64/64 | 0.492227 |
+| 3 | 128/128 | 0.470233 | 128/128 | 0.457511 |
+| 4 | 256/256 | 0.428465 | 256/256 | 0.402240 |
+
+正式动态分析为 CPU，使用 0 GPU 小时、0 次验证模型调用。随机臂在冻结七任务 VAL 中已写出给定路线全部 2,422 条，正在生成起终点轨迹。同城完整验证配对待其余任务和独立评分。TEST 封存。
+
+- 随机完整动态 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json`，SHA-256 `7f3ff8929b30062d5b1c319f96cc96f163b1216bb3be22586179ef5b0b39802b`。投影完整动态 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json`，SHA-256 `83780c3b2558a35b574d55e35156c170ccb4ebb3d0877b718abf0cfbe08d134b`。
+- 4090s 两臂动态比较 `artifacts/diagnostics/stage4_porto_e3a_pilot10_token_init_training_dynamics_seed42_20261122_workflow_attempt1.json`，SHA-256 `cd53442ecf477424d1529dfcef81371fedee69229c57bcc10bc395a1a35800b1`，比较科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`；使用 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot10_token_init_dynamics pair`。必要的实参与完整数据来源 SHA-256 见正式证明。
