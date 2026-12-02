@@ -618,3 +618,10 @@ python3 -B -u prepare_porto_gap60_portable_val.py "$scratch" --task destination
 python3 -B -u prepare_porto_gap60_portable_val.py "$scratch" --task destination --adapter
 python3 -B -u dispatch_porto_gap60_destination_val.py --dispatch
 ```
+
+### 成都 0 秒目的地前 100 步与双机接续
+
+3090s GPU 0 的第 215 次正式训练核验通过前 100 / 1,616 步。按 seed 42 重建整趟 canonical 排列及每批 64 条，逐步比对训练索引和行程 ID，覆盖 6,400 条不同训练行程、12,800 个监督 token。前 100 步按监督 token 加权的交叉熵 7.820692，第 100 步 6.121071。仅为 TRAIN 指标，CPU 审计无正式推理或 GPU 小时。正式 VAL 固定 2,605 条，TEST 封存。
+
+- 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。前 100 行原始日志 SHA-256 `ccd3e69ab1eebbaabac05d9ea09f8b57e02acea15526acd9f4c02bef7914f12b`。4090s 核验收据 `artifacts/checks/stage3_chengdu_e5_rule_gap0s_destination_train_first100_seed42_20261202_attempt1.json`，SHA-256 `884a488f7599186b1464c4ac4cf08ce7439cdbbd54864aef457effd9f510893d`。报告脚本 Git `40db1fb84377dd557a9697f30cd175102bc272d7`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" rule_gap0s < audit_chengdu_e5_gap30_destination_first100.py`，`$fit` 为私有正式运行目录。
+- 3090s 共享空间实测约 262 MB，正式训练及其检查点写独立 NVMe。接续进程核对双机两个预检文件字节，以及训练 launcher `1167737/1278436055`，使用 `python3 -B -u stage_chengdu_e5_primary.py --follow --layout rule_gap0s` 在训练终验后将适配器同步到 4090s CPU 加载。双机派发命令 `python3 -B -u dispatch_chengdu_gap0_dual_val.py --dispatch`，Git `b68464e47831bc3bc149ad0fad8fde13b16fd2e7`，保持原训练进程。若使用 3090s 完成 VAL，验证及评分先写入独立 NVMe，随后认证归档传至 4090s。发布方案用已完成的成都 30 秒工作点做只读验证，重算并匹配 21 个来源文件及三份已知清单指纹。

@@ -171,3 +171,10 @@ bash /home/guozuyu/htp-private-h4-20261202.CTE33ZaG/run_h4_private_storage.sh sf
 ```bash
 CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot10_token_init_dynamics arm --scheme projected --sft artifacts/runs/porto/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft --sft-sha256 593ca95ad386e3e419b0dc64062cbeb3c40498b64f53572262957186554c6a50 --terminal artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json --terminal-sha256 62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072 --output artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json
 ```
+
+### Porto 两臂前 100 步同序核验与双机接续
+
+用正式 TRAIN 包重建两臂的前 100 个优化步，逐批核对课表、真实样本和监督边界。两臂各覆盖相同的 6,400 次任务曝光、243,425 个监督 token、1,321,595 个上下文 token。两个正式训练合同的唯一差异为新词行初始化方案。同预算前 100 步按监督 token 加权 TRAIN CE 为随机 **6.517424**、投影 **6.666946**，投影减随机 **0.149523**。随机臂继续训练，配对的 VAL、全轮次收敛及最终新词行位移仍待完成。TEST 封存。
+
+- 随机和投影前 100 行日志 SHA-256 分别为 `85f09405158853b4e4a3048d1e6ce7fd739d76ade3d330a40959215b8545b4e4` 与 `b725f983e013fe0a7e97156a27cf1d115ccb46538fda3edf00bc27d968ed5074`。4090s 核验收据 `artifacts/checks/stage4_porto_token_init_matched_first100_seed42_20261202_attempt1.json`，SHA-256 `a2f5139a8563ade657543f5d9a31121dbd91e108613a1dca444b56f456c79ed1`。脚本 Git `40db1fb84377dd557a9697f30cd175102bc272d7`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" < audit_porto_h4_token_init_matched_first100.py`。两参数使用收据中的对应训练路径。
+- 共享盘空间复核后，继续从 NVMe 保存训练检查点。已认证的 Porto 投影训练用私有挂载验证程序的检查模式回读，得到和独立终验一致的两份 SHA-256。随机臂终验后，4090s 接收逐文件认证的适配器、训练与终验清单和原日志，随后用正式程序核验 VAL 输入与训练动态。3090s 模型加载可直接使用私有 NVMe，共享目录仅发布验证需要的两个小型清单与预测。命令 `python3 -B -u watch_porto_token_init_dynamics.py`，工具 Git `5bb5dc7728201393804b4878d7cdadff0487f094`。实际双机派发命令 `python3 -B -u dispatch_h4_private_val.py --dispatch`，Git `6570ba1e8de207bffd041217223cdbdeba54478a`，接管两个原验证 launcher 与 Porto 随机词行原训练。
