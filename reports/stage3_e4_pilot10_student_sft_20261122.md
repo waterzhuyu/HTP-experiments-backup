@@ -189,3 +189,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 
 - 在对应科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
 - 核验收据 `artifacts/checks/stage3_chengdu_e4_baseline_checkpoint5500_seed42_20261202_attempt1.json`，SHA-256 `239e938658d5a8a974738930f6c965caff6609d23a9064db30a4396a048cf8a0`。
+
+### Porto E4 完整蒸馏第 6,000 步检查点
+
+4090s GPU 2 正式完成 6,000 / 6,382 步。重建冻结课表核对 383,986 次任务行程曝光、5,451,292 个答案 token、4,258,337 次道路位置对齐。每步 loss 为答案交叉熵加 0.1 倍 START 蒸馏项，弱监督为 0。按答案 token 加权的训练交叉熵 0.821395。主状态 485,629,213 字节，辅助状态 2,124,046 字节，两者 SHA-256 均匹配。仍在完成余下 382 步，四任务冻结 VAL 待终验，出行类型与 TEST 封存。
+
+- 检查点 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student/checkpoints/update_006000`。主状态 SHA-256 `8e00864577eaf8628e0dd18356b5213c90f78b639b86f8adb5931bdd2cf00517`，辅助状态 SHA-256 `f1b633a08669536de3e15702835e075c46f24ba0faa09b966ab5e5d26de8a26b`，步账本前缀 SHA-256 `3db8163bd39955ab16691b52d4f0186491f06d4b7c0b9e11e0fd7bb2fd635807`。
+- 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，脚本 `scripts/audit_porto_e4_distill_checkpoint6000.py`。
+- 核验收据 `artifacts/checks/stage3_porto_e4_distill_checkpoint6000_seed42_20261202_attempt1.json`，SHA-256 `c2af906b317564ea30486fa7817a681f2fb994e8e4fe9fe3affa0f59e02f793c`。

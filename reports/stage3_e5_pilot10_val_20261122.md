@@ -466,3 +466,10 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 - 3090s launcher `555724/1275928400`，GPU 进程 556403。正式预测目录 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_val`。实际 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，fit SHA-256 `29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64`，终验 SHA-256 `240d08bedb4d053f09b0d7fa2e3a76bfa225d6d9b7e5e55e6eb4da1e07626f3d`。
 - 首批日志 SHA-256 `1429f25f9ae22bd1380d52584bb0c7958b94e28415654085f250d5c4e06930b4`。在 3090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < "$script"`，脚本 `scripts/audit_porto_e5_gap60_given_route_val_first_batch.py`。脚本读取运行时私有包固定预检和共享冻结 VAL ID。
 - 首批核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_val_first_batch_seed42_20261202_attempt1.json`，SHA-256 `b01096be9a3830719b4b15ae3ddf8b9bdcc024127b7e75059ffdfb69ed15f8e4`。
+
+### Porto E5 60 秒给定路线前 320 条 VAL 核验
+
+3090s GPU 3 的前 20 批共 320 / 2,422 条给定路线请求。核对每批冻结 VAL ID 指纹、累计行程数、提示及生成计数。前 20 批含 84,270 个未填充公共提示 token、121,920 个填充后槽位、72,399 个真实生成 token，模型批次耗时累计 609.389173 秒。冻结验证继续，独立质量评分待全部预测。TEST 封存。
+
+- 冻结 VAL ID SHA-256 `249ed1f6e87313ff6e1e66a862b683838b9b3ad1c5218556544cb4ecbe504f0a`，前 20 行批日志 SHA-256 `bb89b145301501f48544777236597edb76f1bf5ff3bf85f1b71516b9f0273a93`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - 20 < "$script"`，脚本 `scripts/audit_porto_e5_gap60_given_route_val_prefix.py`。
+- 核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_val_prefix320_seed42_20261202_attempt1.json`，SHA-256 `56bcbf2683e80176645a6db2f6e72c8823f1becb548c7a10cc36d83095445536`。
