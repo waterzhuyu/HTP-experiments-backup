@@ -336,3 +336,11 @@ Porto START 蒸馏原 4090s 模型在 3090s GPU 2 完成验证，结束时间 17
 - 主状态 1,197,532,253 字节，SHA-256 `a3ac4176deb59efe536888ce47f4d75b676e65b57fbfd96b934802070f63951a`；辅助状态 SHA-256 `047571b85a3338db444f430e324a9dd2805c1233df75469f351d048b07b76a64`；前 5,500 步日志 SHA-256 `7c6857cdf9acb063d8fec8412a9648166373bbadc078a7d47b4ba18d4d66f9fd`。原检查点和活动清单的主辅状态相符。
 - 4090s 收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint5500_seed42_20261202_attempt1.json`，SHA-256 `9297c09ba8fa0472344cfbd11579db72fac05e2d225d7ca47d6e34bbfb411b47`。
 - 在 4090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 5500 < audit_chengdu_e4_distill_weak_checkpoint.py`。核验 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。CPU 审计使用 0 GPU 小时，0 次验证模型调用。
+
+### 2026-12-02｜成都 START＋弱标签第 6,000 步核验
+
+4090s GPU 6 的正式弱标签臂通过 6,000 / 6,382 步核验。实际训练依照成都原生整趟 10% TRAIN 51,653 条、seed 42 和四任务冻结日程。累计 383,973 次任务样本曝光、6,895,400 个答案 token、2,476,630 个道路位置和 97,223 次 TRAIN 弱头参与。逐步比较同一批行程、START 道路对齐、弱标签输入范围和三项损失权重。答案 token 加权 CE 为 0.957778，按道路位置加权蒸馏损失为 0.164403，按弱头访问加权的 CE 为 0.456533。训练继续，终验后的四任务验证固定 2,605 条，出行类型不评估，TEST 封存。
+
+- 主状态 1,197,532,253 字节，SHA-256 `b092b97b9987f16e25741d21e6140a701877e801e26ad559f1561259eeaad78a`，辅助状态 SHA-256 `57fb018a9574e9c08daefb2533f8730f43105545afccab88be4b9fe86995bd71`，与原运行清单相符。前 6,000 步日志 SHA-256 `fafc9ec54288e9ee63048d7953401197845938ee4717f27735e4737fd521e37e`。
+- 4090s 收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint6000_seed42_20261202_attempt1.json`，SHA-256 `931d1becffc30828805a7890aee9af8063f2437a8babc432abdaea402f41c90c`。
+- 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 6000 < audit_chengdu_e4_distill_weak_checkpoint.py`。核验 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。CPU 核验使用 0 GPU 小时，0 次验证模型调用。
