@@ -186,3 +186,18 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 - 快照 `artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_given_route_snapshot_seed42_20261202_attempt1.json`，SHA-256 `7641d0ba0adcfc5c2ef7e610f60cccc617ca97b93875d5b89e5f3e12e81028dc`。
 - 收据 `artifacts/diagnostics/stage4_porto_e3a_projected_tokens_complete_given_route_task_score_seed42_20261202_attempt1.json`，SHA-256 `b36ecef8e85e4370bfe5b95bdef5445daaaffa7db138c02a7ebf052ac6990744`。独立核验 336 个来源与四个绑定的预测任务文件，CPU GPU 小时和正式模型调用均为 0。正式七任务评分完成后复核给定路线的逐指标一致性。
 - 脚本 Git `024c7a84cbe7d0fedbf8bb63d88c40045e72222f`。在 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - porto --snapshot "$snapshot" --snapshot-sha256 7641d0ba0adcfc5c2ef7e610f60cccc617ca97b93875d5b89e5f3e12e81028dc < score_h4_completed_given_route_task.py`，`$snapshot` 为上列快照。4090s 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+### Porto 两种新词初始化的前 500 步训练比较
+
+两臂按同一冻结 E3-a Joint 1:1 TRAIN 课表逐步核对前 500 / 1,606 次更新。同为 seed 42、32,000 次任务样本曝光、1,212,218 个监督 token、6,596,611 个有效上下文 token。训练合同唯一变化为 480 个 RQ 新词行的范数匹配随机方向或 QR 码本投影。随机臂继续训练，投影臂已完成训练，正式验证在进行。TEST 封存。
+
+| TRAIN 区间 | 两臂各自监督 token 数 | 随机初始化 token 加权 CE | QR 投影 token 加权 CE |
+| --- | --- | --- | --- |
+| 1–100 步 | 243,425 | 6.517424 | 6.666946 |
+| 101–500 步 | 968,793 | 0.982317 | 0.979714 |
+| 1–500 步 | 1,212,218 | 2.093820 | 2.121765 |
+
+投影臂前 100 步的累计 CE 高 0.149523，到第 500 步累计差缩至 0.027945。第 101–500 步按监督 token 加权，投影臂低 0.002603。区间结果由相同日志的两个前缀的 CE 总和与 token 数作差得到。两臂均为单种子，保持原冻结七项 VAL 作为最终评估。
+
+- 第 500 步配对审计 `4090s:artifacts/checks/stage4_porto_token_init_matched500_seed42_20261202_attempt1.json`，SHA-256 `9596e6b23b6d09d64c3a6e49aac44c0f53b1bc3be07951cb381658912a5d1796`。随机与投影原日志前缀 SHA-256 分别为 `faf1f722bee46fe94ba0e324a0c46712a1e2f5c81af36fc4bb7685ec6d8c966e`、`f19adfde8da28a1fac486b2c94396420b4d7ac1a9a66836f04c26f0b523d7100`。
+- 在 3090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 500 < audit_porto_h4_token_init_matched_training.py`，路径见收据。核验工具 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。同入口重跑 100 步，除收据类型字段外与已归档的原 100 步证据完全相同。CPU 检验 GPU 小时与正式模型调用均为 0。
