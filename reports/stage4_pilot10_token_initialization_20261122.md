@@ -105,3 +105,10 @@ bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sf
 
 - 在对应科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
 - 核验收据 `artifacts/checks/stage4_porto_projected_tokens_epoch1_seed42_20261202_attempt1.json`，SHA-256 `9581ce0eb88a45435849660a1a62410358e46d18b0f80092f2dbebaa137415cf`。
+
+### Porto QR 投影新词行的训练及终验
+
+3090s GPU 1 的正式第 220 次运行完成了两轮 1,606 步，训练 5.820437 GPU 小时。独立 CPU 终验通过，并与两个轮末检查点绑定。训练固定 Porto 51,377 条原生 TRAIN 和同一 Joint 1:1 课表，seed 42，验证固定 2,422 条七任务 VAL，TEST 封存。
+
+- 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。3090s 正式运行清单 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft/run.json`，SHA-256 `593ca95ad386e3e419b0dc64062cbeb3c40498b64f53572262957186554c6a50`。第二轮检查点 SHA-256 `4ee91e6c4d1a006d2d8f25e7cde70dfdeaa68e2b384809effec7a402d5cda22c`。
+- 终验入口 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage4_pilot10_joint_sft`，按训练包、流式预检和正式 fit 的路径及 SHA-256 加载。3090s 终验结果 `artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json`，SHA-256 `62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072`。随机方向对照已经进入同样的工程与训练流程，投影臂七任务验证继续等待空卡。

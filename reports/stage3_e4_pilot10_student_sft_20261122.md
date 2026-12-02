@@ -205,3 +205,15 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 路径 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student/checkpoints/update_003000`，主状态 SHA-256 `ce8c64518140f23b2427cac62ffb8916951c4ee3710d1333497b341fcd5fb6ad`，辅助状态 SHA-256 `62eef30a9fc4315d634668d7ce3dd22735f9b8482f386c7c7e828437344f59f9`，前 3,000 步日志 SHA-256 `458b73dafd32988a4aa6d4430017b1ae571ed7224e40cf9732264a4b3c82ebcf`。
 - 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 3000 < "$script"`，脚本 `scripts/audit_chengdu_e4_distill_weak_checkpoint.py`。
 - 核验收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint3000_seed42_20261202_attempt1.json`，SHA-256 `3c4c0ade6580ab7d74d63ad2d90bb539210fb26f971329eb3f9c3935d89bbe58`。
+
+## 2026-12-02｜成都基线及 Porto START 蒸馏训练终验
+
+两臂在 4090s 完成冻结原生 TRAIN 的两轮四任务 SFT。科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，seed 42。以 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_e3a_sft --run "$fit" --run-sha256 "$sha" --output "$receipt"` 独立终验，CPU GPU 小时为 0。正式四任务 VAL 分别为 2,605 和 2,422 条，等待同城配对评分。类别弱标记只用于已定义弱标签臂 TRAIN，TEST 封存。
+
+| 实验臂 | GPU | 优化步 | 两轮监督 token | 训练 GPU 小时 | 训练清单 SHA-256 | 独立终验 SHA-256 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 成都基线 | 0 | 6,382 | 7,326,216 | 25.958234 | `af8dc485b428ebb7e43a244d40bd1b9e71d91e89ce176558a813e8df5d211423` | `d8d0edb7bff93a0cb7a2fd81b48e7654bc0f0b302f18843a9f206d9c3fdd9870` |
+| Porto START 完整蒸馏 | 2 | 6,382 | 5,800,172 | 24.809491 | `36f5e96b57f26f89a2cf654f9695b98dc691056059d3e65a8fc0a4108e8a4d4a` | `aa2eccd33250c34332ee54c9c7e7db222886d2e6eefe7ecf3206368f0a3d3d63` |
+
+- 成都 fit `artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_student`，终验 `artifacts/checks/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_student_terminal.json`。
+- Porto fit `artifacts/runs/porto/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student`，终验 `artifacts/checks/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student_terminal.json`。

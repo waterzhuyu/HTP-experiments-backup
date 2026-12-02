@@ -495,3 +495,15 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 
 - 前 64 行批日志 SHA-256 `078239ba12a7e65124e2dbc0c50dd646a77d5a09fc8eb0e653fb77f29c66644d`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - 64 < "$script"`，脚本 `scripts/audit_porto_e5_gap60_given_route_val_prefix.py`。
 - 核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_val_prefix1024_seed42_20261202_attempt1.json`，SHA-256 `2e95072330e55018d585989e534e641b2d41c084a463f0c0dd11f59133561a8d`。
+
+### 成都 30 秒及 Porto 60 秒目的地完成独立训练终验
+
+两城按既定的 10% 原生整趟 TRAIN、固定 seed 42、各自路内切分与冻结目的地标签完成两轮。两臂用 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage3_e5_pilot10_math_sft --sft-run "$fit" --sft-sha256 "$sha" --output "$receipt"` 独立 CPU 终验通过。每臂沿用自己的正式 fit、冻结 VAL 与同城道路基线。TEST 封存。
+
+| 实验臂 | 实际训练 GPU | 优化步 | 两轮曝光 / 监督 token | 两轮逐 token CE | 训练 GPU 小时 |
+| --- | --- | --- | --- | --- | --- |
+| 成都 30 秒目的地 | 3090s GPU 0 | 1,616 | 103,306 / 206,612 | 5.355082 / 2.792447 | 6.171664 |
+| Porto 60 秒目的地 | 4090s GPU 1 | 1,606 | 102,754 / 205,508 | 3.662682 / 1.970845 | 6.221247 |
+
+- 成都科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。运行清单 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/run.json`，SHA-256 `12bbaf817d0469244133ab6a963fa696023431a564ce44aaf5424f0399c3c50d`。终验 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/checks-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft_terminal.json`，SHA-256 `7b987d90b5dd5cec7e353a6efd8a70b24ebe8c71a80582d4c6ad6863147ea74f`。3090s GPU 3 已接续 2,605 条冻结 VAL，launcher `1172433/1278441714`。
+- Porto 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。运行清单 `artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft/run.json`，SHA-256 `bde135a4f6f382d3c53bd1a62a45a4d2b6fde1c15ad474e0852fff6c7a55635c`。终验 `artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft_terminal.json`，SHA-256 `08fb9e24ddf0b04201235403edec3ddb554b05e18e913a770ba179e3f8ed6cfc`。冻结 2,422 条 VAL 等待空卡。
