@@ -507,3 +507,73 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 
 - 成都科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。运行清单 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/chengdu-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft/run.json`，SHA-256 `12bbaf817d0469244133ab6a963fa696023431a564ce44aaf5424f0399c3c50d`。终验 `/home/guozuyu/htp-private-e5-20261202.94CwAZoG/checks-upper/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft_terminal.json`，SHA-256 `7b987d90b5dd5cec7e353a6efd8a70b24ebe8c71a80582d4c6ad6863147ea74f`。3090s GPU 3 已接续 2,605 条冻结 VAL，launcher `1172433/1278441714`。
 - Porto 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。运行清单 `artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft/run.json`，SHA-256 `bde135a4f6f382d3c53bd1a62a45a4d2b6fde1c15ad474e0852fff6c7a55635c`。终验 `artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft_terminal.json`，SHA-256 `08fb9e24ddf0b04201235403edec3ddb554b05e18e913a770ba179e3f8ed6cfc`。冻结 2,422 条 VAL 等待空卡。
+
+### 两项正式 VAL 评分与同城配对
+
+成都 30 秒目的地和 Porto 60 秒给定路线均在 3090s GPU 3 完整推理、3090s CPU 独立评分、4090s CPU 与各自同城道路基线配对。固定 10% 原生整趟、seed 42、batch 16。成都 2,605 条、163 批、上限 1 token；Porto 2,422 条、152 批、上限 1,024 token。独立评分逐条核对冻结 ID、公共提示、停止标记和批日志，纳入全部请求。TEST 封存。两臂训练分别使用 6.171664 与 6.302938 GPU 小时，推理分别使用 0.030395 与 1.425363 GPU 小时。CPU 评分和配对使用 0 GPU 小时。
+
+| 工作点与指标 | 同城 road-only | 规则切分 | 差值 |
+| --- | ---: | ---: | ---: |
+| 成都 30 秒目的地 Acc@1 | 10.787% | 15.701% | +4.914 个百分点 |
+| 成都 30 秒目的地 Acc@5 | 23.186% | 36.353% | +13.167 个百分点 |
+| 成都平均末点距离误差 (m) | 3,020.339 | 764.473 | −2,255.866 |
+| Porto 60 秒给定路线有效生成 | 2,389/2,422 | 2,384/2,422 | −5 条，−0.206 个百分点 |
+| Porto 平均生成 token/趟 | 228.616 | 232.991 | +4.374 |
+| Porto PR Wasserstein (m) | 4.067591 | 4.138379 | +0.070788 |
+| Porto 速度 JSD | 0.037650 | 0.033963 | −0.003687 |
+| Porto 最长停留 JSD | 0.160137 | 0.118758 | −0.041380 |
+| Porto 点数 JSD | 0.018250 | 0.013686 | −0.004565 |
+
+成都 30 秒目的地三个指标均改善。Porto 60 秒给定路线的物理分布 JSD 改善，有效覆盖和 PR Wasserstein 变差，规则切分增加生成 token。该工作点保留 38 条未解码请求，完整 HTP8 与各项差值记在配对清单。E5 已核验 14/16 个独立工作点、18/20 个逻辑工作点，余成都 0 秒与 Porto 60 秒的目的地。
+
+- 成都原推理/评分/指标 SHA-256 `0b6be6541c792578f7b37b4981e134f6cf88a2e998e28ac754c1421b48d0d40e` / `b79f8509d6f923190cd4fc11a3cd0c5562e29cde5124e86fca27f19c2a3c3992` / `1b408ca4d0d87c565a419159d4a5529306ad95138d9f835a77d9939563616715`，配对 SHA-256 `0248e47d8f5ee821c08b8e8b6dd0fd34e007c49272515d48cf20e3d53f11ca2e`。
+- Porto 原推理/评分/指标 SHA-256 `cfeb62feee6383d7b7fe4d5380b6627d4236e9e7f49c797eba560e123011e1f3` / `160e86ead22d71c9ac90e774c3fe71994d9f9db585bc12d10dee7220619b273f` / `2dc1b29da79fd8a32d32878c29e61fbd67a6fa004aea531ef41b58cff1d277bb`，配对 SHA-256 `e8b0bb6c0cf5348f3ff533bf0ef265b98104d94db96d6cf61c40035376f1ec85`。
+- 3090s 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，4090s 配对 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。成都使用自己的私有 NVMe 正式 run，Porto 使用 4090s 终验的原适配器，在 3090s 的专用运行目录校验等字节输入。
+
+#### 成都 30 秒目的地推理（3090s GPU 3，NVMe 运行目录）
+
+`artifacts/inference/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_val/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_val --preflight artifacts/checks/stage3_chengdu_e5_rule_gap30s_pilot10_destination_sft_cpu_preflight_seed42_attempt1 --preflight-sha256 f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84 --sft-run artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft --sft-sha256 12bbaf817d0469244133ab6a963fa696023431a564ce44aaf5424f0399c3c50d --terminal artifacts/checks/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft_terminal.json --terminal-sha256 7b987d90b5dd5cec7e353a6efd8a70b24ebe8c71a80582d4c6ad6863147ea74f --mode infer --gpu 3 --output artifacts/inference/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_val
+```
+
+#### 成都 30 秒目的地独立评分（3090s CPU）
+
+`artifacts/diagnostics/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_val_score/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_val --preflight artifacts/checks/stage3_chengdu_e5_rule_gap30s_pilot10_destination_sft_cpu_preflight_seed42_attempt1 --preflight-sha256 f25131501874b47fa7ab69b29c97d31fd3f1dbb97441a4ba380db3ecbb0a7f84 --sft-run artifacts/runs/chengdu/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft --sft-sha256 12bbaf817d0469244133ab6a963fa696023431a564ce44aaf5424f0399c3c50d --terminal artifacts/checks/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_sft_terminal.json --terminal-sha256 7b987d90b5dd5cec7e353a6efd8a70b24ebe8c71a80582d4c6ad6863147ea74f --mode score --inference artifacts/inference/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_val --inference-sha256 0b6be6541c792578f7b37b4981e134f6cf88a2e998e28ac754c1421b48d0d40e --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap30s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt203_val_score
+```
+
+#### Porto 60 秒给定路线推理（3090s GPU 3，认证跨机运行目录）
+
+`artifacts/inference/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_val/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_val --preflight artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_given_route_sft_cpu_preflight_seed42_attempt1 --preflight-sha256 9c539a409ea624a43fe871f0627b2e3d8daa8a1b0fde83017d1b43bb31835ac9 --sft-run artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft --sft-sha256 29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64 --terminal artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft_terminal.json --terminal-sha256 240d08bedb4d053f09b0d7fa2e3a76bfa225d6d9b7e5e55e6eb4da1e07626f3d --mode infer --gpu 3 --output artifacts/inference/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_val
+```
+
+#### Porto 60 秒给定路线独立评分（3090s CPU）
+
+`artifacts/diagnostics/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_val_score/run.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_val --preflight artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_given_route_sft_cpu_preflight_seed42_attempt1 --preflight-sha256 9c539a409ea624a43fe871f0627b2e3d8daa8a1b0fde83017d1b43bb31835ac9 --sft-run artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft --sft-sha256 29ad3db4c9ed8ba7704e14106620f23aa5a9aac02d561d1de4aee26f46e22e64 --terminal artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_sft_terminal.json --terminal-sha256 240d08bedb4d053f09b0d7fa2e3a76bfa225d6d9b7e5e55e6eb4da1e07626f3d --mode score --inference artifacts/inference/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_val --inference-sha256 cfeb62feee6383d7b7fe4d5380b6627d4236e9e7f49c797eba560e123011e1f3 --output artifacts/diagnostics/stage3_porto_e5_rule_gap60s_pilot10_given_route_math_4090s_seed42_20261122_workflow_attempt6_val_score
+```
+
+#### 成都 30 秒目的地同城比较（4090s CPU）
+
+`artifacts/diagnostics/stage3_chengdu_e5_rule_gap30s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint chengdu rule_gap30s destination --score chengdu road_only destination artifacts/diagnostics/stage3_chengdu_e5_road_only_pilot10_destination_reused_e3c_predictions_seed42_20261122_attempt1 6990695dbcd1838eddaa25c35a17c45301f4b834e305351f9c7bebcda20654bb --score chengdu rule_gap30s destination artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/chengdu_rule_gap30s_destination b79f8509d6f923190cd4fc11a3cd0c5562e29cde5124e86fca27f19c2a3c3992 --output artifacts/diagnostics/stage3_chengdu_e5_rule_gap30s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json
+```
+
+#### Porto 60 秒给定路线同城比较（4090s CPU）
+
+`artifacts/diagnostics/stage3_porto_e5_rule_gap60s_given_route_vs_road_only_pilot10_seed42_20261202_attempt1.json`
+
+```bash
+uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint porto rule_gap60s given_route --score porto road_only given_route artifacts/diagnostics/stage3_porto_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt2_score a6fbd01cb74f16629b7edf8e37c0905bf41e3ecf24db836079caabe78067b875 --score porto rule_gap60s given_route artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap60s_given_route 160e86ead22d71c9ac90e774c3fe71994d9f9db585bc12d10dee7220619b273f --output artifacts/diagnostics/stage3_porto_e5_rule_gap60s_given_route_vs_road_only_pilot10_seed42_20261202_attempt1.json
+```
