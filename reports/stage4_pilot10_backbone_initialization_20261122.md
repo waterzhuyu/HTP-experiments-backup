@@ -225,3 +225,20 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 
 - 检查点 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/checkpoints/update_001500/state.pt`，实际文件 SHA-256 `b260f81df071a4e0126d1a1eb71155cf1f12557a281018e8ffe40ba9df5cfd25`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 1500 < "$script"`，脚本 `scripts/audit_chengdu_h4_backbone_matched_training.py`。
 - 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_matched_training1500_seed42_20261202_attempt1.json`，SHA-256 `487a1be4cc3bb0aacdbd99fde6207f9b4862b4d58b5be541e3e85c65b6528a12`。
+
+### 成都随机骨干训练终验与完整训练配对
+
+3090s GPU 2 在北京时间 09:18:55 完成随机骨干正式训练，1,616 步、两轮，合计 103,308 次任务行程曝光、4,210,911 个监督 token、19,733,857 个上下文 token。独立 CPU 终验通过，核验 159 个来源文件、五个检查点、393 个适配器张量，优化器布局一致，最终适配器逐元素等于第二轮终态。CPU 终验不占 GPU，TEST 封存。
+
+| 同序 TRAIN 指标 | 随机骨干 | 预训练骨干 |
+| --- | --- | --- |
+| 两轮按监督 token 加权交叉熵 | 1.460062 | 1.341740 |
+| 第二轮按监督 token 加权交叉熵 | 1.025372 | 0.898704 |
+| 实际训练 GPU 小时 | 6.311073 | 6.051537 |
+
+两臂均在 RTX 3090 训练，使用相同固定七任务课表、优化器、训练布局和 seed。结论限 TRAIN，随机臂的 2,605 条、七任务正式冻结 VAL 待双机队列派发，之后与已评分预训练臂配对。TEST 封存。
+
+- 随机正式训练清单 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/chengdu-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft/run.json`，SHA-256 `d1d2f930a619451b091dec05cd4db0be589da223e5432563b7b51458029e5eb7`。独立终验 `/home/guozuyu/htp-private-h4-20261202.KpvPlv2y/checks-upper/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft_terminal.json`，SHA-256 `1d1153f7bd1cae1aa7e06da513bc6e686a6501f90ae068c22d2bb462afde5c98`。
+- 随机最终状态 SHA-256 `301a3414c58ff797e08073dcad563883016b1b61f19e422ffc598eaa8739ce5a`，预训练独立终验 SHA-256 `1c8e1168f030d613e81684d6bebe3a515f8ae3cfd990711d3a3d2053c8469d94`，两臂训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 1616 < "$script"`，脚本 `scripts/audit_chengdu_h4_backbone_matched_training.py`。
+- 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_matched_training1616_seed42_20261202_attempt1.json`，SHA-256 `96898ec318a54b7f31ceee8cdd347898a978c6772417953f741a6f0d0a10eaab`。

@@ -13,7 +13,7 @@ from htp_reproduction.verify_stage4_pilot10_joint_sft import audit_steps
 
 random_fit, pretrained_fit = map(Path, sys.argv[1:3])
 updates = int(sys.argv[3])
-assert updates in (500, 808, 1000, 1500)
+assert updates in (500, 808, 1000, 1500, 1616)
 pretrained_terminal = ROOT / ("artifacts/checks/" + pretrained_fit.name + "_terminal.json")
 assert sha256(pretrained_terminal) == "1c8e1168f030d613e81684d6bebe3a515f8ae3cfd990711d3a3d2053c8469d94"
 terminal = json.loads(pretrained_terminal.read_bytes())
@@ -27,6 +27,8 @@ runs = {name: json.loads((path / "run.json").read_bytes()) for name, path in arm
 for scheme, run in runs.items():
     assert all(run[k] == v for k, v in scope.items())
     assert run["status"] in ("running", "completed") and run["optimizer_steps"] >= updates
+    if updates == 1616:
+        assert run["status"] == "completed" and run["optimizer_steps"] == 1616
     assert run["budget"]["planned_optimizer_steps"] == 1616 and run["budget"]["target_tokens"] == 4210911
     init = run["contract"]["backbone_initialization"]
     assert (init["scheme"], init["base_seed"], init["adapter_seed"], init["added_row_seed"]) == (scheme, 42, 42, 43)
@@ -66,24 +68,40 @@ for scheme, path in arms.items():
             row["loss"] * row["supervised_tokens"] for row in second_epoch) / second_tokens
     counts[scheme] = totals
 assert counts["random"] == counts["pretrained"]
-assert counts["random"]["samples"] == {500: 32000, 808: 51654, 1000: 63942, 1500: 95942}[updates]
+assert counts["random"]["samples"] == {500: 32000, 808: 51654, 1000: 63942, 1500: 95942, 1616: 103308}[updates]
 checkpoint = None
 if updates >= 1000:
-    folder = random_fit / "checkpoints" / f"update_{updates:06d}"
+    name = "epoch_002" if updates == 1616 else f"update_{updates:06d}"
+    folder = random_fit / "checkpoints" / name
     state = folder / "state.pt"
     meta = json.loads((folder / "checkpoint.json").read_bytes())
     latest = runs["random"]["latest_checkpoint"]
     assert Path(latest["path"]).name == folder.name
     assert meta["contract"] == random_contract and meta["saved_base_weights"] is False
-    assert meta["progress"] == dict(global_step=updates, epoch=2, next_offset=(updates-808)*64)
+    next_offset = 51654 if updates == 1616 else (updates-808)*64
+    assert meta["progress"] == dict(global_step=updates, epoch=2, next_offset=next_offset)
     checksum = sha256(state)
     assert checksum == meta["state_sha256"] == latest["state_sha256"]
     checkpoint = dict(path=str(state), state_sha256=checksum, bytes=state.stat().st_size,
                       epoch_progress=meta["progress"])
+random_terminal_sha = None
+if updates == 1616:
+    random_terminal = random_fit.parent.parent / "checks-upper" / (random_fit.name + "_terminal.json")
+    proof = json.loads(random_terminal.read_bytes())
+    assert proof["status"] == "passed" and proof["sft_run_sha256"] == sha256(random_fit / "run.json")
+    assert proof["backbone_initialization"] == random_init and proof["audit"]["updates"] == 1616
+    assert proof["audit"]["final_adapter_equals_last_epoch"] and proof["audit"]["optimizer_layout_verified"]
+    journal = random_fit / "steps.jsonl"
+    key = str(Path(runs["random"]["adapter"]).parent / "steps.jsonl")
+    assert sha256(journal) == runs["random"]["steps_sha256"] == proof["source_sha256"][key]
+    assert counts["random"]["target_tokens"] == 4210911
+    random_terminal_sha = sha256(random_terminal)
+    for scheme, run in runs.items():
+        observed[scheme]["train_gpu_hours"] = run["gpu_hours"]
 packet.evidence.recheck()
 print(json.dumps(dict(kind="chengdu_h4_backbone_matched_training_prefix", status="passed", split="train", **scope,
     updates=updates, **{k:v for k,v in counts["random"].items() if k != "updates"}, arms=observed,
-    random_checkpoint=checkpoint,
+    random_checkpoint=checkpoint, random_terminal_sha256=random_terminal_sha,
     pretrained_terminal_sha256=sha256(pretrained_terminal),
     cross_entropy_delta_random_minus_pretrained=observed["random"]["token_weighted_cross_entropy"]
         - observed["pretrained"]["token_weighted_cross_entropy"], gpu_hours=0, validation_model_calls=0)))
