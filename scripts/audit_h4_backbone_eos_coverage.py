@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pyarrow.parquet as pq
 import torch
 from transformers import GenerationConfig, __version__
+from transformers.generation.stopping_criteria import StoppingCriteriaList
 from transformers.generation.utils import GenerationMixin
 
 from htp_reproduction.common import ROOT, revision, sha256
@@ -43,7 +44,7 @@ def operators(configuration, task):
     generator = GenerationMixin()
     generator.config = SimpleNamespace(max_position_embeddings=32768)
     processors = generator._get_logits_processor(cfg, input_ids_seq_length=16, device="cpu")
-    criteria = generator._get_stopping_criteria(cfg, None)
+    criteria = generator._get_stopping_criteria(cfg, StoppingCriteriaList())
     assert [type(value).__name__ for value in criteria] == ["MaxLengthCriteria", "EosTokenCriteria"]
     assert criteria[1].eos_token_id.tolist() == cfg.eos_token_id
     return [(type(processor).__name__, vars(processor)) for processor in processors]
