@@ -164,7 +164,7 @@ bash /home/guozuyu/htp-private-h4-20261202.CTE33ZaG/run_h4_private_storage.sh sf
 | 3 | 128/128 | 0.457511 |
 | 4 | 256/256 | 0.402240 |
 
-在两臂实际 TRAIN 清单中比较完整预算和合同。每臂固定 102,756 次任务曝光、3,905,766 个监督 token、21,196,267 个非填充上下文 token。合同唯一变化为 `token_initialization.scheme`，两臂共用同一份初始矩阵和任务流凭据。投影臂实际两轮日志的日程 SHA-256 为 `99e09aac484f3ff35b6b0288a05185cb4289a9a178f00817deb16d571e333307`。随机臂训练与七任务 VAL 继续，随机臂独立终验后执行同一正式动态入口，再配对全训练、各轮及 100 步区间的 CE 和码本位移。
+在两臂实际 TRAIN 清单中比较完整预算和合同。每臂固定 102,756 次任务曝光、3,905,766 个监督 token、21,196,267 个非填充上下文 token。合同唯一变化为 `token_initialization.scheme`，同一份初始化凭据分别绑定两臂的不同初值，两臂任务流一致。投影臂实际两轮日志的日程 SHA-256 为 `99e09aac484f3ff35b6b0288a05185cb4289a9a178f00817deb16d571e333307`。随机臂继续训练，投影臂继续七任务 VAL。随机臂独立终验后执行同一正式动态入口，再配对全训练、各轮及 100 步区间的 CE 和码本位移。
 
 - 投影动态 `3090s:artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json`，SHA-256 `83780c3b2558a35b574d55e35156c170ccb4ebb3d0877b718abf0cfbe08d134b`。本次观察的本地接续入口为 `python3 -B -u watch_porto_token_init_dynamics.py`，工具 Git `421d3780b9d7d1d2310d5d82a50fdc821cb0d792`。
 
