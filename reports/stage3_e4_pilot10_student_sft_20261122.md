@@ -217,3 +217,10 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 
 - 成都 fit `artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_student`，终验 `artifacts/checks/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_student_terminal.json`。
 - Porto fit `artifacts/runs/porto/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student`，终验 `artifacts/checks/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student_terminal.json`。
+
+### Porto START 完整蒸馏通过 3090s 验证加载
+
+通过第 3 次 4090s 运行的原适配器，在 3090s CPU 上核验 178 个源文件、2,422 条同城冻结 VAL、四项任务共 9,688 个请求。出行类型未进入 VAL。正式模型调用与 GPU 小时均为 0。TEST 封存。
+
+- 3090s 收据 `/home/guozuyu/htp-private-e4-val-20261202.jPPSVQnY/ready.json`，SHA-256 `f99f4e2edb61a9b2069bc48d1c4919fcfe36cb22c4a83629f8537a27f1996f10`。
+- 源训练/终验科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，3090s 评估 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。资格核验以 `python3 -B -u watch_e4_backup_preparation.py porto-distill` 接原训练终验，工具 Git `7082ec8`。

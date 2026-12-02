@@ -112,3 +112,43 @@ bash /home/guozuyu/htp-private-h4-20261202.13pNHV6O/run_h4_private_storage.sh sf
 
 - 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。3090s 正式运行清单 `/home/guozuyu/htp-private-h4-20261202.13pNHV6O/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft/run.json`，SHA-256 `593ca95ad386e3e419b0dc64062cbeb3c40498b64f53572262957186554c6a50`。第二轮检查点 SHA-256 `4ee91e6c4d1a006d2d8f25e7cde70dfdeaa68e2b384809effec7a402d5cda22c`。
 - 终验入口 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.verify_stage4_pilot10_joint_sft`，按训练包、流式预检和正式 fit 的路径及 SHA-256 加载。3090s 终验结果 `artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json`，SHA-256 `62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072`。随机方向对照已经进入同样的工程与训练流程，投影臂七任务验证继续等待空卡。
+
+### Porto 投影词行启动七任务正式 VAL
+
+4090s CPU 复原准确适配器，核验 13 个跨机文件与 118 个评估来源文件，认证 2,422 条原生 VAL、七任务 16,954 请求。收据 `artifacts/checks/stage4_porto_projected_tokens_4090s_val_ready_seed42_20261202_attempt1.json`，SHA-256 `51b7848f166aaabf3e2393046f42fd84ad30df0bf068d86838c6f7b450bd60cc`，CPU 无正式模型调用或 GPU 小时。
+
+3090s GPU 3 开始实际 VAL，时间 15:19:49 CST，launcher `1184505/1278468220`，seed 42，batch 16。给定路线已写出全 2,422 条，起终点已写出前 80 条，其他任务由同一正式程序顺序处理。TEST 封存。3090s 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，4090s CPU 就绪检查 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+
+```bash
+uv run --frozen python -m htp_reproduction.stage4_pilot10_val_inference --gpu 3 --train-packet artifacts/stage4_train_packets/stage4_porto_e3a_pilot10_train_packet_seed42_20261122_attempt1 --val-packet /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage4_val_packets/stage4_porto_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7 --val-preflight artifacts/checks/stage4_pilot10_h4_val_preflight_seed42_20261122_attempt1.json --val-preflight-sha256 ff0560ccf3cc709c3630eb4a0073de6e885198d5acc0860c9e399923200600b4 --terminal artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json --terminal-sha256 62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072 --output artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val
+```
+
+### Porto 随机方向新词行训练启动
+
+与 [Porto QR 投影对照](https://app.notion.com/p/429c24a261be81778b68cedc7673edf5) 使用同一 E3-a Tokenizer 和七任务课表。
+
+| 方法组成 | 随机方向正式臂 | 配对条件 |
+| --- | --- | --- |
+| 样本物理单元 | Porto 按原生整趟固定抽样。SFT 样本为一趟的一项问答 | TRAIN 51,377，VAL 2,422，TEST 封存 |
+| 视图构造与索引对齐 | 给定路线、起终点和三项分类使用完整轨迹。目的地与下一道路用前 floor(4N/5) 点，单独匹配与编码 | 同样的原生 15 秒采样和每任务冻结索引 |
+| 输入特征与单位 | 原 GPS 度数按固定 Porto MBR 归一，有效长度随样本保留。Qwen 接收任务提示、道路 ID、RQ4 和长度标志 | 给定路线使用公开道路序列。起终点使用公开首尾道路及当地出发时刻、日类、城市、采样间隔 |
+| Encoder／downsampling | 已冻结 E3-a U-Net，基础通道 64，倍率 1/2/2/4，每层 2 个残差块，三次 stride 2，输出 64 维 | 同一第 100 轮终态 SHA-256 `d0ac1f81a920418fd1c712a50bf7fd2a5afcd61c2570a4b0d10d1968f0d53334` |
+| Token 时空支持 | 一个 RQ tuple 对应步幅 8 个原生点。边界向上取整并保留三层奇偶位。道路 ID 独立编码 | 同一支持与语法 |
+| Quantizer／codebook | 冻结四级平方欧氏残差量化，码本大小 32/64/128/256，64 维，保留完整 tuple | 两臂使用同一码本 |
+| Decoder 与时间锚点 | 给定路线使用公开道路，起终点用生成的道路。由道路几何、RQ4 和奇偶位恢复道路比例及二维偏移，按 TRAIN 统计反归一化至 GPS。长度逐级 n←2n−bit，时间 0、15、30…相对秒 | 理解任务 GPS 解码不适用 |
+| 初始化与冻结模块 | 冻结 Qwen3-1.7B BF16。NumPy SeedSequence(42) 第二子流为 480 个 RQ 新词行生成独立高斯方向，并逐行匹配投影行 L2 范数 | QR 臂用第一子流的 2048×64 高斯矩阵、薄 QR 和对角符号固定，原码投影至 2048 维，整体 RMS 范数为 0.02×√2048。其余词行及 LoRA 初值共享。训练 FP32 LoRA 与新词行 |
+| reconstruction／VQ loss | 不适用。Tokenizer 与解码器冻结 | 同一 |
+| 新增 loss 与权重 | 答案和 EOS 的 CE 之和除以每次更新真实监督 token 数，权重 1。掩蔽提示和填充 | 同一 |
+| 训练数据与超参数 | seed 42，Joint 1:1，2 轮、1,606 步、102,756 次曝光、3,905,766 个监督 token。有效批 64，微批 2，累积 32，尾 50。AdamW 5e−4，weight decay 1e−4，β 0.9/0.999，ε 1e−8，裁剪 1，5% warmup 后线性衰减 | math SDPA，LoRA r16/α32/dropout .05，q/k/v/o、gate/up/down，两臂同预算 |
+| 评估对齐与指标 | 七项 16,954 请求。batch 16，生成 768、目的地和下一道路 1、分类 8。生成 HTP8、PR-W、物理 JSD 和有效覆盖，理解 Acc@1/5、距离误差、Macro-F1，同次记录逐码本词行位移 | 配对同一冻结 ID，终验后给结果 |
+
+## 已执行与证据
+
+```bash
+bash /home/guozuyu/htp-private-h4-20261202.CTE33ZaG/run_h4_private_storage.sh sft-only /home/guozuyu/htp-private-h4-20261202.CTE33ZaG porto random_tokens 1 20261122_3090s_workflow_attempt220
+```
+
+正式 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `650c8236dd54af60c634a2ae724ef2ff0f04fd65`。TRAIN 包 SHA-256 `a8ea273c7626ce0eb0e0a7b76352962ea95099801e53d26bf2c5a8588bf3c6eb`，SFT 预检 `a535ddd3b3c3def1533ef3f4e594f4260170593cc4292a8a8bd239a556932534`，初始化预检 `24f18c0487ce69bc08ac75b6c6bde50115cd0487cb01aa0ef9d1e09db0f852ab`，VAL 包 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`。
+
+- 工程 `/home/guozuyu/htp-private-h4-20261202.CTE33ZaG/checks-upper/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_engineering/run.json`，SHA-256 `814c10f4fb84880c4692f0b36746779adca07975baf78bb08d2e5cab99e3552d`。393 张量完全重放，前后 loss 均为 19.428332，0.032872 GPU 小时。
+- 正式启动器 `1168423/1278436540`。正式首步 64 样本、2,204 监督 token、CE 18.936318，首行 SHA-256 `41907077cb7598c1504f6d79101946abeb991658b065d16da8d3f23661ee8f3d`。已观察 95 / 1,606 步。独立训练终验与正式 VAL 待运行，TEST 封存。

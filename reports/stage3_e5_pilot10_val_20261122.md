@@ -577,3 +577,44 @@ uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare 
 ```bash
 uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint porto rule_gap60s given_route --score porto road_only given_route artifacts/diagnostics/stage3_porto_e5_road_only_pilot10_given_route_reuse_e3c_math_3090s_seed42_20261122_workflow_attempt2_score a6fbd01cb74f16629b7edf8e37c0905bf41e3ecf24db836079caabe78067b875 --score porto rule_gap60s given_route artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap60s_given_route 160e86ead22d71c9ac90e774c3fe71994d9f9db585bc12d10dee7220619b273f --output artifacts/diagnostics/stage3_porto_e5_rule_gap60s_given_route_vs_road_only_pilot10_seed42_20261202_attempt1.json
 ```
+
+### 成都 0 秒目的地训练启动
+
+同城道路基线与规则臂使用同一原生整趟抽样。对比道路排序和定位误差，报告实际码率和训练预算。
+
+| 方法组成 | 成都 rule_gap0s 目的地 | 同城对照 |
+| --- | --- | --- |
+| 样本物理单元 | 同一原生整趟分别派生观察前缀及独立目的地标签 | 同一原始隔离 split 和冻结 seed 42 trip |
+| 视图构造与对齐 | 前 floor(0.8N) 个原生点单独匹配，保持原序，无插值。路变切分，路内由因果事件加切 | road-only 只按道路出现切分 |
+| 输入特征与单位 | 固定成都 MBR 归一经纬度、有效长度、路内点号。路内事件读取相邻 haversine 米和正时间差秒以计算后向速度 m/s。Qwen 使用道路、RQ 和时长词符 | 同样匹配和物理输入 |
+| Encoder／downsampling | 每布局独立拟合的冻结 E3-c 因果三次 stride 2，输出 64 维。此臂 100 轮 2,600 步终态 SHA-256 `2554b201209f0ba124b5e8ed5599c87fee3db879cdcea0351b451f74c9d59a82` | 同一结构，权重来自道路布局 |
+| Token 时空支持 | 当相邻有效区间位于同一道路且速度状态跨 0.5 m/s 或速度差至少 3 m/s，提议在当前点前切。前块至少两点、延迟门槛 0 秒。保留短尾和空道路出现。时长 t[stop−1]−t[max(0,start−1)] | 每个非空道路出现一个块，空出现同样标记 |
+| Quantizer／codebook | 冻结四级 32/64/128/256、64 维平方欧氏残差码本。每个非空支持一个 RQ4。原生 TRAIN 每轮 1,391,867 个支持 | 同一结构，road-only 每轮 1,030,270 个支持及自有权重 |
+| Decoder 与时间锚点 | 输出目的地道路 ID，轨迹 GPS 解码与时间锚点不适用。距离用预测道路静态中点对冻结真实末点坐标，单位 m | 同一 |
+| 初始化与冻结模块 | seed 42 独立 SFT，冻结 BF16 Qwen3-1.7B，训练 FP32 LoRA 和新增词行，词表 mean resize。Tokenizer 冻结 | road-only 使用认证且等价的 E3-c 目的地适配器 |
+| reconstruction／VQ loss | SFT 不适用 | 同一 |
+| 新增 loss 与权重 | 道路与 EOS 的 CE 总和除以一次优化的实际监督 token，权重 1，屏蔽 prompt 和 padding | 同一任务目标 |
+| 训练超参 | microbatch 2、累积 32、批 64，尾 5，两轮 1,616 步；每轮 51,653 条、103,306 监督 token 和 11,426,154 非填充上下文 token。采用 seed42+零基轮次排列。AdamW 5e−4、weight decay 1e−4、β .9/.999、ε 1e−8、裁剪 1、5% warmup 后线性衰减。LoRA r16/α32/dropout .05，q/k/v/o/gate/up/down，非重入梯度检查点，math SDPA | 保留来源的实际训练预算与时长 |
+| 评估对齐与指标 | 2,605 条同城 VAL，最后有效提示位置对静态道路 logits 排序，同分取较小 ID。上限 1 token，按全部请求算 Acc@1/5 和平均末点误差 | 按同一冻结 trip ID 配对 |
+
+## 已执行与证据
+
+```bash
+bash /home/guozuyu/htp-private-e5-20261202.UnkGrQxS/run_e5_private_storage.sh sft-only /home/guozuyu/htp-private-e5-20261202.UnkGrQxS chengdu rule_gap0s 0 20261122_workflow_attempt215
+```
+
+正式 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。临时存储和派发 Git `ef982ddeea1917af8639167542b3a62a128c5a20`。TRAIN 预检 SHA-256 `5cd05a33f8bcae9feaf1db1e8a8be3759f00c21200b6cc6c47fe9f294c0abe41`，VAL 预检 `aa498862d95f89359a57824f90f4d89831f59fedf9e6a5fc70fee21c7bec7e49`。
+
+- 工程 `/home/guozuyu/htp-private-e5-20261202.UnkGrQxS/checks-upper/stage3_chengdu_e5_rule_gap0s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt215_engineering/run.json`，SHA-256 `d9cda719990dad048c769b811ddd1c820090f3e6cbed07ec5a091b666064f9e8`，2 个优化步，393 张量重放最大绝对误差为 0，连续与恢复 loss 均为 22.162448。
+- 正式启动器 `1167737/1278436055`。正式首步 64 条、128 个目标 token、CE 22.253938，首行 SHA-256 `c17e9bc838532f3d76d0385c384c444c4eea2681930f5be8c812de832fc7da38`。已观察 7 / 1,616 步。正式终验和冻结 VAL 待完成，TEST 封存。
+
+### Porto 60 秒目的地双机验证候补
+
+3090s CPU 通过原 4090s 第 23 次 fit 的 7 个数据清单、13 个适配器来源文件校验及加载。2,422 条冻结请求，seed 42，生成上限 1，7 个合成缓存探针，正式用量 0。收据 `/home/guozuyu/htp-private-e5-val-20261202.PQcpH74g/package/artifacts/checks/stage3_porto_e5_rule_gap60s_pilot10_destination_3090s_portable_adapter_check_seed42_20261202_attempt1/run.json`，SHA-256 `3d2f96b911c8238f722e7fb95a8bfd877e2ad1c3c5ffabb10f6368adcbe902af`。准备代码 Git `43f19eea0f542f8fb01cfc0612d5b75aa826ffda`，双机调度 Git `8699caaccbee5cdfe2ddc47298148c48a81ae64b`。
+
+```bash
+scratch=/home/guozuyu/htp-private-e5-val-20261202.PQcpH74g
+python3 -B -u prepare_porto_gap60_portable_val.py "$scratch" --task destination
+python3 -B -u prepare_porto_gap60_portable_val.py "$scratch" --task destination --adapter
+python3 -B -u dispatch_porto_gap60_destination_val.py --dispatch
+```

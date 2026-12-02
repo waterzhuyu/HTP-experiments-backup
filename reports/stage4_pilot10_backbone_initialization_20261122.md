@@ -249,3 +249,13 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 
 - 4090s 收据 `artifacts/checks/stage4_chengdu_random_backbone_4090s_val_ready_seed42_20261202_attempt1.json`，SHA-256 `a997e50de3f65e003e2fd81b2d2d162535b30b97e5708c345c337b5be9c078ea`。冻结验证预检 SHA-256 `ff0560ccf3cc709c3630eb4a0073de6e885198d5acc0860c9e399923200600b4`。
 - 来源训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，4090s 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，跨机核验脚本 Git `2c291af1ac4e3ac753d4466a22e8a404591687d9`。复现命令为 `python3 -B -u stage_h4_primary.py chengdu random_backbone 20261122_3090s_workflow_attempt203`。
+
+### 成都随机骨干启动七任务正式 VAL
+
+3090s GPU 2 接续已终验的随机骨干，开始时间北京时间 15:14:33，launcher `1168880/1278436697`。seed 42，2,605 条原生冻结 VAL，每条七任务，共 18,235 个请求。15:42 的给定路线批日志记录 1,904 条。待完整推理和 CPU 独立评分后，用同一验证 ID 与成都预训练骨干配对。TEST 封存。
+
+```bash
+uv run --frozen python -m htp_reproduction.stage4_pilot10_val_inference --gpu 2 --train-packet artifacts/stage4_train_packets/stage4_chengdu_e3a_pilot10_train_packet_seed42_20261122_attempt1 --val-packet /workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/stage4_val_packets/stage4_chengdu_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56 --val-preflight artifacts/checks/stage4_pilot10_h4_val_preflight_seed42_20261122_attempt1.json --val-preflight-sha256 ff0560ccf3cc709c3630eb4a0073de6e885198d5acc0860c9e399923200600b4 --terminal artifacts/checks/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt203_sft_terminal.json --terminal-sha256 1d1153f7bd1cae1aa7e06da513bc6e686a6501f90ae068c22d2bb462afde5c98 --output artifacts/inference/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val
+```
+
+3090s 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `650c8236dd54af60c634a2ae724ef2ff0f04fd65`。VAL 任务预算沿用正式预检，终验 SHA-256 与两机核验收据一致。
