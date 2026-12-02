@@ -201,3 +201,23 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 
 - 第 500 步配对审计 `4090s:artifacts/checks/stage4_porto_token_init_matched500_seed42_20261202_attempt1.json`，SHA-256 `9596e6b23b6d09d64c3a6e49aac44c0f53b1bc3be07951cb381658912a5d1796`。随机与投影原日志前缀 SHA-256 分别为 `faf1f722bee46fe94ba0e324a0c46712a1e2f5c81af36fc4bb7685ec6d8c966e`、`f19adfde8da28a1fac486b2c94396420b4d7ac1a9a66836f04c26f0b523d7100`。
 - 在 3090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 500 < audit_porto_h4_token_init_matched_training.py`，路径见收据。核验工具 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。同入口重跑 100 步，除收据类型字段外与已归档的原 100 步证据完全相同。CPU 检验 GPU 小时与正式模型调用均为 0。
+
+### 2026-12-02｜Porto QR 投影臂七任务完成独立评分
+
+3090s GPU 3 在 17:57:44 CST 完成 2,422 条、七任务合计 16,954 个预测。该臂的训练、推理分别耗用 5.820437 和 2.619873 GPU 小时。使用独立终验的第 220 次原适配器及固定 Porto 原生整趟 10% VAL，seed 42。4090s 的正式 CPU G/U 评分均完成，给定路线与先前评分的 15 个指标和人口统计字段逐项一致，解码耗时单列。TEST 封存。
+
+| 任务 | 主要指标 | 冻结分母 |
+| --- | --- | --- |
+| 给定路线 | HTP8 E 0.066097，解码覆盖 100.00% | 2,422 个请求 |
+| 给定起终点 | HTP8 E 0.096633，解码覆盖 74.07%，双道路命中 73.37% | 2,422 个请求，1,794 条可解码 |
+| 目的地 | Acc@1 17.59%、Acc@5 38.85%，平均末点误差 595.43 m | 2,422 条 |
+| 下一道路 | Acc@1 72.59%、Acc@5 89.38% | 2,364 条有后续道路标签 |
+| 出行类型 | macro-F1 0.550886 | 2,422 条有标签 |
+| 拥堵 | macro-F1 0.503542 | 2,422 条有标签 |
+| 异常停车 | macro-F1 0.483252 | 2,422 条有标签 |
+
+起终点 HTP8 E 使用可解码轨迹，双道路命中和可解码覆盖用全请求分母。给定路线平均生成 49.5326 token，PR Wasserstein 4.0817 m。以上为投影臂，Porto 随机方向臂仍在训练，同城配对沿用冻结协议。
+
+- 3090s 原预测 `artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val/run.json`，SHA-256 `74fb0378cad1890e29f9423f3d692c308e1dfac59ab24616256459f13685ca64`，训练终验 SHA-256 `62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072`，训练和推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。正式推理命令与参数见原清单 `command`。
+- 4090s G 评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_g_score/run.json`，SHA-256 `b55fcded47b779bf6b881bfbe9ed90789df14030e27cbedda86c19b0384b236b`。U 评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_u_score.json`，SHA-256 `38bd78e40ff585f34005dc84f39db2b634e20c0578a664ffbaa83a2f15d415e1`。评分 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
+- 用 `transfer_stage2_portable_val.py --protocol h4 --inference-run "$inference"` 逐文件验证传输，再执行 `bash scripts/score_stage4_pilot10_val_cpu.sh "$inference"`。CPU 验证和评分用时不计 GPU 小时。
