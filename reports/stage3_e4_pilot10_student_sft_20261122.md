@@ -239,3 +239,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 主状态 1,197,532,253 字节，SHA-256 `4fa79649725cff838f63f3345f2425c44bf3eaa86bd0e0440b2ba7787330be17`，辅助状态 SHA-256 `fdbc7bfc1acfaec522882fad5d93c0d2ed2a739d842dc5fbe789fbdabeb7d237`。与正式检查点及活动清单匹配。
 - 核验收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint4500_seed42_20261202_attempt1.json`，SHA-256 `5c13835f8c64036df72de7bb0c073063a1f43f862b0659fde2d2a04fe66f8084`，前 4,500 行日志 SHA-256 `3758d9e960b413d51c1fe83b3edc858ba77ae6a2c2f6d3c555015fc65c026fb9`。
 - 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 4500 < audit_chengdu_e4_distill_weak_checkpoint.py`，`$fit` 为第 78 次正式训练目录。核验代码 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。正式训练继续。
+
+### 成都 START＋弱标签第 5,000 步核验
+
+4090s GPU 6 的 E4 弱标签蒸馏通过前 5,000 / 6,382 步核验。冻结的成都原生整趟 10% TRAIN 为 51,653 条，seed 42。逐步重建四项任务日程、任务行程哈希和道路 occurrence 对齐，累计 319,973 次任务样本曝光、5,736,696 个答案 token、2,060,551 个道路对齐位置、80,939 次 TRAIN 弱头参与。逐步匹配总损失为答案 CE 加 0.1×START 蒸馏和 0.05×弱标签损失。逐 token 加权答案 CE 1.010045，按道路对齐数加权蒸馏损失 0.175293，按弱头访问数加权弱标签 CE 0.469261。训练继续，2,605 条冻结 VAL 等待正式四任务评分，出行类型只以弱标记进入 TRAIN 辅助头，TEST 封存。CPU 核验使用 0 GPU 小时、0 次 VAL 模型调用。
+
+- 成都 fit `artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student`，检查点 `checkpoints/update_005000`。主状态 1,197,532,253 字节，SHA-256 `428cd431c9e98ccb949230a2604bb245799b5f91226f4bacda900443db82c207`，辅助状态 SHA-256 `6e3c3645087f6015947c7cfe2ec82e2d22759bc669088627d806cc50eb3b7ffe`。前 5,000 行日志 SHA-256 `a9fb507cae967415b7df04dea75e43ab7d6e34bcedd6ec84ae8c8be44d5a42c0`。
+- 收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint5000_seed42_20261202_attempt1.json`，SHA-256 `3d10cf858fc16d06fb112c29e6ca2d11519bd5872bf086e5000ea38a22348198`。
+- 从 4090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 5000 < audit_chengdu_e4_distill_weak_checkpoint.py`。核验脚本 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。TRAIN 包、START 特征清单和 TRAIN 弱标签的 SHA-256 列于收据。
