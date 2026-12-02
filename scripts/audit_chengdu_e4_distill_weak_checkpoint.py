@@ -12,7 +12,7 @@ from htp_reproduction.common import sha256
 
 fit = Path(sys.argv[1])
 step = int(sys.argv[2])
-assert step in (2000, 2500)
+assert step in (2000, 2500, 3000)
 checkpoint = fit / "checkpoints" / f"update_{step:06d}"
 run = json.loads((fit / "run.json").read_bytes())
 meta = json.loads((checkpoint / "checkpoint.json").read_bytes())

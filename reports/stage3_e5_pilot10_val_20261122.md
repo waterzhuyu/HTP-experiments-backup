@@ -473,3 +473,10 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 
 - 冻结 VAL ID SHA-256 `249ed1f6e87313ff6e1e66a862b683838b9b3ad1c5218556544cb4ecbe504f0a`，前 20 行批日志 SHA-256 `bb89b145301501f48544777236597edb76f1bf5ff3bf85f1b71516b9f0273a93`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - 20 < "$script"`，脚本 `scripts/audit_porto_e5_gap60_given_route_val_prefix.py`。
 - 核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_val_prefix320_seed42_20261202_attempt1.json`，SHA-256 `56bcbf2683e80176645a6db2f6e72c8823f1becb548c7a10cc36d83095445536`。
+
+### Porto E5 60 秒给定路线前 640 条 VAL
+
+3090s GPU 3 的前 40 批 640 / 2,422 条逐批核验冻结 VAL ID、提示和真实生成计数。累计 169,322 个未填充公共提示 token、244,528 个填充后槽位及 146,169 个生成 token，模型批次耗时 1,311.754683 秒。验证继续，完整质量指标待独立评分。TEST 封存。
+
+- 前 40 行批日志 SHA-256 `0d80180c124d00d8951589fe3b0f7c5e1d7fa113440c20861a19f46fb716734a`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - 40 < "$script"`，脚本 `scripts/audit_porto_e5_gap60_given_route_val_prefix.py`。
+- 核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_val_prefix640_seed42_20261202_attempt1.json`，SHA-256 `9465ecd779bcb6a926ddfe21a15cb101a00e5ca6b3cf0d232eb0f5421e6fc28d`。

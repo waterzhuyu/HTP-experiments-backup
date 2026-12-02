@@ -197,3 +197,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 检查点 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_student/checkpoints/update_006000`。主状态 SHA-256 `8e00864577eaf8628e0dd18356b5213c90f78b639b86f8adb5931bdd2cf00517`，辅助状态 SHA-256 `f1b633a08669536de3e15702835e075c46f24ba0faa09b966ab5e5d26de8a26b`，步账本前缀 SHA-256 `3db8163bd39955ab16691b52d4f0186491f06d4b7c0b9e11e0fd7bb2fd635807`。
 - 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，脚本 `scripts/audit_porto_e4_distill_checkpoint6000.py`。
 - 核验收据 `artifacts/checks/stage3_porto_e4_distill_checkpoint6000_seed42_20261202_attempt1.json`，SHA-256 `c2af906b317564ea30486fa7817a681f2fb994e8e4fe9fe3affa0f59e02f793c`。
+
+### 成都 E4 弱监督第 3,000 步检查点
+
+4090s GPU 6 完成第 3,000 / 6,382 步。逐步重建冻结 TRAIN 课表，核对 192,000 次样本曝光、3,447,062 个答案 token、1,238,529 次道路位置对齐及 48,587 次弱监督样本。弱监督全部来自冻结 TRAIN 的给定路线输入对应标签。逐步损失与 0.1 倍 START 蒸馏和 0.05 倍弱监督权重匹配。按答案 token 加权训练交叉熵 1.184071，主状态、辅助状态 SHA-256 与清单匹配。首轮继续，四任务 VAL 待训练终验，出行类型与 TEST 封存。
+
+- 路径 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student/checkpoints/update_003000`，主状态 SHA-256 `ce8c64518140f23b2427cac62ffb8916951c4ee3710d1333497b341fcd5fb6ad`，辅助状态 SHA-256 `62eef30a9fc4315d634668d7ce3dd22735f9b8482f386c7c7e828437344f59f9`，前 3,000 步日志 SHA-256 `458b73dafd32988a4aa6d4430017b1ae571ed7224e40cf9732264a4b3c82ebcf`。
+- 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 3000 < "$script"`，脚本 `scripts/audit_chengdu_e4_distill_weak_checkpoint.py`。
+- 核验收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint3000_seed42_20261202_attempt1.json`，SHA-256 `3c4c0ade6580ab7d74d63ad2d90bb539210fb26f971329eb3f9c3935d89bbe58`。
