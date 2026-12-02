@@ -8,7 +8,9 @@ from pathlib import Path
 
 import numpy as np
 
+from htp_reproduction.stage3_e4_pilot10_e3a_compare import metrics_pair
 from htp_reproduction.stage3_e5_pilot10_downstream_compare import values_for
+from htp_reproduction.stage4_pilot10_token_init_compare import scores as token_init_scores
 
 ROOT = Path.cwd()
 DIAGNOSTICS = Path("artifacts/diagnostics")
@@ -23,6 +25,8 @@ G_TASKS = {"given_route", "origin_destination"}
 U_TASKS = {"destination", "next_road", "travel_type", "congestion", "abnormal_stop"}
 SCHEMES = ("random", "projected")
 PINS = {
+    "stage3_e5_pilot10_downstream_full_comparison_seed42_20261201_attempt1.json":
+        "09856287d1bbc3e4c36de89c4846ac775a24d123d9a6b5b011854699aeeb0521",
     "stage3_e5_five_layout_native_val_comparison_seed42_20261126_attempt1.json":
         "5a5eacde9aca115d0028c235062dc5e7f66261a2f44d92c0e4eeb4acfefafc2c",
     "stage3_porto_e4_pilot10_e3a_comparison_seed42_20261122_workflow_attempt1.json":
@@ -77,6 +81,32 @@ def arguments(row, flag, count):
     return command[start:start + count]
 
 
+def e4_arm_training(city, arm, inference):
+    fit, = arguments(inference, "--sft-run", 1)
+    terminal, = arguments(inference, "--terminal", 1)
+    fit_sha = inference["source_sft_sha256"]
+    run = read(Path(fit) / "run.json", fit_sha)
+    proof = read(terminal, inference["sft_terminal_sha256"])
+    scope = dict(city=city, arm=arm, variant="E3-a", seed=42, test_dispatch_allowed=False,
+                 type_evaluation_allowed=False, packet_sha256=inference["train_packet_sha256"])
+    require(run, kind="stage3_e4_pilot10_e3a_student_sft", status="completed", mode="full",
+            optimizer_steps=6382, planned_updates=6382, planned_epochs=2, data_fraction=.1,
+            counts_for_formal_comparison=True, teacher_features_opened=arm != "baseline",
+            weak_labels_opened=arm == "distill_weak", **scope)
+    assert run["loss_weights"] == {"distill": 0. if arm == "baseline" else .1,
+                                   "weak": .05 if arm == "distill_weak" else 0.}
+    require(proof, kind="stage3_e4_pilot10_e3a_student_sft_terminal", status="passed",
+            source_run_sha256=fit_sha, validated_schedule_sha256=run["validated_schedule_sha256"],
+            gpu_hours=0, **scope)
+    assert set(proof["permissible_evaluation_tasks"]) == E4_TASKS
+    audit = proof["training_audit"]
+    require(audit, steps=6382, final_adapter_equals_epoch2=True, optimizer_layout_verified=True)
+    assert [epoch["steps"] for epoch in run["epochs"]] == [3191, 6382]
+    assert sum(epoch["answer_tokens"] for epoch in run["epochs"]) == audit["answer_tokens"]
+    assert (audit["weak_trips"] > 0) == (arm == "distill_weak")
+    return (run["validated_schedule_sha256"], audit["samples"], audit["answer_tokens"], audit["roads"])
+
+
 def e4(city, row):
     n = VAL_TRIPS[city]
     require(row, city=city, seed=42, variant="E3-a", type_evaluation_allowed=False)
@@ -89,7 +119,7 @@ def e4(city, row):
         "maximum_relative_htp_error_growth": .05,
         "maximum_relative_coverage_drop": .05,
     }
-    predictions = set()
+    predictions, training_schedules = set(), set()
     for arm in expected:
         flag = "--" + arm.replace("_", "-")
         folder, = arguments(row, flag, 1)
@@ -105,10 +135,16 @@ def e4(city, row):
         prediction, = arguments(score, "--predictions", 1)
         inferred = read(Path(prediction) / "run.json", score["predictions_sha256"])
         require(inferred, status="completed", operation="infer", split="validation", arm=arm,
-                seed=42, test_dispatch_allowed=False, type_evaluation_allowed=False)
+                seed=42, test_dispatch_allowed=False, type_evaluation_allowed=False,
+                source_sft_sha256=score["source_sft_sha256"], sft_terminal_sha256=score["sft_terminal_sha256"],
+                train_packet_sha256=score["train_packet_sha256"])
         assert set(inferred["tasks"]) == E4_TASKS and all(v["rows"] == n for v in inferred["tasks"].values())
         predictions.add(score["predictions_sha256"])
+        training_schedules.add(e4_arm_training(city, arm, inferred))
     assert len(predictions) == 3
+    assert len(training_schedules) == 1
+    for left, right in (("baseline", "distill"), ("baseline", "distill_weak"), ("distill", "distill_weak")):
+        assert metrics_pair(row["metrics"][left], row["metrics"][right]) == row["comparisons"][f"{right}_vs_{left}"]
 
 
 def e5_workpoint(city, task, layout, item):
@@ -212,10 +248,12 @@ def token_val(city, row):
     require(row, city=city, seed=42, variant="E3-a", arm="joint_1_1")
     assert set(row["cost"]) == set(SCHEMES)
     assert set(row["metrics"]["generation"]) == G_TASKS and set(row["metrics"]["understanding"]) == U_TASKS
-    predictions = set()
+    predictions, evaluations = set(), {}
     for arm in SCHEMES:
         gpath, gsha, upath, usha = arguments(row, "--" + arm, 4)
         g, u = read(gpath, gsha), read(upath, usha)
+        assert row["source_sha256"][str(Path(gpath).resolve())] == gsha
+        assert row["source_sha256"][str(Path(upath).resolve())] == usha
         assert set(g["metrics"]) == G_TASKS and set(u["metrics"]) == U_TASKS
         assert g["inference_sha256"] == u["inference_sha256"] and g["inference"] == u["inference"]
         inferred = read(Path(g["inference"]) / "run.json", g["inference_sha256"])
@@ -225,7 +263,9 @@ def token_val(city, row):
         assert all(d["rows"] == n for d in inferred["tasks"].values())
         require(row["cost"][arm], actual_updates=updates, trained_target_tokens=tokens, validation_requests=7*n)
         predictions.add(g["inference_sha256"])
+        evaluations[arm] = (g, u)
     assert len(predictions) == 2
+    assert token_init_scores(evaluations["random"], evaluations["projected"]) == row["metrics"]
 
 
 def token_dynamics(city, row):
