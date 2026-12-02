@@ -12,7 +12,7 @@ from htp_reproduction.common import sha256
 
 fit = Path(sys.argv[1])
 step = int(sys.argv[2])
-assert step in (2000, 2500, 3000)
+assert step in (2000, 2500, 3000, 4500, 5000, 5500, 6000)
 checkpoint = fit / "checkpoints" / f"update_{step:06d}"
 run = json.loads((fit / "run.json").read_bytes())
 meta = json.loads((checkpoint / "checkpoint.json").read_bytes())
@@ -54,13 +54,17 @@ route_count = len(route_ids)
 with (fit / "steps.jsonl").open("rb") as stream:
     logs = list(itertools.islice(stream, step))
 assert len(logs) == step and all(line.endswith(b"\n") for line in logs)
+current_epoch = 1
 offset = samples = tokens = roads = weak_visits = 0
 answer_sum = distill_sum = weak_sum = 0.0
 for index, (line, ledger) in enumerate(zip(logs, steps[:step], strict=True), 1):
     log = json.loads(line)
     epoch, n, target, _, weak_in_batch, road_count = map(int, ledger)
-    assert epoch == 1
-    selected = schedule[0, offset:offset + n]
+    if epoch != current_epoch:
+        assert epoch == current_epoch + 1 and offset == schedule.shape[1]
+        current_epoch = epoch
+        offset = 0
+    selected = schedule[epoch - 1, offset:offset + n]
     assert int(np.count_nonzero(selected < route_count)) == weak_in_batch
     expected = (index, epoch, offset, n, target, road_count, weak_in_batch)
     assert (log["step"], log["epoch"], log["offset"], log["samples"], log["answer_tokens"],
@@ -78,7 +82,7 @@ for index, (line, ledger) in enumerate(zip(logs, steps[:step], strict=True), 1):
     answer_sum += answer * target
     distill_sum += distill * road_count
     weak_sum += weak_loss * weak_in_batch
-assert meta["progress"] == dict(global_step=step, epoch=1, epoch_examples=offset)
+assert meta["progress"] == dict(global_step=step, epoch=current_epoch, epoch_examples=offset)
 latest = run["latest_checkpoint"]
 state, auxiliary = checkpoint / "state.pt", checkpoint / "auxiliary.pt"
 state_sha, auxiliary_sha = sha256(state), sha256(auxiliary)
