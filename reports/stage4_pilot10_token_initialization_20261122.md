@@ -247,3 +247,12 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 - 第 1,500 步状态 481,434,077 字节，SHA-256 `5a7e7c5d0443bd46353f21f3bd31e08eb738dfc90f1ce62d23d3f541c1f05a12`；元数据 SHA-256 `93886ba8b2531144b65ee1d80b75b42f9d127744d68ff793d8e40d91211b46cd`。实物、元数据、当前运行清单及第二轮偏移 44,608 一致。
 - 4090s 收据 `artifacts/checks/stage4_porto_token_init_matched1500_seed42_20261202_attempt1.json`，SHA-256 `752763e485931b21c9aff37bb919f85316add574214dd070bc02b2bb87dbb4a9`，含两个原日志前缀和投影原训练终验。
 - 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 1500 < audit_porto_h4_token_init_matched_training.py`。核验 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。CPU 核验 0 GPU 小时、0 次正式验证模型调用。
+
+### 2026-12-02｜Porto 随机词行训练终验及七任务 VAL 启动
+
+3090s GPU 1 原第 220 次随机方向词行臂于 21:00:53 CST 完成两轮、1,606 次更新。固定 Porto 原生整趟 10% TRAIN 为 51,377 条，Joint 1:1 的实际任务曝光 102,756 次，3,905,766 个监督 token 和 21,196,267 个有效上下文 token。实际训练 5.731679 GPU 小时。原私有 NVMe 流程独立终验通过并核验 161 个来源。训练与终验科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。正式终验绑定原随机初始化方案和相同课表，TEST 封存。
+
+- 原 fit `3090s:/home/guozuyu/htp-private-h4-20261202.CTE33ZaG/porto-upper/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_sft/run.json`，SHA-256 `4057e5cf4a9acbb4d3e718f78e94d89da0f4209cdef99b4e154ce0812e52ad2c`，步日志 SHA-256 `309a0f510fb3b24af034711b4febf7f9d78403117252798dbee4b1d3b5d82f14`。
+- 原终验 `3090s:/home/guozuyu/htp-private-h4-20261202.CTE33ZaG/checks-upper/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json`，SHA-256 `2169f0a06b05aca5a6efa3e28de8a01d658a0a160c3dd8db8ffa530dff1aaf4d`。原 launcher `1168423/1278436540` 退出码 0，与原主运行指纹一致。
+- 3090s GPU 1 于 21:04:02 CST 启动正式七任务 VAL，实际模型进程 1882613 已持卡并写出首批给定路线预测。固定 Porto 原生 10% VAL 2,422 条，每条七任务，计划 16,954 个请求，seed 42。推理使用同一原适配器和验证包 SHA-256 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`。
+- `bash /home/guozuyu/htp-private-h4-20261202.CTE33ZaG/run_porto_h4_private_val.sh infer /home/guozuyu/htp-private-h4-20261202.CTE33ZaG random 1 artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val`。完整推理子命令在输出 `3090s:artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val/run.json` 的 `command` 字段；启动器 `1882578/1280533705`。投影臂已独立评分，待随机臂完成后同城配对。
