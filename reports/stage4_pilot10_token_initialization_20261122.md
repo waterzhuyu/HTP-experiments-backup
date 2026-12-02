@@ -287,3 +287,61 @@ QR 投影的第二轮 CE 低 0.007196，两轮累计 CE 高 0.004715。逐行比
 
 - 原推理 `3090s:artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val/run.json`，SHA-256 `9296f8772fb210453e8c73f7ad08665f57949f327b00e0b327a9b7bb643bbdec`，生产 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。完整执行命令和输入、输出预算绑定在原清单。
 - 原启动器 `1882578/1280533705`，日志 `artifacts/logs/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_infer.launcher.cl4bLSRw.log`。双机流程将此结果传至 4090s 进行独立 G/U 评分并与同城投影臂配对。
+
+## 2026-12-02｜新 token 初始化双城七任务对照完成
+
+两城分别比较同范数的随机方向与冻结 QR 投影，使用同一 Qwen3-1.7B 预训练骨干、E3-a、Joint 1:1 配比、seed 42 与冻结输入。成都 TRAIN 51,653、VAL 2,605，Porto TRAIN 51,377、VAL 2,422，均为原生整趟 10%，TEST 封存。两臂训练日程、目标 token 和推理请求预算在城内一致。给定路线与起终点的空间 HTP8 E 按各自可解码轨迹计算，覆盖按全部请求计算。起终点双道路命中以全部请求为分母。
+
+### 成都
+
+| 验证指标 | 随机方向 | QR 投影 | 投影减随机 |
+| --- | --- | --- | --- |
+| 给定路线 HTP8 E | 0.072679 | 0.078806 | +0.006128 |
+| 给定路线可解码 | 100.00% | 100.00% | 0.000 个百分点 |
+| 起终点 HTP8 E | 0.197236 | 0.193274 | −0.003962 |
+| 起终点可解码 | 43.03% | 40.00% | −3.033 个百分点 |
+| 起终点双道路命中 | 42.34% | 39.12% | −3.225 个百分点 |
+| 下一道路 Acc@1 | 64.15% | 64.84% | +0.685 个百分点 |
+| 目的地 Acc@1 | 10.17% | 10.21% | +0.038 个百分点 |
+| 出行类型 macro-F1 | 0.436650 | 0.464203 | +0.027553 |
+| 拥堵 macro-F1 | 0.490016 | 0.490016 | 0.000000 |
+| 异常停车 macro-F1 | 0.483012 | 0.483012 | 0.000000 |
+
+### Porto
+
+| 验证指标 | 随机方向 | QR 投影 | 投影减随机 |
+| --- | --- | --- | --- |
+| 给定路线 HTP8 E | 0.065903 | 0.066097 | +0.000194 |
+| 给定路线可解码 | 100.00% | 100.00% | 0.000 个百分点 |
+| 起终点 HTP8 E | 0.093606 | 0.096633 | +0.003027 |
+| 起终点可解码 | 77.37% | 74.07% | −3.303 个百分点 |
+| 起终点双道路命中 | 76.18% | 73.37% | −2.808 个百分点 |
+| 下一道路 Acc@1 | 72.59% | 72.59% | 0.000 个百分点 |
+| 目的地 Acc@1 | 17.01% | 17.59% | +0.578 个百分点 |
+| 出行类型 macro-F1 | 0.665482 | 0.550886 | −0.114595 |
+| 拥堵 macro-F1 | 0.491390 | 0.503542 | +0.012151 |
+| 异常停车 macro-F1 | 0.483252 | 0.483252 | 0.000000 |
+
+QR 投影使两城给定路线 E 分别增加 8.43% 和 0.29%，可解码覆盖均为 100%。起终点可解码覆盖分别下降 3.033 和 3.303 个百分点，双道路命中分别下降 3.225 和 2.808 个百分点。成都起终点 E 相对降低 2.01%，Porto 相对增加 3.23%。成都下一道路与出行类型改善。Porto 目的地和拥堵改善，出行类型 macro-F1 从 0.665482 降到 0.550886。对照结果按任务报告。
+
+| 训练观察 | 成都随机 | 成都投影 | Porto 随机 | Porto 投影 |
+| --- | ---: | ---: | ---: | ---: |
+| 正式更新数 | 1,616 | 1,616 | 1,606 | 1,606 |
+| 监督 token | 4,210,911 | 4,210,911 | 3,905,766 | 3,905,766 |
+| 第一轮加权 CE | 1.853006 | 1.870390 | 1.576739 | 1.593390 |
+| 第二轮加权 CE | 0.851443 | 0.838898 | 0.621481 | 0.614285 |
+| 两轮加权 CE | 1.351845 | 1.354253 | 1.098586 | 1.103301 |
+| 训练 GPU 小时 | 6.069534 | 6.191489 | 5.731679 | 5.820437 |
+| 验证 GPU 小时 | 3.373034 | 3.511980 | 2.615761 | 2.619873 |
+
+两城 QR 投影均降低第二轮训练 CE，两轮累计 CE 均略高。两城两臂各 480 个 RQ 新词行均更新，各级 L2 位移及完整分母见动态文件。所有训练用 RTX 3090。Porto 的两个验证也均用 RTX 3090，成都随机方向验证用 RTX 4090，投影验证用 RTX 3090，两臂验证耗时分别记录。
+
+- 成都配对 `4090s:artifacts/diagnostics/stage4_chengdu_e3a_pilot10_tokens_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `acf085931065ffcda02226da1a5c7026ffd242a8a55923392bd54a807d86a21b`。动态 `artifacts/diagnostics/stage4_chengdu_e3a_pilot10_token_init_training_dynamics_seed42_20261122_workflow_attempt1.json`，SHA-256 `c17f397d66200a5dd25e35881f31e40cbd5966ca5cd51974905e1a01d9e436cf`。
+- Porto 配对 `4090s:artifacts/diagnostics/stage4_porto_e3a_pilot10_tokens_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `a84abe2b290734524b9278d5dd3fe06d76766b18ee5abfb0916f736c738862f9`。动态 `artifacts/diagnostics/stage4_porto_e3a_pilot10_token_init_training_dynamics_seed42_20261122_workflow_attempt1.json`，SHA-256 `cd53442ecf477424d1529dfcef81371fedee69229c57bcc10bc395a1a35800b1`。
+- Porto 随机方向独立生成评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val_g_score/run.json`，SHA-256 `9172d10437da13f687d27dd6b760a99427b0f726617af0ad85f51aa93ad94368`，理解评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val_u_score.json`，SHA-256 `946970ed107ffb71f2c2fb3284905cc3c5af8202f893c4ef731122aa1043603d`。两项评分均绑定 `9296f8772fb210453e8c73f7ad08665f57949f327b00e0b327a9b7bb643bbdec` 对应的原 3090s 推理。
+- 科学对照 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，独立验收 Git `5b9c79cd88fadd56864cb95afa152758fff5e48a`。两城均核对四份独立评分、全七任务分母、两条训练动态和各指标变化值。
+
+```bash
+cd /workspace/guozuyu/HTP-full-reproduction-20261113
+CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot10_token_init_compare --random artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val_g_score/run.json 9172d10437da13f687d27dd6b760a99427b0f726617af0ad85f51aa93ad94368 artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val_u_score.json 946970ed107ffb71f2c2fb3284905cc3c5af8202f893c4ef731122aa1043603d --projected artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_g_score/run.json b55fcded47b779bf6b881bfbe9ed90789df14030e27cbedda86c19b0384b236b artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_u_score.json 38bd78e40ff585f34005dc84f39db2b634e20c0578a664ffbaa83a2f15d415e1 --output artifacts/diagnostics/stage4_porto_e3a_pilot10_tokens_comparison_seed42_20261122_workflow_attempt1.json
+```
