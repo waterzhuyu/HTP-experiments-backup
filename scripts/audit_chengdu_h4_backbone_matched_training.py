@@ -13,7 +13,7 @@ from htp_reproduction.verify_stage4_pilot10_joint_sft import audit_steps
 
 random_fit, pretrained_fit = map(Path, sys.argv[1:3])
 updates = int(sys.argv[3])
-assert updates in (500, 808, 1000)
+assert updates in (500, 808, 1000, 1500)
 pretrained_terminal = ROOT / ("artifacts/checks/" + pretrained_fit.name + "_terminal.json")
 assert sha256(pretrained_terminal) == "1c8e1168f030d613e81684d6bebe3a515f8ae3cfd990711d3a3d2053c8469d94"
 terminal = json.loads(pretrained_terminal.read_bytes())
@@ -58,7 +58,7 @@ for scheme, path in arms.items():
     weighted = math.fsum(row["loss"] * row["supervised_tokens"] for row in rows) / totals["target_tokens"]
     observed[scheme] = dict(token_weighted_cross_entropy=weighted,
                             step_prefix_sha256=hashlib.sha256(b"".join(lines)).hexdigest(), fit=str(path))
-    if updates == 1000:
+    if updates >= 1000:
         second_epoch = rows[808:]
         second_tokens = sum(row["supervised_tokens"] for row in second_epoch)
         observed[scheme]["epoch2_prefix_answer_tokens"] = second_tokens
@@ -66,16 +66,16 @@ for scheme, path in arms.items():
             row["loss"] * row["supervised_tokens"] for row in second_epoch) / second_tokens
     counts[scheme] = totals
 assert counts["random"] == counts["pretrained"]
-assert counts["random"]["samples"] == {500: 32000, 808: 51654, 1000: 63942}[updates]
+assert counts["random"]["samples"] == {500: 32000, 808: 51654, 1000: 63942, 1500: 95942}[updates]
 checkpoint = None
-if updates == 1000:
-    folder = random_fit / "checkpoints" / "update_001000"
+if updates >= 1000:
+    folder = random_fit / "checkpoints" / f"update_{updates:06d}"
     state = folder / "state.pt"
     meta = json.loads((folder / "checkpoint.json").read_bytes())
     latest = runs["random"]["latest_checkpoint"]
     assert Path(latest["path"]).name == folder.name
     assert meta["contract"] == random_contract and meta["saved_base_weights"] is False
-    assert meta["progress"] == dict(global_step=1000, epoch=2, next_offset=12288)
+    assert meta["progress"] == dict(global_step=updates, epoch=2, next_offset=(updates-808)*64)
     checksum = sha256(state)
     assert checksum == meta["state_sha256"] == latest["state_sha256"]
     checkpoint = dict(path=str(state), state_sha256=checksum, bytes=state.stat().st_size,

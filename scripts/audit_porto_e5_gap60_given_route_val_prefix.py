@@ -56,9 +56,11 @@ for batch, line in enumerate(lines, 1):
     assert math.isfinite(row["inference_seconds"]) and row["inference_seconds"] > 0
     for name in totals:
         totals[name] += row[name]
-assert run["completed_samples"] >= totals["samples"]
+assert totals["samples"] <= len(ids)
+if run["status"] == "completed":
+    assert run["completed_samples"] == len(ids)
 print(json.dumps(dict(kind="porto_e5_gap60_given_route_val_verified_prefix", status="passed", **scope,
     git_revision=run["git_revision"], gpu=3, host="3090s", started_utc=run["started_utc"],
     preflight_sha256=run["preflight_sha256"], sft_sha256=run["sft_sha256"], terminal_sha256=run["terminal_sha256"],
-    run_path=str(folder), verified_batches=limit, verified_totals=totals, last_recorded_samples=run["completed_samples"],
+    run_path=str(folder), verified_batches=limit, verified_totals=totals, last_manifest_samples=run["completed_samples"],
     val_ids_sha256=ids_sha, prefix_journal_sha256=hashlib.sha256(b"".join(lines)).hexdigest())))

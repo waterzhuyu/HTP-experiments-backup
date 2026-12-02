@@ -488,3 +488,10 @@ E5_RULE_HOST=4090s bash scripts/run_stage3_e5_pilot10_arm_4090s.sh --sft-only po
 - 状态文件 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/runs/porto/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_sft/checkpoints/epoch_001/state.pt`，SHA-256 `6923316bd03544de26353b79b63acbc86b3463aada6f139ffbc8ef010ea16463`，训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
 - 日志前 803 步 SHA-256 `d2a3227fba53af9eee64cacb45a0d78dc248c83543ed9e4b7dc65d6e9ca9197f`。在 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`，脚本 `scripts/audit_porto_e5_gap60_destination_epoch1.py`。
 - 核验收据 `artifacts/checks/stage3_porto_e5_gap60_destination_epoch1_seed42_20261202_attempt1.json`，SHA-256 `68d318d7040836d43c378a397b2888e5ebfa4d6fdd7e4f23b494a524069005ef`。
+
+### Porto E5 60 秒给定路线前 1,024 条冻结 VAL
+
+3090s GPU 3 前 64 个已写入日志的批次对应 1,024 条冻结 VAL。逐批核对行程 ID、累计行程数、270,186 个未填充公共提示 token、392,304 个填充后槽位、235,168 个生成 token，批次耗时累计 2,080.071842 秒。运行清单上次周期写入显示 976 条，当前进度以逐批日志和冻结 ID 顺序核验。完整 2,422 条仍在推理，质量指标待独立评分。TEST 封存。
+
+- 前 64 行批日志 SHA-256 `078239ba12a7e65124e2dbc0c50dd646a77d5a09fc8eb0e653fb77f29c66644d`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - 64 < "$script"`，脚本 `scripts/audit_porto_e5_gap60_given_route_val_prefix.py`。
+- 核验收据 `artifacts/checks/stage3_porto_e5_gap60_given_route_val_prefix1024_seed42_20261202_attempt1.json`，SHA-256 `2e95072330e55018d585989e534e641b2d41c084a463f0c0dd11f59133561a8d`。
