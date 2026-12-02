@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+from htp_reproduction.stage3_e5_pilot10_downstream_compare import values_for
+
 ROOT = Path.cwd()
 DIAGNOSTICS = Path("artifacts/diagnostics")
 VAL_TRIPS = {"chengdu": 2605, "porto": 2422}
@@ -121,7 +123,8 @@ def e5_workpoint(city, task, layout, item):
             inference_sha256=item["inference_sha256"], metrics_sha256=item["metrics_sha256"])
     assert score["prediction_audit"]["all_ids_prefixes_stop_flags_and_journal_verified"]
     assert score["prediction_audit"]["rows"] == n
-    read(base / "metrics.json", item["metrics_sha256"])
+    metrics = read(base / "metrics.json", item["metrics_sha256"])
+    assert values_for(task, metrics, n) == item["values"]
 
 
 def e5_native(row):
@@ -170,22 +173,37 @@ def e5(row):
             number_of_rows=20, independently_scored_workpoints=16)
     assert set(row["results"]) == set(VAL_TRIPS)
     assert set(row["porto_equivalence"]) == {"destination", "given_route"}
+    independent = set()
     for city, tasks in row["results"].items():
         assert set(tasks) == {"destination", "given_route"}
         for task, layouts in tasks.items():
             assert set(layouts) == LAYOUTS
+            baseline = layouts["road_only"]["values"]
             for layout, item in layouts.items():
+                values = item["values"]
+                assert set(values) == set(baseline)
+                assert item["delta_from_road_only"] == {
+                    k: v - baseline[k] if v is not None and baseline[k] is not None else None
+                    for k, v in values.items()
+                }
                 if city == "porto" and layout in {"rule_gap15s", "rule_gap30s"}:
                     ref = layouts["rule_gap0s"]
                     assert item["score_origin"] == "certified_shared_workpoint"
                     proof = row["porto_equivalence"][task]
                     report = read(proof["path"], proof["sha256"])
-                    require(report, status="completed", city=city, task=task, reference_layout="rule_gap0s",
-                            seed=42, test_dispatch_allowed=False, validation_model_calls=0, sft_updates=0)
-                    for key in ("score_sha256", "metrics_sha256", "inference_sha256", "validation_ids_sha256"):
-                        assert item[key] == ref[key]
+                    require(report, kind="stage3_e5_pilot10_equivalent_rule_workpoint", status="completed",
+                            mode="publish", city=city, task=task, reference_layout="rule_gap0s",
+                            seed=42, test_dispatch_allowed=False, validation_model_calls=0, sft_updates=0,
+                            independently_trained_layouts=["rule_gap0s"])
+                    assert set(report["layouts"]) == {"rule_gap0s", "rule_gap15s", "rule_gap30s"}
+                    assert values == ref["values"]
+                    for key in ("score_sha256", "metrics_sha256", "inference_sha256"):
+                        assert item[key] == ref[key] == report["shared_workpoint"][key]
+                    assert item["validation_ids_sha256"] == ref["validation_ids_sha256"]
                     continue
                 e5_workpoint(city, task, layout, item)
+                independent.add(item["inference_sha256"])
+    assert len(independent) == 16
 
 
 def token_val(city, row):
