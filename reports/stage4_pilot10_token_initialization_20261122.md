@@ -229,3 +229,13 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 - 随机首轮检查点位于私有 NVMe 训练目录（收据 `arms.random.path`）的 `checkpoints/epoch_001/state.pt`，481,434,077 字节，SHA-256 `a84163fe78882e4071673954245c801b25278ecadcdd27f38f77ae65bc57429f`。实际文件与训练清单及检查点元数据一致。元数据 SHA-256 `c96dc642d9300486357d6afc0c143183edafda98a77559172459384e6484b25e`，记录首轮 51,378 条、全局第 803 步。
 - 配对收据 `4090s:artifacts/checks/stage4_porto_token_init_matched_epoch1_seed42_20261202_attempt1.json`，SHA-256 `2c1917657e66b1e3a23055ce2b8891673b19fb5c5011524b9072ecba0336c6ae`。两臂日志前缀、投影训练终验与公式见收据。
 - 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 803 < audit_porto_h4_token_init_matched_training.py`。代码 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。CPU 审计使用 0 GPU 小时及 0 次验证模型调用。
+
+### 2026-12-02｜Porto 随机词行第 1,000 步与两臂训练配对
+
+3090s GPU 1 的随机臂通过 1,000 / 1,606 步检查点核验。逐步重建固定 Porto E3-a Joint 1:1 的 seed 42 TRAIN 课表，两个初始化臂前 1,000 步同为 63,986 次任务样本曝光、2,429,971 个监督 token、13,194,145 个有效上下文 token。按答案及 EOS 的监督 token 加权，前 1,000 步 TRAIN CE 为随机 **1.396376**、QR 投影 **1.409035**，投影减随机 0.012659。
+
+第二轮第 804–1,000 步匹配 12,608 次任务样本曝光及 479,231 个监督 token。该区间 CE 为随机 0.662197、QR 投影 0.658606，由两次已核验前缀的 CE 总和与分母作差。随机方向臂继续训练，冻结七任务 VAL 的完整同城对照待终验。TEST 封存。
+
+- 随机臂检查点 `checkpoints/update_001000/state.pt`，481,434,077 字节，SHA-256 `a5986399d33e4ea2d7278611757cb6591e6137b72213648c8fc9bbd99edd52e1`，元数据 SHA-256 `255b2593e5bb7fedc433dd41b0fd03b90ca164814c7204d30cead3f7af28dccf`。实物与当前运行清单、检查点合同及第二轮样本偏移 12,608 一致。
+- 配对收据 `4090s:artifacts/checks/stage4_porto_token_init_matched1000_seed42_20261202_attempt1.json`，SHA-256 `a5bd914a82189dc0822d29ec3d659f3f69504455c52c687b1abc074eaf9caef8`。收据绑定两臂日志前缀和投影原训练独立终验。
+- 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 1000 < audit_porto_h4_token_init_matched_training.py`。核验 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。CPU 核验 0 GPU 小时、0 次正式验证模型调用。
