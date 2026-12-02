@@ -656,3 +656,11 @@ bash "$scratch/run_porto_gap60_portable_val.sh" score "$scratch" 0 destination
 - 首轮状态 `checkpoints/epoch_001/state.pt` 位于原 NVMe run，1,193,302,621 字节，SHA-256 `1b5e25a496c6fc06aa75a5d7690a8ab6e4954660825b800a3d19b69729bc926c`。验证字节、运行清单和检查点元数据匹配。
 - 808 步日志前缀 SHA-256 `a5ae0721053b806ad9d150499b40d91ebcd8d51f059a7535471c059103116da5`。行程序列 SHA-256 `4994bb326fd9a10ebc487eead1fad748e811ac0ebdb58401169976bd6cc3d485`，与已经完成的成都 30 秒臂首轮相同。将 30 秒臂重新通过同一检查入口，公开字段和既有收据逐项一致。
 - 4090s 收据 `artifacts/checks/stage3_chengdu_e5_gap0_destination_epoch1_seed42_20261202_attempt1.json`，SHA-256 `ce6d9e752501d6168b8f8454558c451fc957d71a13cdcd02f2f3e16ffd505ed2`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" rule_gap0s < audit_chengdu_e5_destination_epoch1.py`，`$fit` 使用收据中训练路径。脚本 Git `83d8949daa5566ac85b19580a58f7f1fb64f6795`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+
+### 2026-12-02｜成都 0 秒切分目的地第 1,000 步核验
+
+3090s GPU 0 第 215 次训练通过 1,000 / 1,616 步核验。冻结成都原生整趟 10% TRAIN 51,653 条，seed 42。按第二轮的 seed 43 采样器逐步重建原索引与轨迹 ID，首 192 步访问 12,288 条轨迹、24,576 个监督 token，按监督 token 加权的 CE 是 **4.433709**。包括已核验的首轮，累计 63,941 次轨迹访问和 127,882 个监督 token。第二轮子序列和监督数与同城 30 秒布局的已归档运行一致，该布局同一段的 TRAIN CE 为 3.162290。冻结 2,605 条 VAL 在原模型训练终验后执行，TEST 封存。
+
+- 第 1,000 步检查点位于私有 NVMe 原训练目录，`checkpoints/update_001000/state.pt` 为 1,193,302,621 字节，SHA-256 `bcffbab9a755e767a691dbc9dcba02d60dc0a56889b9ed62649201727da6dd5c`。文件与原运行清单、元数据匹配，第二轮偏移 12,288 条。
+- 第二轮前 192 步日志 SHA-256 `f9749ce6f7598f6265f463db34fc80e0553930a9a6a4e99061051523026946f9`。与成都 30 秒对照共有的原索引和行程序列 SHA-256 分别为 `d2007b23f4b4f6ce3fda2ffc239a8d20174d4ad5b492987d16a4231dc65c80a4` 和 `ba91553eb662cf5e85ba5e2f4c8dfe7bf10ada6a243dd88afb6d20058ccb0a26`。
+- 4090s 收据 `artifacts/checks/stage3_chengdu_e5_gap0_destination_checkpoint1000_seed42_20261202_attempt1.json`，SHA-256 `502b2c50235ae21858f78e182847f617974b3d5f1d56cc989d1c7d2773d6e5a5`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" rule_gap0s < audit_chengdu_e5_destination_checkpoint1000.py`，`$fit` 使用收据中的原训练目录。核验 Git `5290e7a9d0d39a8e889947fd3bb17fdf0cd460e9`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
