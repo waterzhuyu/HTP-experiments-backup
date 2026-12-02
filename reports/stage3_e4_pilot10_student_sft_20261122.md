@@ -224,3 +224,10 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 
 - 3090s 收据 `/home/guozuyu/htp-private-e4-val-20261202.jPPSVQnY/ready.json`，SHA-256 `f99f4e2edb61a9b2069bc48d1c4919fcfe36cb22c4a83629f8537a27f1996f10`。
 - 源训练/终验科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，3090s 评估 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。资格核验以 `python3 -B -u watch_e4_backup_preparation.py porto-distill` 接原训练终验，工具 Git `7082ec8`。
+
+### 成都基线通过 3090s 验证加载
+
+成都基线第 3 次独立终验适配器通过正式入口在 3090s CPU 的核验。固定成都 2,605 条、四项任务共 10,420 个请求。校验 178 个来源文件，验证模型调用和 GPU 小时均为 0，出行类型不评估，TEST 封存。原基线训练结果、验证预检与配对预算相同。
+
+- 准备程序 `python3 -B -u watch_e4_backup_preparation.py chengdu-baseline`，Git `090c5de821a6685fa534e6dfade86bc8f53f9c85`。上一传输超时后，将已签名的 432,875,520 字节适配器归档分成独立下载和上传，收件端重新核验每个 SHA-256。验证源文件依旧由正式终验绑定。
+- 3090s 收据 `/home/guozuyu/htp-private-e4-val-20261202.f9eQ2tdh/ready.json`，SHA-256 `a6286948a6d3d9c546a6843fc0c505c122697206d4f05fe790dce8bcdb606961`。传输计划 SHA-256 `cb27e8a4a257cae1094e68faba99787215dd6b7c70b08e4657f6f5cef93ea70b`。已交给现有双机空卡队列。
