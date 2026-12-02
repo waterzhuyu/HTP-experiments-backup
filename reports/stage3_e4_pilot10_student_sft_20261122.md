@@ -300,3 +300,10 @@ Porto START 蒸馏原 4090s 模型在 3090s GPU 2 完成验证，结束时间 17
 
 - 在 3090s 科学工作区执行 `bash /home/guozuyu/htp-private-e4-val-20261202.f9eQ2tdh/run_e4_private_val.sh infer /home/guozuyu/htp-private-e4-val-20261202.f9eQ2tdh 2 artifacts/inference/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_inference001_val cb27e8a4a257cae1094e68faba99787215dd6b7c70b08e4657f6f5cef93ea70b`，完整子命令保存在输出 `run.json`。
 - 启动器 `1474555/1279229349`，推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。原训练终验 SHA-256 `d8d0edb7bff93a0cb7a2fd81b48e7654bc0f0b302f18843a9f206d9c3fdd9870`，VAL 提示包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，VAL 预检 SHA-256 `76f6a4c10f5d9894c317c6acfab47b3c93c2930a06b312fac063b6739c03e9ba`。
+
+### 2026-12-02｜成都基线完成四任务预测并认证传输
+
+3090s GPU 2 于 18:04:50 CST 完成给定路线、下一道路、拥堵、异常停车各 2,605 个请求，合计 10,420 个独立任务请求。实际推理 0.606191 GPU 小时。原生整趟 10% 冻结 VAL、seed 42，出行类型未评估，TEST 封存。
+
+- 原预测 `3090s:artifacts/inference/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_inference001_val/run.json`，SHA-256 `ad70ee07bf9a18c1d9737b0769a23a6a2602dc7281286674c6985bd8e66ec98e`，原训练终验、预检、完整执行命令见原清单。
+- 执行 `transfer_stage2_portable_val.py --protocol e4-e3a --inference-run "$inference"`（脚本 SHA-256 `271a99d02cefb93e20424a66730f08326a2ac2201dfada8964dcd48bbfd151a2`），逐项认证 19 个文件及 2 个共享来源。4090s 接收的原预测清单 SHA-256 与 3090s 一致。待成都弱标签臂完成后，按同一协议独立评分并运行三臂比较。
