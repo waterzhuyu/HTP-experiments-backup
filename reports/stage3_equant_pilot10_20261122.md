@@ -283,3 +283,11 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 4090s 用正式给定路线 VAL 入口，在 CPU 上加载独立终验通过的实际成都 FSQ512 适配器。13 个迁移文件逐个核对，252 个来源文件通过验证，模型布局一致，冻结 VAL 2,605 条，输出上限 256 token，实际生成调用与 GPU 小时均为 0。3090s 已发布同一正式 fit 和终验清单，发布字节数 438,209,654。两机训练/终验哈希一致，进程 67554 已进入双机 GPU 队列，优先 4090s。TEST 封存。
 
 - 4090s 实际加载收据 `artifacts/checks/stage3_equant_chengdu_fsq512_4090s_val_ready_seed42_20261202_attempt1.json`，SHA-256 `be18af6934aefabaa69c2ed648f82a40589084a690c9737537d18dd3ef80d386`。传输与加载入口本机 `stage_fsq512_adapter.py`，Git `5fdc84d`，双机调度 Git `34ad7be76d40a457270d722d518743c30d35c521`。
+
+### 成都 FSQ512 给定路线正式 VAL 启动
+
+成都随机骨干训练终验后，调度在 3090s GPU 2 启动正式成都 FSQ512 盲推。北京时间 09:22:44 启动，冻结成都 2,605 条给定路线 VAL、seed 42、batch 16、生成上限 256 token。首批 16 条已生成并通过冻结 VAL ID 指纹校验，3,244 个未填充公共提示 token、654 个实际生成 token，模型批次耗时 7.905935 秒。整个生成完成后在 4090s 独立评分，再与成都 RQ 和 VQ512 配对。TEST 封存。
+
+- 3090s launcher `713003/1276325002`，GPU 进程 713101。实际 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，fit SHA-256 `225ed32d07f5f0027c8877375424d93249d35d44370d95105f2be10d0e00e74c`，终验 SHA-256 `fd352316f05576210d779112a0b43b8d54f268bacabe3064a65edb43c075de71`，输出 `/workspace/guozuyu/HTP-full-reproduction-20261113/artifacts/inference/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt1_val`。
+- 冻结验证行程 ID SHA-256 `9d70a6dd2fbd163cc6fb887da48f2e07fa9dc6b675d4f78ba177fc9aab629fc6`，首批日志 SHA-256 `2bc3d06404236e7124d123fc5c0dab56121559f852f10e779b8bfc58c08521e9`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < "$script"`，脚本 `scripts/audit_chengdu_fsq512_val_first_batch.py`。
+- 首批核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_val_first_batch_seed42_20261202_attempt1.json`，SHA-256 `26e3602df6e80fb46349ea11549b250d381cd0811bab3274a2af1d1b92274137`。
