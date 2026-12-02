@@ -268,3 +268,12 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - 状态 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/checkpoints/update_001500/state.pt`，SHA-256 `be0c027a13b91a204852842bb996c7245e461dee6e96550dc56e3cc60401bff7`，训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。第二轮前 692 步日志 SHA-256 `840d6777221041f089fb1167cbd7e1f8808cae039c61932ec64914fc5d3861c8`。
 - 复现脚本 `scripts/audit_chengdu_fsq512_checkpoint1500.py`，在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" < "$script"`。
 - 核验收据 `artifacts/checks/stage3_equant_chengdu_fsq512_checkpoint1500_seed42_20261202_attempt1.json`，SHA-256 `44d3bd01b439ec471d7a1c8ce528d84ea6436c89bdbca06349429b0f6ab9dca6`。
+
+## 2026-12-02｜成都 FSQ512 训练及独立终验通过
+
+成都 FSQ512 在 3090s GPU 3 完成原计划 1,616 步、两轮，种子 42。每轮覆盖 51,653 条不同 TRAIN 行程和 2,176,242 个监督 token，累计 103,306 次行程曝光、4,352,484 个监督 token。两轮按真实监督 token 加权交叉熵分别为 1.270359 和 0.718112，训练记录为 6.239891 GPU 小时。训练完成时间为北京时间 08:16:11。独立 CPU 终验复核 261 个来源文件、五个检查点、两轮索引和 trip ID 账本，确认适配器逐元素等于第二轮终态，优化器布局一致，5 个合成 token 的缓存探针输出有限。终验 GPU 小时为 0。
+
+- 正式训练清单 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/runs-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft/run.json`，SHA-256 `225ed32d07f5f0027c8877375424d93249d35d44370d95105f2be10d0e00e74c`。独立终验 `/home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/checks-upper/stage3_equant_chengdu_e3a_fsq512_pilot10_seed42_20261122_workflow_attempt154_sft_terminal.json`，SHA-256 `fd352316f05576210d779112a0b43b8d54f268bacabe3064a65edb43c075de71`，源 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 冻结语料 SHA-256 `c3b04e95e94e3cf2a60e8bc0dac906df8bec477aedfd72087686d7e75d8e1d35`。第二轮检查点 SHA-256 `45cc38e792dfdcafda2f1c9871559b572f081d860a9bf3a912a8113e9a19d47f`。终验入口 `htp_reproduction.verify_stage3_equant_pilot10_sft`，使用相同训练清单 SHA-256 和 `CUDA_VISIBLE_DEVICES='' uv run --frozen`。
+- 调度进程 67554 已认证向 4090s 发布的 13 个文件，继续适配器 CPU 加载，再接 2,605 条冻结给定路线 VAL、独立评分和 Chengdu 三臂比较。TEST 封存。
+- 训练和终验观察收据 `artifacts/checks/stage3_equant_chengdu_fsq512_full_fit_terminal_observed_seed42_20261202_attempt1.json`，SHA-256 `4e850f4fe101877d1e622d90eed0b7f37fd8a48dbd273f724cf1f762e53592a0`。
