@@ -664,3 +664,16 @@ bash "$scratch/run_porto_gap60_portable_val.sh" score "$scratch" 0 destination
 - 第 1,000 步检查点位于私有 NVMe 原训练目录，`checkpoints/update_001000/state.pt` 为 1,193,302,621 字节，SHA-256 `bcffbab9a755e767a691dbc9dcba02d60dc0a56889b9ed62649201727da6dd5c`。文件与原运行清单、元数据匹配，第二轮偏移 12,288 条。
 - 第二轮前 192 步日志 SHA-256 `f9749ce6f7598f6265f463db34fc80e0553930a9a6a4e99061051523026946f9`。与成都 30 秒对照共有的原索引和行程序列 SHA-256 分别为 `d2007b23f4b4f6ce3fda2ffc239a8d20174d4ad5b492987d16a4231dc65c80a4` 和 `ba91553eb662cf5e85ba5e2f4c8dfe7bf10ada6a243dd88afb6d20058ccb0a26`。
 - 4090s 收据 `artifacts/checks/stage3_chengdu_e5_gap0_destination_checkpoint1000_seed42_20261202_attempt1.json`，SHA-256 `502b2c50235ae21858f78e182847f617974b3d5f1d56cc989d1c7d2773d6e5a5`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" rule_gap0s < audit_chengdu_e5_destination_checkpoint1000.py`，`$fit` 使用收据中的原训练目录。核验 Git `5290e7a9d0d39a8e889947fd3bb17fdf0cd460e9`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+
+### 2026-12-02｜成都 0 秒切分目的地训练终验通过，启动冻结 VAL
+
+3090s GPU 0 第 215 次训练于 21:36:36 CST 完成，历时 22109.83 秒，训练用量 6.012127 GPU 小时。两轮各 808 步、51,653 次轨迹访问、103,306 个监督 token，合计 1,616 步、103,306 次轨迹访问及 206,612 个监督 token。按监督 token 加权的 TRAIN CE 第一轮 5.530678、第二轮 4.254033。21:48:03 CST 独立 CPU 终验通过，原 launcher 退出 0。核验全量实际采样顺序、每步与每轮边界、优化器布局及最终适配器与第二轮 checkpoint 一致。
+
+- 正式生产 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。原训练清单 SHA-256 `9900dd4f4a4839ec5a2141de84a8d374f10527d72ba7eb522f614cd53b4efd36`，1,616 行 `steps.jsonl` SHA-256 `82a73d47e2564ed2f11dea28dc529b27e371d0af78a91f55b41b06b73476a046`。私有 NVMe 终验 `/home/guozuyu/htp-private-e5-20261202.UnkGrQxS/checks-upper/stage3_chengdu_e5_rule_gap0s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt215_sft_terminal.json`，SHA-256 `7f614038524c3c7b105e34a8c4608f48022b5ceb2339ae0276ff9a827c3113cc`。
+- 两机派发前核对两份预检及上述终验。4090s 无空闲 GPU，原 3090s GPU 0 释放后重新通过空闲检测，派发冻结 2,605 条目的地 VAL。启动器 `1968042/1280799854`，归档日志 `artifacts/logs/stage3_chengdu_e5_rule_gap0s_pilot10_destination_math_3090s_seed42_20261122_workflow_attempt215_infer_nvme.launcher.ScL4Rjwa.log`。VAL 保持 batch 16 与一个输出位置，TEST 封存。
+- E5 原生率失真独立回读核对两城五布局的 10 个运行清单、10 份逐轨迹记录、2 份冻结 VAL ID 及 1 份汇总。以同一冻结 ID 顺序重算逐原点加权 GPS RMSE、RQ 码率与 Qwen 目标 token 数，23 个文件通过核验。汇总 SHA-256 `5a5eacde9aca115d0028c235062dc5e7f66261a2f44d92c0e4eeb4acfefafc2c`，独立回读 Git `05dca77fd02077628ca9966fbe4cb2cb58d552f7`。
+
+```bash
+scratch=/home/guozuyu/htp-private-e5-20261202.UnkGrQxS
+bash "$scratch/run_e5_private_storage.sh" infer-only "$scratch" chengdu rule_gap0s 0 20261122_workflow_attempt215
+```
