@@ -344,3 +344,22 @@ Porto START 蒸馏原 4090s 模型在 3090s GPU 2 完成验证，结束时间 17
 - 主状态 1,197,532,253 字节，SHA-256 `b092b97b9987f16e25741d21e6140a701877e801e26ad559f1561259eeaad78a`，辅助状态 SHA-256 `57fb018a9574e9c08daefb2533f8730f43105545afccab88be4b9fe86995bd71`，与原运行清单相符。前 6,000 步日志 SHA-256 `fafc9ec54288e9ee63048d7953401197845938ee4717f27735e4737fd521e37e`。
 - 4090s 收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint6000_seed42_20261202_attempt1.json`，SHA-256 `931d1becffc30828805a7890aee9af8063f2437a8babc432abdaea402f41c90c`。
 - 从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 6000 < audit_chengdu_e4_distill_weak_checkpoint.py`。核验 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。CPU 核验使用 0 GPU 小时，0 次验证模型调用。
+
+### 2026-12-02｜成都 START＋弱标签完成 6,382 步并通过终验
+
+4090s GPU 6 的成都第 78 次正式运行于 22:40:41 CST 完成，共两轮 6,382 步，实际训练 25.681942 GPU 小时。22:50:41 CST 的独立 CPU 终验通过，原启动器退出码为 0。验证 14 个检查点及最终适配器与第二轮检查点的一致性。与成都无语义基线和 START 臂共享相同的课程顺序、408,394 次任务样本访问、7,326,216 个答案监督 token 和 2,630,614 个道路蒸馏位置。本臂的弱头在 TRAIN 中共访问 103,306 次，每轮 51,653 次。
+
+| TRAIN 区间 | 答案 token 加权 CE | 道路位置加权 START 损失 | 弱头访问加权 CE |
+| --- | --- | --- | --- |
+| 第一轮 | 1.162621 | 0.207980 | 0.504808 |
+| 第二轮 | 0.719858 | 0.114248 | 0.400512 |
+
+答案 CE、START、弱头训练权重分别为 1、0.1、0.05。冻结成都原生整趟 10%、seed 42，TRAIN 51,653、VAL 2,605。验证为给定路线、下一道路、拥堵及异常停车四项，各 2,605 个请求。出行类型用作 TRAIN 弱辅助任务，TEST 封存。
+
+- 生产 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，训练 `artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student/run.json`，SHA-256 `2e63709ff8e48c006627b11f72c3c6cc5e7d2b0011eaea53dbbea02f3e583d36`。逐步日志 SHA-256 `f5030a703f0119526ad22836a77992a01dbb0e4b127a3eb664adbfbcbb511563`，认证日程 SHA-256 `b64b6188fc00bd146c98e3e4afde3adb17dd3b3a795f9366dcac761953309fc2`。
+- CPU 终验 `artifacts/checks/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student_terminal.json`，SHA-256 `6aada4c840a8d8dcb0a004f8d00a820bff4ce0cbd126838a9acc0afc3a501d1c`，训练原退出收据 SHA-256 `9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa`。训练命令与四任务共享合同在训练清单 `command`。
+- 成都冻结 VAL 预检 SHA-256 `76f6a4c10f5d9894c317c6acfab47b3c93c2930a06b312fac063b6739c03e9ba`。原双机调度接续经认证权重，优先使用 4090s 空闲卡，3090s 的认证副本作为候补。
+
+```bash
+uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_e3a_sft --run artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student --run-sha256 2e63709ff8e48c006627b11f72c3c6cc5e7d2b0011eaea53dbbea02f3e583d36 --output artifacts/checks/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student_terminal.json
+```
