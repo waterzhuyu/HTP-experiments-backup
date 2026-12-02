@@ -648,3 +648,11 @@ scratch=/home/guozuyu/htp-private-e5-val-20261202.PQcpH74g
 bash "$scratch/run_porto_gap60_portable_val.sh" infer "$scratch" 2 destination
 bash "$scratch/run_porto_gap60_portable_val.sh" score "$scratch" 0 destination
 ```
+
+### 2026-12-02｜成都 0 秒切分目的地首轮完成并核验
+
+3090s GPU 0 的第 215 次训练通过首轮 808 / 1,616 步核验。按 seed 42 重建冻结 51,653 条原生整趟 TRAIN 的 canonical 排列，与每个优化步的行程顺序、索引哈希、梯度累积及监督分母一致。尾批 5 条，每条监督目标为目的地道路及 EOS 共 2 个 token，实际监督 103,306 个 token。首轮按监督 token 加权交叉熵 **5.530678**，日志记录首轮用时 10,793.54 秒。已进入第二轮，随后在同一冻结 2,605 条 VAL 做目的地评分。TEST 封存。
+
+- 首轮状态 `checkpoints/epoch_001/state.pt` 位于原 NVMe run，1,193,302,621 字节，SHA-256 `1b5e25a496c6fc06aa75a5d7690a8ab6e4954660825b800a3d19b69729bc926c`。验证字节、运行清单和检查点元数据匹配。
+- 808 步日志前缀 SHA-256 `a5ae0721053b806ad9d150499b40d91ebcd8d51f059a7535471c059103116da5`。行程序列 SHA-256 `4994bb326fd9a10ebc487eead1fad748e811ac0ebdb58401169976bd6cc3d485`，与已经完成的成都 30 秒臂首轮相同。将 30 秒臂重新通过同一检查入口，公开字段和既有收据逐项一致。
+- 4090s 收据 `artifacts/checks/stage3_chengdu_e5_gap0_destination_epoch1_seed42_20261202_attempt1.json`，SHA-256 `ce6d9e752501d6168b8f8454558c451fc957d71a13cdcd02f2f3e16ffd505ed2`。从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" rule_gap0s < audit_chengdu_e5_destination_epoch1.py`，`$fit` 使用收据中训练路径。脚本 Git `83d8949daa5566ac85b19580a58f7f1fb64f6795`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
