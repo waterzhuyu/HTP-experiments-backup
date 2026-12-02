@@ -242,3 +242,10 @@ bash /home/guozuyu/htp-private-h4-20261202.KpvPlv2y/run_h4_private_storage.sh sf
 - 随机最终状态 SHA-256 `301a3414c58ff797e08073dcad563883016b1b61f19e422ffc598eaa8739ce5a`，预训练独立终验 SHA-256 `1c8e1168f030d613e81684d6bebe3a515f8ae3cfd990711d3a3d2053c8469d94`，两臂训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$pretrained_fit" 1616 < "$script"`，脚本 `scripts/audit_chengdu_h4_backbone_matched_training.py`。
 - 核验收据 `artifacts/checks/stage4_chengdu_h4_backbone_matched_training1616_seed42_20261202_attempt1.json`，SHA-256 `96898ec318a54b7f31ceee8cdd347898a978c6772417953f741a6f0d0a10eaab`。
+
+### 成都随机骨干通过 4090s 验证准备
+
+以已完成的 3090s 第 203 次正式运行作为来源，向 4090s 复制并核验 13 个文件。训练清单和独立终验文件在两台机器上的 SHA-256 一致，分别为 `d1d2f930a619451b091dec05cd4db0be589da223e5432563b7b51458029e5eb7` 和 `1d1153f7bd1cae1aa7e06da513bc6e686a6501f90ae068c22d2bb462afde5c98`。在 4090s CPU 上以 seed 42 重建冻结随机骨干并加载正式适配器，核验 118 个来源文件及冻结验证请求。成都 2,605 条 VAL、七项任务合计 18,235 个请求。GPU 小时和验证模型调用均为 0。两台机器均具备运行条件，正式推理仍进入空卡队列。TEST 封存。
+
+- 4090s 收据 `artifacts/checks/stage4_chengdu_random_backbone_4090s_val_ready_seed42_20261202_attempt1.json`，SHA-256 `a997e50de3f65e003e2fd81b2d2d162535b30b97e5708c345c337b5be9c078ea`。冻结验证预检 SHA-256 `ff0560ccf3cc709c3630eb4a0073de6e885198d5acc0860c9e399923200600b4`。
+- 来源训练 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，4090s 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`，跨机核验脚本 Git `2c291af1ac4e3ac753d4466a22e8a404591687d9`。复现命令为 `python3 -B -u stage_h4_primary.py chengdu random_backbone 20261122_3090s_workflow_attempt203`。
