@@ -280,3 +280,10 @@ QR 投影的第二轮 CE 低 0.007196，两轮累计 CE 高 0.004715。逐行比
 
 - 随机完整动态 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json`，SHA-256 `7f3ff8929b30062d5b1c319f96cc96f163b1216bb3be22586179ef5b0b39802b`。投影完整动态 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json`，SHA-256 `83780c3b2558a35b574d55e35156c170ccb4ebb3d0877b718abf0cfbe08d134b`。
 - 4090s 两臂动态比较 `artifacts/diagnostics/stage4_porto_e3a_pilot10_token_init_training_dynamics_seed42_20261122_workflow_attempt1.json`，SHA-256 `cd53442ecf477424d1529dfcef81371fedee69229c57bcc10bc395a1a35800b1`，比较科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`；使用 `CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot10_token_init_dynamics pair`。必要的实参与完整数据来源 SHA-256 见正式证明。
+
+### 2026-12-02｜Porto 随机方向完成七任务冻结验证推理
+
+3090s GPU 1 于 23:41:39 CST 写完七任务预测，各覆盖 2,422 条冻结 VAL，全程 16,954 个请求，原启动器退出 0。逐字节复核 28 个预测文件及 1064 个批次，所有任务保留相同的冻结行程序列分母。推理使用 2.615761 GPU 小时。任务包括给定路线、起终点、目的地、下一道路、出行类型、拥堵、异常停车。固定整趟 10%、seed 42，TEST 封存。
+
+- 原推理 `3090s:artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_val/run.json`，SHA-256 `9296f8772fb210453e8c73f7ad08665f57949f327b00e0b327a9b7bb643bbdec`，生产 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。完整执行命令和输入、输出预算绑定在原清单。
+- 原启动器 `1882578/1280533705`，日志 `artifacts/logs/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt1_infer.launcher.cl4bLSRw.log`。双机流程将此结果传至 4090s 进行独立 G/U 评分并与同城投影臂配对。
