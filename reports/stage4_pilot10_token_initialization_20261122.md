@@ -204,7 +204,7 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 
 ### 2026-12-02｜Porto QR 投影臂七任务完成独立评分
 
-3090s GPU 3 在 17:57:44 CST 完成 2,422 条、七任务合计 16,954 个预测。该臂的训练、推理分别耗用 5.820437 和 2.619873 GPU 小时。使用独立终验的第 220 次原适配器及固定 Porto 原生整趟 10% VAL，seed 42。4090s 的正式 CPU G/U 评分均完成，给定路线与先前评分的 15 个指标和人口统计字段逐项一致，解码耗时单列。TEST 封存。
+3090s GPU 3 在 17:57:44 CST 完成 2,422 条、七任务合计 16,954 个预测。该臂的训练、推理分别耗用 5.820437 和 2.619873 GPU 小时。使用独立终验的第 220 次原适配器及固定 Porto 原生整趟 10% VAL，seed 42。4090s 的正式 CPU G/U 评分均完成，给定路线与先前评分的 15 个指标和样本统计字段逐项一致，解码耗时单列。TEST 封存。
 
 | 任务 | 主要指标 | 冻结分母 |
 | --- | --- | --- |
@@ -221,3 +221,11 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 - 3090s 原预测 `artifacts/inference/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val/run.json`，SHA-256 `74fb0378cad1890e29f9423f3d692c308e1dfac59ab24616256459f13685ca64`，训练终验 SHA-256 `62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072`，训练和推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。正式推理命令与参数见原清单 `command`。
 - 4090s G 评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_g_score/run.json`，SHA-256 `b55fcded47b779bf6b881bfbe9ed90789df14030e27cbedda86c19b0384b236b`。U 评分 `artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_u_score.json`，SHA-256 `38bd78e40ff585f34005dc84f39db2b634e20c0578a664ffbaa83a2f15d415e1`。评分 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
 - 用 `transfer_stage2_portable_val.py --protocol h4 --inference-run "$inference"` 逐文件验证传输，再执行 `bash scripts/score_stage4_pilot10_val_cpu.sh "$inference"`。CPU 验证和评分用时不计 GPU 小时。
+
+### Porto 随机词行首轮结束与两臂同序训练核验
+
+3090s GPU 1 的随机臂首轮 803 / 1,606 步终点已核验。冻结 10% 原生整趟 Joint 1:1 日程经过逐批核对，两臂首轮同为 51,378 次任务样本曝光、1,950,740 个监督 token、10,600,775 个有效上下文 token。首轮按实际监督 token 加权的交叉熵，随机 1.576739、QR 投影 1.593390，投影减随机为 +0.016651。随机臂已继续第二轮。正式比较仍以两臂同样的七项冻结 VAL 为准，TEST 封存。
+
+- 随机首轮检查点位于私有 NVMe 训练目录（收据 `arms.random.path`）的 `checkpoints/epoch_001/state.pt`，481,434,077 字节，SHA-256 `a84163fe78882e4071673954245c801b25278ecadcdd27f38f77ae65bc57429f`。实际文件与训练清单及检查点元数据一致。元数据 SHA-256 `c96dc642d9300486357d6afc0c143183edafda98a77559172459384e6484b25e`，记录首轮 51,378 条、全局第 803 步。
+- 配对收据 `4090s:artifacts/checks/stage4_porto_token_init_matched_epoch1_seed42_20261202_attempt1.json`，SHA-256 `2c1917657e66b1e3a23055ce2b8891673b19fb5c5011524b9072ecba0336c6ae`。两臂日志前缀、投影训练终验与公式见收据。
+- 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 803 < audit_porto_h4_token_init_matched_training.py`。代码 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。CPU 审计使用 0 GPU 小时及 0 次验证模型调用。
