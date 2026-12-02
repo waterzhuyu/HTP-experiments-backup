@@ -277,3 +277,9 @@ bash /home/guozuyu/htp-private-fsq512-20261202.WeDT4Vou/run_fsq512_251832b.sh tr
 - 冻结语料 SHA-256 `c3b04e95e94e3cf2a60e8bc0dac906df8bec477aedfd72087686d7e75d8e1d35`。第二轮检查点 SHA-256 `45cc38e792dfdcafda2f1c9871559b572f081d860a9bf3a912a8113e9a19d47f`。终验入口 `htp_reproduction.verify_stage3_equant_pilot10_sft`，使用相同训练清单 SHA-256 和 `CUDA_VISIBLE_DEVICES='' uv run --frozen`。
 - 调度进程 67554 已认证向 4090s 发布的 13 个文件，继续适配器 CPU 加载，再接 2,605 条冻结给定路线 VAL、独立评分和 Chengdu 三臂比较。TEST 封存。
 - 训练和终验观察收据 `artifacts/checks/stage3_equant_chengdu_fsq512_full_fit_terminal_observed_seed42_20261202_attempt1.json`，SHA-256 `4e850f4fe101877d1e622d90eed0b7f37fd8a48dbd273f724cf1f762e53592a0`。
+
+### 4090s 已加载终验适配器，双机等待可用 GPU
+
+4090s 用正式给定路线 VAL 入口，在 CPU 上加载独立终验通过的实际成都 FSQ512 适配器。13 个迁移文件逐个核对，252 个来源文件通过验证，模型布局一致，冻结 VAL 2,605 条，输出上限 256 token，实际生成调用与 GPU 小时均为 0。3090s 已发布同一正式 fit 和终验清单，发布字节数 438,209,654。两机训练/终验哈希一致，进程 67554 已进入双机 GPU 队列，优先 4090s。TEST 封存。
+
+- 4090s 实际加载收据 `artifacts/checks/stage3_equant_chengdu_fsq512_4090s_val_ready_seed42_20261202_attempt1.json`，SHA-256 `be18af6934aefabaa69c2ed648f82a40589084a690c9737537d18dd3ef80d386`。传输与加载入口本机 `stage_fsq512_adapter.py`，Git `5fdc84d`，双机调度 Git `34ad7be76d40a457270d722d518743c30d35c521`。
