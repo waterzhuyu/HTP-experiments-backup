@@ -152,3 +152,22 @@ bash /home/guozuyu/htp-private-h4-20261202.CTE33ZaG/run_h4_private_storage.sh sf
 
 - 工程 `/home/guozuyu/htp-private-h4-20261202.CTE33ZaG/checks-upper/stage4_porto_e3a_pilot10_joint_1_1_random_tokens_20261122_3090s_workflow_attempt220_engineering/run.json`，SHA-256 `814c10f4fb84880c4692f0b36746779adca07975baf78bb08d2e5cab99e3552d`。393 张量完全重放，前后 loss 均为 19.428332，0.032872 GPU 小时。
 - 正式启动器 `1168423/1278436540`。正式首步 64 样本、2,204 监督 token、CE 18.936318，首行 SHA-256 `41907077cb7598c1504f6d79101946abeb991658b065d16da8d3f23661ee8f3d`。已观察 95 / 1,606 步。独立训练终验与正式 VAL 待运行，TEST 封存。
+
+### Porto 投影臂全训练损失及词行位移
+
+使用 3090s 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2` 的正式训练动态入口读取第 220 次投影臂。正式终验约束日志、共享词表、新词行初值和适配器。两轮核对 1,606 步与 3,905,766 个实际监督 token。两轮逐监督 token 加权交叉熵分别为 **1.593390** 和 **0.614285**，全训练 **1.103301**，前 100 步 6.666946。训练 5.820437 GPU 小时，本次 CPU 动态核验的 GPU 小时和正式验证模型调用均为 0。TEST 封存。
+
+| RQ 级 | 新词行更新数 | 初值到终值的 RMS L2 位移 |
+| --- | ---: | ---: |
+| 1 | 32/32 | 0.530119 |
+| 2 | 64/64 | 0.492227 |
+| 3 | 128/128 | 0.457511 |
+| 4 | 256/256 | 0.402240 |
+
+在两臂实际 TRAIN 清单中比较完整预算和合同。每臂固定 102,756 次任务曝光、3,905,766 个监督 token、21,196,267 个非填充上下文 token。合同唯一变化为 `token_initialization.scheme`，两臂共用同一份初始矩阵和任务流凭据。投影臂实际两轮日志的日程 SHA-256 为 `99e09aac484f3ff35b6b0288a05185cb4289a9a178f00817deb16d571e333307`。随机臂训练与七任务 VAL 继续，随机臂独立终验后执行同一正式动态入口，再配对全训练、各轮及 100 步区间的 CE 和码本位移。
+
+- 投影动态 `3090s:artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json`，SHA-256 `83780c3b2558a35b574d55e35156c170ccb4ebb3d0877b718abf0cfbe08d134b`。本次观察的本地接续入口为 `python3 -B -u watch_porto_token_init_dynamics.py`，工具 Git `421d3780b9d7d1d2310d5d82a50fdc821cb0d792`。
+
+```bash
+CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot10_token_init_dynamics arm --scheme projected --sft artifacts/runs/porto/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft --sft-sha256 593ca95ad386e3e419b0dc64062cbeb3c40498b64f53572262957186554c6a50 --terminal artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_sft_terminal.json --terminal-sha256 62ac469c46e4dab69043e7058934cecf677382ec49e30445b830a4b32c08b072 --output artifacts/diagnostics/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt220_training_dynamics.json
+```
