@@ -371,3 +371,67 @@ uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_e3a_sft --ru
 ```bash
 CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation infer --arm distill_weak --gpu 6 --train-packet artifacts/stage3_tasks/stage3_chengdu_e4_pilot10_e3a_train_packet_seed42_20261122_attempt1 --train-packet-sha256 14b04e69405a9bd629284daf9a98ffc6df5852ea23fcdabfaec291d02daec619 --val-packet artifacts/stage4_val_packets/stage4_chengdu_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56 --preflight artifacts/checks/stage3_chengdu_e4_pilot10_e3a_val_preflight_seed42_20261122_attempt2 --preflight-sha256 76f6a4c10f5d9894c317c6acfab47b3c93c2930a06b312fac063b6739c03e9ba --sft-run artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student --sft-sha256 2e63709ff8e48c006627b11f72c3c6cc5e7d2b0011eaea53dbbea02f3e583d36 --terminal artifacts/checks/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student_terminal.json --terminal-sha256 6aada4c840a8d8dcb0a004f8d00a820bff4ce0cbd126838a9acc0afc3a501d1c --output artifacts/inference/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val
 ```
+
+## 2026-12-03｜E4 双城三臂正式评分与联合门槛
+
+两城固定原生整趟 10%、seed 42。成都 TRAIN 51,653／VAL 2,605，Porto TRAIN 51,377／VAL 2,422，TEST 封存。城内三个 E3-a 学生使用同一任务日程、两轮 6,382 步与任务推理预算。START 蒸馏权重 0.1，弱头仅在第三臂使用 TRAIN 出行类型标签，权重 0.05。验证只包含给定路线、下一道路、拥堵及异常停车。
+
+### 成都
+
+每项 2,605 条请求。下一道路主分母 2,480，拥堵 2,605，异常停车 2,602。
+
+| 成都 VAL | 无语义基线 | START 蒸馏 | START＋弱标签 |
+| --- | --- | --- | --- |
+| 下一道路 Acc@1 | 61.05% | 60.85% | 61.01% |
+| 拥堵 macro-F1 | 0.552235 | 0.576784 | 0.562013 |
+| 异常停车 macro-F1 | 0.483012 | 0.494765 | 0.488650 |
+| 给定路线 HTP8 E | 0.072216 | 0.079823 | 0.075035 |
+| 给定路线可解码覆盖 | 100.00% | 100.00% | 100.00% |
+| 给定路线 PR-W（m） | 4.0573 | 4.0622 | 4.0484 |
+
+### Porto
+
+每项 2,422 条请求。下一道路主分母 2,364，拥堵 2,422，异常停车 2,422。
+
+| Porto VAL | 无语义基线 | START 蒸馏 | START＋弱标签 |
+| --- | --- | --- | --- |
+| 下一道路 Acc@1 | 71.40% | 72.12% | 71.91% |
+| 拥堵 macro-F1 | 0.724105 | 0.739415 | 0.752699 |
+| 异常停车 macro-F1 | 0.483141 | 0.483252 | 0.489534 |
+| 给定路线 HTP8 E | 0.059822 | 0.066235 | 0.064632 |
+| 给定路线可解码覆盖 | 100.00% | 100.00% | 100.00% |
+| 给定路线 PR-W（m） | 4.0419 | 4.0728 | 4.0407 |
+
+### 相对同城无语义基线
+
+| 城市 | 相对无语义基线 | 理解均值（百分点） | HTP8 E 相对变化 | 覆盖相对变化 | 联合门槛 |
+| --- | --- | --- | --- | --- | --- |
+| 成都 | START 蒸馏 | +1.143 | +10.53% | 0.00% | 未通过 |
+| 成都 | START＋弱标签 | +0.500 | +3.90% | 0.00% | 未通过 |
+| Porto | START 蒸馏 | +0.754 | +10.72% | 0.00% | 未通过 |
+| Porto | START＋弱标签 | +1.335 | +8.04% | 0.00% | 未通过 |
+
+联合门槛要求下一道路 Acc@1、拥堵 macro-F1 和异常停车 macro-F1 的等权平均绝对增益至少 1 个百分点，给定路线 HTP8 E 相对增加和可解码覆盖相对下降各最多 5%。两城四个相对基线对照均未同时达到门槛。成都弱标签臂的 HTP8 E 相对增加 3.90%，理解均值提高 0.500 个百分点。Porto 的弱标签臂理解提高 1.335 个百分点，HTP8 E 相对增加 8.04%。三臂给定路线可解码覆盖均为 100%。
+
+相对 START 蒸馏，加入弱标签使成都 HTP8 E 相对降低 6.00%，理解均值减少 0.642 个百分点。Porto 的 HTP8 E 相对降低 2.42%，理解均值增加 0.582 个百分点。
+
+### 成都硬件与成本
+
+| 成都实验臂 | 训练硬件 | 训练 GPU 小时 | 验证硬件 | 验证 GPU 小时 |
+| --- | --- | ---: | --- | ---: |
+| 无语义基线 | RTX 4090 | 25.958234 | RTX 3090 | 0.606191 |
+| START 蒸馏 | RTX 3090 | 24.026320 | RTX 3090 | 0.635745 |
+| START＋弱标签 | RTX 4090 | 25.681942 | RTX 4090 | 0.633909 |
+
+### 产物与复现
+
+- 成都三臂配对 `4090s:artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `ec2c5fa11db80acac46176e99631fe6832b8282cfe9aff451dbd34937758cfd1`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。Porto 三臂配对 `4090s:artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `6e1ecf917fb34a909cdf1f78a6ca8c7a14f72e8294effdfe9dd0c1bc24e82a78`。各臂成本、完整命令、训练、预测与评分的来源指纹均可按配对追溯。
+- 成都弱标签臂在原 GPU 6 完成四任务共 10,420 条冻结预测，推理 23:32:00 CST 完成，实际 0.633909 GPU 小时，清单 `artifacts/inference/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val/run.json`，SHA-256 `a59da076a47eccce41af7ace760f18d97c8e8bdd9fa5af47f1e2fe2d8a6197d9`。CPU 独立评分 2026-12-03 00:01:17 CST 完成，清单 `artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val_independent_cpu_score/run.json`，SHA-256 `78f48564729920ddbca271d36369f941c8d2f16fd9e67da445373a86dac1852d`，指标 SHA-256 `7c89fbd6bec8baf13de0a5d7d634e45e3ef12f7f394c04648bfb99e96158f945`。给定路线空间误差与原任务预测账本、冻结 VAL 序列关联。
+- 成都基线以同一封存预测复核，最终配对采用独立评分 SHA-256 `dad80b861d09458bd6d71483d22445ef21385cfafe4a44965f461963ca75a80c`，保持同一预测 SHA-256 `ad70ee07bf9a18c1d9737b0769a23a6a2602dc7281286674c6985bd8e66ec98e`。START 评分复用已认证的 `06c31cf96dbb6ff48c599e0d0246057a3f47d7c69d6018d5a1666e9fb02a00ec`。基线 CPU 复核在共享盘读入等待时使用最低级别的尽力 I/O 优先级，原评分进程持续运行。
+- 独立验收 Git `5b9c79cd88fadd56864cb95afa152758fff5e48a`。核对两城六组训练终验、城内训练分母、四任务覆盖及全套得分，按预设阈值重算联合判定。
+
+```bash
+cd /workspace/guozuyu/HTP-full-reproduction-20261113
+CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation score --arm distill_weak --train-packet artifacts/stage3_tasks/stage3_chengdu_e4_pilot10_e3a_train_packet_seed42_20261122_attempt1 --train-packet-sha256 14b04e69405a9bd629284daf9a98ffc6df5852ea23fcdabfaec291d02daec619 --val-packet artifacts/stage4_val_packets/stage4_chengdu_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56 --predictions artifacts/inference/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val --predictions-sha256 a59da076a47eccce41af7ace760f18d97c8e8bdd9fa5af47f1e2fe2d8a6197d9 --output artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val_independent_cpu_score
+CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_compare --baseline artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_inference001_val_independent_cpu_score --baseline-sha256 dad80b861d09458bd6d71483d22445ef21385cfafe4a44965f461963ca75a80c --distill-weak artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val_independent_cpu_score --distill-weak-sha256 78f48564729920ddbca271d36369f941c8d2f16fd9e67da445373a86dac1852d --distill artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_distill_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score_early --distill-sha256 06c31cf96dbb6ff48c599e0d0246057a3f47d7c69d6018d5a1666e9fb02a00ec --output artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_comparison_seed42_20261122_workflow_attempt1.json
+```
