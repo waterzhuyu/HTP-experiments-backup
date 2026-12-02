@@ -268,3 +268,11 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_val_inference --gpu 2 
 
 - 4090s 部分验证范围收据 `artifacts/checks/stage4_h4_backbone_shared_eos_audit_seed42_20261202_porto_complete_chengdu_given_route.json`，SHA-256 `feb0613de4ba6509ae1b35b96911a2ee545268141ff132f6036f77c63f6dcd7e`。已完成任务的分片和批日志逐一绑定，成都运行清单 SHA-256 对应核验时的快照。
 - 在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < audit_h4_backbone_eos_coverage.py`。科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，核验脚本 Git `5b62d2c26b9e81e604ab9bc4fa6c76926a6edaf9`，Transformers 实际生成源码 SHA-256 `55fd5c50aa785e226afa03e4507b8d27c0328714c0bd048bc60af9e8813a1173`。末轮接续 `python3 -B -u watch_h4_backbone_eos_audit.py`，Git `fe382aa144bc7ed01eef2f875274145c48b3bd8e`。
+
+### 成都随机骨干给定路线子任务独立评分
+
+3090s GPU 2 原任务的完整 163 批、2,605 条冻结预测已保存。4090s 复核所有输出分片、批时间账本和同一冻结提示身份，使用 E3-a 正式 CPU 解码器及原 HTP8／物理指标代码。2,605 条均可解码，无达到生成上限样本。对比成都同一冻结给定路线人群的预训练骨干，随机与预训练的 HTP8 综合误差分别为 **0.074424** 和 **0.076339**。平均生成 token 分别为 68.8752 和 66.2495，PR Wasserstein 为 4.4931 m 和 4.2544 m，最长停车 JSD 为 0.130757 和 0.173085。只有给定路线适用本次评分，其余六任务及正式七任务汇总仍在运行。TEST 封存。
+
+- 原任务运行快照 `artifacts/checks/stage4_chengdu_e3a_pilot10_joint_1_1_random_backbone_20261122_3090s_workflow_attempt1_val_given_route_snapshot_seed42_20261202_attempt1.json`，SHA-256 `e9f4291cee437554dc55a3701d1dda95617a25d145717b3b2967984a8d76e401`。四个给定路线文件与快照逐一核对。主运行清单由原七任务推理继续写入。
+- 4090s CPU 子任务评分为 `artifacts/diagnostics/stage4_chengdu_e3a_random_backbone_complete_given_route_task_score_seed42_20261202_attempt1.json`，SHA-256 `321dec307d2ab4dfabf92d8f7dc54f2b2df768b076a8d1e499d5bc7c6b869eb2`，验证 336 个来源，GPU 小时和正式模型调用为 0。同城预训练正式 G 评分 SHA-256 `9ce5e20fcb7060dc136920b7e603a95ca0a9b6d58cc93d68aa54a5b323a0abac`。正式七任务评分完成后复核给定路线的逐指标一致性。
+- 子任务核验脚本 Git `024c7a84cbe7d0fedbf8bb63d88c40045e72222f`。从 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - chengdu --snapshot "$snapshot" --snapshot-sha256 e9f4291cee437554dc55a3701d1dda95617a25d145717b3b2967984a8d76e401 < score_h4_completed_given_route_task.py`，`$snapshot` 为上列快照。4090s 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。

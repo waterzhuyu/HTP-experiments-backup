@@ -178,3 +178,11 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 
 - 随机和投影前 100 行日志 SHA-256 分别为 `85f09405158853b4e4a3048d1e6ce7fd739d76ade3d330a40959215b8545b4e4` 与 `b725f983e013fe0a7e97156a27cf1d115ccb46538fda3edf00bc27d968ed5074`。4090s 核验收据 `artifacts/checks/stage4_porto_token_init_matched_first100_seed42_20261202_attempt1.json`，SHA-256 `a2f5139a8563ade657543f5d9a31121dbd91e108613a1dca444b56f456c79ed1`。脚本 Git `40db1fb84377dd557a9697f30cd175102bc272d7`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" < audit_porto_h4_token_init_matched_first100.py`。两参数使用收据中的对应训练路径。
 - 共享盘空间复核后，继续从 NVMe 保存训练检查点。已认证的 Porto 投影训练用私有挂载验证程序的检查模式回读，得到和独立终验一致的两份 SHA-256。随机臂终验后，4090s 接收逐文件认证的适配器、训练与终验清单和原日志，随后用正式程序核验 VAL 输入与训练动态。3090s 模型加载可直接使用私有 NVMe，共享目录仅发布验证需要的两个小型清单与预测。命令 `python3 -B -u watch_porto_token_init_dynamics.py`，工具 Git `5bb5dc7728201393804b4878d7cdadff0487f094`。实际双机派发命令 `python3 -B -u dispatch_h4_private_val.py --dispatch`，Git `6570ba1e8de207bffd041217223cdbdeba54478a`，接管两个原验证 launcher 与 Porto 随机词行原训练。
+
+### Porto QR 投影给定路线子任务独立评分
+
+3090s GPU 3 生成的 152 批、2,422 条冻结给定路线预测汇入 4090s。逐条核对同一 ID、原始提示边界、停止标记及文本，使用正式 E3-a CPU 解码器与 HTP/物理指标程序。可解码 **2,422/2,422**，生成上限命中 0，平均生成 49.5326 token。HTP8 综合误差 **0.066097**，PR Wasserstein 4.0817 m，速度 JSD 0.055313，最长停留 JSD 0.406032。其余六任务继续验证，随机词行臂继续训练，本次仅归档投影臂已完成子任务。TEST 封存。
+
+- 快照 `artifacts/checks/stage4_porto_e3a_pilot10_joint_1_1_projected_tokens_20261122_3090s_workflow_attempt1_val_given_route_snapshot_seed42_20261202_attempt1.json`，SHA-256 `7641d0ba0adcfc5c2ef7e610f60cccc617ca97b93875d5b89e5f3e12e81028dc`。
+- 收据 `artifacts/diagnostics/stage4_porto_e3a_projected_tokens_complete_given_route_task_score_seed42_20261202_attempt1.json`，SHA-256 `b36ecef8e85e4370bfe5b95bdef5445daaaffa7db138c02a7ebf052ac6990744`。独立核验 336 个来源与四个绑定的预测任务文件，CPU GPU 小时和正式模型调用均为 0。正式七任务评分完成后复核给定路线的逐指标一致性。
+- 脚本 Git `024c7a84cbe7d0fedbf8bb63d88c40045e72222f`。在 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - porto --snapshot "$snapshot" --snapshot-sha256 7641d0ba0adcfc5c2ef7e610f60cccc617ca97b93875d5b89e5f3e12e81028dc < score_h4_completed_given_route_task.py`，`$snapshot` 为上列快照。4090s 科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。
