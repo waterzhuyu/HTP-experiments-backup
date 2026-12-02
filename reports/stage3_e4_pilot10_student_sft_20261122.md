@@ -247,3 +247,11 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 成都 fit `artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student`，检查点 `checkpoints/update_005000`。主状态 1,197,532,253 字节，SHA-256 `428cd431c9e98ccb949230a2604bb245799b5f91226f4bacda900443db82c207`，辅助状态 SHA-256 `6e3c3645087f6015947c7cfe2ec82e2d22759bc669088627d806cc50eb3b7ffe`。前 5,000 行日志 SHA-256 `a9fb507cae967415b7df04dea75e43ab7d6e34bcedd6ec84ae8c8be44d5a42c0`。
 - 收据 `artifacts/checks/stage3_chengdu_e4_distill_weak_checkpoint5000_seed42_20261202_attempt1.json`，SHA-256 `3d10cf858fc16d06fb112c29e6ca2d11519bd5872bf086e5000ea38a22348198`。
 - 从 4090s 科学工作区运行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" 5000 < audit_chengdu_e4_distill_weak_checkpoint.py`。核验脚本 Git `51d44ee83d76aa729462ecc3cf938fbece49d652`，科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。TRAIN 包、START 特征清单和 TRAIN 弱标签的 SHA-256 列于收据。
+
+### Porto START 完整蒸馏启动 3090s 四任务 VAL
+
+北京时间 2026-12-02 17:02:47 启动 3090s GPU 2，原训练与终验不变。PID 1425274 实际持卡并写入给定路线批日志。固定 Porto 原生整趟 10% TRAIN 51,377、VAL 2,422，seed 42。验证四任务为给定路线、下一道路、拥堵和异常停车，每项 2,422 请求，共 9,688。类型不进入 E4 验证，TEST 封存。启动绑定 GPU 后正常返回首批日志，完整覆盖和正式分数待验证结束。
+
+- 训练清单 SHA-256 `36f5e96b57f26f89a2cf654f9695b98dc691056059d3e65a8fc0a4108e8a4d4a`，独立训练终验 SHA-256 `aa2eccd33250c34332ee54c9c7e7db222886d2e6eefe7ecf3206368f0a3d3d63`，VAL 提示包 SHA-256 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`，VAL 预检 SHA-256 `2ba60c0c0cfefad11548f2f315ecd3d590883712e5e3e426a71b5d34eb63ebab`。
+- 在 3090s 科学工作区运行 `bash /home/guozuyu/htp-private-e4-val-20261202.jPPSVQnY/run_e4_private_val.sh infer /home/guozuyu/htp-private-e4-val-20261202.jPPSVQnY 2 artifacts/inference/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_inference001_val 7dca0730d85dea0b1fde8ee6a11b7b267a3266c39e2cdbfeb98f696b1218f512`。子命令为 `uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation infer`，实际全部参数保存在输出 `run.json` 的 `command`。验证科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+- 启动器 `1425127/1279086142`，日志 `artifacts/logs/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_inference001_val.launcher.NPxUpWpY.log`。
