@@ -625,3 +625,26 @@ python3 -B -u dispatch_porto_gap60_destination_val.py --dispatch
 
 - 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。前 100 行原始日志 SHA-256 `ccd3e69ab1eebbaabac05d9ea09f8b57e02acea15526acd9f4c02bef7914f12b`。4090s 核验收据 `artifacts/checks/stage3_chengdu_e5_rule_gap0s_destination_train_first100_seed42_20261202_attempt1.json`，SHA-256 `884a488f7599186b1464c4ac4cf08ce7439cdbbd54864aef457effd9f510893d`。报告脚本 Git `40db1fb84377dd557a9697f30cd175102bc272d7`。在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$fit" rule_gap0s < audit_chengdu_e5_gap30_destination_first100.py`，`$fit` 为私有正式运行目录。
 - 3090s 共享空间实测约 262 MB，正式训练及其检查点写独立 NVMe。接续进程核对双机两个预检文件字节，以及训练 launcher `1167737/1278436055`，使用 `python3 -B -u stage_chengdu_e5_primary.py --follow --layout rule_gap0s` 在训练终验后将适配器同步到 4090s CPU 加载。双机派发命令 `python3 -B -u dispatch_chengdu_gap0_dual_val.py --dispatch`，Git `b68464e47831bc3bc149ad0fad8fde13b16fd2e7`，保持原训练进程。若使用 3090s 完成 VAL，验证及评分先写入独立 NVMe，随后认证归档传至 4090s。发布方案用已完成的成都 30 秒工作点做只读验证，重算并匹配 21 个来源文件及三份已知清单指纹。
+
+## 2026-12-02｜Porto 60 秒目的地完成独立验证与道路对照
+
+固定 10% Porto 原生整趟 51,377 条 TRAIN、2,422 条 VAL，seed 42，TEST 封存。第 23 次 4090s 正式训练的原适配器在 3090s GPU 2 运行，17:23:44 开始、17:26:12 结束。152 个批次覆盖全部冻结请求，batch 16、最多一个输出位置，按最后有效提示位置的 logits 对完整静态道路词表排序。末点距离为预测头名道路的半弧长中点到原始末点的 haversine 米数。全部请求留在主分母，包括 17 条前缀地图匹配失败。未执行 GPS 解码。验证消耗 0.027514 GPU 小时，3090s 独立评分和 4090s 配对评分均为 CPU。
+
+| Porto 目的地 | road-only | 60 秒规则 | 60 秒减 road-only |
+| --- | --- | --- | --- |
+| Acc@1 | 23.86% | 24.28% | +0.413 个百分点 |
+| Acc@5 | 50.91% | 50.78% | −0.124 个百分点 |
+| 预测道路中点到真实末点平均距离 | 420.18 m | 427.66 m | +7.48 m |
+
+60 秒规则比同城 road-only 多命中 10 个首选结果，Top-5 少命中 3 个，平均末点距离增加 7.48 m。三个指标方向不一致。矩阵已回读 15／16 个独立工作点（19／20 个逻辑工作点），只剩成都 0 秒目的地。
+
+- 3090s 验证与独立评分 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，原训练 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。原训练 1,606 步、6.221247 GPU 小时，终验 SHA-256 `08fb9e24ddf0b04201235403edec3ddb554b05e18e913a770ba179e3f8ed6cfc`，VAL 预检 SHA-256 `1ae48a3b194a61d939492df971f594e9536ff01ba514502d8013f1ca81dcddcb`。
+- 原验证 `3090s:artifacts/inference/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_val/run.json`，SHA-256 `0d9745bf6bb161120a709cf0229b27217d5884b39fcd6ea334200533c3ea98de`。原独立评分 `3090s:artifacts/diagnostics/stage3_porto_e5_rule_gap60s_pilot10_destination_math_4090s_seed42_20261122_workflow_attempt23_val_score/run.json`，SHA-256 `31282007291834bbab0f847134cacfb292dde33a2aa3c515e5347a43e4267f5f`；指标文件 SHA-256 `0f7af0af9d1371a751c45fe13c3403045eb8eb08617b9e52eda61e2f5e123906`。正式评分验证全部行程 ID、前缀、停止标记与批日志。
+- 两臂冻结验证 ID SHA-256 `249ed1f6e87313ff6e1e66a862b683838b9b3ad1c5218556544cb4ecbe504f0a`，road-only 独立评分 SHA-256 `5c6bd6088157c78762fcfbcf0f722bc23e2c9dea6924b236e4a9f83fdccc025e`。以文件 SHA-256 确认原 3090s 评分复制至 4090s 矩阵输入目录 `artifacts/diagnostics/stage3_e5_pilot10_downstream_full_comparison_inputs_seed42_20261201_attempt1/porto_rule_gap60s_destination`。
+- 配对证据 `4090s:artifacts/diagnostics/stage3_porto_e5_rule_gap60s_destination_vs_road_only_pilot10_seed42_20261202_attempt1.json`，SHA-256 `049edc7d0e297a6d844bda74f06ad92808043b852e85c75def8e2697425c8680`。配对来自科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de` 的 `uv run --frozen python -m htp_reproduction.stage3_e5_pilot10_downstream_compare --paired-workpoint porto rule_gap60s destination`，完整实参绑定在结果 `command` 中。
+
+```bash
+scratch=/home/guozuyu/htp-private-e5-val-20261202.PQcpH74g
+bash "$scratch/run_porto_gap60_portable_val.sh" infer "$scratch" 2 destination
+bash "$scratch/run_porto_gap60_portable_val.sh" score "$scratch" 0 destination
+```
