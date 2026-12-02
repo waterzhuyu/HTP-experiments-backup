@@ -307,3 +307,24 @@ Porto START 蒸馏原 4090s 模型在 3090s GPU 2 完成验证，结束时间 17
 
 - 原预测 `3090s:artifacts/inference/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_inference001_val/run.json`，SHA-256 `ad70ee07bf9a18c1d9737b0769a23a6a2602dc7281286674c6985bd8e66ec98e`，原训练终验、预检、完整执行命令见原清单。
 - 执行 `transfer_stage2_portable_val.py --protocol e4-e3a --inference-run "$inference"`（脚本 SHA-256 `271a99d02cefb93e20424a66730f08326a2ac2201dfada8964dcd48bbfd151a2`），逐项认证 19 个文件及 2 个共享来源。4090s 接收的原预测清单 SHA-256 与 3090s 一致。待成都弱标签臂完成后，按同一协议独立评分并运行三臂比较。
+
+### 2026-12-02｜成都基线与 START 蒸馏两臂配对
+
+两臂共享成都原生整趟 10% TRAIN 51,653 条、固定 VAL 2,605 条和 seed 42。目标从共用答案 CE 增加权重 0.1 的 START 道路蒸馏，两个臂的弱标签权重均为 0。两臂均训练两轮、6,382 步、7,326,216 个答案监督 token，训练源文件 SHA-256 映射一致，课表 SHA-256 `b64b6188fc00bd146c98e3e4afde3adb17dd3b3a795f9366dcac761953309fc2`。四项验证每项 2,605 个请求，下一道路分母为 2,480 条有后续道路标签的样本，拥堵与异常停车分别使用 2,605、2,602 条有标签样本。出行类型未评估，TEST 封存。
+
+| 成都冻结 VAL | 无语义基线 | START 蒸馏 |
+| --- | --- | --- |
+| 下一道路 Acc@1 | 61.05% | 60.85% |
+| 拥堵 macro-F1 | 0.552235 | 0.576784 |
+| 异常停车 macro-F1 | 0.483012 | 0.494765 |
+| 给定路线 HTP8 E | 0.072216 | 0.079823 |
+| 给定路线可解码覆盖 | 100.00% | 100.00% |
+| 给定路线 PR Wasserstein（m） | 4.0573 | 4.0622 |
+
+相对基线，START 蒸馏的三项理解均值增加 1.143 个百分点，达到 1 个百分点的门槛。给定路线 HTP8 E 相对增加 10.53%，超过 5% 上限。两臂生成覆盖均为 100%。这两臂未通过联合门槛，成都弱标签臂仍在训练，待其完成后做原计划三臂对照。
+
+无语义基线在 RTX 4090 训练 25.958234 GPU 小时，START 蒸馏在 RTX 3090 训练 24.026320 GPU 小时。推理均在 RTX 3090，分别为 0.606191、0.635745 GPU 小时。CPU 两臂比较使用 0 GPU 小时。
+
+- 基线独立评分 `artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_inference001_val_independent_cpu_score_early/run.json`，SHA-256 `cfb09c6a13a4715226385c43524f3cf0e6a0582e02b4b463e8d9245f04fd78e4`，指标 SHA-256 `6f3989b1d21ec42041e5b1e6bc3d90c022cd045e5d89bf3cf2d7ae46fbc20d97`。评分由科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de` 的 `uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation score --arm baseline` 执行，其他全部实参绑定在评分清单 `command`。原预测 SHA-256 `ad70ee07bf9a18c1d9737b0769a23a6a2602dc7281286674c6985bd8e66ec98e`。
+- START 已归档独立评分 `artifacts/diagnostics/stage3_chengdu_e4_pilot10_e3a_distill_seed42_20261122_3090s_workflow_attempt1_val_independent_cpu_score_early/run.json`，SHA-256 `06c31cf96dbb6ff48c599e0d0246057a3f47d7c69d6018d5a1666e9fb02a00ec`，其科学 Git `adb6684b86f7e510ecef8a420d42d781df1cf4de`，原预测 SHA-256 `16b3797a9bbd0b0141ccd3c462dbdbe11e01283e39767cd61d69960fffd8515e`。比较入口按正式程序重新核验两份评分的实际源文件哈希及同一评估口径。
+- 两臂配对 `4090s:artifacts/diagnostics/stage3_chengdu_e4_baseline_start_two_arm_readout_seed42_20261202_attempt1.json`，SHA-256 `ceeff3a4c23452d77cb2aacdeddee61a507869f769ea7bbe1eaf4fdd18036d08`。在 4090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$baseline_score_dir" "$baseline_score_sha256" "$start_score_dir" "$start_score_sha256" < read_chengdu_e4_start_vs_baseline.py`，使用上列两份评分目录及清单哈希。核验脚本 Git `b62b6f8f06b5658e5d8218de8ee1d48eacc10f54`。
