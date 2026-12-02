@@ -363,3 +363,11 @@ Porto START 蒸馏原 4090s 模型在 3090s GPU 2 完成验证，结束时间 17
 ```bash
 uv run --frozen python -m htp_reproduction.verify_stage3_e4_pilot10_e3a_sft --run artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student --run-sha256 2e63709ff8e48c006627b11f72c3c6cc5e7d2b0011eaea53dbbea02f3e583d36 --output artifacts/checks/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student_terminal.json
 ```
+
+### 2026-12-02｜成都 START＋弱标签接续四任务冻结 VAL
+
+4090s GPU 6 的验证入口于 22:52:06 CST 建立清单。启动器 `1690014/1281180012`，Python `1690053`。22:55:04 CST 的 CUDA 进程占用已核对，给定路线前 80 条预测已写入。输出目录 `artifacts/inference/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val`，启动日志 `artifacts/logs/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val.launcher.n6A8GsP2.log`。四任务各 2,605 个冻结请求，出行类型用作 TRAIN 弱辅助任务，TEST 封存。
+
+```bash
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation infer --arm distill_weak --gpu 6 --train-packet artifacts/stage3_tasks/stage3_chengdu_e4_pilot10_e3a_train_packet_seed42_20261122_attempt1 --train-packet-sha256 14b04e69405a9bd629284daf9a98ffc6df5852ea23fcdabfaec291d02daec619 --val-packet artifacts/stage4_val_packets/stage4_chengdu_e3a_pilot10_val_prompts_seed42_20261122_attempt2 --val-packet-sha256 7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56 --preflight artifacts/checks/stage3_chengdu_e4_pilot10_e3a_val_preflight_seed42_20261122_attempt2 --preflight-sha256 76f6a4c10f5d9894c317c6acfab47b3c93c2930a06b312fac063b6739c03e9ba --sft-run artifacts/runs/chengdu/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student --sft-sha256 2e63709ff8e48c006627b11f72c3c6cc5e7d2b0011eaea53dbbea02f3e583d36 --terminal artifacts/checks/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_student_terminal.json --terminal-sha256 6aada4c840a8d8dcb0a004f8d00a820bff4ce0cbd126838a9acc0afc3a501d1c --output artifacts/inference/stage3_chengdu_e4_pilot10_e3a_distill_weak_seed42_20261122_4090s_workflow_attempt78_inference001_val
+```
