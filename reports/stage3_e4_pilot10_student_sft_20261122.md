@@ -255,3 +255,48 @@ uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation
 - 训练清单 SHA-256 `36f5e96b57f26f89a2cf654f9695b98dc691056059d3e65a8fc0a4108e8a4d4a`，独立训练终验 SHA-256 `aa2eccd33250c34332ee54c9c7e7db222886d2e6eefe7ecf3206368f0a3d3d63`，VAL 提示包 SHA-256 `f5ba108ded6077143c4a2c942102885bbef305c012806e712810b3b7a24445f7`，VAL 预检 SHA-256 `2ba60c0c0cfefad11548f2f315ecd3d590883712e5e3e426a71b5d34eb63ebab`。
 - 在 3090s 科学工作区运行 `bash /home/guozuyu/htp-private-e4-val-20261202.jPPSVQnY/run_e4_private_val.sh infer /home/guozuyu/htp-private-e4-val-20261202.jPPSVQnY 2 artifacts/inference/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_inference001_val 7dca0730d85dea0b1fde8ee6a11b7b267a3266c39e2cdbfeb98f696b1218f512`。子命令为 `uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_val --operation infer`，实际全部参数保存在输出 `run.json` 的 `command`。验证科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
 - 启动器 `1425127/1279086142`，日志 `artifacts/logs/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_inference001_val.launcher.NPxUpWpY.log`。
+
+## 2026-12-02｜Porto E4 三臂四任务 VAL 完成
+
+Porto 原生整趟 10% TRAIN 51,377、VAL 2,422，seed 42。三臂均训练 2 轮、6,382 步、5,800,172 个答案监督 token，共用任务课表（SHA-256 `3c71cdf046238b691629da20ab18b7712c0cba14e4134413ffbc2d3fb8766957`）和固定评估预算。三份运行清单列出的 86 个训练源文件哈希逐一一致。目标为按监督 token 计的答案 CE，START 蒸馏权重依次为 0、0.1、0.1，弱标签头权重依次为 0、0、0.05。四任务各 2,422 个验证请求，三臂每臂 9,688 个。下一道路准确率的分母为含后续道路标签的 2,364 条，拥堵和异常停车均有 2,422 条标注。出行类型只进入弱标签臂 TRAIN 辅助头，TEST 封存。
+
+| 指标 | 无语义基线 | START 蒸馏 | START 蒸馏＋弱标签 |
+| --- | --- | --- | --- |
+| 下一道路 Acc@1 | 71.40% | 72.12% | 71.91% |
+| 拥堵 macro-F1 | 0.724105 | 0.739415 | 0.752699 |
+| 异常停车 macro-F1 | 0.483141 | 0.483252 | 0.489534 |
+| 给定路线 HTP8 E | 0.059822 | 0.066235 | 0.064632 |
+| 给定路线可解码覆盖 | 100.00% | 100.00% | 100.00% |
+| 给定路线 PR Wasserstein（m） | 4.041883 | 4.072831 | 4.040652 |
+
+| 配对 | 理解均值变化（百分点） | HTP8 E 相对变化 | 通过联合门槛 |
+| --- | --- | --- | --- |
+| START 蒸馏 vs 基线 | +0.754 | +10.719% | 否 |
+| START 蒸馏＋弱标签 vs 基线 | +1.335 | +8.039% | 否 |
+| START 蒸馏＋弱标签 vs START 蒸馏 | +0.582 | -2.420% | 否 |
+
+预设联合门槛要求理解三项均值至少提高 1 个百分点，给定路线 HTP8 E 相对增加及可解码覆盖相对下降均至多 5%。Porto 的三个配对均未通过联合门槛。相对基线，START＋弱标签达到理解门槛，HTP8 E 增幅为 8.04%。相对只蒸馏，加入弱标签降低 HTP8 E 2.42%，理解均值增加 0.582 个百分点。 该结论限 Porto 冻结验证，成都仍在进行。
+
+| 成本 | 无语义基线 | START 蒸馏 | START 蒸馏＋弱标签 |
+| --- | --- | --- | --- |
+| 训练 GPU 型号 | RTX 3090 | RTX 4090 | RTX 3090 |
+| 训练 GPU 小时 | 23.227006 | 24.809491 | 24.134272 |
+| RTX 3090 验证推理 GPU 小时 | 0.333555 | 0.326416 | 0.336864 |
+
+Porto START 蒸馏原 4090s 模型在 3090s GPU 2 完成验证，结束时间 17:23:07 CST。4090s 独立核验三个预测与分数的 SHA-256，并按预设门槛完成比较，评分和比较 GPU 小时均为 0。训练 Git 分别为 `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`、`85a0737c0c22d586d4474db9c61b0ed9d23996de` 和 `fc08b02a5531d1cc8c2de3baa9bfb3898c9aea00`，三臂推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。
+
+| 实验臂 | 原预测清单 SHA-256 | 独立评分 SHA-256 | 训练终验 SHA-256 |
+| --- | --- | --- | --- |
+| baseline | `d59e8912692f23067868c89d4782ab275f3e8a8204e159182b26e4d6d743e5d6` | `9696f8468adee66fdf492f5ac336f731faea55a3a5c1a4bfa4f733b443c3bf48` | `9dc47aca7ed7d79ef3d6975276577f668b9c03a8c8418fa751cc0ff26a1d0015` |
+| distill | `79be3850c3aa4c3ade5b792ad6abdc45350bc743df791ce329c579e3c09e3fc4` | `110291a6fea35e78d5de321b332a4fcd797d1889ad4582bef076d7870351d0e3` | `aa2eccd33250c34332ee54c9c7e7db222886d2e6eefe7ecf3206368f0a3d3d63` |
+| distill_weak | `6c2c03399c1d104d41032b364fdf2a4cff07d5cf6548562c69e1d122fe9d3072` | `37262a43b964fcebce23cd9d89c252221ded93f0c26adfaaf555265d8408d749` | `efc31815d30e760bee023bf7944ae895b9621b7fdc0ad20f32df63c97764cbc4` |
+
+- 三臂比较 `4090s:artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_comparison_seed42_20261122_workflow_attempt1.json`，SHA-256 `6e1ecf917fb34a909cdf1f78a6ca8c7a14f72e8294effdfe9dd0c1bc24e82a78`。实际 CPU 比较由 `uv run --frozen python -m htp_reproduction.stage3_e4_pilot10_e3a_compare` 执行，完整命令和来源在 `command` 和 `source_sha256`。
+- START 独立评分 `4090s:artifacts/diagnostics/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_inference001_val_independent_cpu_score/run.json`，对应指标文件 SHA-256 `788e336465ca72e7e301023f1303c15decca0605faf8269dd87d06da9f2effc6`，评分科学 Git `85a0737c0c22d586d4474db9c61b0ed9d23996de`。原预测 `3090s:artifacts/inference/stage3_porto_e4_pilot10_e3a_distill_seed42_20261122_4090s_workflow_attempt3_inference001_val/run.json`。
+
+### 成都基线启动四任务 VAL
+
+成都基线的独立终验和双机预检通过，17:26:41 CST 开始 3090s GPU 2 验证。实际进程 1474718 占卡并持续写入给定路线日志。固定 10% 原生整趟、seed 42，成都 TRAIN 51,653、VAL 2,605，四任务各 2,605 个请求，共 10,420。类型不评估，TEST 封存。
+
+- 在 3090s 科学工作区执行 `bash /home/guozuyu/htp-private-e4-val-20261202.f9eQ2tdh/run_e4_private_val.sh infer /home/guozuyu/htp-private-e4-val-20261202.f9eQ2tdh 2 artifacts/inference/stage3_chengdu_e4_pilot10_e3a_baseline_seed42_20261122_4090s_workflow_attempt3_inference001_val cb27e8a4a257cae1094e68faba99787215dd6b7c70b08e4657f6f5cef93ea70b`，完整子命令保存在输出 `run.json`。
+- 启动器 `1474555/1279229349`，推理 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。原训练终验 SHA-256 `d8d0edb7bff93a0cb7a2fd81b48e7654bc0f0b302f18843a9f206d9c3fdd9870`，VAL 提示包 SHA-256 `7299540a264cd2adaf19c21cdbd0f7e53321f3c5d81a9fadaa895c8d04e2ed56`，VAL 预检 SHA-256 `76f6a4c10f5d9894c317c6acfab47b3c93c2930a06b312fac063b6739c03e9ba`。
