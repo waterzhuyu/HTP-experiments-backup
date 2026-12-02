@@ -239,3 +239,11 @@ CUDA_VISIBLE_DEVICES='' uv run --frozen python -m htp_reproduction.stage4_pilot1
 - 随机臂检查点 `checkpoints/update_001000/state.pt`，481,434,077 字节，SHA-256 `a5986399d33e4ea2d7278611757cb6591e6137b72213648c8fc9bbd99edd52e1`，元数据 SHA-256 `255b2593e5bb7fedc433dd41b0fd03b90ca164814c7204d30cead3f7af28dccf`。实物与当前运行清单、检查点合同及第二轮样本偏移 12,608 一致。
 - 配对收据 `4090s:artifacts/checks/stage4_porto_token_init_matched1000_seed42_20261202_attempt1.json`，SHA-256 `a5bd914a82189dc0822d29ec3d659f3f69504455c52c687b1abc074eaf9caef8`。收据绑定两臂日志前缀和投影原训练独立终验。
 - 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 1000 < audit_porto_h4_token_init_matched_training.py`。核验 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。CPU 核验 0 GPU 小时、0 次正式验证模型调用。
+
+### 2026-12-02｜Porto 随机词行第 1,500 步与两臂训练核验
+
+3090s GPU 1 的随机臂通过 1,500 / 1,606 步检查点核验。Porto E3-a Joint 1:1、seed 42，冻结两臂相同课表和监督边界，前 1,500 步各有 95,986 次任务曝光、3,640,642 个监督 token 和 19,796,465 个有效上下文 token。累计监督 token 加权 TRAIN CE 为随机 1.136472、QR 投影 1.142266，投影减随机 0.005794。第二轮前 697 步每臂 44,608 次曝光、1,689,902 个监督 token，该区间 CE 为随机 0.628250、QR 投影 0.621511。区间值来自两份已核验前缀的 CE 总和及实际监督数作差。随机臂继续余下 106 步，之后进行独立训练终验和七任务冻结 VAL。TEST 封存。
+
+- 第 1,500 步状态 481,434,077 字节，SHA-256 `5a7e7c5d0443bd46353f21f3bd31e08eb738dfc90f1ce62d23d3f541c1f05a12`；元数据 SHA-256 `93886ba8b2531144b65ee1d80b75b42f9d127744d68ff793d8e40d91211b46cd`。实物、元数据、当前运行清单及第二轮偏移 44,608 一致。
+- 4090s 收据 `artifacts/checks/stage4_porto_token_init_matched1500_seed42_20261202_attempt1.json`，SHA-256 `752763e485931b21c9aff37bb919f85316add574214dd070bc02b2bb87dbb4a9`，含两个原日志前缀和投影原训练终验。
+- 从 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - "$random_fit" "$projected_fit" 1500 < audit_porto_h4_token_init_matched_training.py`。核验 Git `674bc1055cdda19a2ff741ecdbf6c7c428cd78e2`，科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`。CPU 核验 0 GPU 小时、0 次正式验证模型调用。
