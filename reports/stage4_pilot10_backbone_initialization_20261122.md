@@ -259,3 +259,12 @@ uv run --frozen python -m htp_reproduction.stage4_pilot10_val_inference --gpu 2 
 ```
 
 3090s 科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，调度 Git `650c8236dd54af60c634a2ae724ef2ff0f04fd65`。VAL 任务预算沿用正式预检，终验 SHA-256 与两机核验收据一致。
+
+### 两种骨干停止规则与已生成轨迹的复核
+
+随机骨干从模型配置继承 EOS `[151645]`，预训练骨干继承 `[151645,151643]`。两城沿用同一冻结验证包与任务预算。已完成任务的记录配置逐项比较，生成参数唯一差异为 `eos_token_id`。使用 3090s 的 Transformers 4.57.6 重建本批次对应的实际处理器。给定路线和起终点均为同样的 temperature、top-k、top-p 处理器，三项分类均为贪心。两臂原生长度上限和其他停机条件一致。目的地及下一道路对一个位置做道路排序。
+
+逐条比对输出行程 ID、停止标记、分片及批日志 SHA-256。Porto 随机臂五项生成任务共 12,110 条，额外 EOS token `151643` 出现次数为 0。采用统一双 EOS 时，这些已记录序列的停止位置一致。Porto 预训练臂原本就在双 EOS 下运行，其中起终点任务 106 行以该 token 停止。成都随机臂目前只完成 2,605 条给定路线，额外 token 计数也为 0。成都其余任务完结后会按原验证全量自动复核。此次 CPU 核对使用已记录输出，正式模型调用和 GPU 小时均为 0。TEST 封存。
+
+- 4090s 部分验证范围收据 `artifacts/checks/stage4_h4_backbone_shared_eos_audit_seed42_20261202_porto_complete_chengdu_given_route.json`，SHA-256 `feb0613de4ba6509ae1b35b96911a2ee545268141ff132f6036f77c63f6dcd7e`。已完成任务的分片和批日志逐一绑定，成都运行清单 SHA-256 对应核验时的快照。
+- 在 3090s 科学工作区执行 `CUDA_VISIBLE_DEVICES='' uv run --frozen python - < audit_h4_backbone_eos_coverage.py`。科学 Git `5071089c33ce8a966d4d650587ccc1c8f0bba6e2`，核验脚本 Git `5b62d2c26b9e81e604ab9bc4fa6c76926a6edaf9`，Transformers 实际生成源码 SHA-256 `55fd5c50aa785e226afa03e4507b8d27c0328714c0bd048bc60af9e8813a1173`。末轮接续 `python3 -B -u watch_h4_backbone_eos_audit.py`，Git `fe382aa144bc7ed01eef2f875274145c48b3bd8e`。
