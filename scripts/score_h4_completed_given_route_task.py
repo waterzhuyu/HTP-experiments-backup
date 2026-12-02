@@ -63,6 +63,8 @@ class GivenRoutePredictions(ValidationPredictions):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("city", choices=CONTROLS)
+    parser.add_argument("--snapshot", required=True, type=Path)
+    parser.add_argument("--snapshot-sha256", required=True)
     args = parser.parse_args()
     assert os.environ.get("CUDA_VISIBLE_DEVICES") == ""
     torch.set_num_threads(1)
@@ -70,7 +72,10 @@ def main():
     control, field, scheme, population, terminal_sha = CONTROLS[city]
     directory = ROOT / "artifacts/inference" / (
         f"stage4_{city}_e3a_pilot10_joint_1_1_{control}_20261122_3090s_workflow_attempt1_val")
-    raw = (directory / "run.json").read_bytes()
+    snapshot = args.snapshot.resolve(strict=True)
+    assert snapshot.is_relative_to(ROOT / "artifacts/checks")
+    raw = snapshot.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == args.snapshot_sha256
     run = json.loads(raw)
     scope = dict(kind="stage4_pilot10_val_inference", city=city, variant="E3-a", arm="joint_1_1",
                  split="validation", seed=42, test_dispatch_allowed=False)
@@ -90,12 +95,15 @@ def main():
     metrics = score_generated_population(gold, decoded, roads, city)
     assert metrics["requested_samples"] == population
     source.evidence.recheck()
-    current = json.loads((directory / "run.json").read_bytes())
-    assert current["tasks"][GIVEN_ROUTE] == run["tasks"][GIVEN_ROUTE]
+    assert sha256(snapshot) == args.snapshot_sha256
+    full = directory / "run.json"
+    if full.is_file():
+        assert json.loads(full.read_bytes())["tasks"][GIVEN_ROUTE] == run["tasks"][GIVEN_ROUTE]
     scope.pop("kind")
     print(json.dumps(dict(kind="stage4_h4_frozen_given_route_scoring", status="completed", task=GIVEN_ROUTE,
         **scope, control=control, scheme=scheme, inference=str(directory),
-        inference_snapshot_sha256=hashlib.sha256(raw).hexdigest(), inference_snapshot_status=run["status"],
+        inference_snapshot=str(snapshot), inference_snapshot_sha256=args.snapshot_sha256,
+        inference_snapshot_status=run["status"],
         terminal_sha256=terminal_sha, source_sha256=source.evidence.hashes, decoding_provenance=provenance,
         metrics=metrics, gpu_hours=0, inference_model_calls=0, seven_task_score=False,
         git_revision=revision()), sort_keys=True))
