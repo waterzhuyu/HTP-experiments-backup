@@ -1,8 +1,12 @@
 """Read the terminal E4, E5, and H4 token-initialization results for the 10% plan."""
 import argparse
 import hashlib
+import io
 import json
+import math
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path.cwd()
 DIAGNOSTICS = Path("artifacts/diagnostics")
@@ -17,17 +21,21 @@ G_TASKS = {"given_route", "origin_destination"}
 U_TASKS = {"destination", "next_road", "travel_type", "congestion", "abnormal_stop"}
 SCHEMES = ("random", "projected")
 PINS = {
+    "stage3_e5_five_layout_native_val_comparison_seed42_20261126_attempt1.json":
+        "5a5eacde9aca115d0028c235062dc5e7f66261a2f44d92c0e4eeb4acfefafc2c",
     "stage3_porto_e4_pilot10_e3a_comparison_seed42_20261122_workflow_attempt1.json":
         "6e1ecf917fb34a909cdf1f78a6ca8c7a14f72e8294effdfe9dd0c1bc24e82a78",
     "stage4_chengdu_e3a_pilot10_tokens_comparison_seed42_20261122_workflow_attempt1.json":
         "acf085931065ffcda02226da1a5c7026ffd242a8a55923392bd54a807d86a21b",
     "stage4_chengdu_e3a_pilot10_token_init_training_dynamics_seed42_20261122_workflow_attempt1.json":
         "c17f397d66200a5dd25e35881f31e40cbd5966ca5cd51974905e1a01d9e436cf",
+    "stage4_porto_e3a_pilot10_token_init_training_dynamics_seed42_20261122_workflow_attempt1.json":
+        "cd53442ecf477424d1529dfcef81371fedee69229c57bcc10bc395a1a35800b1",
 }
 files = {}
 
 
-def read(path, expected=None):
+def verified_bytes(path, expected=None):
     path = Path(path).resolve(strict=True)
     if not path.is_relative_to(ROOT / "artifacts"):
         raise ValueError(f"Unexpected artifact path: {path}")
@@ -38,7 +46,11 @@ def read(path, expected=None):
     relative = str(path.relative_to(ROOT))
     if files.setdefault(relative, digest) != digest:
         raise ValueError(f"Artifact changed during audit: {path}")
-    return json.loads(raw)
+    return raw
+
+
+def read(path, expected=None):
+    return json.loads(verified_bytes(path, expected))
 
 
 def require(row, **scope):
@@ -110,6 +122,47 @@ def e5_workpoint(city, task, layout, item):
     assert score["prediction_audit"]["all_ids_prefixes_stop_flags_and_journal_verified"]
     assert score["prediction_audit"]["rows"] == n
     read(base / "metrics.json", item["metrics_sha256"])
+
+
+def e5_native(row):
+    require(row, seed=42, data_fraction=.1, actual_budget_matched=False)
+    by_key = {(item["city"], item["layout"]): item for item in row["runs"]}
+    assert len(row["runs"]) == len(by_key) == len(VAL_TRIPS) * len(LAYOUTS)
+    assert set(by_key) == {(city, layout) for city in VAL_TRIPS for layout in LAYOUTS}
+    for city, n in VAL_TRIPS.items():
+        population = Path("artifacts/pilot10") / f"stage234_{city}_pilot10_population_seed42_attempt1"
+        ids = np.load(io.BytesIO(verified_bytes(population / "validation_traj_ids.npy", VAL_IDS[city])),
+                      allow_pickle=False).tolist()
+        assert len(ids) == len(set(ids)) == n
+        base_metrics = by_key[city, "road_only"]["metrics"]
+        for layout in LAYOUTS:
+            item = by_key[city, layout]
+            folder = Path(item["path"])
+            run = read(folder / "run.json", item["run_sha256"])
+            require(run, kind="e5_pilot10_native_validation_reconstruction", status="completed",
+                    city=city, layout=layout, seed=42, data_fraction=.1, split="validation",
+                    expected_samples=n, processed_samples=n, gpu_hours=0,
+                    gps_support="ORACLE true native point counts and full route",
+                    per_trip_sha256=item["per_trip_sha256"], git_revision=item["git_revision"])
+            assert run["metrics"] == item["metrics"] and run["command"] == item["command"]
+            native = verified_bytes(folder / "per_trip.jsonl", item["per_trip_sha256"])
+            trips = [json.loads(line) for line in native.splitlines()]
+            assert [trip["traj_id"] for trip in trips] == ids and item["samples"] == n
+            metrics = item["metrics"]
+            points = sum(trip["points"] for trip in trips)
+            tuples = sum(trip["rq_tuples"] for trip in trips)
+            tokens = sum(trip["target_tokens"] for trip in trips)
+            assert points == item["native_points"] == metrics["gps"]["points"]
+            assert tuples == item["rq_tuples"] and tokens == metrics["total_target_tokens"]
+            rmse = math.sqrt(math.fsum(trip["gps_mse_m2"] * trip["points"] for trip in trips) / points)
+            assert math.isclose(rmse, metrics["gps"]["rmse_m"], rel_tol=1e-12)
+            assert math.isclose(26 * tuples / points, item["nominal_rq_bits_per_point"], rel_tol=1e-12)
+            assert math.isclose(tokens / n, metrics["mean_target_tokens"], rel_tol=1e-12)
+            relative = item["relative_to_road_only_percent"]
+            assert math.isclose((rmse / base_metrics["gps"]["rmse_m"] - 1) * 100,
+                                relative["gps_rmse"], rel_tol=1e-12, abs_tol=1e-12)
+            assert math.isclose((tokens / base_metrics["total_target_tokens"] - 1) * 100,
+                                relative["target_tokens"], rel_tol=1e-12, abs_tol=1e-12)
 
 
 def e5(row):
@@ -185,7 +238,11 @@ def main():
     checks = {
         "E4 意义": [(DIAGNOSTICS / f"stage3_{c}_e4_pilot10_e3a_comparison_{tag}",
                     "stage3_e4_pilot10_e3a_comparison", "validation", c, e4) for c in VAL_TRIPS],
-        "E5 切分": [(e5_path, "stage3_e5_pilot10_downstream_compare", "validation", None, None)],
+        "E5 切分": [
+            (DIAGNOSTICS / "stage3_e5_five_layout_native_val_comparison_seed42_20261126_attempt1.json",
+             "stage3_e5_five_layout_native_val_comparison", "validation", None, e5_native),
+            (e5_path, "stage3_e5_pilot10_downstream_compare", "validation", None, e5),
+        ],
         "新token初始化": [
             (DIAGNOSTICS / f"stage4_{c}_e3a_pilot10_{stem}_{tag}", kind, split, c, check)
             for c in VAL_TRIPS for stem, kind, split, check in (
@@ -201,8 +258,8 @@ def main():
             row = result(path, kind, split)
             if row is None:
                 missing.append(str(path))
-            elif check is None:
-                e5(row)
+            elif city is None:
+                check(row)
             else:
                 check(city, row)
         if missing:
