@@ -18,7 +18,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from .adaptive_dataset import AdaptiveTrajectoryDataset, collate_adaptive_batch
+from .adaptive_dataset import AdaptiveTrajectoryDataset, OFFSET_SCALE_M, collate_adaptive_batch
 from .adaptive_flow_decoder import ContinuousTimeFlowDecoder, compute_end_to_end_loss
 from .adaptive_tokenizer import AdaptiveMotionTokenizer, make_segmenter
 from .common import ROOT, dump_json, revision
@@ -69,7 +69,7 @@ def evaluate_validation_epoch(
     *,
     k_tau: int = 2,
     duration_weight: float = 0.2,
-    total_duration_weight: float = 0.1,
+    total_duration_weight: float = 0.0,
     aux_progress_weight: float = 0.0,
     anti_shortcut_batches: int = 2,
     ode_steps: int = 16,
@@ -86,7 +86,10 @@ def evaluate_validation_epoch(
     total_minutes = 0.0
     real_err_sum = 0.0
     zero_err_sum = 0.0
+    real_ade_m_sum = 0.0
+    zero_ade_m_sum = 0.0
     err_points = 0
+    ade_points = 0
 
     eval_gen = torch.Generator(device=device).manual_seed(42042)
     for b_idx, raw_batch in enumerate(val_loader):
@@ -125,20 +128,26 @@ def evaluate_validation_epoch(
             np.add.at(code_counts, ids, 1)
 
         if b_idx < anti_shortcut_batches:
+            # Pure discrete decoding using predicted segment durations (no true segment timing leakage).
             cond_real = decoder.build_condition(
                 tok_out.z_q,
-                tok_out.seg_starts,
-                tok_out.seg_ends,
+                tok_out.pred_starts,
+                tok_out.pred_ends,
                 tok_out.seg_mask,
                 batch["times_dense"],
                 batch["mask_dense"],
                 batch["static_geom"],
             )
+            # Zero-z_q anti-shortcut baseline uses a single uniform [0, T_trip] segment (no true boundaries).
+            zero_zq = torch.zeros((bsz, 1, tok_out.z_q.shape[2]), device=device, dtype=tok_out.z_q.dtype)
+            zero_starts = torch.zeros((bsz, 1), device=device, dtype=tok_out.seg_starts.dtype)
+            zero_ends = trip_sec.clamp(min=1.0)[:, None].to(tok_out.seg_ends.dtype)
+            zero_mask = torch.ones((bsz, 1), device=device, dtype=torch.bool)
             cond_zero = decoder.build_condition(
-                torch.zeros_like(tok_out.z_q),
-                tok_out.seg_starts,
-                tok_out.seg_ends,
-                tok_out.seg_mask,
+                zero_zq,
+                zero_starts,
+                zero_ends,
+                zero_mask,
                 batch["times_dense"],
                 batch["mask_dense"],
                 batch["static_geom"],
@@ -148,9 +157,18 @@ def evaluate_validation_epoch(
             pred_real = decoder.sample(cond_real, batch["mask_dense"], steps=ode_steps, solver="heun", generator=g1)
             pred_zero = decoder.sample(cond_zero, batch["mask_dense"], steps=ode_steps, solver="heun", generator=g2)
             m = batch["mask_dense"]
-            real_err_sum += float((pred_real - batch["frenet_dense"])[m].abs().sum().item())
-            zero_err_sum += float((pred_zero - batch["frenet_dense"])[m].abs().sum().item())
+            real_diff = pred_real - batch["frenet_dense"]
+            zero_diff = pred_zero - batch["frenet_dense"]
+            real_err_sum += float(real_diff[m].abs().sum().item())
+            zero_err_sum += float(zero_diff[m].abs().sum().item())
             err_points += int(m.sum().item()) * 2
+
+            len_m = batch["total_len_m"][:, None]
+            real_m = torch.hypot(real_diff[..., 0] * len_m, real_diff[..., 1] * OFFSET_SCALE_M)
+            zero_m = torch.hypot(zero_diff[..., 0] * len_m, zero_diff[..., 1] * OFFSET_SCALE_M)
+            real_ade_m_sum += float(real_m[m].sum().item())
+            zero_ade_m_sum += float(zero_m[m].sum().item())
+            ade_points += int(m.sum().item())
 
     health = (
         dict(active_codes=0, codebook_size=tokenizer.codebook_size, active_ratio=1.0, norm_perplexity=1.0)
@@ -159,6 +177,8 @@ def evaluate_validation_epoch(
     )
     real_mae = real_err_sum / max(err_points, 1)
     zero_mae = zero_err_sum / max(err_points, 1)
+    real_ade_m = real_ade_m_sum / max(ade_points, 1)
+    zero_ade_m = zero_ade_m_sum / max(ade_points, 1)
     mean_tok = total_tokens / max(total_trips, 1)
     tok_per_min = total_tokens / max(total_minutes, 1e-6)
     return dict(
@@ -169,7 +189,9 @@ def evaluate_validation_epoch(
         mean_tokens_per_min=tok_per_min,
         frenet_l1_real=real_mae,
         frenet_l1_zero_zq=zero_mae,
-        anti_shortcut_ratio=real_mae / max(zero_mae, 1e-8),
+        val_ade_m_real=real_ade_m,
+        val_ade_m_zero_zq=zero_ade_m,
+        anti_shortcut_ratio=real_ade_m / max(zero_ade_m, 1e-8),
         **health,
     )
 
@@ -264,6 +286,8 @@ def train_run(cfg: dict[str, Any]) -> dict[str, Any]:
     started = time.monotonic()
     best_val_flow = float("inf")
     best_metrics: dict[str, Any] = {}
+    ade_history: list[float] = []
+    all_grad_norms: list[float] = []
     metrics_path = out_dir / "metrics.jsonl"
     train_gen = torch.Generator(device=device).manual_seed(int(cfg["seed"]) + 17)
     global_step = 0
@@ -318,6 +342,7 @@ def train_run(cfg: dict[str, Any]) -> dict[str, Any]:
             ep_dur += float(losses["dur_loss"].item()) * bsz
             ep_trips += bsz
             grad_norms.append(grad_norm)
+            all_grad_norms.append(grad_norm)
 
         val_metrics = evaluate_validation_epoch(
             tokenizer,
@@ -332,6 +357,7 @@ def train_run(cfg: dict[str, Any]) -> dict[str, Any]:
             ode_steps=int(cfg["val_ode_steps"]),
             use_bf16=use_bf16,
         )
+        ade_history.append(float(val_metrics["val_ade_m_real"]))
         row = dict(
             epoch=epoch,
             global_step=global_step,
@@ -362,12 +388,35 @@ def train_run(cfg: dict[str, Any]) -> dict[str, Any]:
             best_metrics = dict(epoch=epoch, **val_metrics)
             torch.save(ckpt, out_dir / "best.pt")
 
+    post_warmup = all_grad_norms[warmup_steps:] if len(all_grad_norms) > warmup_steps else all_grad_norms
+    grad_med = float(np.median(post_warmup)) if post_warmup else 0.0
+    grad_max = float(np.max(post_warmup)) if post_warmup else 0.0
+    grad_spike_ratio = grad_max / max(grad_med, 1e-6)
+    ade_improved = (
+        True
+        if len(ade_history) < 2
+        else bool(min(ade_history[1:]) < ade_history[0])
+    )
     smoke_gate = dict(
         active_ratio_ok=bool(best_metrics.get("active_ratio", 0.0) >= 0.80 or cfg["bypass_quantizer"]),
         anti_shortcut_ok=bool(best_metrics.get("anti_shortcut_ratio", 1.0) < 0.85),
+        ade_decreasing_ok=ade_improved,
+        ste_grad_stable_ok=bool(math.isfinite(grad_spike_ratio) and grad_spike_ratio < 20.0),
         non_collapsed_tokens_ok=bool(best_metrics.get("mean_tokens_per_trip", 0.0) > 1.2),
+        ade_m_epoch0=ade_history[0] if ade_history else None,
+        ade_m_min=min(ade_history) if ade_history else None,
+        grad_spike_ratio=grad_spike_ratio,
     )
-    smoke_gate["passed"] = all(smoke_gate.values())
+    smoke_gate["passed"] = all(
+        smoke_gate[k]
+        for k in (
+            "active_ratio_ok",
+            "anti_shortcut_ok",
+            "ade_decreasing_ok",
+            "ste_grad_stable_ok",
+            "non_collapsed_tokens_ok",
+        )
+    )
 
     run_summary = dict(
         kind="adaptive_fsq_flow_tokenizer_train",
@@ -412,7 +461,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--max-grad-norm", type=float, default=1.0)
     parser.add_argument("--k-tau", type=int, default=4)
     parser.add_argument("--duration-weight", type=float, default=0.2)
-    parser.add_argument("--total-duration-weight", type=float, default=0.1)
+    parser.add_argument("--total-duration-weight", type=float, default=0.0)
     parser.add_argument("--aux-progress-weight", type=float, default=0.0)
     parser.add_argument("--anti-shortcut-batches", type=int, default=2)
     parser.add_argument("--val-ode-steps", type=int, default=16)

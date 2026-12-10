@@ -169,21 +169,35 @@ class ContinuousTimeFlowDecoder(nn.Module):
         k_tau: int = 4,
         generator: torch.Generator | None = None,
     ) -> torch.Tensor:
-        """Stratified multi-tau OT conditional flow matching loss to smooth STE gradients."""
-        if int(k_tau) < 1:
+        """Parallel stratified multi-tau OT conditional flow matching loss to smooth STE gradients."""
+        k = int(k_tau)
+        if k < 1:
             raise ValueError("k_tau must be >= 1")
-        bsz = cond.shape[0]
+        bsz, max_q, _ = cond.shape
         device, dtype = cond.device, cond.dtype
-        losses = []
-        for k in range(int(k_tau)):
-            u = torch.rand(bsz, device=device, dtype=torch.float32, generator=generator)
-            tau = ((k + u) / float(k_tau)).to(dtype)
+
+        if k == 1:
+            tau = torch.rand(bsz, device=device, dtype=torch.float32, generator=generator).to(dtype)
             noise = torch.randn(target.shape, device=device, dtype=torch.float32, generator=generator).to(dtype)
             tangent = target - (1.0 - self.sigma_min) * noise
             state = noise + tau[:, None, None] * tangent
             pred = self.velocity(cond, state, tau, query_mask)
-            losses.append(F.mse_loss(pred[query_mask].float(), tangent[query_mask].float()))
-        return torch.stack(losses).mean()
+            return F.mse_loss(pred[query_mask].float(), tangent[query_mask].float())
+
+        # Parallelize all k_tau stratified flow times along batch dimension [B * k_tau, T_q, ...].
+        strata = torch.arange(k, device=device, dtype=torch.float32)[None, :].expand(bsz, k)
+        u = torch.rand((bsz, k), device=device, dtype=torch.float32, generator=generator)
+        tau = ((strata + u) / float(k)).reshape(bsz * k).to(dtype)
+
+        cond_rep = cond.repeat_interleave(k, dim=0)
+        target_rep = target.repeat_interleave(k, dim=0)
+        mask_rep = query_mask.repeat_interleave(k, dim=0)
+
+        noise = torch.randn((bsz * k, max_q, 2), device=device, dtype=torch.float32, generator=generator).to(dtype)
+        tangent = target_rep - (1.0 - self.sigma_min) * noise
+        state = noise + tau[:, None, None] * tangent
+        pred = self.velocity(cond_rep, state, tau, mask_rep)
+        return F.mse_loss(pred[mask_rep].float(), tangent[mask_rep].float())
 
     @torch.no_grad()
     def sample(
@@ -233,11 +247,11 @@ def compute_end_to_end_loss(
     *,
     k_tau: int = 4,
     duration_weight: float = 0.2,
-    total_duration_weight: float = 0.1,
+    total_duration_weight: float = 0.0,
     aux_progress_weight: float = 0.0,
     generator: torch.Generator | None = None,
 ) -> dict[str, torch.Tensor]:
-    """Compute end-to-end FSQ-Flow loss (Flow Matching + implicit duration conservation)."""
+    """Compute end-to-end FSQ-Flow loss (Spec §3.4: Flow Matching + implicit duration)."""
     cond = decoder.build_condition(
         tok_out.z_q,
         tok_out.seg_starts,
@@ -253,15 +267,16 @@ def compute_end_to_end_loss(
     true_log_dur = torch.log1p(tok_out.seg_durations)
     dur_loss = F.smooth_l1_loss(tok_out.pred_log_dur[seg_mask].float(), true_log_dur[seg_mask].float())
 
-    # Total trip duration consistency (prevents cumulative drift during discrete inference).
-    pred_dur = torch.expm1(tok_out.pred_log_dur.clamp(min=0.0, max=10.0)).masked_fill(~seg_mask, 0.0)
-    true_dur = tok_out.seg_durations.masked_fill(~seg_mask, 0.0)
-    total_dur_loss = F.smooth_l1_loss(
-        torch.log1p(pred_dur.sum(dim=1)).float(),
-        torch.log1p(true_dur.sum(dim=1)).float(),
-    )
-
-    total = flow_loss + float(duration_weight) * dur_loss + float(total_duration_weight) * total_dur_loss
+    total = flow_loss + float(duration_weight) * dur_loss
+    total_dur_loss = flow_loss.new_zeros(())
+    if float(total_duration_weight) > 0.0:
+        pred_dur = torch.expm1(tok_out.pred_log_dur.clamp(min=0.0, max=10.0)).masked_fill(~seg_mask, 0.0)
+        true_dur = tok_out.seg_durations.masked_fill(~seg_mask, 0.0)
+        total_dur_loss = F.smooth_l1_loss(
+            torch.log1p(pred_dur.sum(dim=1)).float(),
+            torch.log1p(true_dur.sum(dim=1)).float(),
+        )
+        total = total + float(total_duration_weight) * total_dur_loss
 
     aux_loss = flow_loss.new_zeros(())
     if aux_progress_weight > 0.0 and tok_out.aux_progress_delta is not None:

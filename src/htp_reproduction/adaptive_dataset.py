@@ -29,6 +29,7 @@ RATE_DIM = 6
 STATIC_GEOM_DIM = 4
 ALLOWED_SPLITS = ("train", "validation")
 VALID_STRIDES = (1, 2, 3)
+DEFAULT_MAX_INTERVAL_S = 600.0
 
 
 def city_metric_scale(mid_lat_deg: float) -> np.ndarray:
@@ -48,9 +49,10 @@ def validate_strict_trip(
     road_path: np.ndarray,
     num_roads: int,
     *,
+    max_interval_s: float | None = DEFAULT_MAX_INTERVAL_S,
     traj_id: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Fail-Fast trip contract: finite coords, >=2 points, strictly positive dt."""
+    """Fail-Fast trip contract: finite coords, >=2 points, strictly positive bounded dt."""
     gps = np.asarray(gps_lonlat, dtype=np.float64)
     times = np.asarray(times_s, dtype=np.float64)
     path = np.asarray(road_path, dtype=np.int64)
@@ -71,6 +73,10 @@ def validate_strict_trip(
     if np.any(dt == 0.0):
         zero_count = int(np.count_nonzero(dt == 0.0))
         raise ValueError(f"{tag}: zero timestamp interval detected ({zero_count} duplicate intervals)")
+    if max_interval_s is not None and np.any(dt > float(max_interval_s)):
+        raise ValueError(
+            f"{tag}: excessive timestamp gap detected (max dt={float(dt.max()):.3f}s > {float(max_interval_s):.3f}s)"
+        )
 
     if path.ndim != 1 or len(path) == 0:
         raise ValueError(f"{tag}: non-empty 1D road path required")
@@ -318,6 +324,7 @@ def audit_records(
     records: Sequence[dict[str, Any]],
     num_roads: int,
     *,
+    max_interval_s: float | None = DEFAULT_MAX_INTERVAL_S,
     max_bad_ids: int = 50,
 ) -> dict[str, Any]:
     """Read-only Fail-Fast audit over prepared records (never modifies data)."""
@@ -328,6 +335,7 @@ def audit_records(
         invalid_coord_trips=0,
         negative_dt_trips=0,
         zero_dt_trips=0,
+        excessive_dt_trips=0,
         invalid_road_trips=0,
         other_errors=0,
     )
@@ -335,7 +343,14 @@ def audit_records(
     for rec in records:
         tid = int(rec.get("traj_id", -1))
         try:
-            validate_strict_trip(rec["gps_seq"], rec["time_seq"], rec["path"], num_roads, traj_id=tid)
+            validate_strict_trip(
+                rec["gps_seq"],
+                rec["time_seq"],
+                rec["path"],
+                num_roads,
+                max_interval_s=max_interval_s,
+                traj_id=tid,
+            )
             counts["valid_trips"] += 1
         except ValueError as exc:
             msg = str(exc)
@@ -345,6 +360,8 @@ def audit_records(
                 counts["negative_dt_trips"] += 1
             elif "zero timestamp" in msg:
                 counts["zero_dt_trips"] += 1
+            elif "excessive timestamp gap" in msg:
+                counts["excessive_dt_trips"] += 1
             elif "road IDs" in msg or "road path" in msg:
                 counts["invalid_road_trips"] += 1
             elif "GPS" in msg or "non-finite" in msg:
@@ -357,7 +374,7 @@ def audit_records(
     counts["invalid_fraction"] = (
         counts["invalid_trips"] / counts["total_trips"] if counts["total_trips"] else 0.0
     )
-    return dict(summary=counts, bad_examples=bad_examples)
+    return dict(max_interval_s=max_interval_s, summary=counts, bad_examples=bad_examples)
 
 
 def load_exclusion_ids(path: Path | None) -> set[int]:
@@ -378,6 +395,7 @@ def build_split_cache(
     occurrences: Sequence[np.ndarray] | None = None,
     exclude_ids: set[int] | None = None,
     fit_stats: dict[str, list[float]] | None = None,
+    max_interval_s: float | None = DEFAULT_MAX_INTERVAL_S,
 ) -> dict[str, Any]:
     """Build memory-mapped arrays for one split; raises immediately on unexcluded invalid trips."""
     out_dir = Path(out_dir)
@@ -390,6 +408,7 @@ def build_split_cache(
     rate_chunks: list[np.ndarray] = []
     frenet_chunks: list[np.ndarray] = []
     road_point_chunks: list[np.ndarray] = []
+    occ_point_chunks: list[np.ndarray] = []
     path_chunks: list[np.ndarray] = []
     static_geom_list: list[np.ndarray] = []
 
@@ -406,7 +425,12 @@ def build_split_cache(
         if tid in excluded:
             continue
         gps, times, path = validate_strict_trip(
-            rec["gps_seq"], rec["time_seq"], rec["path"], num_roads, traj_id=tid
+            rec["gps_seq"],
+            rec["time_seq"],
+            rec["path"],
+            num_roads,
+            max_interval_s=max_interval_s,
+            traj_id=tid,
         )
         rates = compute_point_rates(gps, times, scale)
         origin, verts_m, cum_s, total_len = build_route_polyline(path, road_geometries, scale)
@@ -417,9 +441,27 @@ def build_split_cache(
             occ = np.asarray(occurrences[idx], dtype=np.int64)
             if occ.shape != (len(times),) or np.any(occ < 0) or np.any(occ >= len(path)):
                 raise ValueError(f"traj_id={tid}: misaligned occurrence array")
+            point_occ = occ
             point_roads = path[occ]
         else:
-            point_roads = np.full(len(times), -1, dtype=np.int64)
+            # Derive per-point monotonic road occurrence directly from Frenet s_m along the road path
+            # so V3-RoadBound works out of the box without requiring external Stage-2 alignment caches.
+            road_lens = np.array(
+                [
+                    float(
+                        np.hypot(
+                            *np.diff(np.asarray(road_geometries[int(rid)], dtype=np.float64) * scale[None, :], axis=0).T
+                        ).sum()
+                    )
+                    for rid in path
+                ],
+                dtype=np.float64,
+            )
+            road_ends = np.cumsum(road_lens)
+            s_m = np.clip(frenet[:, 0].astype(np.float64), 0.0, 1.0) * total_len
+            point_occ = np.clip(np.searchsorted(road_ends, s_m, side="right"), 0, len(path) - 1).astype(np.int64)
+            point_occ = np.maximum.accumulate(point_occ)
+            point_roads = path[point_occ]
 
         if len(times) < 3:
             cut = 2
@@ -437,6 +479,7 @@ def build_split_cache(
         rate_chunks.append(rates)
         frenet_chunks.append(frenet)
         road_point_chunks.append(point_roads)
+        occ_point_chunks.append(point_occ)
         path_chunks.append(path)
         static_geom_list.append(static_geom)
 
@@ -465,6 +508,7 @@ def build_split_cache(
     np.save(out_dir / "rates.npy", rates_all)
     np.save(out_dir / "frenet.npy", np.concatenate(frenet_chunks, axis=0))
     np.save(out_dir / "point_road_ids.npy", np.concatenate(road_point_chunks, axis=0))
+    np.save(out_dir / "point_occ_ids.npy", np.concatenate(occ_point_chunks, axis=0))
     np.save(out_dir / "route_paths.npy", np.concatenate(path_chunks, axis=0))
     np.save(out_dir / "static_geom.npy", np.stack(static_geom_list, axis=0))
     np.save(out_dir / "offsets.npy", np.asarray(offsets, dtype=np.int64))
@@ -479,11 +523,12 @@ def build_split_cache(
         trips=len(traj_ids),
         points=int(offsets[-1]),
         excluded_trips=len(records) - len(traj_ids),
+        max_interval_s=max_interval_s,
         rate_stats=stats,
         scale=np.asarray(scale, dtype=np.float64).tolist(),
         static_route_bins=STATIC_ROUTE_BINS,
         offset_scale_m=OFFSET_SCALE_M,
-        has_point_road_ids=occurrences is not None,
+        occurrence_source="alignment_cache" if occurrences is not None else "frenet_polyline_monotonic",
     )
     dump_json(out_dir / "meta.json", meta)
     return meta
@@ -527,7 +572,12 @@ class AdaptiveTrajectoryDataset(Dataset):
         self.times = np.load(self.root / "times_s.npy", mmap_mode="r")
         self.rates = np.load(self.root / "rates.npy", mmap_mode="r")
         self.frenet = np.load(self.root / "frenet.npy", mmap_mode="r")
-        self.point_roads = np.load(self.root / "point_road_ids.npy", mmap_mode="r")
+        occ_path = self.root / "point_occ_ids.npy"
+        self.point_occ = (
+            np.load(occ_path, mmap_mode="r")
+            if occ_path.exists()
+            else np.load(self.root / "point_road_ids.npy", mmap_mode="r")
+        )
         self.static_geom = np.load(self.root / "static_geom.npy", mmap_mode="r")
         self.offsets = np.load(self.root / "offsets.npy", mmap_mode="r")
         self.traj_ids = np.load(self.root / "traj_ids.npy", mmap_mode="r")
@@ -543,9 +593,15 @@ class AdaptiveTrajectoryDataset(Dataset):
         self.seed = int(seed)
         self.epoch = 0
         self.prefix_for_eta = prefix_for_eta
+        self.mask_middle_frac = 0.0
 
     def set_epoch(self, epoch: int) -> None:
         self.epoch = int(epoch)
+
+    def set_mask_middle_frac(self, frac: float) -> None:
+        if not (0.0 <= float(frac) < 0.8):
+            raise ValueError("mask_middle_frac must lie in [0, 0.8)")
+        self.mask_middle_frac = float(frac)
 
     def __len__(self) -> int:
         return len(self.traj_ids)
@@ -568,15 +624,32 @@ class AdaptiveTrajectoryDataset(Dataset):
         gps_dense = np.array(self.gps[a:b], dtype=np.float64)
         times_dense = np.array(self.times[a:b], dtype=np.float64)
         frenet_dense = np.array(self.frenet[a:b], dtype=np.float32)
-        roads_dense = np.array(self.point_roads[a:b], dtype=np.int64)
+        occ_dense = np.array(self.point_occ[a:b], dtype=np.int64)
 
         stride = self._pick_stride(index)
-        if stride == 1 and not self.prefix_for_eta:
+        if self.mask_middle_frac > 0.0:
+            # Leak-free random 30% interior contiguous drop: recompute rates strictly from kept points!
+            n = len(times_dense)
+            drop_len = max(1, int(round(self.mask_middle_frac * n)))
+            if n - drop_len >= 2 and n > 4:
+                rng = np.random.default_rng(self.seed + 9_999_991 + int(self.traj_ids[index]))
+                max_start = max(1, n - drop_len - 1)
+                start = int(rng.integers(1, max_start + 1))
+                end = min(n - 1, start + drop_len)
+                keep = np.concatenate([np.arange(0, start), np.arange(end, n)])
+            else:
+                keep = np.arange(n)
+            gps_in = gps_dense[keep]
+            times_abs_in = times_dense[keep]
+            rates_raw = compute_point_rates(gps_in, times_abs_in, self.scale)
+            times_in = times_abs_in - times_dense[0]
+            roads_in = occ_dense[keep]
+        elif stride == 1 and not self.prefix_for_eta:
             rates_raw = np.array(self.rates[a:b], dtype=np.float32)
             times_in = times_dense - times_dense[0]
-            roads_in = roads_dense
+            roads_in = occ_dense
         else:
-            view = downsample_view(gps_dense, times_dense, self.scale, stride, road_ids=roads_dense)
+            view = downsample_view(gps_dense, times_dense, self.scale, stride, road_ids=occ_dense)
             rates_raw = view["rates"]
             times_in = view["times_s"] - times_dense[0]
             roads_in = view["road_ids"]
@@ -690,6 +763,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--alignment-cache", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--exclude-traj-ids", type=Path, default=None)
+    parser.add_argument("--max-interval-s", type=float, default=DEFAULT_MAX_INTERVAL_S)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--audit-only", action="store_true")
     mode.add_argument("--build-cache", action="store_true")
@@ -703,12 +777,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         report: dict[str, Any] = dict(
             city=args.city,
             data_dir=str(data_dir),
+            max_interval_s=args.max_interval_s,
             audited_utc=datetime.now(timezone.utc).isoformat(),
             splits={},
         )
         for split in ALLOWED_SPLITS:
             records = _load_prepared_split(data_dir, split)
-            report["splits"][split] = audit_records(records, len(road_geoms))
+            report["splits"][split] = audit_records(records, len(road_geoms), max_interval_s=args.max_interval_s)
         dump_json(out_root / "audit_report.json", report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return
@@ -719,6 +794,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     manifest: dict[str, Any] = dict(
         city=args.city,
         data_dir=str(data_dir),
+        max_interval_s=args.max_interval_s,
         built_utc=datetime.now(timezone.utc).isoformat(),
         exclude_manifest=str(args.exclude_traj_ids) if args.exclude_traj_ids else None,
         exclude_manifest_sha256=sha256(args.exclude_traj_ids) if args.exclude_traj_ids else None,
@@ -739,6 +815,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             occurrences=occs,
             exclude_ids=exclude_ids,
             fit_stats=train_stats,
+            max_interval_s=args.max_interval_s,
         )
         if split == "train":
             train_stats = meta["rate_stats"]

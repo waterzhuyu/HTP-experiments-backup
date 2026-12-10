@@ -58,6 +58,11 @@ def test_fail_fast_rejects_zero_and_negative_intervals() -> None:
     with pytest.raises(ValueError, match="negative timestamp interval"):
         validate_strict_trip(trip["gps_seq"], bad_neg, trip["path"], num_roads=3, traj_id=3)
 
+    bad_gap = trip["time_seq"].copy()
+    bad_gap[5:] += 1000.0
+    with pytest.raises(ValueError, match="excessive timestamp gap"):
+        validate_strict_trip(trip["gps_seq"], bad_gap, trip["path"], num_roads=3, max_interval_s=600.0, traj_id=4)
+
 
 def test_audit_reports_invalid_trips_without_silent_drop() -> None:
     good = _synthetic_trip(8, traj_id=10)
@@ -108,10 +113,11 @@ def test_cache_dataset_and_collate(tmp_path) -> None:
     roads = _synthetic_roads()
     scale = city_metric_scale(41.15)
     trips = [_synthetic_trip(12, traj_id=i) for i in range(1, 5)]
-    occs = [np.array([0] * 6 + [1] * 6, dtype=np.int64) for _ in trips]
 
-    meta = build_split_cache(trips, roads, scale, tmp_path / "train", occurrences=occs)
+    # Build without external occurrences: monotonic Frenet occurrence IDs must still support V3-RoadBound.
+    meta = build_split_cache(trips, roads, scale, tmp_path / "train", occurrences=None)
     assert meta["trips"] == 4
+    assert meta["occurrence_source"] == "frenet_polyline_monotonic"
     ds = AdaptiveTrajectoryDataset(tmp_path / "train", fixed_stride=2)
     batch = collate_adaptive_batch([ds[0], ds[1]])
     assert batch["rates_in"].shape[0] == 2
@@ -119,3 +125,14 @@ def test_cache_dataset_and_collate(tmp_path) -> None:
     assert batch["frenet_dense"].shape[2] == 2
     assert bool(batch["mask_in"].any()) and bool(batch["mask_dense"].any())
     assert int(batch["strides"][0].item()) == 2
+    assert bool((batch["road_ids_in"][batch["mask_in"]] >= 0).all())
+
+    # Leak-free random 30% interior mask: recomputed dt across the gap must exceed base 15s cadence.
+    ds_mask = AdaptiveTrajectoryDataset(tmp_path / "train", fixed_stride=1)
+    ds_mask.set_mask_middle_frac(0.30)
+    item = ds_mask[0]
+    assert len(item["times_in"]) < len(item["times_dense"])
+    max_dt_in = float(np.max(np.diff(item["times_in"])))
+    assert max_dt_in > 15.0
+    raw_dt_col = item["rates_in"][:, 4] * ds_mask.std[4] + ds_mask.mean[4]
+    assert float(raw_dt_col.max()) >= max_dt_in - 1e-3

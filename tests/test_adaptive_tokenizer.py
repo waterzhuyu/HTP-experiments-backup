@@ -17,8 +17,10 @@ def _dummy_batch(bsz: int = 3, length: int = 20, seed: int = 0) -> dict[str, tor
     rates = torch.randn((bsz, length, 6), generator=g)
     times = torch.arange(length, dtype=torch.float32)[None, :].repeat(bsz, 1) * 15.0
     mask = torch.ones((bsz, length), dtype=torch.bool)
-    mask[1, 14:] = False
-    mask[2, 10:] = False
+    if bsz > 1:
+        mask[1, 14:] = False
+    if bsz > 2:
+        mask[2, 10:] = False
     roads = torch.zeros((bsz, length), dtype=torch.long)
     roads[:, 7:14] = 1
     roads[:, 14:] = 2
